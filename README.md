@@ -61,11 +61,20 @@ Most companies bolt a chatbot onto their processes. KSFX does the opposite: it t
 
 ## Where it comes from
 
-KSFX started as a data-analysis platform – a generic processing pipeline for retrieving raw web data and running machine-learning analytics on it. One of the analyses built with it:
+KSFX started as a data-analysis platform – a generic processing pipeline for retrieving raw web data and running machine-learning analytics on it. The research behind it is in the book:
 
-Kejo Starosta, Sonia Budz & Michael Krutwig (2018), *The impact of German-speaking online media on tourist arrivals in popular tourist destinations for Europeans*, Applied Economics, DOI: [10.1080/00036846.2018.1527463](https://doi.org/10.1080/00036846.2018.1527463)
+Kejo Starosta (2022), *Measuring the Impact of Online Media on Consumers, Businesses and Society*, Springer Gabler, Wiesbaden. ISBN 978-3-658-36728-2 – [doi.org/10.1007/978-3-658-36728-2](https://doi.org/10.1007/978-3-658-36728-2)
 
 Those pipelines are still in here. Today they are one of the things the agents run.
+
+---
+
+## Contact
+
+- **Website:** [www.ksfx.ai](https://www.ksfx.ai)
+- **Write to us:** [www.ksfx.ai/contact](https://www.ksfx.ai/contact) – it lands in a human's inbox. We keep one around for exactly this.
+
+The site itself runs on KSFX, as a publication.
 
 ---
 
