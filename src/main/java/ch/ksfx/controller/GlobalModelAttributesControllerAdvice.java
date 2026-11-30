@@ -29,12 +29,20 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 /**
  * Makes the instance's identity (as configured in conf.xml) available to every Thymeleaf
- * template, so non-production instances can render a visible banner.
+ * template, so non-production instances can render a visible banner:
+ * <pre>
+ *   &lt;instanceName&gt;Staging Lexaris&lt;/instanceName&gt;        free text, shown in the banner
+ *   &lt;productionInstance&gt;true&lt;/productionInstance&gt;    no banner at all (default false)
+ *   &lt;instanceBannerColor&gt;#1d6fb8&lt;/instanceBannerColor&gt;  banner background (default red)
+ * </pre>
+ * The name is free - whether it says "Test" is the operator's choice. For configurations from
+ * before productionInstance existed, the name PRODUCTION still means production.
  */
 @ControllerAdvice
 public class GlobalModelAttributesControllerAdvice
 {
     public static final String PRODUCTION_INSTANCE_NAME = "PRODUCTION";
+    public static final String DEFAULT_BANNER_COLOR = "#d9534f";
 
     @Autowired
     private SystemEnvironment systemEnvironment;
@@ -69,6 +77,17 @@ public class GlobalModelAttributesControllerAdvice
     @ModelAttribute("isProductionInstance")
     public boolean isProductionInstance()
     {
-        return PRODUCTION_INSTANCE_NAME.equals(instanceName());
+        return systemEnvironment.getMainConfiguration().getBoolean("productionInstance", false)
+                || PRODUCTION_INSTANCE_NAME.equals(instanceName());
+    }
+
+    /** CSS colour of the instance banner - a hex value or CSS colour name from conf.xml, red when not set. */
+    @ModelAttribute("instanceBannerColor")
+    public String instanceBannerColor()
+    {
+        String color = systemEnvironment.getMainConfiguration().getString("instanceBannerColor", "");
+
+        // Only what can safely go into a style attribute: #hex or a plain colour name.
+        return color != null && color.trim().matches("#[0-9a-fA-F]{3,8}|[a-zA-Z]{3,30}") ? color.trim() : DEFAULT_BANNER_COLOR;
     }
 }

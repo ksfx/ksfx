@@ -12,5 +12,10 @@
         <username></username>
         <password></password>
     </mail>
+    <!-- Shown as a banner on every page unless productionInstance is true. Free text. -->
     <instanceName>TESTING</instanceName>
+    <!-- true = no banner. -->
+    <productionInstance>false</productionInstance>
+    <!-- Banner background, #hex or a CSS colour name. Red when left out. -->
+    <instanceBannerColor>#d9534f</instanceBannerColor>
 </configuration>
