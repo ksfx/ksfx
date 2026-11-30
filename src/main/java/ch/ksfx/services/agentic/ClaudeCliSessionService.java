@@ -142,6 +142,7 @@ public class ClaudeCliSessionService
     private final AgentWorkspaceService agentWorkspaceService;
     private final AgenticDockerService agenticDockerService;
     private final SystemLogger systemLogger;
+    private final PromptRenderPointService promptRenderPointService;
     private final ObjectMapper objectMapper;
     private final int serverPort;
     private final ClaudeCliCompletionClient claudeCliCompletionClient;
@@ -168,6 +169,7 @@ public class ClaudeCliSessionService
                                     AgentWorkspaceService agentWorkspaceService,
                                     AgenticDockerService agenticDockerService,
                                     SystemLogger systemLogger,
+                                    PromptRenderPointService promptRenderPointService,
                                     ObjectMapper objectMapper,
                                     @Value("${server.port:8080}") int serverPort,
                                     ClaudeCliCompletionClient claudeCliCompletionClient,
@@ -179,6 +181,7 @@ public class ClaudeCliSessionService
         this.agentWorkspaceService = agentWorkspaceService;
         this.agenticDockerService = agenticDockerService;
         this.systemLogger = systemLogger;
+        this.promptRenderPointService = promptRenderPointService;
         this.objectMapper = objectMapper;
         this.serverPort = serverPort;
         this.claudeCliCompletionClient = claudeCliCompletionClient;
@@ -932,7 +935,10 @@ public class ClaudeCliSessionService
             systemPromptFile = useDocker
                     ? workspace.resolve(".agentic-system-prompt.txt")
                     : Files.createTempFile("agentic-system-prompt-", ".txt");
-            Files.write(systemPromptFile, buildAppendedSystemPrompt(agent).getBytes(StandardCharsets.UTF_8));
+            String appendedSystemPrompt = buildAppendedSystemPrompt(agent);
+            Files.write(systemPromptFile, appendedSystemPrompt.getBytes(StandardCharsets.UTF_8));
+            // A resumed session would keep the CLI's stored prompt - see PromptRenderPointService.
+            promptRenderPointService.renderPointIfPromptChanged(providerDir, agent, appendedSystemPrompt);
 
             ProcessBuilder processBuilder = new ProcessBuilder(buildCommand(agent, config, access, userMessage, systemPromptFile));
             processBuilder.directory(workspace.toFile());
