@@ -19,6 +19,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import ch.ksfx.util.PublishingRequest;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import javax.servlet.ServletResponse;
@@ -53,13 +55,34 @@ public class PublicationViewerController
     @GetMapping("/publicationviewer/**")
     public /*@ResponseBody*/ Object viewPublication(HttpServletRequest request, ServletResponse response, Model model)
     {
-        List<String> pathVariables = extractPathVariables(request);
+        return answer(request, response, model);
+    }
 
-        System.out.println("HTTP Servlet Request Remote IP: " + request.getRemoteAddr());
+    /**
+     * A form posted to a publication (contact forms, simple sites hosted as publications): the
+     * strategy runs live and reads the fields via {@link PublishingRequest}; the answer is never
+     * written to the cache. No CSRF token - the viewer is public (WebSecurityConfig).
+     */
+    @PostMapping("/publicationviewer/**")
+    public Object submitToPublication(HttpServletRequest request, ServletResponse response, Model model)
+    {
+        return answer(request, response, model);
+    }
 
-        for (String headerName : Collections.list(request.getHeaderNames())) {
-            System.out.println("HTTP Request:" + headerName + ": " + request.getHeader(headerName));
+    private Object answer(HttpServletRequest request, ServletResponse response, Model model)
+    {
+        PublishingRequest.start(request); // what the strategy may ask about the request - cleared below
+
+        try {
+            return route(request, response, model);
+        } finally {
+            PublishingRequest.end();
         }
+    }
+
+    private Object route(HttpServletRequest request, ServletResponse response, Model model)
+    {
+        List<String> pathVariables = extractPathVariables(request);
 
         Integer fromCache = 0;
         String stringContext = "";
@@ -78,6 +101,10 @@ public class PublicationViewerController
             for (Integer i = 2; i < pathVariables.size(); i++) {
                 uriParameters.add(pathVariables.get(i));
             }
+        }
+
+        if (PublishingRequest.isPost()) {
+            fromCache = 0; // a posted form is always answered live
         }
 
         if (StringUtils.isNumeric(stringContext)) { //Request by ID
@@ -176,7 +203,7 @@ public class PublicationViewerController
 
             publishingConfiguration = publishingConfigurationDAO.getPublishingConfigurationForId(publishingConfigurationId);
 
-            if (!publishingConfiguration.getLockedForCacheUpdate()) {
+            if (!publishingConfiguration.getLockedForCacheUpdate() && !PublishingRequest.isPost()) {
                  publishingConfigurationDAO.deletePublishingConfigurationCacheDataForPublishingConfigurationAndUriParameter(publishingConfiguration, uriParameters.toString());
 
                 //if (pccd == null) {
@@ -309,7 +336,7 @@ public class PublicationViewerController
             String contentType = streamResponse.getContentType();
             String pageTitle = streamResponse.getFileName();
 
-            if (!publishingConfiguration.getLockedForCacheUpdate()) {
+            if (!publishingConfiguration.getLockedForCacheUpdate() && !PublishingRequest.isPost()) {
 
                 publishingResourceDAO.deletePublishingResourceCacheDataForPublishingResourceAndUriParameter(publishingResource, uriParameters.toString().replaceAll("\\$0020", " "));
 

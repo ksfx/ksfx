@@ -21,7 +21,13 @@ import ch.ksfx.services.ServiceProvider
 import ch.ksfx.util.Console
 import ch.ksfx.util.GenericResponse
 import ch.ksfx.util.PublishingDataShare
+import ch.ksfx.util.PublishingRequest
 
+/**
+ * Demo publishing resource. Resources answer requests like configurations do: GET or POST, and
+ * PublishingRequest.current() carries the form fields, query parameters and the visitor's address
+ * (null when generated in the background). A POST answer is not cached.
+ */
 class DemoPublishingResource implements PublishingStrategy
 {
     private ServiceProvider serviceProvider;
@@ -41,6 +47,18 @@ class DemoPublishingResource implements PublishingStrategy
 
         PublishingSharedData psdFromStore = PublishingDataShare.getData("HelloWorldPublishingResourceKey");
 
-        return new GenericResponse("Hello World Publishing Resource".getBytes("UTF-8"), "", "text/plain", false);
+        PublishingRequest request = PublishingRequest.current();
+        String text = "Hello World Publishing Resource";
+
+        if (request != null) {
+            // ?name=... on GET, or a posted field "name" - same call for both.
+            String name = request.getParameter("name");
+
+            if (name != null) {
+                text += " - hello " + name + " (" + request.getMethod() + " from " + request.getRemoteAddress() + ")";
+            }
+        }
+
+        return new GenericResponse(text.getBytes("UTF-8"), "", "text/plain; charset=UTF-8", false);
     }
 }

@@ -90,8 +90,10 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter
                 // ApiClientAuthenticationProvider below) - it's NOT permitAll above, it relies on
                 // anyRequest().authenticated() plus that filter/provider instead - but its callers
                 // are equally token-only, so it needs the same CSRF exemption.
+                // The publication viewer is public and accepts posted forms (contact forms, small
+                // sites hosted as publications) from visitors who have no session or token.
                 .csrf()
-                .ignoringAntMatchers("/agentic/api/**", "/api/**")
+                .ignoringAntMatchers("/agentic/api/**", "/api/**", "/publishing/publicationviewer/**")
                 .and()
                 // Only real page navigations (GET with Accept: text/html) enter the saved-request
                 // cache. Background requests - the chat sidebar polls /agentic/status every 2.5s,
