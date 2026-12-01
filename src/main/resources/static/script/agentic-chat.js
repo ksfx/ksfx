@@ -168,43 +168,123 @@
     // with a different iconClass to distinguish "you gave this to the agent" from the reverse.
     // `path` is always relative to the agent's workspace root - the full path is sent (not just
     // the last segment), since generated files can live in subfolders, not just uploads/.
-    function renderAttachmentChips(container, attachments, iconClass) {
-        (attachments || []).forEach(function (a) {
-            var chip = document.createElement(a.path ? 'a' : 'span');
-            chip.className = 'agentic-attachment-chip';
+    // File types the chips know: an icon (Font Awesome 4) and a colour class per kind. Anything
+    // else gets the plain file icon. Images additionally show a thumbnail instead of the chip.
+    var FILE_KINDS = [
+        { kind: 'pdf', icon: 'fa-file-pdf-o', ext: ['pdf'] },
+        { kind: 'word', icon: 'fa-file-word-o', ext: ['doc', 'docx', 'odt', 'rtf'] },
+        { kind: 'excel', icon: 'fa-file-excel-o', ext: ['xls', 'xlsx', 'ods', 'csv', 'tsv'] },
+        { kind: 'powerpoint', icon: 'fa-file-powerpoint-o', ext: ['ppt', 'pptx', 'odp', 'key'] },
+        { kind: 'image', icon: 'fa-file-image-o', ext: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp', 'svg'] },
+        { kind: 'archive', icon: 'fa-file-archive-o', ext: ['zip', 'gz', 'tgz', 'tar', '7z', 'rar', 'jar'] },
+        { kind: 'audio', icon: 'fa-file-audio-o', ext: ['mp3', 'wav', 'm4a', 'ogg', 'flac'] },
+        { kind: 'video', icon: 'fa-file-video-o', ext: ['mp4', 'mov', 'webm', 'avi', 'mkv'] },
+        { kind: 'code', icon: 'fa-file-code-o', ext: ['java', 'groovy', 'js', 'ts', 'py', 'r', 'sql', 'sh', 'json', 'xml', 'yml', 'yaml', 'html', 'css'] },
+        { kind: 'text', icon: 'fa-file-text-o', ext: ['txt', 'md', 'log'] }
+    ];
+    // Thumbnails only for formats every browser draws (no svg: an uploaded svg is not ours to render inline).
+    var PREVIEW_EXT = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'bmp'];
 
-            if (a.path) {
-                chip.href = downloadEndpoint + '/' + a.path.split('/').map(encodeURIComponent).join('/');
-                chip.target = '_blank';
-                chip.rel = 'noopener';
+    function fileExtension(name) {
+        var match = /\.([a-z0-9]+)$/i.exec(name || '');
+        return match ? match[1].toLowerCase() : '';
+    }
+
+    function fileKind(name) {
+        var ext = fileExtension(name);
+
+        for (var i = 0; i < FILE_KINDS.length; i++) {
+            if (FILE_KINDS[i].ext.indexOf(ext) >= 0) {
+                return FILE_KINDS[i];
             }
+        }
 
-            var icon = document.createElement('i');
-            icon.className = 'fa ' + (iconClass || 'fa-paperclip');
-            chip.appendChild(icon);
-            chip.appendChild(document.createTextNode(' ' + (a.fileName || 'File')));
+        return { kind: 'other', icon: 'fa-file-o' };
+    }
 
-            container.appendChild(chip);
+    function canPreview(name) {
+        return PREVIEW_EXT.indexOf(fileExtension(name)) >= 0;
+    }
+
+    // One attachment: an image thumbnail with its name below, or a chip with the type icon.
+    // previewUrl (an object URL of a local file) is used before the file is on the server.
+    function buildAttachment(a, href) {
+        var name = a.fileName || 'File';
+        var previewSrc = a.previewUrl || (href && canPreview(name) ? href : null);
+        var el = document.createElement(href ? 'a' : 'span');
+
+        if (href) {
+            el.href = href;
+            el.target = '_blank';
+            el.rel = 'noopener';
+            el.title = name;
+        }
+
+        if (previewSrc && canPreview(name)) {
+            el.className = 'agentic-attachment-thumb';
+            var img = document.createElement('img');
+            img.src = previewSrc;
+            img.alt = name;
+            img.loading = 'lazy';
+            el.appendChild(img);
+
+            var caption = document.createElement('span');
+            caption.className = 'agentic-attachment-thumb-name';
+            caption.textContent = name;
+            el.appendChild(caption);
+
+            return el;
+        }
+
+        var kind = fileKind(name);
+        el.className = 'agentic-attachment-chip agentic-file--' + kind.kind;
+        var icon = document.createElement('i');
+        icon.className = 'fa ' + kind.icon;
+        el.appendChild(icon);
+        el.appendChild(document.createTextNode(' ' + name));
+
+        return el;
+    }
+
+    function renderAttachmentChips(container, attachments) {
+        (attachments || []).forEach(function (a) {
+            var href = a.path ? downloadEndpoint + '/' + a.path.split('/').map(encodeURIComponent).join('/') : null;
+            container.appendChild(buildAttachment(a, href));
         });
     }
 
-    // The row of removable chips shown above the composer for files chosen but not yet sent.
+    // Object URLs for the thumbnails of chosen files - released when the files are sent or removed.
+    var pendingPreviewUrls = [];
+
+    function previewUrlFor(file) {
+        if (!canPreview(file.name) || !window.URL || !URL.createObjectURL) {
+            return null;
+        }
+
+        var url = URL.createObjectURL(file);
+        pendingPreviewUrls.push(url);
+        return url;
+    }
+
+    function releasePreviewUrls() {
+        pendingPreviewUrls.forEach(function (url) { URL.revokeObjectURL(url); });
+        pendingPreviewUrls = [];
+    }
+
+    // The row of removable chips (or thumbnails) shown above the composer for files chosen but not yet sent.
     function renderPendingFiles() {
+        releasePreviewUrls();
         pendingFilesEl.innerHTML = '';
 
         pendingFiles.forEach(function (file, index) {
-            var chip = document.createElement('span');
-            chip.className = 'agentic-attachment-chip agentic-attachment-chip--pending';
-
-            var icon = document.createElement('i');
-            icon.className = 'fa fa-paperclip';
-            chip.appendChild(icon);
-            chip.appendChild(document.createTextNode(' ' + file.name));
+            var chip = buildAttachment({ fileName: file.name, previewUrl: previewUrlFor(file) }, null);
+            chip.classList.add(chip.classList.contains('agentic-attachment-thumb') ? 'agentic-attachment-thumb--pending' : 'agentic-attachment-chip--pending');
 
             var remove = document.createElement('button');
             remove.type = 'button';
             remove.className = 'agentic-attachment-remove';
             remove.setAttribute('aria-label', 'Remove');
+            remove.title = 'Remove';
             remove.textContent = '×';
             remove.addEventListener('click', function () {
                 pendingFiles.splice(index, 1);
@@ -658,7 +738,7 @@
         } else if (eventName === 'generated_files') {
             var filesDiv = document.createElement('div');
             filesDiv.className = 'agentic-attachments';
-            renderAttachmentChips(filesDiv, JSON.parse(data), 'fa-download');
+            renderAttachmentChips(filesDiv, JSON.parse(data));
             assistantMessage.root.appendChild(filesDiv);
         } else if (eventName === 'error') {
             clearTyping(assistantMessage.bubble);
@@ -778,7 +858,11 @@
         if (pendingFiles.length > 0) {
             var attachDiv = document.createElement('div');
             attachDiv.className = 'agentic-attachments';
-            renderAttachmentChips(attachDiv, pendingFiles.map(function (f) { return { fileName: f.name }; }));
+            // Own object URLs (not the pending ones, those are released right below) - the bubble
+            // keeps its thumbnails until the page reloads.
+            renderAttachmentChips(attachDiv, pendingFiles.map(function (f) {
+                return { fileName: f.name, previewUrl: canPreview(f.name) && window.URL ? URL.createObjectURL(f) : null };
+            }));
             userMessage.root.appendChild(attachDiv);
         }
 
@@ -1288,7 +1372,7 @@
 
         document.querySelectorAll('.agentic-generated-files[data-generated-files]').forEach(function (el) {
             try {
-                renderAttachmentChips(el, JSON.parse(el.dataset.generatedFiles), 'fa-download');
+                renderAttachmentChips(el, JSON.parse(el.dataset.generatedFiles));
             } catch (parseError) {
                 // malformed - leave the (empty) placeholder rather than losing the message
             }

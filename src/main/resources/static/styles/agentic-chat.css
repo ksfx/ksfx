@@ -511,6 +511,7 @@ body:has(> .agentic-layout) {
 .agentic-messages {
     flex: 1 1 auto;
     overflow-y: auto;
+    overflow-x: hidden; /* safety net: the list itself never scrolls sideways */
     padding: 24px 8px;
     display: flex;
     flex-direction: column;
@@ -609,6 +610,11 @@ body:has(> .agentic-layout) {
 }
 
 .agentic-bubble {
+    /* The message column aligns its children to the start, so a bubble would otherwise be as wide
+       as its widest unbreakable line (a long code line) and spill out of the chat. */
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     white-space: pre-wrap;
     word-break: break-word;
     line-height: 1.5;
@@ -880,6 +886,7 @@ body:has(> .agentic-layout) {
 .agentic-pending-files {
     display: none;
     flex-wrap: wrap;
+    align-items: center; /* chips keep their height next to image thumbnails */
     gap: 6px;
     margin-bottom: 8px;
 }
@@ -887,6 +894,7 @@ body:has(> .agentic-layout) {
 .agentic-attachments {
     display: flex;
     flex-wrap: wrap;
+    align-items: center; /* chips keep their height next to image thumbnails */
     gap: 6px;
     margin-top: 6px;
 }
@@ -905,6 +913,67 @@ body:has(> .agentic-layout) {
 
 a.agentic-attachment-chip:hover {
     text-decoration: underline;
+}
+
+/* Type colours of the attachment icons (agentic-chat.js FILE_KINDS). */
+.agentic-file--pdf i { color: #d93025; }
+.agentic-file--word i { color: #2b579a; }
+.agentic-file--excel i { color: #217346; }
+.agentic-file--powerpoint i { color: #d24726; }
+.agentic-file--image i { color: #8e44ad; }
+.agentic-file--archive i { color: #b7791f; }
+.agentic-file--code i { color: #2e77d0; }
+.agentic-file--audio i,
+.agentic-file--video i { color: #c2185b; }
+
+/* Image attachments: a thumbnail with the file name below instead of a chip. */
+.agentic-attachment-thumb {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    width: 140px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #eeeef3;
+    border: 1px solid #d8d8e0;
+    color: #444;
+    text-decoration: none;
+}
+
+.agentic-attachment-thumb img {
+    display: block;
+    width: 100%;
+    height: 96px;
+    object-fit: cover;
+    background: #fff;
+}
+
+.agentic-attachment-thumb-name {
+    padding: 3px 8px;
+    font-size: 0.72rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+a.agentic-attachment-thumb:hover {
+    border-color: #2e77d0;
+    color: #444;
+    text-decoration: none;
+}
+
+.agentic-attachment-thumb--pending .agentic-attachment-remove {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    opacity: 1;
+    line-height: 20px;
+    padding: 0;
 }
 
 .agentic-attachment-chip--pending {
@@ -1085,6 +1154,20 @@ a.agentic-attachment-chip:hover {
     color: #d8d8e0;
 }
 
+.agentic-dark .agentic-attachment-thumb {
+    background: #2b2b33;
+    border-color: #3a3a44;
+    color: #d8d8e0;
+}
+
+.agentic-dark .agentic-attachment-thumb img {
+    background: #1e1e24;
+}
+
+.agentic-dark .agentic-file--word i { color: #6b9bd8; }
+.agentic-dark .agentic-file--excel i { color: #4caf7d; }
+.agentic-dark .agentic-file--code i { color: #5ea1ee; }
+
 .agentic-dark .agentic-attachment-chip--pending {
     background: #26262e;
     border-color: #3a3a44;
@@ -1158,6 +1241,13 @@ a.agentic-attachment-chip:hover {
 .agentic-bubble--md .toastui-editor-contents h1 { font-size: 1.35em; }
 .agentic-bubble--md .toastui-editor-contents h2 { font-size: 1.2em; }
 .agentic-bubble--md .toastui-editor-contents h3 { font-size: 1.05em; }
+
+/* Long code lines scroll inside their block instead of widening the bubble. */
+.agentic-bubble--md .toastui-editor-contents pre {
+    max-width: 100%;
+    overflow-x: auto;
+    box-sizing: border-box;
+}
 
 .agentic-bubble--md .toastui-editor-contents table {
     display: block;
