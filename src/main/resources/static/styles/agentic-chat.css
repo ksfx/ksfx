@@ -786,6 +786,13 @@ body:has(> .agentic-layout) {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
+/* Files dragged over the chat column (agentic-chat.js): the composer shows where they will land. */
+.agentic-composer--drop {
+    border: 2px dashed #2e77d0;
+    background: #eef4fc;
+    box-shadow: 0 0 0 4px rgba(46, 119, 208, 0.12);
+}
+
 .agentic-composer textarea {
     flex: 1 1 auto;
     border: none;
@@ -930,6 +937,11 @@ a.agentic-attachment-chip:hover {
 .agentic-dark .agentic-composer {
     background: #26262e;
     border-color: #3a3a44;
+}
+
+.agentic-dark .agentic-composer--drop {
+    border-color: #5b9cf0;
+    background: #1e2a3d;
 }
 
 .agentic-dark .agentic-composer textarea {

@@ -894,6 +894,124 @@
         renderPendingFiles();
     });
 
+    // Ctrl+V / Cmd+V into the message field: screenshots and copied files become pending
+    // attachments, exactly like files chosen with the paperclip. Plain text pastes as before - and
+    // when the clipboard carries text AND an image (copying from Word or a web page), the text wins,
+    // that is what the user meant to paste into a text field.
+    inputEl.addEventListener('paste', function (e) {
+        var data = e.clipboardData;
+
+        if (!data || !data.files || data.files.length === 0 || attachBtn.disabled) {
+            return;
+        }
+
+        if ((data.getData('text/plain') || '').trim() !== '') {
+            return;
+        }
+
+        e.preventDefault();
+
+        Array.prototype.forEach.call(data.files, function (file) {
+            pendingFiles.push(namePastedFile(file));
+        });
+        renderPendingFiles();
+    });
+
+    // Drag & drop: files dropped anywhere on the chat column become pending attachments, like the
+    // paperclip and Ctrl+V. While files are dragged over it, the composer is highlighted. Text or
+    // links dragged in (no files) keep the browser's normal behaviour. dragenter/dragleave fire for
+    // every child element, so a counter tells when the pointer really left the column.
+    var chatColumn = document.getElementById('agenticChatRoot');
+    var composerEl = inputEl.closest('.agentic-composer');
+    var dragDepth = 0;
+
+    function draggingFiles(e) {
+        return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0 && !attachBtn.disabled;
+    }
+
+    function setDropHighlight(on) {
+        if (composerEl) {
+            composerEl.classList.toggle('agentic-composer--drop', on);
+        }
+    }
+
+    if (chatColumn) {
+        chatColumn.addEventListener('dragenter', function (e) {
+            if (!draggingFiles(e)) {
+                return;
+            }
+
+            e.preventDefault();
+            dragDepth++;
+            setDropHighlight(true);
+        });
+
+        chatColumn.addEventListener('dragover', function (e) {
+            if (!draggingFiles(e)) {
+                return;
+            }
+
+            e.preventDefault(); // without this the browser would open the file instead of dropping it here
+            e.dataTransfer.dropEffect = 'copy';
+        });
+
+        chatColumn.addEventListener('dragleave', function (e) {
+            if (!draggingFiles(e)) {
+                return;
+            }
+
+            dragDepth = Math.max(0, dragDepth - 1);
+
+            if (dragDepth === 0) {
+                setDropHighlight(false);
+            }
+        });
+
+        chatColumn.addEventListener('drop', function (e) {
+            if (!draggingFiles(e)) {
+                return;
+            }
+
+            e.preventDefault();
+            dragDepth = 0;
+            setDropHighlight(false);
+
+            // Dropped files come from disk and keep their own names.
+            Array.prototype.forEach.call(e.dataTransfer.files, function (file) {
+                pendingFiles.push(file);
+            });
+            renderPendingFiles();
+            inputEl.focus();
+        });
+    }
+
+    // Screenshots arrive as "image.png" (or without a name at all) - give them a readable, unique
+    // one, so two pasted screenshots in one message do not end up as the same file for the agent.
+    function namePastedFile(file) {
+        if (file.name && !/^image\.(png|jpe?g|gif|webp|bmp)$/i.test(file.name)) {
+            return file;
+        }
+
+        var now = new Date();
+        var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+        var stamp = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + '-' +
+                pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
+        var extension = (file.type && file.type.indexOf('image/') === 0) ? file.type.substring(6).replace('jpeg', 'jpg') : 'png';
+        var base = 'screenshot-' + stamp;
+        var name = base + '.' + extension;
+
+        // Two pastes within the same second, or several images in one paste.
+        for (var n = 2; pendingFiles.some(function (f) { return f.name === name; }); n++) {
+            name = base + '-' + n + '.' + extension;
+        }
+
+        try {
+            return new File([file], name, { type: file.type });
+        } catch (err) {
+            return file; // very old browsers without the File constructor keep the original name
+        }
+    }
+
     // Web Speech API (SpeechRecognition) - browser-only, no server round-trip. Hidden by default in
     // the template; only shown if the browser actually implements it (Chrome/Edge today; Firefox has
     // none, Safari's is limited) and only reachable at all over a secure context (https, or
