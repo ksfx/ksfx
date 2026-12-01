@@ -855,8 +855,10 @@
             userMessage.root.querySelector('.agentic-role-label').appendChild(voiceIcon);
         }
 
+        var attachDiv = null;
+
         if (pendingFiles.length > 0) {
-            var attachDiv = document.createElement('div');
+            attachDiv = document.createElement('div');
             attachDiv.className = 'agentic-attachments';
             // Own object URLs (not the pending ones, those are released right below) - the bubble
             // keeps its thumbnails until the page reloads.
@@ -913,6 +915,17 @@
                 userMessage.root.classList.remove('agentic-msg--queued');
                 createMessageEl('system').bubble.textContent = result.error || 'Could not send the message.';
                 return;
+            }
+
+            // The server stored the files: from now on the chips link to them (download, full image).
+            if (attachDiv && result.attachments && result.attachments.length) {
+                attachDiv.querySelectorAll('img').forEach(function (img) {
+                    if (img.src.indexOf('blob:') === 0) {
+                        URL.revokeObjectURL(img.src);
+                    }
+                });
+                attachDiv.innerHTML = '';
+                renderAttachmentChips(attachDiv, result.attachments);
             }
 
             if (result.status === 'queued') {

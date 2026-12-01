@@ -375,18 +375,21 @@ public class ClaudeCliSessionService
         public final Long queueId;       // queued only
         public final String content;     // the message as stored (voice input: the cleaned-up text)
         public final String error;       // error only
+        /** The stored attachments (JSON array of {fileName, path}) - lets the page link the files at once. */
+        public final String attachmentsJson;
 
-        private TurnStart(String status, Long queueId, String content, String error)
+        private TurnStart(String status, Long queueId, String content, String error, String attachmentsJson)
         {
             this.status = status;
             this.queueId = queueId;
             this.content = content;
             this.error = error;
+            this.attachmentsJson = attachmentsJson;
         }
 
-        static TurnStart started(String content) { return new TurnStart("started", null, content, null); }
-        static TurnStart queued(Long queueId, String content) { return new TurnStart("queued", queueId, content, null); }
-        static TurnStart error(String error) { return new TurnStart("error", null, null, error); }
+        static TurnStart started(String content, String attachmentsJson) { return new TurnStart("started", null, content, null, attachmentsJson); }
+        static TurnStart queued(Long queueId, String content, String attachmentsJson) { return new TurnStart("queued", queueId, content, null, attachmentsJson); }
+        static TurnStart error(String error) { return new TurnStart("error", null, null, error, null); }
     }
 
     public TurnStart runTurn(Long agentId, String userMessage, MultipartFile[] files, boolean voiceInput, User fromUser)
@@ -443,7 +446,7 @@ public class ClaudeCliSessionService
         }
 
         if (queued != null) {
-            return TurnStart.queued(queued.getId(), messageToUse);
+            return TurnStart.queued(queued.getId(), messageToUse, attachmentsJson[0]);
         }
 
         persistUserMessage(agent, messageToUse, attachmentsJson[0], voiceInput, fromUser);
@@ -452,7 +455,7 @@ public class ClaudeCliSessionService
         // follows always finds the turn - or, if it was very fast, gets "done/notRunning".
         new Thread(() -> executeTurn(agent, config, messageForCli, null)).start();
 
-        return TurnStart.started(messageToUse);
+        return TurnStart.started(messageToUse, attachmentsJson[0]);
     }
 
     /**
