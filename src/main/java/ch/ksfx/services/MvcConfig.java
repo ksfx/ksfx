@@ -38,8 +38,9 @@ public class MvcConfig implements WebMvcConfigurer
     @Override
     public void addViewControllers(ViewControllerRegistry registry)
     {
-        // "/", "/home" and "/login" are handler methods in PublicPagesController now: view
-        // controllers bypass @ControllerAdvice, so those pages had no instance banner attributes.
+        // "/home" and "/login" are handler methods in PublicPagesController now ("/" is
+        // HomeController): view controllers bypass @ControllerAdvice, so those pages had no
+        // instance banner attributes.
     }
 
     @Override
