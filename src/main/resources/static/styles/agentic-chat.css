@@ -580,6 +580,12 @@ body:has(> .agentic-layout) {
     margin-bottom: 4px;
 }
 
+/* Dictated, but not cleaned up by the voice access (agentic-chat.js): amber, slashed look. */
+.agentic-voice-indicator--raw {
+    color: #d97706;
+    opacity: 0.9;
+}
+
 .agentic-msg-delete {
     flex: 0 0 auto;
     margin-left: auto;

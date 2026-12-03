@@ -19,6 +19,10 @@ public class AgenticConfig
     private String workspaceRoot;
     private boolean enabled = false;
     private String portLinkTemplate;
+    private boolean voiceEnabled = false;
+    private AgenticAuthMode voiceAuthMode = AgenticAuthMode.API_KEY;
+    private String voiceApiKey;
+    private String voiceModel;
 
 
     @Id
@@ -79,6 +83,58 @@ public class AgenticConfig
     public boolean getEnabled()
     {
         return enabled;
+    }
+
+    /**
+     * Platform-wide voice access (VoiceCleanupService): one Claude credential, independent of the
+     * agents' own accesses and providers, that cleans up dictated messages. Off, or unusable for any
+     * reason, means the dictated text goes to the agent as the browser delivered it.
+     */
+    @Column(name = "voice_enabled")
+    public boolean getVoiceEnabled()
+    {
+        return voiceEnabled;
+    }
+
+    public void setVoiceEnabled(boolean voiceEnabled)
+    {
+        this.voiceEnabled = voiceEnabled;
+    }
+
+    /** API_KEY (Anthropic Console) or SETUP_TOKEN (`claude setup-token`) - a reusable credential; OAUTH has none. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "voice_auth_mode")
+    public AgenticAuthMode getVoiceAuthMode()
+    {
+        return voiceAuthMode;
+    }
+
+    public void setVoiceAuthMode(AgenticAuthMode voiceAuthMode)
+    {
+        this.voiceAuthMode = voiceAuthMode;
+    }
+
+    @Column(name = "voice_api_key")
+    public String getVoiceApiKey()
+    {
+        return voiceApiKey;
+    }
+
+    public void setVoiceApiKey(String voiceApiKey)
+    {
+        this.voiceApiKey = voiceApiKey;
+    }
+
+    /** Model for the cleanup; empty = VoiceCleanupService.DEFAULT_MODEL (a small, fast one). */
+    @Column(name = "voice_model")
+    public String getVoiceModel()
+    {
+        return voiceModel;
+    }
+
+    public void setVoiceModel(String voiceModel)
+    {
+        this.voiceModel = voiceModel;
     }
 
     public void setEnabled(boolean enabled)

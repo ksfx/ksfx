@@ -462,6 +462,7 @@ public class AgentController
         if (start.queueId != null) result.put("queueId", start.queueId);
         if (start.content != null) result.put("content", start.content);
         if (start.error != null) result.put("error", start.error);
+        if (start.voiceCleaned != null) result.put("voiceCleaned", start.voiceCleaned);
         // The files as stored, with their paths - the page turns the just-sent chips into links
         // instead of waiting for the next reload.
         if (start.attachmentsJson != null) {

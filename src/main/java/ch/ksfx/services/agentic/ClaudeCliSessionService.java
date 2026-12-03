@@ -145,8 +145,7 @@ public class ClaudeCliSessionService
     private final PromptRenderPointService promptRenderPointService;
     private final ObjectMapper objectMapper;
     private final int serverPort;
-    private final ClaudeCliCompletionClient claudeCliCompletionClient;
-    private final ClaudeApiCompletionClient claudeApiCompletionClient;
+    private final VoiceCleanupService voiceCleanupService;
 
     private final ConcurrentHashMap<Long, String> runningStatus = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, Process> runningProcesses = new ConcurrentHashMap<>();
@@ -172,8 +171,7 @@ public class ClaudeCliSessionService
                                     PromptRenderPointService promptRenderPointService,
                                     ObjectMapper objectMapper,
                                     @Value("${server.port:8080}") int serverPort,
-                                    ClaudeCliCompletionClient claudeCliCompletionClient,
-                                    ClaudeApiCompletionClient claudeApiCompletionClient)
+                                    VoiceCleanupService voiceCleanupService)
     {
         this.agenticConfigDAO = agenticConfigDAO;
         this.agentDAO = agentDAO;
@@ -184,8 +182,7 @@ public class ClaudeCliSessionService
         this.promptRenderPointService = promptRenderPointService;
         this.objectMapper = objectMapper;
         this.serverPort = serverPort;
-        this.claudeCliCompletionClient = claudeCliCompletionClient;
-        this.claudeApiCompletionClient = claudeApiCompletionClient;
+        this.voiceCleanupService = voiceCleanupService;
     }
 
     public boolean isRunning(Long agentId)
@@ -377,19 +374,22 @@ public class ClaudeCliSessionService
         public final String error;       // error only
         /** The stored attachments (JSON array of {fileName, path}) - lets the page link the files at once. */
         public final String attachmentsJson;
+        /** Voice input only: whether the voice access cleaned the text up (false = sent as dictated). */
+        public final Boolean voiceCleaned;
 
-        private TurnStart(String status, Long queueId, String content, String error, String attachmentsJson)
+        private TurnStart(String status, Long queueId, String content, String error, String attachmentsJson, Boolean voiceCleaned)
         {
             this.status = status;
             this.queueId = queueId;
             this.content = content;
             this.error = error;
             this.attachmentsJson = attachmentsJson;
+            this.voiceCleaned = voiceCleaned;
         }
 
-        static TurnStart started(String content, String attachmentsJson) { return new TurnStart("started", null, content, null, attachmentsJson); }
-        static TurnStart queued(Long queueId, String content, String attachmentsJson) { return new TurnStart("queued", queueId, content, null, attachmentsJson); }
-        static TurnStart error(String error) { return new TurnStart("error", null, null, error, null); }
+        static TurnStart started(String content, String attachmentsJson, Boolean voiceCleaned) { return new TurnStart("started", null, content, null, attachmentsJson, voiceCleaned); }
+        static TurnStart queued(Long queueId, String content, String attachmentsJson, Boolean voiceCleaned) { return new TurnStart("queued", queueId, content, null, attachmentsJson, voiceCleaned); }
+        static TurnStart error(String error) { return new TurnStart("error", null, null, error, null, null); }
     }
 
     public TurnStart runTurn(Long agentId, String userMessage, MultipartFile[] files, boolean voiceInput, User fromUser)
@@ -403,18 +403,15 @@ public class ClaudeCliSessionService
             return TurnStart.error(validationError);
         }
 
-        // Voice cleanup runs before the CLI turn, on this request thread; the POST answers with the
-        // cleaned text. Failure of any kind (timeout, CLI error, empty reply) just falls back to the
-        // raw dictated text - a nicety layered on top of a normal turn, never a reason to fail it.
+        // Voice cleanup runs before the CLI turn, on this request thread, through the platform-wide
+        // voice access (VoiceCleanupService); the POST answers with the text actually sent. Off or
+        // failing for any reason: the dictated text goes out as the browser delivered it.
         String messageToUse = userMessage;
+        Boolean voiceCleaned = null;
         if (voiceInput) {
-            AgenticAccess access = agenticAccessService.effectiveAccessFor(agent);
-            VoiceCleanupResult cleanup = cleanupVoiceTranscript(agent, config, access, userMessage);
-
-            if (cleanup != null) {
-                messageToUse = cleanup.cleanedText;
-                persistVoiceCleanupUsage(agent, access, cleanup.usage, cleanup.source);
-            }
+            VoiceCleanupService.Result cleanup = voiceCleanupService.cleanup(userMessage, agent, fromUser);
+            messageToUse = cleanup.text;
+            voiceCleaned = cleanup.cleaned;
         }
 
         String[] attachmentsJson = new String[1];
@@ -446,7 +443,7 @@ public class ClaudeCliSessionService
         }
 
         if (queued != null) {
-            return TurnStart.queued(queued.getId(), messageToUse, attachmentsJson[0]);
+            return TurnStart.queued(queued.getId(), messageToUse, attachmentsJson[0], voiceCleaned);
         }
 
         persistUserMessage(agent, messageToUse, attachmentsJson[0], voiceInput, fromUser);
@@ -455,7 +452,7 @@ public class ClaudeCliSessionService
         // follows always finds the turn - or, if it was very fast, gets "done/notRunning".
         new Thread(() -> executeTurn(agent, config, messageForCli, null)).start();
 
-        return TurnStart.started(messageToUse, attachmentsJson[0]);
+        return TurnStart.started(messageToUse, attachmentsJson[0], voiceCleaned);
     }
 
     /**
@@ -700,106 +697,6 @@ public class ClaudeCliSessionService
         agentMessageDAO.saveAgentMessage(message);
 
         return message;
-    }
-
-    /** Result of {@link #cleanupVoiceTranscript} - null itself (not this) signals "couldn't clean up, keep the raw text". */
-    private static class VoiceCleanupResult
-    {
-        final String cleanedText;
-        final TurnUsage usage;
-        final String source;
-
-        VoiceCleanupResult(String cleanedText, TurnUsage usage, String source)
-        {
-            this.cleanedText = cleanedText;
-            this.usage = usage;
-            this.source = source;
-        }
-    }
-
-    /**
-     * Picks which {@link VoiceCompletionClient} handles voice cleanup for this instance's auth
-     * mode - the faster/cheaper direct-API one where it can authenticate at all (API_KEY,
-     * SETUP_TOKEN - see ClaudeApiCompletionClient's Javadoc for why OAUTH can't use it), the CLI
-     * one otherwise. Kept here rather than in AgenticConfig itself since it's a capability derived
-     * from the auth mode, not a separate setting to configure.
-     */
-    private VoiceCompletionClient selectVoiceCompletionClient(AgenticAccess access)
-    {
-        if (access.getAuthMode() == AgenticAuthMode.API_KEY || access.getAuthMode() == AgenticAuthMode.SETUP_TOKEN) {
-            return claudeApiCompletionClient;
-        }
-
-        return claudeCliCompletionClient;
-    }
-
-    /**
-     * Turns unpunctuated, possibly misheard voice-dictated text into readable text via whichever
-     * {@link VoiceCompletionClient} fits this instance's auth mode (see
-     * {@link #selectVoiceCompletionClient}). Runs synchronously before the real turn even starts,
-     * so the real turn - and the persisted/displayed chat message - both use the cleaned-up text,
-     * not the raw dictation.
-     *
-     * Any failure - timeout, HTTP/exit error, empty reply, unsupported auth mode - is the
-     * completion client returning null; this method just adapts that into the DAO/persistence
-     * shape used by the rest of this class. Never something the rest of the flow should depend on
-     * succeeding - the caller falls back to the original dictated text either way.
-     */
-    private VoiceCleanupResult cleanupVoiceTranscript(Agent agent, AgenticConfig config, AgenticAccess access, String rawText)
-    {
-        if (isBlank(rawText) || access == null) {
-            return null;
-        }
-
-        String prompt = "Der folgende Text stammt aus einer Spracheingabe (Diktat) und enthaelt daher "
-                + "keine Satzzeichen und moeglicherweise falsch erkannte Woerter. Gib AUSSCHLIESSLICH "
-                + "die bereinigte Version zurueck: korrigiere Gross-/Kleinschreibung und Zeichensetzung, "
-                + "und korrigiere eindeutig falsch erkannte Woerter, wenn aus dem Kontext klar ist was "
-                + "gemeint war. Erklaere nichts, gib keine Anfuehrungszeichen und keinen einleitenden "
-                + "Text aus - antworte NUR mit dem bereinigten Text selbst, in derselben Sprache wie "
-                + "der Originaltext.\n\n" + rawText;
-
-        VoiceCompletionResult result = selectVoiceCompletionClient(access).complete(prompt, agent, config, access);
-
-        if (result == null || isBlank(result.getText())) {
-            return null;
-        }
-
-        TurnUsage usage = new TurnUsage();
-        usage.inputTokens = result.getInputTokens();
-        usage.outputTokens = result.getOutputTokens();
-        usage.cacheCreationInputTokens = result.getCacheCreationInputTokens();
-        usage.cacheReadInputTokens = result.getCacheReadInputTokens();
-        usage.durationMs = result.getDurationMs();
-
-        return new VoiceCleanupResult(result.getText().trim(), usage, result.getSource());
-    }
-
-    /**
-     * Persists the voice-cleanup call's token usage as its own hidden (internal=true) AgentMessage
-     * row tied to the same agent, so it flows into the existing usage-stats aggregation
-     * (AgenticConfigController) without a parallel tracking mechanism - broken out from regular
-     * conversation usage there, not silently merged into it. The content string records which
-     * VoiceCompletionClient actually ran ("cli" vs "api") - token count/duration hint at this too
-     * (the CLI's fixed harness overhead vs. the API's minimal prompt are very different orders of
-     * magnitude) but that's an inference, not something to have to notice - this is the direct answer.
-     */
-    private void persistVoiceCleanupUsage(Agent agent, AgenticAccess access, TurnUsage usage, String source)
-    {
-        AgentMessage cleanupMessage = new AgentMessage();
-        cleanupMessage.setAgent(agent);
-        cleanupMessage.setAgenticAccess(access);
-        cleanupMessage.setRole(AgentMessageRole.ASSISTANT);
-        cleanupMessage.setInternal(true);
-        cleanupMessage.setContent("[voice input cleanup via " + source + "]");
-        cleanupMessage.setCompletionSource(source);
-        cleanupMessage.setInputTokens(usage.inputTokens);
-        cleanupMessage.setOutputTokens(usage.outputTokens);
-        cleanupMessage.setCacheCreationInputTokens(usage.cacheCreationInputTokens);
-        cleanupMessage.setCacheReadInputTokens(usage.cacheReadInputTokens);
-        cleanupMessage.setDurationMs(usage.durationMs);
-        cleanupMessage.setCreatedAt(new Date());
-        agentMessageDAO.saveAgentMessage(cleanupMessage);
     }
 
     /**

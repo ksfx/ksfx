@@ -46,8 +46,6 @@ public class AgenticUsageStatsService
         model.addAttribute("totalCacheCreationTokens", allTime.totalCacheCreationTokens);
         model.addAttribute("totalCacheReadTokens", allTime.totalCacheReadTokens);
         model.addAttribute("totalTurns", allTime.totalTurns);
-        model.addAttribute("totalVoiceCleanupInputTokens", allTime.totalVoiceCleanupInputTokens);
-        model.addAttribute("totalVoiceCleanupOutputTokens", allTime.totalVoiceCleanupOutputTokens);
 
         List<AgentMessage> dayMessages = messages.stream()
                 .filter(m -> toLocalDate(m.getCreatedAt()).equals(statsDate))
@@ -62,8 +60,6 @@ public class AgenticUsageStatsService
         model.addAttribute("totalCacheCreationTokensForDay", day.totalCacheCreationTokens);
         model.addAttribute("totalCacheReadTokensForDay", day.totalCacheReadTokens);
         model.addAttribute("totalTurnsForDay", day.totalTurns);
-        model.addAttribute("totalVoiceCleanupInputTokensForDay", day.totalVoiceCleanupInputTokens);
-        model.addAttribute("totalVoiceCleanupOutputTokensForDay", day.totalVoiceCleanupOutputTokens);
     }
 
     /**
@@ -88,10 +84,8 @@ public class AgenticUsageStatsService
             usage.tokensAllTime += tokens;
             usage.tokensToday += isToday ? tokens : 0;
 
-            if (!message.getInternal()) {
-                usage.turnsAllTime++;
-                usage.turnsToday += isToday ? 1 : 0;
-            }
+            usage.turnsAllTime++;
+            usage.turnsToday += isToday ? 1 : 0;
         }
 
         return result;
@@ -99,7 +93,7 @@ public class AgenticUsageStatsService
 
     /**
      * One agent's usage for its edit page: today, last 7 days and all-time, plus all-time per
-     * access (account) it ran on. Voice-cleanup rows count as tokens, not as turns - like everywhere.
+     * access (account) it ran on.
      */
     public AgentUsage usageForAgent(Long agentId)
     {
@@ -110,7 +104,7 @@ public class AgenticUsageStatsService
 
         for (AgentMessage message : agentMessageDAO.getAssistantMessagesWithUsageForAgent(agentId)) {
             long tokens = (message.getInputTokens() != null ? message.getInputTokens() : 0) + (message.getOutputTokens() != null ? message.getOutputTokens() : 0);
-            int turn = message.getInternal() ? 0 : 1;
+            int turn = 1;
             LocalDate day = toLocalDate(message.getCreatedAt());
 
             result.allTime.add(tokens, turn);
@@ -206,31 +200,10 @@ public class AgenticUsageStatsService
             int cacheCreationTokens = message.getCacheCreationInputTokens() != null ? message.getCacheCreationInputTokens() : 0;
             int cacheReadTokens = message.getCacheReadInputTokens() != null ? message.getCacheReadInputTokens() : 0;
 
-            // Voice-cleanup calls (see ClaudeCliSessionService.persistVoiceCleanupUsage) are
-            // persisted as internal=true ASSISTANT messages purely to get their tokens counted here
-            // - folded into the same totals as regular conversation usage (so the grand total is
-            // accurate) but also broken out separately (so it's visible, not just silently merged
-            // in) rather than counted as a "turn" of its own.
-            boolean isVoiceCleanup = message.getInternal();
-
-            if (!isVoiceCleanup) {
-                summary.turnCount++;
-                result.totalTurns++;
-            } else {
-                summary.voiceCleanupInputTokens += inputTokens;
-                summary.voiceCleanupOutputTokens += outputTokens;
-                result.totalVoiceCleanupInputTokens += inputTokens;
-                result.totalVoiceCleanupOutputTokens += outputTokens;
-
-                // completionSource is only ever "cli"/"api" (see VoiceCompletionResult.getSource())
-                // but a message from before that field existed would have it null - counted as
-                // neither rather than guessed, so historical rows don't silently skew this.
-                if ("api".equals(message.getCompletionSource())) {
-                    summary.voiceCleanupApiCount++;
-                } else if ("cli".equals(message.getCompletionSource())) {
-                    summary.voiceCleanupCliCount++;
-                }
-            }
+            // Voice cleanup is no longer stored with the agents' messages - it has its own log and
+            // statistics on the platform-wide voice access (VoiceCleanupService, Admin -> Agentic).
+            summary.turnCount++;
+            result.totalTurns++;
 
             summary.inputTokens += inputTokens;
             summary.outputTokens += outputTokens;
@@ -253,8 +226,6 @@ public class AgenticUsageStatsService
         long totalOutputTokens;
         long totalCacheCreationTokens;
         long totalCacheReadTokens;
-        long totalVoiceCleanupInputTokens;
-        long totalVoiceCleanupOutputTokens;
         int totalTurns;
     }
 
@@ -266,9 +237,5 @@ public class AgenticUsageStatsService
         public long outputTokens;
         public long cacheCreationTokens;
         public long cacheReadTokens;
-        public long voiceCleanupInputTokens;
-        public long voiceCleanupOutputTokens;
-        public int voiceCleanupCliCount;
-        public int voiceCleanupApiCount;
     }
 }

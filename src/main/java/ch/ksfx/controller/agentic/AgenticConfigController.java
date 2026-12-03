@@ -36,6 +36,9 @@ public class AgenticConfigController
     @org.springframework.beans.factory.annotation.Autowired
     private AgenticAccessDAO agenticAccessDAO;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.services.agentic.VoiceUsageStatsService voiceUsageStatsService;
+
     public AgenticConfigController(AgenticConfigDAO agenticConfigDAO, AgenticUsageStatsService usageStatsService, SystemEnvironment systemEnvironment)
     {
         this.agenticConfigDAO = agenticConfigDAO;
@@ -60,6 +63,8 @@ public class AgenticConfigController
         model.addAttribute("allAccesses", agenticAccessDAO.getAllAccesses()); // overview only - managed per project
 
         usageStatsService.addUsageStats(model, statsDate != null ? statsDate : LocalDate.now(), null);
+        model.addAttribute("voiceStats", voiceUsageStatsService.stats());
+        model.addAttribute("voiceDefaultModel", ch.ksfx.services.agentic.VoiceCleanupService.DEFAULT_MODEL);
 
         return "agentic/config/agentic_config";
     }
@@ -69,6 +74,14 @@ public class AgenticConfigController
     {
         if (bindingResult.hasErrors()) {
             return "agentic/config/agentic_config";
+        }
+
+        if (agenticConfig.getVoiceApiKey() != null && agenticConfig.getVoiceApiKey().trim().isEmpty()) {
+            agenticConfig.setVoiceApiKey(null);
+        }
+
+        if (agenticConfig.getVoiceModel() != null && agenticConfig.getVoiceModel().trim().isEmpty()) {
+            agenticConfig.setVoiceModel(null);
         }
 
         agenticConfigDAO.saveOrUpdateAgenticConfig(agenticConfig);

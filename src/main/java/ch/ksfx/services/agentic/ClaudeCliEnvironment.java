@@ -9,11 +9,9 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Small, provider-agnostic OS/process helpers shared by anything that spawns the {@code claude}
- * CLI as a subprocess - today {@link ClaudeCliSessionService} (the main turn) and
- * {@link ClaudeCliCompletionClient} (the voice-cleanup call, see {@link VoiceCompletionClient}).
- * Pulled out as static methods rather than instance methods on either caller so the second caller
- * doesn't need a reference to the first just to reuse this.
+ * Small, provider-agnostic OS/process helpers for spawning the {@code claude} CLI as a subprocess -
+ * {@link ClaudeCliSessionService} (the main turn). The voice cleanup used to be a second caller; it
+ * calls the API directly now (VoiceCleanupService). Static helpers, no state.
  */
 final class ClaudeCliEnvironment
 {

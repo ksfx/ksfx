@@ -917,6 +917,16 @@
                 return;
             }
 
+            // Voice input the voice access could not clean up (off, no key, failed): sent as dictated -
+            // the mic icon says so, worth a glance at the text.
+            if (result.voiceCleaned === false) {
+                var micIcon = userMessage.root.querySelector('.agentic-voice-indicator');
+                if (micIcon) {
+                    micIcon.classList.add('agentic-voice-indicator--raw');
+                    micIcon.title = 'Sent via voice input as dictated - not cleaned up (voice access off or unavailable)';
+                }
+            }
+
             // The server stored the files: from now on the chips link to them (download, full image).
             if (attachDiv && result.attachments && result.attachments.length) {
                 attachDiv.querySelectorAll('img').forEach(function (img) {

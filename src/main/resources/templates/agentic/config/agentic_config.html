@@ -42,6 +42,35 @@
                     <label class="form-check-label" for="enabled">Enabled</label>
                 </div>
 
+                <!-- Platform-wide voice access (VoiceCleanupService): cleans up dictated chat
+                     messages for every agent, whatever its project or provider. Fault-tolerant:
+                     off or failing means the message goes out as the browser dictated it. -->
+                <h6 class="ksfx-access-form-section" id="voice">Voice access <small class="text-muted">- cleans up dictated messages (mic button in the chat)</small></h6>
+                <div class="form-group form-check">
+                    <input type="checkbox" class="form-check-input" id="voiceEnabled" th:field="*{voiceEnabled}" />
+                    <label class="form-check-label" for="voiceEnabled">Enabled - clean up dictated messages before they go to the agent</label>
+                </div>
+                <div class="form-group">
+                    <label>Auth Mode</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" id="voiceAuthApiKey" th:field="*{voiceAuthMode}" value="API_KEY" />
+                        <label class="form-check-label" for="voiceAuthApiKey">API Key (Anthropic Console, pay per token)</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" id="voiceAuthSetupToken" th:field="*{voiceAuthMode}" value="SETUP_TOKEN" />
+                        <label class="form-check-label" for="voiceAuthSetupToken">Setup Token (output of <code>claude setup-token</code>, subscription-based)</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="voiceApiKey">API Key / Setup Token</label>
+                    <input type="text" class="form-control" id="voiceApiKey" th:field="*{voiceApiKey}" autocomplete="off" placeholder="sk-ant-... or the setup token" />
+                </div>
+                <div class="form-group">
+                    <label for="voiceModel">Model</label>
+                    <input type="text" class="form-control" id="voiceModel" th:field="*{voiceModel}" th:placeholder="|empty = ${voiceDefaultModel}|" />
+                    <small class="form-text text-muted">A small, fast model is enough. Whatever goes wrong - no key, no credit, rate limit, timeout after 8 seconds - the message is sent as dictated and the attempt shows up as failed below.</small>
+                </div>
+
                 <button type="submit" class="btn btn-primary">Save</button>
                 <a th:href="@{/agentic/}" id="cancel" name="cancel" class="btn btn-danger">Cancel</a>
             </form>
@@ -66,6 +95,46 @@
             <small class="text-muted">OAuth accesses all use the host's one <code>claude login</code> - they are the same account, whatever project they are in.</small>
         </div>
 
+        <!-- Voice access statistics (VoiceUsageStatsService over voice_cleanup_log). -->
+        <div class="list-group-item" th:if="${voiceStats != null}">
+            <h5>Voice access usage</h5>
+            <p class="text-muted" th:if="${voiceStats.allTime.attempts == 0}">No voice cleanup yet - attempts are counted while the voice access is enabled.</p>
+            <th:block th:unless="${voiceStats.allTime.attempts == 0}">
+                <table class="table table-sm ksfx-voice-table">
+                    <thead><tr><th></th><th>Attempts</th><th>Cleaned</th><th>Failed</th><th>Tokens (in / out)</th><th>Avg. duration</th></tr></thead>
+                    <tbody>
+                    <tr th:each="row : ${ {{'Today', voiceStats.today}, {'Last 7 days', voiceStats.week}, {'All-time', voiceStats.allTime}} }">
+                        <td th:text="${row[0]}">Today</td>
+                        <td th:text="${row[1].attempts}">0</td>
+                        <td th:text="${row[1].cleaned}">0</td>
+                        <td th:text="${row[1].failed}" th:classappend="${row[1].failed > 0} ? 'text-danger' : ''">0</td>
+                        <td th:text="|${#numbers.formatInteger(row[1].inputTokens, 1, 'COMMA')} / ${#numbers.formatInteger(row[1].outputTokens, 1, 'COMMA')}|">0 / 0</td>
+                        <td th:text="${row[1].averageSeconds != null} ? |${row[1].averageSeconds} s| : '-'">-</td>
+                    </tr>
+                    </tbody>
+                </table>
+                <h6>By agent (all-time)</h6>
+                <table class="table table-sm ksfx-voice-table">
+                    <thead><tr><th>Agent</th><th>Attempts</th><th>Cleaned</th><th>Failed</th><th>Tokens</th></tr></thead>
+                    <tbody>
+                    <tr th:each="a : ${voiceStats.byAgent}">
+                        <td th:text="${a.agentName}">Agent</td>
+                        <td th:text="${a.attempts}">0</td>
+                        <td th:text="${a.cleaned}">0</td>
+                        <td th:text="${a.failed}" th:classappend="${a.failed > 0} ? 'text-danger' : ''">0</td>
+                        <td th:text="${#numbers.formatInteger(a.tokens, 1, 'COMMA')}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+                <th:block th:unless="${#lists.isEmpty(voiceStats.recentFailures)}">
+                    <h6>Latest failures</h6>
+                    <ul class="ksfx-voice-failures">
+                        <li th:each="f : ${voiceStats.recentFailures}"><span class="text-muted" th:text="${#dates.format(f.createdAt, 'yyyy-MM-dd HH:mm')}"></span> <span th:text="${f.agent != null ? f.agent.name : '(deleted agent)'}"></span>: <code th:text="${f.error}">error</code></li>
+                    </ul>
+                </th:block>
+            </th:block>
+        </div>
+
         <div class="list-group-item" th:if="${totalTurns} > 0">
             <h5>Usage Statistics (All-Time)</h5>
             <p>
@@ -74,11 +143,8 @@
                 (of which cache write: <span th:text="${totalCacheCreationTokens}"></span> / cache read: <span th:text="${totalCacheReadTokens}"></span>)
             </p>
             <small class="form-text text-muted" style="margin-top:-8px;margin-bottom:8px">Cache write/read are both part of the input side (Anthropic prompt caching) - writing to or reading from a cached prompt prefix - not a separate token category from Input, and unrelated to Output, which is never cached.</small>
-            <p th:if="${totalVoiceCleanupInputTokens} > 0 or ${totalVoiceCleanupOutputTokens} > 0">
-                Of which voice-input cleanup (see the mic button in chat): <strong th:text="${totalVoiceCleanupInputTokens} + ' / ' + ${totalVoiceCleanupOutputTokens}"></strong> input/output tokens - already included in the totals above, broken out here so it doesn't go unnoticed.
-            </p>
             <table class="table table-sm" th:if="${usageByAgent.size()} > 1">
-                <thead><tr><th>Agent</th><th>Turns</th><th>Input</th><th>Output</th><th>Cache Write</th><th>Cache Read</th><th>Voice Cleanup (In/Out)</th><th>Voice Cleanup Source</th></tr></thead>
+                <thead><tr><th>Agent</th><th>Turns</th><th>Input</th><th>Output</th><th>Cache Write</th><th>Cache Read</th></tr></thead>
                 <tbody>
                 <tr th:each="u : ${usageByAgent}">
                     <td th:text="${u.agentName}"></td>
@@ -87,8 +153,6 @@
                     <td th:text="${u.outputTokens}"></td>
                     <td th:text="${u.cacheCreationTokens}"></td>
                     <td th:text="${u.cacheReadTokens}"></td>
-                    <td th:text="${u.voiceCleanupInputTokens} + ' / ' + ${u.voiceCleanupOutputTokens}"></td>
-                    <td th:text="${u.voiceCleanupCliCount} + ' via CLI / ' + ${u.voiceCleanupApiCount} + ' via API'"></td>
                 </tr>
                 </tbody>
             </table>
@@ -109,11 +173,8 @@
                     <strong th:text="${totalInputTokensForDay} + ' / ' + ${totalOutputTokensForDay}"></strong> input/output tokens
                     (of which cache write: <span th:text="${totalCacheCreationTokensForDay}"></span> / cache read: <span th:text="${totalCacheReadTokensForDay}"></span>)
                 </p>
-                <p th:if="${totalVoiceCleanupInputTokensForDay} > 0 or ${totalVoiceCleanupOutputTokensForDay} > 0">
-                    Of which voice-input cleanup: <strong th:text="${totalVoiceCleanupInputTokensForDay} + ' / ' + ${totalVoiceCleanupOutputTokensForDay}"></strong> input/output tokens.
-                </p>
                 <table class="table table-sm">
-                    <thead><tr><th>Agent</th><th>Turns</th><th>Input</th><th>Output</th><th>Cache Write</th><th>Cache Read</th><th>Voice Cleanup (In/Out)</th><th>Voice Cleanup Source</th></tr></thead>
+                    <thead><tr><th>Agent</th><th>Turns</th><th>Input</th><th>Output</th><th>Cache Write</th><th>Cache Read</th></tr></thead>
                     <tbody>
                     <tr th:each="u : ${usageByAgentForDay}">
                         <td th:text="${u.agentName}"></td>
@@ -122,8 +183,6 @@
                         <td th:text="${u.outputTokens}"></td>
                         <td th:text="${u.cacheCreationTokens}"></td>
                         <td th:text="${u.cacheReadTokens}"></td>
-                        <td th:text="${u.voiceCleanupInputTokens} + ' / ' + ${u.voiceCleanupOutputTokens}"></td>
-                        <td th:text="${u.voiceCleanupCliCount} + ' via CLI / ' + ${u.voiceCleanupApiCount} + ' via API'"></td>
                     </tr>
                     </tbody>
                 </table>
