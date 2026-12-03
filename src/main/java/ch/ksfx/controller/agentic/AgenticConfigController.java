@@ -65,6 +65,7 @@ public class AgenticConfigController
         usageStatsService.addUsageStats(model, statsDate != null ? statsDate : LocalDate.now(), null);
         model.addAttribute("voiceStats", voiceUsageStatsService.stats());
         model.addAttribute("voiceDefaultModel", ch.ksfx.services.agentic.VoiceCleanupService.DEFAULT_MODEL);
+        model.addAttribute("voiceDefaultModelSetupToken", ch.ksfx.services.agentic.VoiceCleanupService.DEFAULT_MODEL_SETUP_TOKEN);
 
         return "agentic/config/agentic_config";
     }

@@ -53,15 +53,21 @@ public class ClaudeApiCompletionClient
 
         ObjectNode requestBody = objectMapper.createObjectNode();
         requestBody.put("model", model);
-        requestBody.put("max_tokens", 2048);
+        requestBody.put("max_tokens", 1024);
 
-        // Punctuation and obvious mishearings need no reasoning: thinking off, and on models that
-        // take an effort level (Haiku 5.5 and the other current ones) the lowest one. Older ids
-        // (4.5 and before) reject `effort` - they get the plain request.
-        requestBody.putObject("thinking").put("type", "disabled");
+        // API keys: punctuation and obvious mishearings need no reasoning - thinking off and, on
+        // models that take an effort level (Haiku 5.5 and the other current ones), the lowest one;
+        // older ids (4.5 and before) reject `effort`.
+        // Setup tokens get exactly the request that worked in production from 2026-09-15 to
+        // 2026-12-02 - model, max_tokens and messages only. The first voice-access version added
+        // these fields and a newer model, and every call on a setup token came back as
+        // "429 rate_limit_error: Error" (2026-12-03).
+        if (authMode == AgenticAuthMode.API_KEY) {
+            requestBody.putObject("thinking").put("type", "disabled");
 
-        if (!model.matches(".*-(4-5|4|3-[57]|3)(-.*)?$")) {
-            requestBody.putObject("output_config").put("effort", "low");
+            if (!model.matches(".*-(4-5|4|3-[57]|3)(-.*)?$")) {
+                requestBody.putObject("output_config").put("effort", "low");
+            }
         }
 
         ObjectNode message = requestBody.putArray("messages").addObject();

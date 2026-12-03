@@ -67,7 +67,7 @@
                 </div>
                 <div class="form-group">
                     <label for="voiceModel">Model</label>
-                    <input type="text" class="form-control" id="voiceModel" th:field="*{voiceModel}" th:placeholder="|empty = ${voiceDefaultModel}|" />
+                    <input type="text" class="form-control" id="voiceModel" th:field="*{voiceModel}" th:placeholder="|empty = ${voiceDefaultModel} (API key) / ${voiceDefaultModelSetupToken} (setup token)|" />
                     <small class="form-text text-muted">A small, fast model is enough. Whatever goes wrong - no key, no credit, rate limit, timeout after 8 seconds - the message is sent as dictated and the attempt shows up as failed below.</small>
                 </div>
 

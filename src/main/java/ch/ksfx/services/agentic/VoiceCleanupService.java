@@ -24,8 +24,14 @@ import java.util.Date;
 @Service
 public class VoiceCleanupService
 {
-    /** Small and fast - punctuation and obvious mishearings need no bigger model. */
+    /** Small and fast - punctuation and obvious mishearings need no bigger model. API keys. */
     public static final String DEFAULT_MODEL = "claude-haiku-5-5";
+    /**
+     * Setup tokens: the model the voice cleanup ran on in production until 2026-12-02. With
+     * claude-haiku-5-5 (and thinking/effort fields) every call on a setup token failed with
+     * "429 rate_limit_error: Error" - see ClaudeApiCompletionClient.
+     */
+    public static final String DEFAULT_MODEL_SETUP_TOKEN = "claude-haiku-4-5-20251001";
     /** The user is waiting for their message to be sent - never longer than this. */
     static final int TIMEOUT_MS = 8_000;
 
@@ -74,7 +80,9 @@ public class VoiceCleanupService
             return new Result(rawText, false); // switched off: pass through, leave no trace
         }
 
-        String model = config.getVoiceModel() != null && !config.getVoiceModel().trim().isEmpty() ? config.getVoiceModel().trim() : DEFAULT_MODEL;
+        String model = config.getVoiceModel() != null && !config.getVoiceModel().trim().isEmpty()
+                ? config.getVoiceModel().trim()
+                : config.getVoiceAuthMode() == ch.ksfx.model.AgenticAuthMode.SETUP_TOKEN ? DEFAULT_MODEL_SETUP_TOKEN : DEFAULT_MODEL;
         VoiceCleanupLog entry = new VoiceCleanupLog();
         entry.setCreatedAt(new Date());
         entry.setAgent(agent);
