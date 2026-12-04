@@ -43,7 +43,7 @@
             <label>Auth Mode</label>
             <div class="form-check" data-auth-mode="API_KEY">
                 <input class="form-check-input" type="radio" name="authMode" value="API_KEY" id="authModeApiKey" th:checked="${access.authMode == null or access.authMode.name() == 'API_KEY'}" />
-                <label class="form-check-label" for="authModeApiKey">API Key (Anthropic Console, pay per token)</label>
+                <label class="form-check-label" for="authModeApiKey" data-label-claude="API Key (Anthropic Console, pay per token)" data-label-codex="API Key (OpenAI Platform, pay per token)" data-label-gemini="API Key (Google AI Studio)" th:text="${access.provider.name() == 'CODEX'} ? 'API Key (OpenAI Platform, pay per token)' : (${access.provider.name() == 'GEMINI'} ? 'API Key (Google AI Studio)' : 'API Key (Anthropic Console, pay per token)')">API Key (Anthropic Console, pay per token)</label>
             </div>
             <div class="form-check" data-auth-mode="SETUP_TOKEN">
                 <input class="form-check-input" type="radio" name="authMode" value="SETUP_TOKEN" id="authModeSetupToken" th:checked="${access.authMode != null and access.authMode.name() == 'SETUP_TOKEN'}" />
@@ -95,6 +95,8 @@
                         var first = document.querySelector('[data-auth-mode]:not([hidden]) input');
                         if (first) { first.checked = true; }
                     }
+                    var keyLabel = document.querySelector('label[for=authModeApiKey]');
+                    keyLabel.textContent = keyLabel.getAttribute('data-label-' + option.value.toLowerCase()) || keyLabel.textContent;
                     document.getElementById('defaultModel').placeholder = option.getAttribute('data-model-hint') || '';
                     document.getElementById('defaultPermissionMode').placeholder = option.getAttribute('data-permission-hint') || '';
                 }

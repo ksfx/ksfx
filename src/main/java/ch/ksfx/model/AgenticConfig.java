@@ -16,6 +16,7 @@ public class AgenticConfig
 {
     private Long id;
     private String claudeCliPath = "claude";
+    private String codexCliPath;
     private String workspaceRoot;
     private boolean enabled = false;
     private String portLinkTemplate;
@@ -52,12 +53,17 @@ public class AgenticConfig
     }
 
 
+    /** Path of the codex CLI on the host (non-Docker agents of Codex accesses); empty = "codex" from the PATH. */
+    @Column(name = "codex_cli_path")
+    public String getCodexCliPath()
+    {
+        return codexCliPath;
+    }
 
-    /**
-     * Model for all agents without an explicit {@link Agent#getModel()} override; blank/null means
-     * "let the CLI pick its own default".
-     */
-
+    public void setCodexCliPath(String codexCliPath)
+    {
+        this.codexCliPath = codexCliPath;
+    }
 
     public String getWorkspaceRoot()
     {

@@ -8,10 +8,12 @@ import org.springframework.stereotype.Service;
 public class AgentCliProviders
 {
     private final ClaudeCodeProvider claudeCode;
+    private final CodexProvider codex;
 
-    public AgentCliProviders(ClaudeCodeProvider claudeCode)
+    public AgentCliProviders(ClaudeCodeProvider claudeCode, CodexProvider codex)
     {
         this.claudeCode = claudeCode;
+        this.codex = codex;
     }
 
     /**
@@ -23,8 +25,10 @@ public class AgentCliProviders
         switch (access.getProvider()) {
             case CLAUDE:
                 return claudeCode;
+            case CODEX:
+                return codex;
             default:
-                return null; // CODEX, GEMINI: not built yet
+                return null; // GEMINI: not built yet
         }
     }
 }

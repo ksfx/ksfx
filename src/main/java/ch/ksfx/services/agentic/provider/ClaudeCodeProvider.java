@@ -184,9 +184,15 @@ public class ClaudeCodeProvider implements AgentCliProvider
         return env;
     }
 
-    /** One stream-json line - see the event types of `claude -p --output-format stream-json --verbose`. */
+    /** Stream-json carries no state across lines that KSFX needs - one stateless reader. */
     @Override
-    public void handleEvent(JsonNode event, TurnEvents events)
+    public TurnParser parser(Agent agent, Path providerDir)
+    {
+        return this::handleEvent;
+    }
+
+    /** One stream-json line - see the event types of `claude -p --output-format stream-json --verbose`. */
+    void handleEvent(JsonNode event, TurnEvents events)
     {
         String type = event.path("type").asText("");
 

@@ -27,6 +27,12 @@ public interface TurnEvents
     /** Token usage and duration of the turn (any value may be null). */
     void usage(Integer inputTokens, Integer outputTokens, Integer cacheCreationInputTokens, Integer cacheReadInputTokens, Integer durationMs);
 
-    /** Subscription rate-limit status, where the CLI reports one (Claude Code does). */
+    /**
+     * Why the turn failed, as the CLI reports it - used for the error shown in the chat instead of
+     * the raw stderr when the process exits with an error (Codex reports turn.failed).
+     */
+    void error(String message);
+
+        /** Subscription rate-limit status, where the CLI reports one (Claude Code does). */
     void rateLimit(String status, String rateLimitType, Long resetsAt, String overageStatus, Long overageResetsAt, Boolean usingOverage);
 }

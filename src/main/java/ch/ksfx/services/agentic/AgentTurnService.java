@@ -21,6 +21,7 @@ import ch.ksfx.services.systemlogger.SystemLogger;
 import ch.ksfx.services.agentic.provider.AgentCliProvider;
 import ch.ksfx.services.agentic.provider.AgentCliProviders;
 import ch.ksfx.services.agentic.provider.TurnEvents;
+import ch.ksfx.services.agentic.provider.TurnParser;
 import ch.ksfx.services.mail.MailService;
 import ch.ksfx.util.StacktraceUtil;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -839,7 +840,10 @@ public class AgentTurnService
             AgentCliProvider.PromptFile promptFile = provider.writeSystemPrompt(agent, workspace, providerDir, buildAppendedSystemPrompt(agent), useDocker, agentWorkspaceInContainer);
             systemPromptFile = promptFile.fileToDelete;
 
-            ProcessBuilder processBuilder = new ProcessBuilder(buildCommand(provider, agent, config, access, userMessage, promptFile.pathForCli, agentWorkspaceInContainer));
+            // Some CLIs keep a resumed session's old instructions; their provider then hands the
+            // changed ones over in front of this message (Codex - see CodexProvider).
+            String messageForCli = promptFile.messagePrefix != null ? promptFile.messagePrefix + userMessage : userMessage;
+            ProcessBuilder processBuilder = new ProcessBuilder(buildCommand(provider, agent, config, access, messageForCli, promptFile.pathForCli, agentWorkspaceInContainer));
             processBuilder.directory(workspace.toFile());
             // Neither the userMessage (a -p argument) nor the system prompt (its own temp file, see
             // above) are ever piped in via stdin - but ProcessBuilder defaults stdin to an open PIPE
@@ -879,7 +883,8 @@ public class AgentTurnService
             Thread stderrDrain = new Thread(() -> drainStream(startedProcess.getErrorStream(), stderrOutput));
             stderrDrain.start();
 
-            readStdout(process, provider, agent.getId(), turnState, capturedSessionId, rateLimitSnapshot, turnUsage);
+            TurnParser parser = provider.parser(agent, providerDir);
+            readStdout(process, provider, parser, agent.getId(), turnState, capturedSessionId, rateLimitSnapshot, turnUsage);
 
             process.waitFor();
 
@@ -890,8 +895,12 @@ public class AgentTurnService
                     throw new IOException("Turn stopped by user.");
                 }
 
-                throw new IOException(provider.displayName() + " process exited with exit code " + process.exitValue() + ": " + stderrOutput);
+                // The CLI's own failure reason where it reports one (Codex: turn.failed), else stderr.
+                throw new IOException(provider.displayName() + " process exited with exit code " + process.exitValue() + ": "
+                        + (turnUsage.error != null ? turnUsage.error : stderrOutput));
             }
+
+            parser.finish();
 
             if (capturedSessionId[0] != null) {
                 agent.setClaudeSessionId(capturedSessionId[0]);
@@ -915,6 +924,10 @@ public class AgentTurnService
                 }
             } catch (IOException e) {
                 // best-effort - a scan failure shouldn't take down an otherwise-successful turn
+            }
+
+            if (turnUsage.model == null) {
+                turnUsage.model = AgentCliProvider.configuredModel(agent, access); // CLIs that don't report their model (Codex)
             }
 
             AgentMessage assistantMessage = new AgentMessage();
@@ -1681,7 +1694,7 @@ public class AgentTurnService
         return schedulingPrompt + "\n\n" + agent.getSystemPrompt();
     }
 
-    private void readStdout(Process process, AgentCliProvider provider, Long agentId, RunningTurnState turnState, String[] capturedSessionId, RateLimitSnapshot rateLimitSnapshot, TurnUsage turnUsage) throws IOException
+    private void readStdout(Process process, AgentCliProvider provider, TurnParser parser, Long agentId, RunningTurnState turnState, String[] capturedSessionId, RateLimitSnapshot rateLimitSnapshot, TurnUsage turnUsage) throws IOException
     {
         TurnEvents events = new StreamSink(agentId, turnState, capturedSessionId, rateLimitSnapshot, turnUsage);
 
@@ -1702,7 +1715,7 @@ public class AgentTurnService
                     continue;
                 }
 
-                provider.handleEvent(event, events);
+                parser.handleEvent(event, events);
             }
         }
     }
@@ -1805,6 +1818,12 @@ public class AgentTurnService
         }
 
         @Override
+        public void error(String message)
+        {
+            turnUsage.error = message;
+        }
+
+        @Override
         public void rateLimit(String status, String rateLimitType, Long resetsAt, String overageStatus, Long overageResetsAt, Boolean usingOverage)
         {
             rateLimitSnapshot.status = status;
@@ -1894,6 +1913,7 @@ public class AgentTurnService
     private static class TurnUsage
     {
         String model; // from the init event - what actually runs this turn
+        String error; // the CLI's failure reason (TurnEvents.error), if it reported one
         Integer inputTokens;
         Integer outputTokens;
         Integer cacheCreationInputTokens;

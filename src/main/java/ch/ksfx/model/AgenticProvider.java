@@ -16,7 +16,7 @@ public enum AgenticProvider
             Arrays.asList(AgenticAuthMode.API_KEY, AgenticAuthMode.SETUP_TOKEN, AgenticAuthMode.OAUTH),
             "sonnet / opus / fable / claude-sonnet-5-5 - empty = provider's own default",
             "default / acceptEdits / bypassPermissions / plan"),
-    CODEX("OpenAI Codex", false,
+    CODEX("OpenAI Codex", true,
             Collections.singletonList(AgenticAuthMode.API_KEY),
             "an OpenAI model id - empty = Codex's own default",
             "default / acceptEdits / bypassPermissions / plan (mapped to Codex sandbox modes)"),

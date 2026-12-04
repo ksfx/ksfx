@@ -3,7 +3,6 @@ package ch.ksfx.services.agentic.provider;
 import ch.ksfx.model.Agent;
 import ch.ksfx.model.AgenticAccess;
 import ch.ksfx.model.AgenticConfig;
-import com.fasterxml.jackson.databind.JsonNode;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -47,18 +46,40 @@ public interface AgentCliProvider
     /** The executable on the host (non-Docker), from the instance configuration. */
     String hostExecutable(AgenticConfig config);
 
-    /** One line of the CLI's stdout, already parsed as JSON. */
-    void handleEvent(JsonNode event, TurnEvents events);
+    /** A reader for one turn's output (state per turn, see TurnParser). */
+    TurnParser parser(Agent agent, Path providerDir);
+
+    /**
+     * The model configured for this agent (agent override, else the access default), or null -
+     * shown and stored when a CLI does not report the model it runs (Codex does not).
+     */
+    static String configuredModel(Agent agent, AgenticAccess access)
+    {
+        String model = agent.getModel() != null && !agent.getModel().trim().isEmpty() ? agent.getModel() : access.getDefaultModel();
+        return model != null && !model.trim().isEmpty() ? model.trim() : null;
+    }
 
     final class PromptFile
     {
         public final Path fileToDelete;
         public final String pathForCli;
+        /**
+         * Text to put in front of this turn's message, or null. For CLIs that replay a resumed
+         * session's old instructions and offer no way to refresh them (Codex): the changed
+         * instructions travel with the next message instead.
+         */
+        public final String messagePrefix;
 
         public PromptFile(Path fileToDelete, String pathForCli)
         {
+            this(fileToDelete, pathForCli, null);
+        }
+
+        public PromptFile(Path fileToDelete, String pathForCli, String messagePrefix)
+        {
             this.fileToDelete = fileToDelete;
             this.pathForCli = pathForCli;
+            this.messagePrefix = messagePrefix;
         }
     }
 }
