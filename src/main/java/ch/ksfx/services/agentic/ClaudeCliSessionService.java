@@ -7,8 +7,6 @@ import ch.ksfx.dao.AgentMessageQueueDAO;
 import ch.ksfx.model.AgenticAccess;
 import ch.ksfx.dao.AgenticAccessDAO;
 import ch.ksfx.model.AgenticAuthMode;
-import java.nio.file.attribute.PosixFilePermissions;
-import java.nio.file.StandardCopyOption;
 import ch.ksfx.services.project.AgentScope;
 import ch.ksfx.dao.AgentDAO;
 import ch.ksfx.dao.AgentMessageDAO;
@@ -20,6 +18,9 @@ import ch.ksfx.model.AgenticAuthMode;
 import ch.ksfx.model.AgenticConfig;
 import ch.ksfx.model.Project;
 import ch.ksfx.services.systemlogger.SystemLogger;
+import ch.ksfx.services.agentic.provider.AgentCliProvider;
+import ch.ksfx.services.agentic.provider.AgentCliProviders;
+import ch.ksfx.services.agentic.provider.TurnEvents;
 import ch.ksfx.services.mail.MailService;
 import ch.ksfx.util.StacktraceUtil;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -80,7 +81,7 @@ public class ClaudeCliSessionService
 {
     /**
      * Serialises everything that goes out on an agent's live stream: "append to the running turn
-     * state + broadcast" (handleStreamEvent), "read the snapshot + subscribe" (attachToRunningTurn),
+     * state + broadcast" (StreamSink), "read the snapshot + subscribe" (attachToRunningTurn),
      * the end-of-turn "done" and the heartbeat. A browser that attaches mid-turn therefore gets a
      * snapshot that is exactly the sum of all events before it - no gap, no duplicate.
      */
@@ -142,7 +143,7 @@ public class ClaudeCliSessionService
     private final AgentWorkspaceService agentWorkspaceService;
     private final AgenticDockerService agenticDockerService;
     private final SystemLogger systemLogger;
-    private final PromptRenderPointService promptRenderPointService;
+    private final AgentCliProviders agentCliProviders;
     private final ObjectMapper objectMapper;
     private final int serverPort;
     private final VoiceCleanupService voiceCleanupService;
@@ -168,7 +169,7 @@ public class ClaudeCliSessionService
                                     AgentWorkspaceService agentWorkspaceService,
                                     AgenticDockerService agenticDockerService,
                                     SystemLogger systemLogger,
-                                    PromptRenderPointService promptRenderPointService,
+                                    AgentCliProviders agentCliProviders,
                                     ObjectMapper objectMapper,
                                     @Value("${server.port:8080}") int serverPort,
                                     VoiceCleanupService voiceCleanupService)
@@ -179,7 +180,7 @@ public class ClaudeCliSessionService
         this.agentWorkspaceService = agentWorkspaceService;
         this.agenticDockerService = agenticDockerService;
         this.systemLogger = systemLogger;
-        this.promptRenderPointService = promptRenderPointService;
+        this.agentCliProviders = agentCliProviders;
         this.objectMapper = objectMapper;
         this.serverPort = serverPort;
         this.voiceCleanupService = voiceCleanupService;
@@ -792,6 +793,7 @@ public class ClaudeCliSessionService
         AgenticAccess access = null;
         Process process = null;
         Path systemPromptFile = null;
+        AgentCliProvider provider = null;
         String turnError = null;
 
         Project project = agent.getProject();
@@ -805,7 +807,8 @@ public class ClaudeCliSessionService
             // directory instead of ~/.claude - see AgentWorkspaceService.resolveProviderDir.
             Path providerDir = agentWorkspaceService.ensureProviderDir(agent, config);
             access = agenticAccessService.effectiveAccessFor(agent); // non-null, enabled and usable: validateAgentAndConfig ran before every executeTurn call
-            syncOAuthCredentialsInto(providerDir, access);
+            provider = agentCliProviders.providerFor(access);
+            provider.prepareCredentials(providerDir, access);
             Map<String, FileTime> filesBefore;
 
             try {
@@ -822,25 +825,13 @@ public class ClaudeCliSessionService
                 }
             }
 
-            // The appended system prompt (scheduling instructions + downloads/ convention + the
-            // agent's own prompt) is written to a file and passed via --append-system-prompt-file
-            // instead of --append-system-prompt <text> directly - Java's ProcessBuilder on Windows
-            // (confirmed empirically, JDK 8) silently truncates long command-line arguments
-            // containing many embedded double quotes (this prompt's curl/JSON examples have several),
-            // dropping everything after a certain point with no error. A short file path as the
-            // actual argument sidesteps that entirely. For a Docker-isolated agent the file has to
-            // live inside the bind-mounted workspace (a host temp file wouldn't be visible to `docker
-            // exec`); for a host agent a plain temp file is simplest. Deleted again in the finally
-            // block below either way.
-            systemPromptFile = useDocker
-                    ? workspace.resolve(".agentic-system-prompt.txt")
-                    : Files.createTempFile("agentic-system-prompt-", ".txt");
-            String appendedSystemPrompt = buildAppendedSystemPrompt(agent);
-            Files.write(systemPromptFile, appendedSystemPrompt.getBytes(StandardCharsets.UTF_8));
-            // A resumed session would keep the CLI's stored prompt - see PromptRenderPointService.
-            promptRenderPointService.renderPointIfPromptChanged(providerDir, agent, appendedSystemPrompt);
+            // Where the appended system prompt goes is the provider's business (Claude: a file passed
+            // with --append-system-prompt-file, plus the prompt-render-point workaround).
+            String agentWorkspaceInContainer = "/workspace/agent-" + agent.getId();
+            AgentCliProvider.PromptFile promptFile = provider.writeSystemPrompt(agent, workspace, providerDir, buildAppendedSystemPrompt(agent), useDocker, agentWorkspaceInContainer);
+            systemPromptFile = promptFile.fileToDelete;
 
-            ProcessBuilder processBuilder = new ProcessBuilder(buildCommand(agent, config, access, userMessage, systemPromptFile));
+            ProcessBuilder processBuilder = new ProcessBuilder(buildCommand(provider, agent, config, access, userMessage, promptFile.pathForCli, agentWorkspaceInContainer));
             processBuilder.directory(workspace.toFile());
             // Neither the userMessage (a -p argument) nor the system prompt (its own temp file, see
             // above) are ever piped in via stdin - but ProcessBuilder defaults stdin to an open PIPE
@@ -856,25 +847,22 @@ public class ClaudeCliSessionService
             processBuilder.redirectInput(ProcessBuilder.Redirect.from(new File(nullDevicePath())));
 
             if (!useDocker) {
-                String authEnvVar = authEnvironmentVariableName(access.getAuthMode());
-
-                if (authEnvVar != null) {
-                    processBuilder.environment().put(authEnvVar, access.getApiKey());
+                // Credential and CLI state directory: the provider's (Claude: ANTHROPIC_API_KEY or
+                // CLAUDE_CODE_OAUTH_TOKEN, CLAUDE_CONFIG_DIR). OAUTH has no credential variable -
+                // the CLI reads the credentials file prepareCredentials put into the provider dir.
+                for (Map.Entry<String, String> variable : provider.environment(access, providerDir.toAbsolutePath().toString()).entrySet()) {
+                    processBuilder.environment().put(variable.getKey(), variable.getValue());
                 }
-                // OAUTH mode: no credential env var set at all, CLI falls back to credentials from
-                // `claude login` run interactively, once, as the same OS user that starts the KSFX
-                // process.
 
                 // Passed as an env var (not a literal in the prompt text) so it never appears in
-                // stream-json output, AgentMessage.toolActivity, the chat UI, or the CLI's own on-disk
+                // the CLI's output, AgentMessage.toolActivity, the chat UI, or the CLI's own on-disk
                 // transcript - see buildAppendedSystemPrompt, which tells the agent to reference
                 // $KSFX_AGENT_TOKEN rather than write the value itself.
                 processBuilder.environment().put("KSFX_AGENT_TOKEN", agent.getApiToken());
-                processBuilder.environment().put("CLAUDE_CONFIG_DIR", providerDir.toAbsolutePath().toString());
             }
-            // useDocker: the same two values are passed as `-e` args to `docker exec` in
-            // buildCommand instead - `docker exec` doesn't forward this (host) process's env to the
-            // container without them being named explicitly.
+            // useDocker: the same values are passed as `-e` args to `docker exec` in buildCommand
+            // instead - `docker exec` doesn't forward this (host) process's env to the container
+            // without them being named explicitly.
 
             process = processBuilder.start();
             runningProcesses.put(agent.getId(), process);
@@ -883,7 +871,7 @@ public class ClaudeCliSessionService
             Thread stderrDrain = new Thread(() -> drainStream(startedProcess.getErrorStream(), stderrOutput));
             stderrDrain.start();
 
-            readStdout(process, agent.getId(), turnState, capturedSessionId, rateLimitSnapshot, turnUsage);
+            readStdout(process, provider, agent.getId(), turnState, capturedSessionId, rateLimitSnapshot, turnUsage);
 
             process.waitFor();
 
@@ -894,7 +882,7 @@ public class ClaudeCliSessionService
                     throw new IOException("Turn stopped by user.");
                 }
 
-                throw new IOException("Claude CLI process exited with exit code " + process.exitValue() + ": " + stderrOutput);
+                throw new IOException(provider.displayName() + " process exited with exit code " + process.exitValue() + ": " + stderrOutput);
             }
 
             if (capturedSessionId[0] != null) {
@@ -1411,112 +1399,47 @@ public class ClaudeCliSessionService
      * from) differs. No `-t`/`-i`: a pseudo-tty would corrupt the --output-format stream-json framing
      * this class's stdout parser relies on.
      */
-    private List<String> buildCommand(Agent agent, AgenticConfig config, AgenticAccess access, String userMessage, Path systemPromptFile)
+    /**
+     * The process to start for a turn: the provider's CLI arguments, either directly on the host or
+     * wrapped in `docker exec` for a Docker-isolated project. The Docker wrapper is the same for
+     * every provider: runs as AgenticDockerService.CONTAINER_USER, not root - the claude CLI itself
+     * refuses --dangerously-skip-permissions (bypassPermissions mode) under UID 0, so the container
+     * boots/is-administered as root but the CLI process runs unprivileged (with passwordless sudo
+     * inside the container for anything still needing root); the environment the host path sets on
+     * the process goes in as `-e` arguments, with the provider directory's container-side path (the
+     * project's provider subtree is bind-mounted, see AgenticDockerService.buildRunCommand).
+     */
+    private List<String> buildCommand(AgentCliProvider provider, Agent agent, AgenticConfig config, AgenticAccess access, String userMessage, String promptPathForCli, String agentWorkspaceInContainer)
     {
         Project project = agent.getProject();
         boolean useDocker = project != null && project.getDockerIsolationEnabled();
 
-        List<String> claudeArgs = new ArrayList<>();
-        claudeArgs.add(useDocker ? "claude" : config.getClaudeCliPath());
-        claudeArgs.add("-p");
-        claudeArgs.add(userMessage);
-        claudeArgs.add("--output-format");
-        claudeArgs.add("stream-json");
-        claudeArgs.add("--verbose");
-        claudeArgs.add("--permission-mode");
-        claudeArgs.add(!isBlank(agent.getPermissionMode()) ? agent.getPermissionMode() : !isBlank(access.getDefaultPermissionMode()) ? access.getDefaultPermissionMode() : "default");
-
-        String model = !isBlank(agent.getModel()) ? agent.getModel() : access.getDefaultModel(); // same chain as EffectiveModelService
-        if (!isBlank(model)) {
-            claudeArgs.add("--model");
-            claudeArgs.add(model);
-        }
-
-        if (!isBlank(agent.getClaudeSessionId())) {
-            claudeArgs.add("--resume");
-            claudeArgs.add(agent.getClaudeSessionId());
-        }
-
-        claudeArgs.add("--append-system-prompt-file");
+        List<String> cliArgs = provider.arguments(agent, access, useDocker ? provider.containerExecutable() : provider.hostExecutable(config), userMessage, promptPathForCli);
 
         if (!useDocker) {
-            claudeArgs.add(systemPromptFile.toAbsolutePath().toString());
-            return claudeArgs;
+            return cliArgs;
         }
-
-        // Inside the container the workspace is bind-mounted at /workspace/agent-<id> (see
-        // AgentWorkspaceService/AgenticDockerService) - systemPromptFile is a host path under that
-        // same folder, so this is just its container-side equivalent, not a second file.
-        claudeArgs.add("/workspace/agent-" + agent.getId() + "/" + systemPromptFile.getFileName());
 
         List<String> command = new ArrayList<>();
         command.add("docker");
         command.add("exec");
-        // Runs as AgenticDockerService.CONTAINER_USER, not root - the claude CLI itself refuses
-        // --dangerously-skip-permissions (bypassPermissions mode) under UID 0, so the container
-        // boots/is-administered as root but the actual claude process runs unprivileged instead
-        // (with passwordless sudo available inside the container for anything still needing root).
         command.add("-u");
         command.add(agenticDockerService.containerUser());
         command.add("-w");
-        command.add("/workspace/agent-" + agent.getId());
+        command.add(agentWorkspaceInContainer);
 
-        String authEnvVar = authEnvironmentVariableName(access.getAuthMode());
+        Map<String, String> environment = new java.util.LinkedHashMap<>(provider.environment(access, agentWorkspaceService.containerProviderDir(agent)));
+        environment.put("KSFX_AGENT_TOKEN", agent.getApiToken());
 
-        if (authEnvVar != null) {
+        for (Map.Entry<String, String> variable : environment.entrySet()) {
             command.add("-e");
-            command.add(authEnvVar + "=" + access.getApiKey());
+            command.add(variable.getKey() + "=" + variable.getValue());
         }
 
-        command.add("-e");
-        command.add("KSFX_AGENT_TOKEN=" + agent.getApiToken());
-        // The project's provider subtree is bind-mounted at /provider/claude (AgenticDockerService.
-        // buildRunCommand), so this is the container-side view of the same host directory the
-        // non-Docker branch passes in executeTurn.
-        command.add("-e");
-        command.add("CLAUDE_CONFIG_DIR=" + agentWorkspaceService.containerProviderDir(agent));
         command.add(agenticDockerService.containerNameFor(project.getId()));
-        command.addAll(claudeArgs);
+        command.addAll(cliArgs);
 
         return command;
-    }
-
-    /**
-     * OAUTH mode keeps its token in a credentials file, which the CLI now looks for in the agent's
-     * provider directory (CLAUDE_CONFIG_DIR) rather than in ~/.claude. So before every turn the
-     * host's live ~/.claude/.credentials.json (refreshed by the host's own interactive login) is
-     * copied there - for Docker and non-Docker agents alike, since the provider directory is a host
-     * path either way (bind-mounted into the container). Copied fresh each turn, never mounted or
-     * symlinked: the CLI refreshes the file by atomic rename, which would sever a symlink and
-     * freeze a stale token (see AgenticDockerService.buildRunCommand's comment, ksfx/ksfx#41).
-     * Best-effort - a failure here surfaces as the CLI's own "Not logged in" downstream.
-     * No-op for API_KEY/SETUP_TOKEN, where the token travels as an environment variable.
-     */
-    private void syncOAuthCredentialsInto(Path providerDir, AgenticAccess access)
-    {
-        if (access == null || access.getAuthMode() != AgenticAuthMode.OAUTH) {
-            return;
-        }
-
-        Path hostCredentials = Paths.get(System.getProperty("user.home"), ".claude", ".credentials.json");
-
-        if (!Files.isRegularFile(hostCredentials)) {
-            return;
-        }
-
-        try {
-            Path target = providerDir.resolve(".credentials.json");
-            Files.copy(hostCredentials, target, StandardCopyOption.REPLACE_EXISTING);
-
-            try {
-                Files.setPosixFilePermissions(target, PosixFilePermissions.fromString("rw-------"));
-            } catch (UnsupportedOperationException e) {
-                // Windows - no POSIX permissions, the directory ACL has to do.
-            }
-        } catch (IOException e) {
-            systemLogger.logMessage("AGENTIC", "Could not copy the OAuth credentials into '" + providerDir + "' - "
-                    + "the next turn will likely fail with 'Not logged in' if this doesn't clear up on retry.", e);
-        }
     }
 
     /**
@@ -1750,8 +1673,10 @@ public class ClaudeCliSessionService
         return schedulingPrompt + "\n\n" + agent.getSystemPrompt();
     }
 
-    private void readStdout(Process process, Long agentId, RunningTurnState turnState, String[] capturedSessionId, RateLimitSnapshot rateLimitSnapshot, TurnUsage turnUsage) throws IOException
+    private void readStdout(Process process, AgentCliProvider provider, Long agentId, RunningTurnState turnState, String[] capturedSessionId, RateLimitSnapshot rateLimitSnapshot, TurnUsage turnUsage) throws IOException
     {
+        TurnEvents events = new StreamSink(agentId, turnState, capturedSessionId, rateLimitSnapshot, turnUsage);
+
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
             String line;
 
@@ -1760,107 +1685,135 @@ public class ClaudeCliSessionService
                     continue;
                 }
 
+                JsonNode event;
+
                 try {
-                    handleStreamEvent(objectMapper.readTree(line), agentId, turnState, capturedSessionId, rateLimitSnapshot, turnUsage);
+                    event = objectMapper.readTree(line);
                 } catch (IOException parseException) {
-                    systemLogger.logMessage("AGENTIC", "Konnte stream-json Zeile nicht parsen: " + line, parseException);
+                    systemLogger.logMessage("AGENTIC", "Konnte " + provider.displayName() + " Zeile nicht parsen: " + line, parseException);
+                    continue;
                 }
+
+                provider.handleEvent(event, events);
             }
         }
     }
 
     /**
-     * Tool activity is forwarded (live, via SSE broadcast - see {@link #broadcastSend}) and
-     * persisted (in {@link AgentMessage#getToolActivity()}) as structured JSON -
-     * {"type":"tool_use","tool":...,"input":...} / {"type":"tool_result","result":...} - rather than
-     * pre-formatted text, so the browser (agentic-chat.js) can render one rich representation for
-     * both the live stream and history reloaded from the DB, instead of duplicating formatting
-     * logic in Java and JS. Broadcasting is a no-op if nobody's currently subscribed (headless/
-     * scheduled runs, or a browser tab that navigated away) - {@code turnState} still accumulates
-     * everything regardless, so a page loaded/reloaded later can still catch up via
-     * {@link #getPartialTurn}.
+     * What a provider reports while its CLI runs (see {@link TurnEvents}), turned into KSFX's live
+     * stream and stored answer. Tool activity is forwarded (live, via SSE broadcast - see
+     * {@link #broadcastSend}) and persisted (in {@link AgentMessage#getToolActivity()}) as structured
+     * JSON - {"type":"tool_use","tool":...,"input":...} / {"type":"tool_result","result":...} -
+     * rather than pre-formatted text, so the browser (agentic-chat.js) can render one rich
+     * representation for both the live stream and history reloaded from the DB, instead of
+     * duplicating formatting logic in Java and JS. Broadcasting is a no-op if nobody's currently
+     * subscribed (headless/scheduled runs, or a browser tab that navigated away) - {@code turnState}
+     * still accumulates everything regardless, so a page loaded/reloaded later can still catch up
+     * via {@link #getPartialTurn}.
      */
-    private void handleStreamEvent(JsonNode event, Long agentId, RunningTurnState turnState, String[] capturedSessionId, RateLimitSnapshot rateLimitSnapshot, TurnUsage turnUsage) throws IOException
+    private class StreamSink implements TurnEvents
     {
-        String type = event.path("type").asText("");
+        private final Long agentId;
+        private final RunningTurnState turnState;
+        private final String[] capturedSessionId;
+        private final RateLimitSnapshot rateLimitSnapshot;
+        private final TurnUsage turnUsage;
 
-        if ("system".equals(type) && "init".equals(event.path("subtype").asText(""))) {
-            // The CLI announces the effective model here - the ground truth, independent of what
-            // the config chain asked for (or didn't). Persisted on the assistant message below.
-            turnUsage.model = event.hasNonNull("model") ? event.path("model").asText() : null;
+        StreamSink(Long agentId, RunningTurnState turnState, String[] capturedSessionId, RateLimitSnapshot rateLimitSnapshot, TurnUsage turnUsage)
+        {
+            this.agentId = agentId;
+            this.turnState = turnState;
+            this.capturedSessionId = capturedSessionId;
+            this.rateLimitSnapshot = rateLimitSnapshot;
+            this.turnUsage = turnUsage;
         }
 
-        if ("assistant".equals(type)) {
-            for (JsonNode contentBlock : event.path("message").path("content")) {
-                String blockType = contentBlock.path("type").asText("");
+        @Override
+        public void model(String model)
+        {
+            turnUsage.model = model; // persisted on the assistant message
+        }
 
-                if ("text".equals(blockType)) {
-                    String text = contentBlock.path("text").asText("");
-                    runningStatus.put(agentId, "Responding…");
+        @Override
+        public void text(String text)
+        {
+            runningStatus.put(agentId, "Responding…");
 
-                    // JSON-encoded (like tool_use/tool_result below), not sent raw: a raw
-                    // multi-line string here breaks the client's naive SSE event-boundary
-                    // parsing (it splits on a blank line, which a paragraph break inside the
-                    // text also produces) and truncates the live-rendered response, even
-                    // though turnState/the DB copy stays complete either way.
-                    synchronized (streamLock(agentId)) { // atomic with snapshots, see streamLocks
-                        String appended = turnState.appendText(text);
-                        broadcastSend(agentId, SseEmitter.event().name("text").data(objectMapper.writeValueAsString(appended)));
-                    }
-                } else if ("tool_use".equals(blockType)) {
-                    String toolName = contentBlock.path("name").asText("tool");
-
-                    ObjectNode toolUseEntry = objectMapper.createObjectNode();
-                    toolUseEntry.put("type", "tool_use");
-                    toolUseEntry.put("tool", toolName);
-                    toolUseEntry.set("input", contentBlock.path("input"));
-
-                    runningStatus.put(agentId, "Tool: " + toolName);
-
-                    synchronized (streamLock(agentId)) {
-                        turnState.addToolActivity(toolUseEntry);
-                        broadcastSend(agentId, SseEmitter.event().name("tool_use").data(objectMapper.writeValueAsString(toolUseEntry)));
-                    }
-                }
+            // JSON-encoded (like tool_use/tool_result below), not sent raw: a raw multi-line string
+            // here breaks the client's naive SSE event-boundary parsing (it splits on a blank line,
+            // which a paragraph break inside the text also produces) and truncates the
+            // live-rendered response, even though turnState/the DB copy stays complete either way.
+            synchronized (streamLock(agentId)) { // atomic with snapshots, see streamLocks
+                String appended = turnState.appendText(text);
+                send("text", appended);
             }
-        } else if ("user".equals(type)) {
-            for (JsonNode contentBlock : event.path("message").path("content")) {
-                if ("tool_result".equals(contentBlock.path("type").asText(""))) {
-                    String result = contentBlock.path("content").isTextual()
-                            ? contentBlock.path("content").asText()
-                            : contentBlock.path("content").toString();
+        }
 
-                    ObjectNode toolResultEntry = objectMapper.createObjectNode();
-                    toolResultEntry.put("type", "tool_result");
-                    toolResultEntry.put("result", result);
+        @Override
+        public void toolUse(String toolName, JsonNode input)
+        {
+            ObjectNode toolUseEntry = objectMapper.createObjectNode();
+            toolUseEntry.put("type", "tool_use");
+            toolUseEntry.put("tool", toolName);
+            toolUseEntry.set("input", input);
 
-                    runningStatus.put(agentId, "Evaluating tool result…");
+            runningStatus.put(agentId, "Tool: " + toolName);
 
-                    synchronized (streamLock(agentId)) {
-                        turnState.addToolActivity(toolResultEntry);
-                        broadcastSend(agentId, SseEmitter.event().name("tool_result").data(objectMapper.writeValueAsString(toolResultEntry)));
-                    }
-                }
+            synchronized (streamLock(agentId)) {
+                turnState.addToolActivity(toolUseEntry);
+                send("tool_use", toolUseEntry);
             }
-        } else if ("rate_limit_event".equals(type)) {
-            JsonNode info = event.path("rate_limit_info");
-            rateLimitSnapshot.status = info.path("status").asText(null);
-            rateLimitSnapshot.rateLimitType = info.path("rateLimitType").asText(null);
-            rateLimitSnapshot.resetsAt = info.hasNonNull("resetsAt") ? info.path("resetsAt").asLong() : null;
-            rateLimitSnapshot.overageStatus = info.path("overageStatus").asText(null);
-            rateLimitSnapshot.overageResetsAt = info.hasNonNull("overageResetsAt") ? info.path("overageResetsAt").asLong() : null;
-            rateLimitSnapshot.usingOverage = info.hasNonNull("isUsingOverage") ? info.path("isUsingOverage").asBoolean() : null;
-        } else if ("result".equals(type)) {
-            if (event.hasNonNull("session_id")) {
-                capturedSessionId[0] = event.path("session_id").asText();
-            }
+        }
 
-            JsonNode usage = event.path("usage");
-            turnUsage.inputTokens = usage.hasNonNull("input_tokens") ? usage.path("input_tokens").asInt() : null;
-            turnUsage.outputTokens = usage.hasNonNull("output_tokens") ? usage.path("output_tokens").asInt() : null;
-            turnUsage.cacheCreationInputTokens = usage.hasNonNull("cache_creation_input_tokens") ? usage.path("cache_creation_input_tokens").asInt() : null;
-            turnUsage.cacheReadInputTokens = usage.hasNonNull("cache_read_input_tokens") ? usage.path("cache_read_input_tokens").asInt() : null;
-            turnUsage.durationMs = event.hasNonNull("duration_ms") ? event.path("duration_ms").asInt() : null;
+        @Override
+        public void toolResult(String result)
+        {
+            ObjectNode toolResultEntry = objectMapper.createObjectNode();
+            toolResultEntry.put("type", "tool_result");
+            toolResultEntry.put("result", result);
+
+            runningStatus.put(agentId, "Evaluating tool result…");
+
+            synchronized (streamLock(agentId)) {
+                turnState.addToolActivity(toolResultEntry);
+                send("tool_result", toolResultEntry);
+            }
+        }
+
+        @Override
+        public void sessionId(String sessionId)
+        {
+            capturedSessionId[0] = sessionId;
+        }
+
+        @Override
+        public void usage(Integer inputTokens, Integer outputTokens, Integer cacheCreationInputTokens, Integer cacheReadInputTokens, Integer durationMs)
+        {
+            turnUsage.inputTokens = inputTokens;
+            turnUsage.outputTokens = outputTokens;
+            turnUsage.cacheCreationInputTokens = cacheCreationInputTokens;
+            turnUsage.cacheReadInputTokens = cacheReadInputTokens;
+            turnUsage.durationMs = durationMs;
+        }
+
+        @Override
+        public void rateLimit(String status, String rateLimitType, Long resetsAt, String overageStatus, Long overageResetsAt, Boolean usingOverage)
+        {
+            rateLimitSnapshot.status = status;
+            rateLimitSnapshot.rateLimitType = rateLimitType;
+            rateLimitSnapshot.resetsAt = resetsAt;
+            rateLimitSnapshot.overageStatus = overageStatus;
+            rateLimitSnapshot.overageResetsAt = overageResetsAt;
+            rateLimitSnapshot.usingOverage = usingOverage;
+        }
+
+        private void send(String name, Object data)
+        {
+            try {
+                broadcastSend(agentId, SseEmitter.event().name(name).data(objectMapper.writeValueAsString(data)));
+            } catch (IOException e) {
+                systemLogger.logMessage("AGENTIC", "Could not serialize a stream event for agent " + agentId, e);
+            }
         }
     }
 
@@ -1949,19 +1902,6 @@ public class ClaudeCliSessionService
     private boolean isBlank(String value)
     {
         return value == null || value.trim().isEmpty();
-    }
-
-    /**
-     * The env var {@link AgenticConfig#getApiKey()} needs to be passed as, or null for OAUTH (no
-     * credential env var at all - see the call sites). API_KEY and SETUP_TOKEN both carry a value
-     * in that same field, but the CLI recognizes them as different, mutually exclusive credential
-     * kinds under different variable names - see {@link AgenticAuthMode}'s Javadoc for why a
-     * setup-token value silently fails ("Invalid API key") if it ends up in ANTHROPIC_API_KEY
-     * instead of CLAUDE_CODE_OAUTH_TOKEN, or vice versa.
-     */
-    private String authEnvironmentVariableName(AgenticAuthMode authMode)
-    {
-        return ClaudeCliEnvironment.authEnvironmentVariableName(authMode);
     }
 
     /** "NUL" on Windows, "/dev/null" everywhere else - see the stdin-redirect call site. */

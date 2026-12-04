@@ -13,13 +13,13 @@ import java.nio.charset.StandardCharsets;
  * {@link ClaudeCliSessionService} (the main turn). The voice cleanup used to be a second caller; it
  * calls the API directly now (VoiceCleanupService). Static helpers, no state.
  */
-final class ClaudeCliEnvironment
+public final class ClaudeCliEnvironment
 {
     private ClaudeCliEnvironment()
     {
     }
 
-    static String authEnvironmentVariableName(AgenticAuthMode authMode)
+    public static String authEnvironmentVariableName(AgenticAuthMode authMode)
     {
         switch (authMode) {
             case API_KEY:
@@ -32,12 +32,12 @@ final class ClaudeCliEnvironment
     }
 
     /** "NUL" on Windows, "/dev/null" everywhere else - see the stdin-redirect call sites. */
-    static String nullDevicePath()
+    public static String nullDevicePath()
     {
         return System.getProperty("os.name", "").toLowerCase().contains("win") ? "NUL" : "/dev/null";
     }
 
-    static void drainStream(InputStream inputStream, StringBuilder target)
+    public static void drainStream(InputStream inputStream, StringBuilder target)
     {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
             String line;
