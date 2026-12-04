@@ -13,7 +13,7 @@ import java.util.Date;
 
 /**
  * Fires a scheduled {@link AgentSchedule}: sends its task prompt to the agent exactly like a
- * manual chat message (see {@link ClaudeCliSessionService#runScheduledTurn}), then records the
+ * manual chat message (see {@link AgentTurnService#runScheduledTurn}), then records the
  * outcome back onto the schedule row for the "Aufgaben" list. Plain no-arg-constructor Job -
  * KSFX has no custom Quartz JobFactory anywhere, so dependencies arrive via JobDataMap (populated
  * by SchedulerService.scheduleAgentSchedule), matching ActivityInstanceJob's exact convention.
@@ -27,7 +27,7 @@ public class AgentScheduleJob implements Job
 
         Long agentScheduleId = (Long) jobDataMap.get("agentScheduleId");
         AgentScheduleDAO agentScheduleDAO = (AgentScheduleDAO) jobDataMap.get("agentScheduleDao");
-        ClaudeCliSessionService claudeCliSessionService = (ClaudeCliSessionService) jobDataMap.get("claudeCliSessionService");
+        AgentTurnService agentTurnService = (AgentTurnService) jobDataMap.get("agentTurnService");
         SystemLogger systemLogger = (SystemLogger) jobDataMap.get("systemLogger");
 
         AgentSchedule agentSchedule = agentScheduleDAO.getAgentScheduleForId(agentScheduleId);
@@ -37,14 +37,14 @@ public class AgentScheduleJob implements Job
         }
 
         try {
-            String result = claudeCliSessionService.runScheduledTurn(agentSchedule.getAgent().getId(), agentSchedule.getTaskPrompt());
+            String result = agentTurnService.runScheduledTurn(agentSchedule.getAgent().getId(), agentSchedule.getTaskPrompt());
 
             agentSchedule.setLastRunAt(new Date());
 
             if (result == null) {
                 agentSchedule.setLastRunStatus("SUCCESS");
                 agentSchedule.setLastRunError(null);
-            } else if (ClaudeCliSessionService.SKIPPED_RESULT.equals(result)) {
+            } else if (AgentTurnService.SKIPPED_RESULT.equals(result)) {
                 agentSchedule.setLastRunStatus("SKIPPED");
                 agentSchedule.setLastRunError(null);
             } else {

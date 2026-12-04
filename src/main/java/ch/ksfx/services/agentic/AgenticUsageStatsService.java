@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Aggregates per-turn usage (see ClaudeCliSessionService/AgentMessage) into per-agent and grand
+ * Aggregates per-turn usage (see AgentTurnService/AgentMessage) into per-agent and grand
  * totals for display, twice: once all-time, once scoped to a day. Extracted from
  * AgenticConfigController when the per-project settings page (concept "Agentic settings per
  * project") gained the same view scoped to one project - same aggregation, same model attribute

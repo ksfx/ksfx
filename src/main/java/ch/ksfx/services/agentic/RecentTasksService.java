@@ -35,12 +35,12 @@ public class RecentTasksService
     private static final String[] AGENT_COLORS = { "#0b2142", "#1f6f8b", "#6a4c93", "#2a7f62", "#a4503a", "#8a6d1e", "#3d5a80" };
 
     private final AgentMessageDAO agentMessageDAO;
-    private final ClaudeCliSessionService claudeCliSessionService;
+    private final AgentTurnService agentTurnService;
 
-    public RecentTasksService(AgentMessageDAO agentMessageDAO, ClaudeCliSessionService claudeCliSessionService)
+    public RecentTasksService(AgentMessageDAO agentMessageDAO, AgentTurnService agentTurnService)
     {
         this.agentMessageDAO = agentMessageDAO;
-        this.claudeCliSessionService = claudeCliSessionService;
+        this.agentTurnService = agentTurnService;
     }
 
     public List<RecentTask> recentTasks(Project project)
@@ -85,7 +85,7 @@ public class RecentTasksService
                 task.status = "error";
                 task.statusLabel = "no answer";
                 task.answer = shorten(outcome.getContent(), ANSWER_LIMIT);
-            } else if (claudeCliSessionService.isRunning(agent.getId())) {
+            } else if (agentTurnService.isRunning(agent.getId())) {
                 task.status = "running";
                 task.statusLabel = "running";
             } else {

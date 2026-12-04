@@ -56,9 +56,12 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Spawns the headless Claude Code CLI ({@code claude -p ... --output-format stream-json}) as a
- * child process per chat turn, streams its output to the browser via SSE, and persists the turn
- * as {@link AgentMessage} rows. The CLI's own --resume mechanism (via {@link Agent#getClaudeSessionId()})
+ * Runs an agent's turns: spawns the agent's headless CLI as a child process per turn, streams
+ * its output to the browser via SSE, and persists the turn as {@link AgentMessage} rows. Which CLI
+ * (Claude Code today, later Codex or Gemini) and everything specific to it - command line,
+ * credentials, system prompt placement, output format - comes from the {@link AgentCliProvider} of
+ * the agent's access; this class is the same for every provider (was ClaudeCliSessionService until
+ * 2026-12-04). The CLI's own resume mechanism (session id in {@link Agent#getClaudeSessionId()})
  * provides conversation continuity across turns; KSFX only keeps a display copy of the transcript.
  *
  * Only one turn per agent may run at a time ({@link #runningStatus}) - deliberately in-memory
@@ -77,7 +80,7 @@ import java.util.stream.Stream;
  * apart from a human).
  */
 @Service
-public class ClaudeCliSessionService
+public class AgentTurnService
 {
     /**
      * Serialises everything that goes out on an agent's live stream: "append to the running turn
@@ -163,7 +166,7 @@ public class ClaudeCliSessionService
     private final ConcurrentHashMap<Long, RunningTurnState> runningTurnState = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<Long, CopyOnWriteArrayList<SseEmitter>> subscribers = new ConcurrentHashMap<>();
 
-    public ClaudeCliSessionService(AgenticConfigDAO agenticConfigDAO,
+    public AgentTurnService(AgenticConfigDAO agenticConfigDAO,
                                     AgentDAO agentDAO,
                                     AgentMessageDAO agentMessageDAO,
                                     AgentWorkspaceService agentWorkspaceService,

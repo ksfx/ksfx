@@ -3,8 +3,8 @@ package ch.ksfx.controller.agentic;
 import ch.ksfx.services.project.AgentScope;
 import ch.ksfx.dao.AgentDAO;
 import ch.ksfx.model.Agent;
-import ch.ksfx.services.agentic.ClaudeCliSessionService;
-import ch.ksfx.services.agentic.ClaudeCliSessionService.AgentTriggeredTurnResult;
+import ch.ksfx.services.agentic.AgentTurnService;
+import ch.ksfx.services.agentic.AgentTurnService.AgentTriggeredTurnResult;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -28,12 +28,12 @@ import java.util.Map;
 public class AgentMessageApiController
 {
     private final AgentDAO agentDAO;
-    private final ClaudeCliSessionService claudeCliSessionService;
+    private final AgentTurnService agentTurnService;
 
-    public AgentMessageApiController(AgentDAO agentDAO, ClaudeCliSessionService claudeCliSessionService)
+    public AgentMessageApiController(AgentDAO agentDAO, AgentTurnService agentTurnService)
     {
         this.agentDAO = agentDAO;
-        this.claudeCliSessionService = claudeCliSessionService;
+        this.agentTurnService = agentTurnService;
     }
 
     @PostMapping
@@ -59,11 +59,11 @@ public class AgentMessageApiController
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorBody("Target agent not found or disabled."));
         }
 
-        AgentTriggeredTurnResult result = claudeCliSessionService.runAgentTriggeredTurn(body.targetAgentId, caller, body.message);
+        AgentTriggeredTurnResult result = agentTurnService.runAgentTriggeredTurn(body.targetAgentId, caller, body.message);
 
         if (result.isQueued()) {
             // Target busy: queued instead of bouncing (was 409). Its answer arrives later as a
-            // new incoming message - see ClaudeCliSessionService.startQueuedTurn / deliverReply.
+            // new incoming message - see AgentTurnService.startQueuedTurn / deliverReply.
             AgentMessageApiDto queued = new AgentMessageApiDto();
             queued.targetAgentId = target.getId();
             queued.targetAgentName = target.getName();

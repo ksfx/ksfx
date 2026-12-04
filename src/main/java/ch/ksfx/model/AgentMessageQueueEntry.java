@@ -7,7 +7,7 @@ import java.util.Date;
 /**
  * A chat message sent while the agent's turn was still running - waits here until that turn ends,
  * then becomes a normal USER AgentMessage and runs as (part of) the next turn. See
- * ClaudeCliSessionService (runTurn / the hand-off at the end of executeTurn) and the migration
+ * AgentTurnService (runTurn / the hand-off at the end of executeTurn) and the migration
  * 20261031090000 for why queued messages are not stored in agent_message directly.
  */
 @Entity

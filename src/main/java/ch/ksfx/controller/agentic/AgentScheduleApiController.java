@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 
 /**
  * Self-service scheduling API for agents themselves - called via curl from inside the headless
- * Claude CLI's Bash tool (see ClaudeCliSessionService.buildAppendedSystemPrompt), not from a
+ * Claude CLI's Bash tool (see AgentTurnService.buildAppendedSystemPrompt), not from a
  * browser. No Spring Security session/CSRF involved (path is permitAll(), see WebSecurityConfig) -
  * auth is a plain per-agent bearer token checked inline in {@link #authenticate}.
  *

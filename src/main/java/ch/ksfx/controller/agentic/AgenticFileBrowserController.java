@@ -93,7 +93,7 @@ public class AgenticFileBrowserController
             }
 
             // getFileName() strips any client-supplied directory components; unlike chat
-            // attachments (see ClaudeCliSessionService.sanitizeFilename) the remaining name is
+            // attachments (see AgentTurnService.sanitizeFilename) the remaining name is
             // kept as-is - a file manager should preserve umlauts etc., and the traversal check
             // below still rejects anything that escapes the directory.
             String fileName = java.nio.file.Paths.get(file.getOriginalFilename()).getFileName().toString();

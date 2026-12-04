@@ -28,7 +28,7 @@ public class AgentMessage
 
     /**
      * True for a row that isn't a real conversation turn - currently just the voice-input cleanup
-     * call (see ClaudeCliSessionService.cleanupVoiceTranscript), persisted purely so its token usage
+     * call (see AgentTurnService.cleanupVoiceTranscript), persisted purely so its token usage
      * shows up in the usage stats instead of silently not being tracked. Excluded from the chat
      * transcript queries (AgentMessageDAO) so it never renders as a message bubble.
      */
@@ -36,14 +36,14 @@ public class AgentMessage
 
     /**
      * True for a USER-role message that was composed via the mic button and went through
-     * ClaudeCliSessionService.cleanupVoiceTranscript before being stored - lets the chat UI show a
+     * AgentTurnService.cleanupVoiceTranscript before being stored - lets the chat UI show a
      * small indicator, so a cleanup mistake (wrong word, over-corrected phrasing) is easy to spot
      * and attribute to voice input rather than to something the user actually typed.
      */
     private boolean voiceInput = false;
 
     // Usage stats for this turn (ASSISTANT-role messages only) - captured from the CLI's
-    // stream-json "result" event (see ClaudeCliSessionService). Generic/provider-neutral names,
+    // stream-json "result" event (see AgentTurnService). Generic/provider-neutral names,
     // unlike AgenticConfig's claudeRateLimit* fields - see plan discussion for the rationale.
     /** The model that actually answered this turn - from the CLI's init event, null for non-assistant rows and pre-capture history. */
     private String model;
@@ -185,7 +185,7 @@ public class AgentMessage
 
     /**
      * JSON array of files the agent produced during this turn (new/modified since the turn
-     * started), detected by diffing the workspace before and after - see ClaudeCliSessionService.
+     * started), detected by diffing the workspace before and after - see AgentTurnService.
      * Same {fileName, path} shape as {@link #attachments}, just for the other direction.
      */
     @Lob

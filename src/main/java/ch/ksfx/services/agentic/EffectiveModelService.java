@@ -8,7 +8,7 @@ import org.springframework.stereotype.Service;
 /**
  * Answers "which model does this agent run on, and why" for the UI (agent form, chat header):
  * the resolution chain agent override > access default > provider default - exactly the logic
- * ClaudeCliSessionService.buildCommand applies per turn - plus, separately, the model that
+ * AgentTurnService.buildCommand applies per turn - plus, separately, the model that
  * ACTUALLY answered the last turn (AgentMessage.model, captured from the CLI's init event).
  * Expected and actual shown side by side end the guessing: a model asked "what are you" inside a
  * resumed conversation just parrots its transcript.

@@ -9,7 +9,7 @@ package ch.ksfx.model;
  * billing); a SETUP_TOKEN value is the long-lived token `claude setup-token` mints against a
  * Claude subscription (Pro/Max) and must go into CLAUDE_CODE_OAUTH_TOKEN instead - putting one in
  * the other's slot doesn't silently fall back, it fails outright ("Invalid API key" for the
- * reverse case). See ClaudeCliSessionService#authEnvironmentVariableName for where this is decided,
+ * reverse case). See AgentTurnService#authEnvironmentVariableName for where this is decided,
  * and its two call sites for where the result actually gets set on the CLI subprocess.
  */
 public enum AgenticAuthMode

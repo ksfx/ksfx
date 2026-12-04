@@ -10,7 +10,7 @@ import java.nio.charset.StandardCharsets;
 
 /**
  * Small, provider-agnostic OS/process helpers for spawning the {@code claude} CLI as a subprocess -
- * {@link ClaudeCliSessionService} (the main turn). The voice cleanup used to be a second caller; it
+ * {@link AgentTurnService} (the main turn). The voice cleanup used to be a second caller; it
  * calls the API directly now (VoiceCleanupService). Static helpers, no state.
  */
 public final class ClaudeCliEnvironment

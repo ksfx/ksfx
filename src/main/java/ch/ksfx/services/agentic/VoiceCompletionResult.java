@@ -3,7 +3,7 @@ package ch.ksfx.services.agentic;
 /**
  * One completion from a {@link VoiceCompletionClient} - just the text plus whatever token usage
  * the provider reported for it, so the caller can persist accurate cost tracking (see
- * ClaudeCliSessionService.persistVoiceCleanupUsage) regardless of which implementation produced it.
+ * AgentTurnService.persistVoiceCleanupUsage) regardless of which implementation produced it.
  */
 public final class VoiceCompletionResult
 {

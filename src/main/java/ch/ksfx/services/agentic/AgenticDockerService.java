@@ -43,7 +43,7 @@ import java.util.concurrent.TimeUnit;
  * that set can't be changed without a {@link #throwAway} either.
  *
  * All `docker` invocations go through {@link #runProcess}, the only pattern in this codebase for
- * shelling out to and monitoring an external process (mirrors ClaudeCliSessionService.executeTurn's
+ * shelling out to and monitoring an external process (mirrors AgentTurnService.executeTurn's
  * stdout/stderr-drain + waitFor(timeout) + exit-code-check shape, generalized into a small helper
  * here since this class needs it at half a dozen call sites instead of just one).
  */
@@ -56,14 +56,14 @@ public class AgenticDockerService
     // The `claude` CLI itself refuses --dangerously-skip-permissions (bypassPermissions mode) when
     // running as UID 0 ("cannot be used with root/sudo privileges for security reasons") - so the
     // container boots and is administered as root (root owns the bootstrap, apt installs, etc.), but
-    // the claude process a turn actually execs (see ClaudeCliSessionService.buildCommand's `-u`) runs
+    // the claude process a turn actually execs (see AgentTurnService.buildCommand's `-u`) runs
     // as this unprivileged user instead, with passwordless sudo available for anything it still needs
     // root for. Preserves "agents may install whatever they want" while keeping bypassPermissions usable.
     static final String CONTAINER_USER = "agent";
 
     // Fixed set of container-side ports published for every Docker-isolated project, so an agent can
     // just point a dev server at one of these (told which via the system prompt - see
-    // ClaudeCliSessionService) without KSFX having to support arbitrary/dynamic port publishing,
+    // AgentTurnService) without KSFX having to support arbitrary/dynamic port publishing,
     // which Docker doesn't allow adding to an already-running container anyway (publishing is fixed
     // at `docker run` time - see hostPortFor). Not framework-default ports (Vite's 5173 etc.) on
     // purpose: a small contiguous range is simpler to document/remember than a grab-bag of every
@@ -182,7 +182,7 @@ public class AgenticDockerService
      * The exact `docker run` argv used to create a project's container - factored out of
      * {@link #ensureContainer} so {@link #describeSetup} can show the user precisely this, with zero
      * risk of the preview drifting from what actually runs (same trick as
-     * ClaudeCliSessionService.buildAutoAppendedSystemPrompt for the system-prompt preview).
+     * AgentTurnService.buildAutoAppendedSystemPrompt for the system-prompt preview).
      */
     private List<String> buildRunCommand(String containerName, String hostWorkspaceMount, String hostProviderMount, AgenticConfig config)
     {
@@ -214,7 +214,7 @@ public class AgenticDockerService
             }
         }
 
-        // OAuth credentials are NOT bind-mounted here (see ClaudeCliSessionService.syncOAuthCredentialsInto) - a `docker run -v`
+        // OAuth credentials are NOT bind-mounted here (see AgentTurnService.syncOAuthCredentialsInto) - a `docker run -v`
         // of the single host credentials file used to be mounted to /root/.claude/.credentials.json,
         // with a symlink from the unprivileged agent user's home pointing at it. That broke: the
         // `claude` CLI itself refreshes its credentials file via an atomic write (temp file + rename
@@ -251,7 +251,7 @@ public class AgenticDockerService
      * project - the container-name/creation/bootstrap commands verbatim (via {@link #buildRunCommand}/
      * {@link #bootstrapScript}, so this can never drift from what {@link #ensureContainer} really
      * runs), plus a short note on how each chat turn then execs into it. Pure/side-effect-free (like
-     * ClaudeCliSessionService.buildAutoAppendedSystemPrompt) so it doubles as a read-only preview on
+     * AgentTurnService.buildAutoAppendedSystemPrompt) so it doubles as a read-only preview on
      * the project edit page - see ProjectController.edit()/submit(). Works for an unsaved new
      * project too (id == null), using a placeholder container name/workspace path in that case.
      */
@@ -393,7 +393,7 @@ public class AgenticDockerService
      * call {@link #ensureContainer} - the bootstrap marker survives a kill+start, so this
      * doesn't repeat the ~30-90s Node/claude install.
      *
-     * Returns whether it had to escalate, so {@link ch.ksfx.services.agentic.ClaudeCliSessionService}
+     * Returns whether it had to escalate, so {@link ch.ksfx.services.agentic.AgentTurnService}
      * knows to tell every agent sharing this project's container (not just whichever turn
      * triggered this) that it just got reset out from under them - a project's container is
      * shared across every Agent assigned to it (see the class javadoc), so a `docker kill` here
@@ -549,7 +549,7 @@ public class AgenticDockerService
 
     /**
      * Runs an external command to completion, capturing stdout/stderr on separate drain threads
-     * (same shape as ClaudeCliSessionService.executeTurn's stderr-drain pattern, generalized since
+     * (same shape as AgentTurnService.executeTurn's stderr-drain pattern, generalized since
      * this class needs it at several call sites). Throws only for genuine execution problems -
      * couldn't start, timed out, interrupted - never for a non-zero exit code, since several callers
      * (the "docker inspect" existence check, "docker rm" during throwAway) treat a non-zero exit as

@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 /**
  * What a CLI's output means for KSFX, independent of the CLI: an {@link AgentCliProvider} parses its
- * own stream format and reports through these calls; ClaudeCliSessionService turns them into the
+ * own stream format and reports through these calls; AgentTurnService turns them into the
  * live stream, the stored answer, usage and session bookkeeping - the same for every provider.
  */
 public interface TurnEvents

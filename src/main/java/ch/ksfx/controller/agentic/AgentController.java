@@ -22,7 +22,7 @@ import ch.ksfx.model.AgentSchedule;
 import ch.ksfx.model.AgenticConfig;
 import ch.ksfx.model.Project;
 import ch.ksfx.services.agentic.AgentWorkspaceService;
-import ch.ksfx.services.agentic.ClaudeCliSessionService;
+import ch.ksfx.services.agentic.AgentTurnService;
 import ch.ksfx.services.scheduler.SchedulerService;
 import ch.ksfx.util.StacktraceUtil;
 import org.quartz.SchedulerException;
@@ -85,7 +85,7 @@ public class AgentController
     private final AgenticConfigDAO agenticConfigDAO;
     private final ProjectDAO projectDAO;
     private final AgentWorkspaceService agentWorkspaceService;
-    private final ClaudeCliSessionService claudeCliSessionService;
+    private final AgentTurnService agentTurnService;
     private final AgentScheduleDAO agentScheduleDAO;
     private final SchedulerService schedulerService;
 
@@ -94,7 +94,7 @@ public class AgentController
                             AgenticConfigDAO agenticConfigDAO,
                             ProjectDAO projectDAO,
                             AgentWorkspaceService agentWorkspaceService,
-                            ClaudeCliSessionService claudeCliSessionService,
+                            AgentTurnService agentTurnService,
                             AgentScheduleDAO agentScheduleDAO,
                             SchedulerService schedulerService, ProjectContextService projectContextService)
     {
@@ -104,7 +104,7 @@ public class AgentController
         this.agenticConfigDAO = agenticConfigDAO;
         this.projectDAO = projectDAO;
         this.agentWorkspaceService = agentWorkspaceService;
-        this.claudeCliSessionService = claudeCliSessionService;
+        this.agentTurnService = agentTurnService;
         this.agentScheduleDAO = agentScheduleDAO;
         this.schedulerService = schedulerService;
     }
@@ -154,7 +154,7 @@ public class AgentController
         userScope.requireManage(agent.getProject()); // agents are project configuration (OWNER)
 
         model.addAttribute("agent", agent);
-        model.addAttribute("autoAppendedSystemPrompt", claudeCliSessionService.buildAutoAppendedSystemPrompt(agent));
+        model.addAttribute("autoAppendedSystemPrompt", agentTurnService.buildAutoAppendedSystemPrompt(agent));
         model.addAttribute("effectiveModel", effectiveModelService.effectiveModelFor(agent));
         model.addAttribute("lastActualModel", agent.getId() != null ? effectiveModelService.lastActualModelFor(agent) : null);
         addAccessChoices(agent, model);
@@ -170,7 +170,7 @@ public class AgentController
                          Model model, RedirectAttributes redirectAttributes)
     {
         if (bindingResult.hasErrors()) {
-            model.addAttribute("autoAppendedSystemPrompt", claudeCliSessionService.buildAutoAppendedSystemPrompt(agent));
+            model.addAttribute("autoAppendedSystemPrompt", agentTurnService.buildAutoAppendedSystemPrompt(agent));
             addAccessChoices(agent.getId() != null ? agentDAO.getAgentForId(agent.getId()) : agent, model);
             return "agentic/agent/agent_edit";
         }
@@ -210,7 +210,7 @@ public class AgentController
         if (!accessValid) {
             agent.setAgenticAccess(null);
             model.addAttribute("agent", agent);
-            model.addAttribute("autoAppendedSystemPrompt", claudeCliSessionService.buildAutoAppendedSystemPrompt(agent));
+            model.addAttribute("autoAppendedSystemPrompt", agentTurnService.buildAutoAppendedSystemPrompt(agent));
             model.addAttribute("effectiveModel", effectiveModelService.effectiveModelFor(agent));
             model.addAttribute("lastActualModel", isNew ? null : effectiveModelService.lastActualModelFor(agent));
             addAccessChoices(agent, model);
@@ -324,11 +324,11 @@ public class AgentController
     {
         Agent agent = agentDAO.getAgentForId(agentId);
         userScope.requireManage(agent.getProject());
-        if (claudeCliSessionService.isRunning(agentId)) {
+        if (agentTurnService.isRunning(agentId)) {
             redirectAttributes.addFlashAttribute("resultError", true);
             redirectAttributes.addFlashAttribute("resultMessage", "Agent is currently busy with a turn - try again once it finishes.");
         } else {
-            claudeCliSessionService.resetSession(agent);
+            agentTurnService.resetSession(agent);
             redirectAttributes.addFlashAttribute("resultMessage", "Session reset. The next message will start a new conversation; chat history is preserved.");
         }
 
@@ -357,8 +357,8 @@ public class AgentController
         Project currentProject = projectContextService.current();
         List<Agent> sidebarAgents = currentProject != null ? agentDAO.getAgentsForProject(currentProject.getId()) : agentDAO.getAllAgents();
 
-        boolean agentRunning = claudeCliSessionService.isRunning(agentId);
-        ClaudeCliSessionService.PartialTurn partialTurn = agentRunning ? claudeCliSessionService.getPartialTurn(agentId) : null;
+        boolean agentRunning = agentTurnService.isRunning(agentId);
+        AgentTurnService.PartialTurn partialTurn = agentRunning ? agentTurnService.getPartialTurn(agentId) : null;
 
         model.addAttribute("agent", agent);
         model.addAttribute("effectiveModel", effectiveModelService.effectiveModelFor(agent));
@@ -372,7 +372,7 @@ public class AgentController
         // on every single chat-page load just to get that one edge case exactly right.
         model.addAttribute("hasMoreOlderMessages", messages.size() == MESSAGE_PAGE_SIZE);
         model.addAttribute("agentRunning", agentRunning);
-        model.addAttribute("queuedMessages", claudeCliSessionService.getQueuedMessages(agentId));
+        model.addAttribute("queuedMessages", agentTurnService.getQueuedMessages(agentId));
         // Both null (not just agentRunning itself) when nothing's actually running yet - executeTurn
         // registers the RunningTurnState a moment after runningStatus, so there's a brief window
         // where isRunning() is already true but getPartialTurn() is still null; the template/JS
@@ -409,14 +409,14 @@ public class AgentController
 
     /**
      * Lets a freshly (re)loaded chat page catch up on a turn that's already running - see
-     * ClaudeCliSessionService.attachToRunningTurn. GET, not POST like {@link #chatMessage}, since
+     * AgentTurnService.attachToRunningTurn. GET, not POST like {@link #chatMessage}, since
      * this doesn't start anything, just subscribes to output a turn already in flight (started by
      * this same browser before navigating away, another tab, a schedule, or another agent
      * messaging this one) keeps producing - see agentic-chat.js's use of EventSource, which (unlike
      * the fetch()+ReadableStream the send flow needs for POST) works natively for a plain GET SSE
      * stream.
      */
-    /** Polling fallback for buffering proxies - see ClaudeCliSessionService.getTurnSnapshot and agentic-chat.js pollTurn. */
+    /** Polling fallback for buffering proxies - see AgentTurnService.getTurnSnapshot and agentic-chat.js pollTurn. */
     @GetMapping(value = "/chat/{id}/snapshot", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public Map<String, Object> turnSnapshot(@PathVariable(value = "id") Long agentId, javax.servlet.http.HttpServletResponse response)
@@ -424,7 +424,7 @@ public class AgentController
         userScope.requireRead(agentDAO.getAgentForId(agentId).getProject());
         response.setHeader("Cache-Control", "no-cache, no-store");
 
-        return claudeCliSessionService.getTurnSnapshot(agentId);
+        return agentTurnService.getTurnSnapshot(agentId);
     }
 
     @GetMapping(value = "/chat/{id}/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
@@ -438,7 +438,7 @@ public class AgentController
         response.setHeader("Cache-Control", "no-cache, no-transform");
         response.setHeader("X-Accel-Buffering", "no");
         SseEmitter emitter = new SseEmitter(0L);
-        claudeCliSessionService.attachToRunningTurn(agentId, emitter); // sends snapshot, or done/notRunning
+        agentTurnService.attachToRunningTurn(agentId, emitter); // sends snapshot, or done/notRunning
         return emitter;
     }
 
@@ -455,7 +455,7 @@ public class AgentController
                                            @RequestParam(value = "voiceInput", defaultValue = "false") boolean voiceInput)
     {
         userScope.requireWrite(agentDAO.getAgentForId(agentId).getProject()); // a chat turn makes the agent act
-        ClaudeCliSessionService.TurnStart start = claudeCliSessionService.runTurn(agentId, message, files, voiceInput, userScope.currentUser());
+        AgentTurnService.TurnStart start = agentTurnService.runTurn(agentId, message, files, voiceInput, userScope.currentUser());
 
         Map<String, Object> result = new java.util.LinkedHashMap<>();
         result.put("status", start.status);
@@ -484,11 +484,11 @@ public class AgentController
     @ResponseBody
     public Map<Long, String> status()
     {
-        return claudeCliSessionService.getAllStatuses();
+        return agentTurnService.getAllStatuses();
     }
 
     /**
-     * Manually ends a running turn - see ClaudeCliSessionService.stopTurn. Called from the sidebar
+     * Manually ends a running turn - see AgentTurnService.stopTurn. Called from the sidebar
      * (agentic-chat.js), not tied to the currently-open agent's chat page.
      */
     @PostMapping("/chat/{id}/stop")
@@ -497,7 +497,7 @@ public class AgentController
     {
         userScope.requireWrite(agentDAO.getAgentForId(agentId).getProject());
 
-        return Collections.singletonMap("stopped", claudeCliSessionService.stopTurn(agentId));
+        return Collections.singletonMap("stopped", agentTurnService.stopTurn(agentId));
     }
 
     /**
@@ -513,7 +513,7 @@ public class AgentController
     {
         userScope.requireWrite(agentDAO.getAgentForId(agentId).getProject());
 
-        return Collections.singletonMap("deleted", claudeCliSessionService.deleteQueuedMessage(agentId, queueId));
+        return Collections.singletonMap("deleted", agentTurnService.deleteQueuedMessage(agentId, queueId));
     }
 
     @PostMapping("/chat/{id}/message/{messageId}/delete")
@@ -535,8 +535,8 @@ public class AgentController
 
     /**
      * Serves a file from the agent's workspace - either a chat attachment the user uploaded (see
-     * ClaudeCliSessionService.saveAttachmentsAndBuildNote, under uploads/) or a file the agent
-     * itself produced during a turn (see ClaudeCliSessionService's workspace-diffing in
+     * AgentTurnService.saveAttachmentsAndBuildNote, under uploads/) or a file the agent
+     * itself produced during a turn (see AgentTurnService's workspace-diffing in
      * executeTurn). The relative path can contain subfolders (e.g. "uploads/172...-report.pdf" or
      * "output/deck.pptx"), so this uses a trailing "/**" mapping + manual extraction rather than a
      * {fileName:.+} path variable - confirmed by testing that the latter does NOT span multiple

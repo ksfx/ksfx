@@ -94,7 +94,7 @@
     var pendingFiles = [];
     // Set true by the voice-input 'result' handler below whenever any speech was recognized for
     // the message currently being composed; read (and reset) once in sendMessage() so the server
-    // knows to run its own cleanup pass (see ClaudeCliSessionService.cleanupVoiceTranscript)
+    // knows to run its own cleanup pass (see VoiceCleanupService)
     // instead of sending the raw, unpunctuated dictation straight to the agent.
     var wasVoiceInput = false;
     // No-op unless the SpeechRecognition setup below actually replaces it - called from
@@ -704,7 +704,7 @@
         if (eventName === 'text') {
             clearTyping(assistantMessage.bubble);
 
-            // JSON-encoded server-side (see ClaudeCliSessionService) so embedded newlines/paragraph
+            // JSON-encoded server-side (see AgentTurnService) so embedded newlines/paragraph
             // breaks in the text can't be mistaken for the blank-line SSE event boundary below.
             var textChunk;
             try {

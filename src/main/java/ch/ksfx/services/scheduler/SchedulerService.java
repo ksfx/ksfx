@@ -29,7 +29,7 @@ import ch.ksfx.model.publishing.PublishingConfiguration;
 import ch.ksfx.model.spidering.SpideringConfiguration;
 import ch.ksfx.services.activity.ActivityInstanceJob;
 import ch.ksfx.services.agentic.AgentScheduleJob;
-import ch.ksfx.services.agentic.ClaudeCliSessionService;
+import ch.ksfx.services.agentic.AgentTurnService;
 import ch.ksfx.services.configurationdatabase.ConfigurationDatabaseProvider;
 import ch.ksfx.services.publishing.PublicationJob;
 import ch.ksfx.services.publishing.PublicationLoaderRunner;
@@ -77,11 +77,11 @@ public class SchedulerService
     private PublicationLoaderRunner publicationLoaderRunner;
 
     private AgentScheduleDAO agentScheduleDAO;
-    private ClaudeCliSessionService claudeCliSessionService;
+    private AgentTurnService agentTurnService;
 
     private Logger logger = LoggerFactory.getLogger(SchedulerService.class);
 
-    public SchedulerService(ConfigurationDatabaseProvider configurationDatabaseProvider, SystemLogger systemLogger, SystemEnvironment systemEnvironment, SpideringRunner spideringRunner, SpideringDAO spideringDAO, SpideringConfigurationDAO spideringConfigurationDAO, ActivityDAO activityDAO, ActivityInstanceDAO activityInstanceDAO, ActivityInstanceRunner activityInstanceRunner, PublishingConfigurationDAO publishingConfigurationDAO, PublicationLoaderRunner publicationLoaderRunner, AgentScheduleDAO agentScheduleDAO, ClaudeCliSessionService claudeCliSessionService)
+    public SchedulerService(ConfigurationDatabaseProvider configurationDatabaseProvider, SystemLogger systemLogger, SystemEnvironment systemEnvironment, SpideringRunner spideringRunner, SpideringDAO spideringDAO, SpideringConfigurationDAO spideringConfigurationDAO, ActivityDAO activityDAO, ActivityInstanceDAO activityInstanceDAO, ActivityInstanceRunner activityInstanceRunner, PublishingConfigurationDAO publishingConfigurationDAO, PublicationLoaderRunner publicationLoaderRunner, AgentScheduleDAO agentScheduleDAO, AgentTurnService agentTurnService)
     {
         this.configurationDatabaseProvider = configurationDatabaseProvider;
         this.systemLogger = systemLogger;
@@ -95,7 +95,7 @@ public class SchedulerService
         this.publishingConfigurationDAO = publishingConfigurationDAO;
         this.publicationLoaderRunner = publicationLoaderRunner;
         this.agentScheduleDAO = agentScheduleDAO;
-        this.claudeCliSessionService = claudeCliSessionService;
+        this.agentTurnService = agentTurnService;
     }
 
     @PostConstruct
@@ -231,7 +231,7 @@ public class SchedulerService
 
         agentScheduleJob.getJobDataMap().put("agentScheduleDao", agentScheduleDAO);
         agentScheduleJob.getJobDataMap().put("agentScheduleId", agentSchedule.getId());
-        agentScheduleJob.getJobDataMap().put("claudeCliSessionService", claudeCliSessionService);
+        agentScheduleJob.getJobDataMap().put("agentTurnService", agentTurnService);
         agentScheduleJob.getJobDataMap().put("systemLogger", systemLogger);
 
         try {

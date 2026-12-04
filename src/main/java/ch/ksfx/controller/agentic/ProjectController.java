@@ -133,7 +133,7 @@ public class ProjectController
                     agenticDockerService.ensureContainer(project, config);
                 } catch (IOException ignored) {
                     // non-fatal - the save already succeeded; ensureContainer also runs lazily
-                    // pre-turn (see ClaudeCliSessionService.executeTurn) as the real safety net
+                    // pre-turn (see AgentTurnService.executeTurn) as the real safety net
                 }
             }
         }
@@ -145,7 +145,7 @@ public class ProjectController
      * Read-only "what do I actually get" preview of the exact docker commands Enable Docker
      * Isolation runs - see AgenticDockerService.describeSetup, which is pure/side-effect-free so
      * this preview can never drift from what actually executes (same pattern as
-     * ClaudeCliSessionService.buildAutoAppendedSystemPrompt's system-prompt preview). Shown
+     * AgentTurnService.buildAutoAppendedSystemPrompt's system-prompt preview). Shown
      * regardless of whether isolation is currently on, since the point is to inform the decision to
      * turn it on in the first place; silently skipped if Agentic isn't configured yet.
      */

@@ -15,7 +15,7 @@ import java.util.Map;
  * KSFX wiki). Everything CLI-specific of a turn lives behind this: the command line, the
  * environment (credentials, state directory), where the appended system prompt goes, and how the
  * output stream reads. Queue, live stream, persistence, Docker exec and the workspace stay in
- * ClaudeCliSessionService and are the same for every provider.
+ * AgentTurnService and are the same for every provider.
  */
 public interface AgentCliProvider
 {

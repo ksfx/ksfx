@@ -12,7 +12,7 @@ import java.util.Set;
 
 /**
  * Restricts /agentic/api/** (the self-service API, e.g. AgentScheduleApiController - called by the
- * local Claude CLI subprocess, see ClaudeCliSessionService) to same-host callers - or, for a
+ * local Claude CLI subprocess, see AgentTurnService) to same-host callers - or, for a
  * Docker-isolated agent, callers from the Docker bridge network the agent's own container runs on
  * (see AgenticDockerService.isTrustedDockerAddress; those calls arrive via host.docker.internal, so
  * the remote address KSFX sees is a bridge-network IP, not localhost) - and to any endpoints added

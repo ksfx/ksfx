@@ -24,7 +24,7 @@ import java.util.Map;
 
 /**
  * Anthropic's Claude Code CLI ({@code claude -p ... --output-format stream-json}) - the provider
- * every agent ran on before providers existed. Moved here unchanged from ClaudeCliSessionService
+ * every agent ran on before providers existed. Moved here unchanged from AgentTurnService
  * (2026-12-03): command line, credentials (API key / setup token as env var, OAuth via the host's
  * credentials file), the appended system prompt as a file plus the prompt-render-point workaround,
  * and the stream-json parser.
