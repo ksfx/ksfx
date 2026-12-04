@@ -67,4 +67,5 @@
     <include file="20261125090000_agent_unit.sql" relativeToChangelogFile="true"/>
     <include file="20261202090000_voice_access.sql" relativeToChangelogFile="true"/>
     <include file="20261203090000_agent_message_drop_completion_source.sql" relativeToChangelogFile="true"/>
+    <include file="20261204090000_agentic_access_provider.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>

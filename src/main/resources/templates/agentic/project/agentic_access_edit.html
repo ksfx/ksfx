@@ -27,17 +27,29 @@
                    placeholder="e.g. Company API key, Kejo's Max subscription" maxlength="128" required="required" />
             <div class="invalid-feedback" th:if="${nameError}" th:text="${nameError}"></div>
         </div>
+        <!-- Provider (AgenticProvider): which agent CLI this account runs its agents on. Providers
+             KSFX cannot run yet are shown, but disabled. The auth modes below follow the choice. -->
+        <div class="form-group">
+            <label for="provider">Provider</label>
+            <select class="form-control" id="provider" name="provider" th:classappend="${providerError} ? 'is-invalid' : ''">
+                <option th:each="p : ${providers}" th:value="${p.name()}" th:text="${p.available} ? ${p.label} : |${p.label} (not available yet)|"
+                        th:disabled="${!p.available and access.provider != p}" th:selected="${access.provider == p}"
+                        th:attr="data-auth-modes=${#strings.listJoin(p.authModes, ',')},data-model-hint=${p.modelHint},data-permission-hint=${p.permissionModeHint}">Claude Code</option>
+            </select>
+            <div class="invalid-feedback" th:if="${providerError}" th:text="${providerError}"></div>
+            <small class="form-text text-muted">The CLI the agents on this access run on. An agent that switches to an access of another provider starts a new conversation with it - its chat history in KSFX stays.</small>
+        </div>
         <div class="form-group">
             <label>Auth Mode</label>
-            <div class="form-check">
+            <div class="form-check" data-auth-mode="API_KEY">
                 <input class="form-check-input" type="radio" name="authMode" value="API_KEY" id="authModeApiKey" th:checked="${access.authMode == null or access.authMode.name() == 'API_KEY'}" />
                 <label class="form-check-label" for="authModeApiKey">API Key (Anthropic Console, pay per token)</label>
             </div>
-            <div class="form-check">
+            <div class="form-check" data-auth-mode="SETUP_TOKEN">
                 <input class="form-check-input" type="radio" name="authMode" value="SETUP_TOKEN" id="authModeSetupToken" th:checked="${access.authMode != null and access.authMode.name() == 'SETUP_TOKEN'}" />
                 <label class="form-check-label" for="authModeSetupToken">Setup Token (output of `claude setup-token`, subscription-based)</label>
             </div>
-            <div class="form-check">
+            <div class="form-check" data-auth-mode="OAUTH">
                 <input class="form-check-input" type="radio" name="authMode" value="OAUTH" id="authModeOauth" th:checked="${access.authMode != null and access.authMode.name() == 'OAUTH'}" />
                 <label class="form-check-label" for="authModeOauth">OAuth (host login)</label>
             </div>
@@ -50,12 +62,12 @@
         <h6 class="ksfx-access-form-section">Defaults for the agents on this access</h6>
         <div class="form-group">
             <label for="defaultModel">Default Model</label>
-            <input type="text" class="form-control" id="defaultModel" name="defaultModel" th:value="${access.defaultModel}" placeholder="sonnet / opus / fable / claude-sonnet-5 - empty = provider's own default" />
+            <input type="text" class="form-control" id="defaultModel" name="defaultModel" th:value="${access.defaultModel}" th:placeholder="${access.provider.modelHint}" />
             <small class="form-text text-muted">Used by every agent on this access that has no own model set.</small>
         </div>
         <div class="form-group">
             <label for="defaultPermissionMode">Default Permission Mode</label>
-            <input type="text" class="form-control" id="defaultPermissionMode" name="defaultPermissionMode" th:value="${access.defaultPermissionMode}" placeholder="default / acceptEdits / bypassPermissions / plan" />
+            <input type="text" class="form-control" id="defaultPermissionMode" name="defaultPermissionMode" th:value="${access.defaultPermissionMode}" th:placeholder="${access.provider.permissionModeHint}" />
             <small class="form-text text-muted">Used by every agent on this access that has no own permission mode set.</small>
         </div>
         <div class="form-group form-check">
@@ -63,6 +75,33 @@
             <label class="form-check-label" for="enabled">Enabled - agents on this access may run</label>
             <small class="form-text text-muted">Switch an account off (blocked, over budget) and exactly its agents stop, with a clear message in their chat.</small>
         </div>
+        <script>
+            // The auth modes and hints follow the chosen provider (AgenticProvider) - the server
+            // checks the combination again on save.
+            (function () {
+                var select = document.getElementById('provider');
+                function apply() {
+                    var option = select.options[select.selectedIndex];
+                    var modes = (option.getAttribute('data-auth-modes') || '').split(',');
+                    var checkedHidden = false;
+                    document.querySelectorAll('[data-auth-mode]').forEach(function (row) {
+                        var shown = modes.indexOf(row.getAttribute('data-auth-mode')) >= 0;
+                        row.hidden = !shown;
+                        var radio = row.querySelector('input');
+                        radio.disabled = !shown;
+                        if (!shown && radio.checked) { radio.checked = false; checkedHidden = true; }
+                    });
+                    if (checkedHidden || !document.querySelector('input[name=authMode]:checked')) {
+                        var first = document.querySelector('[data-auth-mode]:not([hidden]) input');
+                        if (first) { first.checked = true; }
+                    }
+                    document.getElementById('defaultModel').placeholder = option.getAttribute('data-model-hint') || '';
+                    document.getElementById('defaultPermissionMode').placeholder = option.getAttribute('data-permission-hint') || '';
+                }
+                select.addEventListener('change', apply);
+                apply();
+            })();
+        </script>
         <button type="submit" class="btn btn-primary" th:text="${returnTo == 'newAgent'} ? 'Save & create the first agent' : 'Save'">Save</button>
         <a th:href="${returnTo == 'newAgent'} ? @{/agentic/edit} : @{/agentic/projects/{id}/settings/(id=${project.id})}" class="btn btn-danger">Cancel</a>
     </form>

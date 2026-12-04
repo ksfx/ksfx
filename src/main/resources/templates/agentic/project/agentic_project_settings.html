@@ -32,7 +32,7 @@
         <div class="ksfx-access-card" th:each="c : ${accessCards}" th:classappend="|ksfx-access--${c.access.statusKey}| + (${c.access.enabled} ? '' : ' ksfx-access--disabled')">
             <div class="ksfx-access-top">
                 <span class="ksfx-access-name" th:text="${c.access.name}">Standard</span>
-                <span class="ksfx-access-meta"><span th:text="${c.access.authModeLabel}">API key</span> &middot; <code th:text="${c.access.maskedKey}">sk-ant-…abcd</code></span>
+                <span class="ksfx-access-meta"><span class="ksfx-access-provider" th:text="${c.access.provider.label}">Claude Code</span> &middot; <span th:text="${c.access.authModeLabel}">API key</span> &middot; <code th:text="${c.access.maskedKey}">sk-ant-…abcd</code></span>
                 <span class="ksfx-access-off" th:unless="${c.access.enabled}">disabled</span>
                 <span class="ksfx-access-status" th:title="${c.access.claudeRateLimitUsingOverage == true} ? 'Currently using overage capacity' : ''">
                     <span class="ksfx-access-status-dot"></span><span th:text="${c.statusLabel}">OK</span><th:block th:if="${c.access.claudeRateLimitUsingOverage == true}"> &middot; overage</th:block>

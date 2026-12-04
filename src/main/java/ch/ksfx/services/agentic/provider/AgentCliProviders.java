@@ -14,9 +14,17 @@ public class AgentCliProviders
         this.claudeCode = claudeCode;
     }
 
-    /** Today every access is a Claude account; the provider column on the access comes next. */
+    /**
+     * The implementation for the access's provider, or null if KSFX cannot run that provider yet
+     * (AgentTurnService.validateAgentAndConfig turns that into a clear message before a turn starts).
+     */
     public AgentCliProvider providerFor(AgenticAccess access)
     {
-        return claudeCode;
+        switch (access.getProvider()) {
+            case CLAUDE:
+                return claudeCode;
+            default:
+                return null; // CODEX, GEMINI: not built yet
+        }
     }
 }

@@ -224,6 +224,13 @@ public class AgentController
         agent.setAgenticAccess(chosenAccess);
         agent.setAgentUnit(chosenUnit(agent, agentUnitId, newUnitName));
 
+        // A session belongs to one CLI: on an access of another provider the agent starts a new
+        // conversation (its chat history in KSFX stays) - never hand a Claude session id to Codex.
+        if (previousAgent != null && previousAgent.getAgenticAccess() != null
+                && previousAgent.getAgenticAccess().getProvider() != chosenAccess.getProvider()) {
+            agent.setClaudeSessionId(null);
+        }
+
         if (isNew) {
             agent.setCreatedAt(new Date());
             agent.setApiToken(java.util.UUID.randomUUID().toString().replace("-", ""));

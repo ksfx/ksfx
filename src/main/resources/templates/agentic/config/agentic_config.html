@@ -81,11 +81,12 @@
         <div class="list-group-item" th:if="${!#lists.isEmpty(allAccesses)}">
             <h5>Accesses (all projects)</h5>
             <table class="table table-sm ksfx-access-table">
-                <thead><tr><th>Project</th><th>Access</th><th>Auth</th><th>Status</th><th>Status updated</th></tr></thead>
+                <thead><tr><th>Project</th><th>Access</th><th>Provider</th><th>Auth</th><th>Status</th><th>Status updated</th></tr></thead>
                 <tbody>
                 <tr th:each="x : ${allAccesses}" th:classappend="|ksfx-access--${x.statusKey}|">
                     <td><a th:href="@{/agentic/projects/{id}/settings/(id=${x.project.id})}" th:text="${x.project.name}">Project</a></td>
                     <td><span th:text="${x.name}">Standard</span></td>
+                    <td th:text="${x.provider.label}">Claude Code</td>
                     <td th:text="${x.authModeLabel}">API key</td>
                     <td><span class="ksfx-access-status"><span class="ksfx-access-status-dot"></span><span th:text="${T(ch.ksfx.services.agentic.AgenticAccessService).statusLabel(x)}">OK</span></span></td>
                     <td class="text-muted" th:text="${x.claudeRateLimitUpdatedAt != null} ? ${#dates.format(x.claudeRateLimitUpdatedAt, 'yyyy-MM-dd HH:mm')} : '-'"></td>

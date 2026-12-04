@@ -91,7 +91,7 @@
                     <option value="" disabled="disabled" th:selected="${agent.agenticAccess == null and #lists.size(accesses) != 1}">– choose the access this agent runs on –</option>
                     <option th:each="x : ${accesses}" th:value="${x.id}"
                             th:selected="${(agent.agenticAccess != null and agent.agenticAccess.id == x.id) or (agent.agenticAccess == null and #lists.size(accesses) == 1)}"
-                            th:text="|${x.name} · ${T(ch.ksfx.services.agentic.AgenticAccessService).statusLabel(x)}|">Access</option>
+                            th:text="|${x.name} · ${x.provider.label} · ${T(ch.ksfx.services.agentic.AgenticAccessService).statusLabel(x)}|">Access</option>
                 </select>
                 <div class="invalid-feedback" th:if="${accessError}" th:text="${accessError}"></div>
                 <small class="form-text text-muted" th:if="${#lists.isEmpty(accesses)}">This project has no access yet.

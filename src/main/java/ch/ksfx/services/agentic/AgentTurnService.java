@@ -672,6 +672,11 @@ public class AgentTurnService
             return "API key/token missing for the access '" + access.getName() + "' (" + access.getAuthModeLabel() + "). Set one on the project's Agentic Settings page or switch it to OAuth.";
         }
 
+        if (agentCliProviders.providerFor(access) == null) {
+            return "The access '" + access.getName() + "' runs on " + access.getProvider().getLabel() + " - KSFX cannot run agents on "
+                    + access.getProvider().getLabel() + " yet. Pick a Claude access for this agent on its edit page.";
+        }
+
         return null;
     }
 

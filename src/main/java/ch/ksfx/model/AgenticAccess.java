@@ -45,6 +45,11 @@ public class AgenticAccess
     @Column(name = "name")
     private String name;
 
+    /** Which agent CLI this account runs its agents on - see AgenticProvider. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "provider")
+    private AgenticProvider provider = AgenticProvider.CLAUDE;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "auth_mode")
     private AgenticAuthMode authMode = AgenticAuthMode.API_KEY;
@@ -94,6 +99,8 @@ public class AgenticAccess
     public void setProject(Project project) { this.project = project; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
+    public AgenticProvider getProvider() { return provider != null ? provider : AgenticProvider.CLAUDE; }
+    public void setProvider(AgenticProvider provider) { this.provider = provider; }
     public AgenticAuthMode getAuthMode() { return authMode; }
     public void setAuthMode(AgenticAuthMode authMode) { this.authMode = authMode; }
     @JsonIgnore

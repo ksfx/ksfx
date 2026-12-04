@@ -6,6 +6,7 @@ import ch.ksfx.model.Agent;
 import ch.ksfx.model.AgenticAccess;
 import ch.ksfx.services.agentic.AgenticAccessService;
 import ch.ksfx.model.AgenticAuthMode;
+import ch.ksfx.model.AgenticProvider;
 import ch.ksfx.model.Project;
 import ch.ksfx.services.project.UserScope;
 import org.springframework.stereotype.Controller;
@@ -59,6 +60,7 @@ public class AgenticAccessController
         model.addAttribute("project", project);
         model.addAttribute("access", access);
         model.addAttribute("returnTo", returnTo);
+        model.addAttribute("providers", AgenticProvider.values());
 
         return "agentic/project/agentic_access_edit";
     }
@@ -70,6 +72,7 @@ public class AgenticAccessController
 
         model.addAttribute("project", project);
         model.addAttribute("access", requireAccess(project, accessId));
+        model.addAttribute("providers", AgenticProvider.values());
 
         return "agentic/project/agentic_access_edit";
     }
@@ -78,6 +81,7 @@ public class AgenticAccessController
     public String save(@PathVariable Long projectId,
                        @RequestParam(value = "id", required = false) Long accessId,
                        @RequestParam("name") String name,
+                       @RequestParam(value = "provider", defaultValue = "CLAUDE") AgenticProvider provider,
                        @RequestParam("authMode") AgenticAuthMode authMode,
                        @RequestParam(value = "apiKey", required = false) String apiKey,
                        @RequestParam(value = "defaultModel", required = false) String defaultModel,
@@ -90,17 +94,24 @@ public class AgenticAccessController
         AgenticAccess access = accessId != null ? requireAccess(project, accessId) : new AgenticAccess();
 
         access.setName(name != null ? name.trim() : "");
+        access.setProvider(provider);
         access.setAuthMode(authMode);
         access.setApiKey(authMode == AgenticAuthMode.OAUTH || apiKey == null || apiKey.trim().isEmpty() ? null : apiKey.trim());
         access.setDefaultModel(defaultModel == null || defaultModel.trim().isEmpty() ? null : defaultModel.trim());
         access.setDefaultPermissionMode(defaultPermissionMode == null || defaultPermissionMode.trim().isEmpty() ? "default" : defaultPermissionMode.trim());
         access.setEnabled(enabled);
 
-        if (access.getName().isEmpty()) {
+        String error = access.getName().isEmpty() ? "Please give the access a name, e.g. \"Company API key\"."
+                : !provider.isAvailable() ? provider.getLabel() + " is not available yet - KSFX cannot run agents on it so far."
+                : !provider.supports(authMode) ? provider.getLabel() + " accesses support " + authModesText(provider) + " only."
+                : null;
+
+        if (error != null) {
             model.addAttribute("project", project);
             model.addAttribute("access", access);
-            model.addAttribute("nameError", "Please give the access a name, e.g. \"Company API key\".");
+            model.addAttribute(access.getName().isEmpty() ? "nameError" : "providerError", error);
             model.addAttribute("returnTo", returnTo);
+            model.addAttribute("providers", AgenticProvider.values());
 
             return "agentic/project/agentic_access_edit";
         }
@@ -144,6 +155,13 @@ public class AgenticAccessController
         redirectAttributes.addFlashAttribute("message", "Access '" + access.getName() + "' deleted.");
 
         return redirectToSettings(projectId);
+    }
+
+    private static String authModesText(AgenticProvider provider)
+    {
+        return provider.getAuthModes().stream()
+                .map(mode -> mode == AgenticAuthMode.API_KEY ? "API key" : mode == AgenticAuthMode.SETUP_TOKEN ? "setup token" : "host login")
+                .collect(Collectors.joining(", "));
     }
 
     private String redirectToSettings(Long projectId)
