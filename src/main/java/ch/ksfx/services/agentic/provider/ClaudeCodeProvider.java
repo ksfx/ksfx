@@ -60,6 +60,12 @@ public class ClaudeCodeProvider implements AgentCliProvider
     }
 
     @Override
+    public String npmPackage()
+    {
+        return "@anthropic-ai/claude-code";
+    }
+
+    @Override
     public String hostExecutable(AgenticConfig config)
     {
         return config.getClaudeCliPath();

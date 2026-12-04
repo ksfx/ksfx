@@ -5,6 +5,8 @@ import ch.ksfx.model.AgenticAuthMode;
 import ch.ksfx.model.AgenticConfig;
 import ch.ksfx.model.Project;
 import ch.ksfx.model.DockerContainerStatus;
+import ch.ksfx.services.agentic.provider.AgentCliProvider;
+import ch.ksfx.services.agentic.provider.AgentCliProviders;
 import ch.ksfx.services.systemlogger.SystemLogger;
 import org.apache.commons.net.util.SubnetUtils;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,8 @@ import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -93,11 +97,18 @@ public class AgenticDockerService
     private volatile List<SubnetUtils.SubnetInfo> trustedDockerSubnets = new ArrayList<>();
     private volatile long trustedDockerSubnetsCheckedAt = 0;
 
-    public AgenticDockerService(ProjectDAO projectDAO, AgentWorkspaceService agentWorkspaceService, SystemLogger systemLogger)
+    private final AgentCliProviders agentCliProviders;
+
+    // "<container>|<executable>" already found (or installed) in a running container - so the check
+    // in ensureCli costs one docker exec per container and CLI per KSFX run, not one per turn.
+    private final Set<String> verifiedClis = ConcurrentHashMap.newKeySet();
+
+    public AgenticDockerService(ProjectDAO projectDAO, AgentWorkspaceService agentWorkspaceService, SystemLogger systemLogger, AgentCliProviders agentCliProviders)
     {
         this.projectDAO = projectDAO;
         this.agentWorkspaceService = agentWorkspaceService;
         this.systemLogger = systemLogger;
+        this.agentCliProviders = agentCliProviders;
     }
 
     public String containerNameFor(Long projectId)
@@ -238,12 +249,45 @@ public class AgenticDockerService
     {
         return "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl ca-certificates sudo "
                 + "&& curl -fsSL https://deb.nodesource.com/setup_20.x | bash - >/dev/null "
-                + "&& apt-get install -y -qq nodejs && npm install -g @anthropic-ai/claude-code "
+                + "&& apt-get install -y -qq nodejs && npm install -g " + String.join(" ", npmPackages()) + " "
                 + "&& useradd -m -s /bin/bash " + CONTAINER_USER + " "
                 + "&& echo '" + CONTAINER_USER + " ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/" + CONTAINER_USER + " "
                 + "&& mkdir -p /home/" + CONTAINER_USER + "/.claude "
                 + "&& chown -R " + CONTAINER_USER + ":" + CONTAINER_USER + " /home/" + CONTAINER_USER + " "
                 + "&& touch " + BOOTSTRAP_MARKER_FILE;
+    }
+
+    /** The npm packages of every agent CLI KSFX can run - all installed by the bootstrap. */
+    private List<String> npmPackages()
+    {
+        List<String> packages = new ArrayList<>();
+
+        for (AgentCliProvider provider : agentCliProviders.all()) {
+            packages.add(provider.npmPackage());
+        }
+
+        return packages;
+    }
+
+    /**
+     * Makes sure the provider's CLI is installed in the project's (running) container. New
+     * containers get every CLI from the bootstrap; this catches containers bootstrapped before a
+     * provider existed (only claude) - the first turn of a Codex/Gemini agent there installs its
+     * CLI (as root, like the bootstrap) instead of failing with "executable not found". Agents keep
+     * whatever else they installed - no Throw Away needed.
+     */
+    public void ensureCli(Project project, AgentCliProvider provider) throws IOException
+    {
+        String name = containerNameFor(project.getId());
+        String key = name + "|" + provider.containerExecutable();
+
+        if (verifiedClis.contains(key)) {
+            return;
+        }
+
+        requireSuccess(runProcess(300, "docker", "exec", name, "bash", "-lc",
+                "command -v " + provider.containerExecutable() + " >/dev/null 2>&1 || npm install -g " + provider.npmPackage()));
+        verifiedClis.add(key);
     }
 
     /**
@@ -286,7 +330,7 @@ public class AgenticDockerService
                 + "project's id so it never collides with another project's - tell the agent which of these to bind\n"
                 + "its dev server to, e.g. via its custom system prompt):\n"
                 + portTable + "\n"
-                + "2) Bootstrapped once right after creation (installs Node.js + the claude CLI, and sets up the\n"
+                + "2) Bootstrapped once right after creation (installs Node.js + the agent CLIs claude, codex and gemini, and sets up the\n"
                 + "unprivileged '" + CONTAINER_USER + "' user - see below):\n"
                 + "docker exec " + containerName + " bash -lc \"" + bootstrapScript() + "\"\n\n"
                 + "3) For OAuth mode, before every turn (not just once): the host's current ~/.claude/.credentials.json\n"
@@ -377,7 +421,7 @@ public class AgenticDockerService
     }
 
     /**
-     * Ends a stopped/abandoned turn's {@code claude} process inside the container - tried
+     * Ends a stopped/abandoned turn's agent CLI process (claude, codex, gemini) inside the container - tried
      * surgically first ({@code docker exec ... pkill}, given a generous 40s before giving up on
      * it - escalating to a full container kill+restart is disruptive to every agent sharing this
      * project's container, not just the one being stopped, so it's worth waiting out a container
@@ -407,7 +451,7 @@ public class AgenticDockerService
             // Never throws for "found nothing to kill" (a plain non-zero exit, not a timeout/
             // exec failure - see runProcess) - that's the common, unremarkable case where the
             // claude process had already exited on its own by the time this runs.
-            runProcess(40, "docker", "exec", name, "pkill", "-f", "claude");
+            runProcess(40, "docker", "exec", name, "pkill", "-f", cliProcessPattern());
             return false;
         } catch (IOException e) {
             systemLogger.logMessage("AGENTIC", "Surgical kill of claude process in '" + name
@@ -431,6 +475,23 @@ public class AgenticDockerService
         return true;
     }
 
+    /** pkill -f pattern (extended regex) for the processes of every agent CLI: "claude|codex|gemini". */
+    private String cliProcessPattern()
+    {
+        List<String> executables = new ArrayList<>();
+
+        for (AgentCliProvider provider : agentCliProviders.all()) {
+            executables.add(provider.containerExecutable());
+        }
+
+        return String.join("|", executables);
+    }
+
+    private void forgetVerifiedClis(String containerName)
+    {
+        verifiedClis.removeIf(key -> key.startsWith(containerName + "|"));
+    }
+
     /**
      * Discards the container and recreates it clean from the base image - the "reset a broken
      * toolchain" action. The project's workspace is bind-mounted, not part of the container's own
@@ -438,6 +499,8 @@ public class AgenticDockerService
      */
     public void throwAway(Project project, AgenticConfig config) throws IOException
     {
+        forgetVerifiedClis(containerNameFor(project.getId()));
+
         try {
             runProcess(30, "docker", "rm", "-f", containerNameFor(project.getId()));
         } catch (IOException ignored) {
@@ -456,6 +519,7 @@ public class AgenticDockerService
     public void deleteContainer(Project project)
     {
         String name = containerNameFor(project.getId());
+        forgetVerifiedClis(name);
 
         try {
             runProcess(30, "docker", "rm", "-f", name);

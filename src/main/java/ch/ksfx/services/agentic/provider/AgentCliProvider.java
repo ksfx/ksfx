@@ -27,6 +27,13 @@ public interface AgentCliProvider
     /** The executable inside a Docker-isolated project's container. */
     String containerExecutable();
 
+    /**
+     * The npm package that brings {@link #containerExecutable()} into a project's container -
+     * installed by the container bootstrap, and on first use in containers created before this
+     * provider existed (AgenticDockerService.ensureCli).
+     */
+    String npmPackage();
+
     /** Before the turn: credentials that live in files rather than environment variables. */
     void prepareCredentials(Path providerDir, AgenticAccess access);
 

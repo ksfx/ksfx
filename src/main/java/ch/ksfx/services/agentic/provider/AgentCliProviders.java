@@ -9,11 +9,19 @@ public class AgentCliProviders
 {
     private final ClaudeCodeProvider claudeCode;
     private final CodexProvider codex;
+    private final GeminiProvider gemini;
 
-    public AgentCliProviders(ClaudeCodeProvider claudeCode, CodexProvider codex)
+    public AgentCliProviders(ClaudeCodeProvider claudeCode, CodexProvider codex, GeminiProvider gemini)
     {
         this.claudeCode = claudeCode;
         this.codex = codex;
+        this.gemini = gemini;
+    }
+
+    /** Every provider KSFX can run - e.g. for the CLIs a project container is bootstrapped with. */
+    public java.util.List<AgentCliProvider> all()
+    {
+        return java.util.Arrays.asList(claudeCode, codex, gemini);
     }
 
     /**
@@ -27,8 +35,10 @@ public class AgentCliProviders
                 return claudeCode;
             case CODEX:
                 return codex;
+            case GEMINI:
+                return gemini;
             default:
-                return null; // GEMINI: not built yet
+                return null;
         }
     }
 }

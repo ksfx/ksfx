@@ -69,4 +69,5 @@
     <include file="20261203090000_agent_message_drop_completion_source.sql" relativeToChangelogFile="true"/>
     <include file="20261204090000_agentic_access_provider.sql" relativeToChangelogFile="true"/>
     <include file="20261204100000_agentic_config_codex_cli_path.sql" relativeToChangelogFile="true"/>
+    <include file="20261204110000_agentic_config_gemini_cli_path.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>

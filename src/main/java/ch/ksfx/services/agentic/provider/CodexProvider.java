@@ -78,6 +78,12 @@ public class CodexProvider implements AgentCliProvider
     }
 
     @Override
+    public String npmPackage()
+    {
+        return "@openai/codex";
+    }
+
+    @Override
     public String hostExecutable(AgenticConfig config)
     {
         return config.getCodexCliPath() != null && !config.getCodexCliPath().trim().isEmpty() ? config.getCodexCliPath().trim() : "codex";

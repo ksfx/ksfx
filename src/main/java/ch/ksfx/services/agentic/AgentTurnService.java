@@ -829,6 +829,7 @@ public class AgentTurnService
             if (useDocker) {
                 try {
                     agenticDockerService.ensureContainer(project, config);
+                    agenticDockerService.ensureCli(project, provider);
                 } catch (IOException e) {
                     throw new IOException("Docker container for project '" + project.getName() + "' is not available: " + e.getMessage(), e);
                 }

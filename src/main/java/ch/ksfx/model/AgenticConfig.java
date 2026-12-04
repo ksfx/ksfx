@@ -17,6 +17,7 @@ public class AgenticConfig
     private Long id;
     private String claudeCliPath = "claude";
     private String codexCliPath;
+    private String geminiCliPath;
     private String workspaceRoot;
     private boolean enabled = false;
     private String portLinkTemplate;
@@ -63,6 +64,18 @@ public class AgenticConfig
     public void setCodexCliPath(String codexCliPath)
     {
         this.codexCliPath = codexCliPath;
+    }
+
+    /** Path of the gemini CLI on the host (non-Docker agents of Gemini accesses); empty = "gemini" from the PATH. */
+    @Column(name = "gemini_cli_path")
+    public String getGeminiCliPath()
+    {
+        return geminiCliPath;
+    }
+
+    public void setGeminiCliPath(String geminiCliPath)
+    {
+        this.geminiCliPath = geminiCliPath;
     }
 
     public String getWorkspaceRoot()

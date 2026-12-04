@@ -20,10 +20,10 @@ public enum AgenticProvider
             Collections.singletonList(AgenticAuthMode.API_KEY),
             "an OpenAI model id - empty = Codex's own default",
             "default / acceptEdits / bypassPermissions / plan (mapped to Codex sandbox modes)"),
-    GEMINI("Google Gemini", false,
+    GEMINI("Google Gemini", true,
             Collections.singletonList(AgenticAuthMode.API_KEY),
             "a Gemini model id - empty = Gemini CLI's own default",
-            "default / acceptEdits / bypassPermissions / plan (mapped to Gemini approval modes)");
+            "default / acceptEdits / bypassPermissions / plan (Gemini approval modes) - only bypassPermissions has a shell, so curl/KSFX API and builds need it");
 
     private final String label;
     private final boolean available;
