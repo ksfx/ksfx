@@ -1,7 +1,6 @@
 package ch.ksfx.model;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -17,11 +16,11 @@ public enum AgenticProvider
             "sonnet / opus / fable / claude-sonnet-5-5 - empty = provider's own default",
             "default / acceptEdits / bypassPermissions / plan"),
     CODEX("OpenAI Codex", true,
-            Collections.singletonList(AgenticAuthMode.API_KEY),
+            Arrays.asList(AgenticAuthMode.API_KEY, AgenticAuthMode.OAUTH), // OAUTH = ChatGPT login, done in KSFX
             "an OpenAI model id - empty = Codex's own default",
             "default / acceptEdits / bypassPermissions / plan (mapped to Codex sandbox modes)"),
     GEMINI("Google Gemini", true,
-            Collections.singletonList(AgenticAuthMode.API_KEY),
+            Arrays.asList(AgenticAuthMode.API_KEY, AgenticAuthMode.SETUP_TOKEN), // SETUP_TOKEN = pasted Google login (oauth_creds.json)
             "a Gemini model id - empty = Gemini CLI's own default",
             "default / acceptEdits / bypassPermissions / plan (Gemini approval modes) - only bypassPermissions has a shell, so curl/KSFX API and builds need it");
 

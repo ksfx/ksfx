@@ -2,6 +2,7 @@ package ch.ksfx.services.agentic.provider;
 
 import ch.ksfx.model.Agent;
 import ch.ksfx.model.AgenticAccess;
+import ch.ksfx.model.AgenticAuthMode;
 import ch.ksfx.model.AgenticConfig;
 import ch.ksfx.services.systemlogger.SystemLogger;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -20,15 +21,22 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * OpenAI's Codex CLI ({@code codex exec --json}), API key only for now. Verified 2026-12-04 against
- * the real CLI 0.173.0 talking to a local Responses API stub (no OpenAI key at hand):
+ * OpenAI's Codex CLI ({@code codex exec --json}) with an API key or a ChatGPT plan. Verified
+ * 2026-12-04 against the real CLI 0.173.0 talking to a local Responses API stub (no OpenAI key at
+ * hand):
  *
- * - State: CODEX_HOME = {@code <agent provider dir>/codex} (a subdirectory of the agent's provider
- *   directory, so it moves, mounts into the project container and is backed up with it).
- * - Credential: CODEX_API_KEY (read by `codex exec`).
- * - Our appended system prompt: {@code developer_instructions} in the profile file
- *   {@code $CODEX_HOME/ksfx.config.toml}, selected with {@code -p ksfx} - Codex sends it as its own
- *   developer message. A file, not a -c argument: long quoted text on the command line is what
+ * - State: one CODEX_HOME per ACCESS, shared by its agents: {@code <project provider dir>/codex-access-<id>}
+ *   (next to the agents' own provider directories, so it is inside the project container's mount).
+ *   Shared because of the ChatGPT login: its refresh tokens are single-use ("your refresh token was
+ *   already used"), so per-agent copies of auth.json would log each other out at the first
+ *   refresh - with one auth.json, Codex's own lock (auth.json.lock) serializes the refresh.
+ *   Everything per agent in there carries the agent id (profile, prompt hash, usage totals);
+ *   sessions are per thread id anyway.
+ * - Credential: API_KEY -> CODEX_API_KEY (read by `codex exec`); OAUTH ("ChatGPT login") ->
+ *   $CODEX_HOME/auth.json, written by {@code codex login --device-auth} (CodexLoginService).
+ * - Our appended system prompt: {@code developer_instructions} in the agent's profile file
+ *   {@code $CODEX_HOME/ksfx-agent-<id>.config.toml}, selected with {@code -p ksfx-agent-<id>} -
+ *   Codex sends it as its own developer message. A file, not a -c argument: long quoted text on the command line is what
  *   broke on Windows before (see ClaudeCodeProvider).
  * - Resume: {@code codex exec [options] resume <thread id> <message>} - options BEFORE the
  *   subcommand. A resumed thread replays its old developer message and ignores a changed
@@ -45,10 +53,8 @@ import java.util.Map;
 @Service
 public class CodexProvider implements AgentCliProvider
 {
-    static final String STATE_SUBDIRECTORY = "codex";
-    static final String PROFILE = "ksfx";
-    private static final String PROMPT_HASH_FILE = "ksfx-prompt.sha256";
-    private static final String USAGE_FILE = "ksfx-thread-usage.json";
+    /** The CLI's login file in CODEX_HOME (ChatGPT login). */
+    public static final String AUTH_FILE = "auth.json";
 
     private final ObjectMapper objectMapper;
     private final SystemLogger systemLogger;
@@ -89,25 +95,54 @@ public class CodexProvider implements AgentCliProvider
         return config.getCodexCliPath() != null && !config.getCodexCliPath().trim().isEmpty() ? config.getCodexCliPath().trim() : "codex";
     }
 
-    @Override
-    public void prepareCredentials(Path providerDir, AgenticAccess access)
+    /** Directory name of an access's CODEX_HOME, next to the agents' provider directories. */
+    public static String homeDirectoryName(AgenticAccess access)
     {
-        // API key only - it travels as CODEX_API_KEY (environment).
+        return "codex-access-" + access.getId();
+    }
+
+    /** The access's CODEX_HOME on the host - beside the agent's provider directory. */
+    static Path codexHome(Path providerDir, AgenticAccess access)
+    {
+        return providerDir.toAbsolutePath().getParent().resolve(homeDirectoryName(access));
+    }
+
+    private static String profile(Agent agent)
+    {
+        return "ksfx-agent-" + agent.getId();
     }
 
     @Override
-    public PromptFile writeSystemPrompt(Agent agent, Path workspace, Path providerDir, String prompt, boolean docker, String agentWorkspaceInContainer) throws IOException
+    public void prepareCredentials(Path providerDir, AgenticAccess access)
     {
-        Path codexHome = providerDir.resolve(STATE_SUBDIRECTORY);
+        // API key: CODEX_API_KEY (environment). ChatGPT login: auth.json in the shared CODEX_HOME,
+        // refreshed by the CLI itself - nothing to copy.
+    }
+
+    @Override
+    public String credentialProblem(AgenticAccess access, Path providerDir)
+    {
+        if (access.getAuthMode() == AgenticAuthMode.OAUTH && !Files.isRegularFile(codexHome(providerDir, access).resolve(AUTH_FILE))) {
+            return "The access '" + access.getName() + "' is not signed in to ChatGPT yet - a project OWNER can sign in on the access's edit page"
+                    + " (Agentic Settings -> " + access.getName() + ").";
+        }
+
+        return null;
+    }
+
+    @Override
+    public PromptFile writeSystemPrompt(Agent agent, AgenticAccess access, Path workspace, Path providerDir, String prompt, boolean docker, String agentWorkspaceInContainer) throws IOException
+    {
+        Path codexHome = codexHome(providerDir, access);
         Files.createDirectories(codexHome);
 
         // A TOML basic string is a JSON string (same escapes; Jackson does not escape '/', which
         // TOML would reject) - no hand-rolled quoting.
         String profile = "# Written by KSFX before every turn - the agent's platform instructions.\n"
                 + "developer_instructions = " + objectMapper.writeValueAsString(prompt) + "\n";
-        Files.write(codexHome.resolve(PROFILE + ".config.toml"), profile.getBytes(StandardCharsets.UTF_8));
+        Files.write(codexHome.resolve(profile(agent) + ".config.toml"), profile.getBytes(StandardCharsets.UTF_8));
 
-        return new PromptFile(null, null, instructionsUpdate(codexHome, agent.getClaudeSessionId(), prompt));
+        return new PromptFile(null, null, instructionsUpdate(codexHome.resolve(profile(agent) + "-prompt.sha256"), agent.getClaudeSessionId(), prompt));
     }
 
     /**
@@ -115,11 +150,10 @@ public class CodexProvider implements AgentCliProvider
      * (hash per agent, next to the CLI state), the new instructions go in front of this turn's
      * message. A new thread needs nothing - it starts with the current profile.
      */
-    private String instructionsUpdate(Path codexHome, String sessionId, String prompt)
+    private String instructionsUpdate(Path hashFile, String sessionId, String prompt)
     {
         try {
             String hash = sha256(prompt);
-            Path hashFile = codexHome.resolve(PROMPT_HASH_FILE);
             String[] stored = Files.exists(hashFile) ? new String(Files.readAllBytes(hashFile), StandardCharsets.UTF_8).trim().split("\\s+") : new String[0];
             String storedHash = stored.length > 0 ? stored[0] : null;
             String storedSession = stored.length > 1 ? stored[1] : "";
@@ -160,7 +194,7 @@ public class CodexProvider implements AgentCliProvider
         args.add("--json");
         args.add("--skip-git-repo-check");
         args.add("-p");
-        args.add(PROFILE);
+        args.add(profile(agent));
 
         if ("bypassPermissions".equals(permissionMode)) {
             args.add("--dangerously-bypass-approvals-and-sandbox");
@@ -173,6 +207,14 @@ public class CodexProvider implements AgentCliProvider
             args.add("-c");
             args.add("sandbox_workspace_write.network_access=true");
         }
+
+        // Codex's own memories live in CODEX_HOME, which the agents of an access share - they would
+        // carry one agent's memories into another's threads. KSFX agents keep their memory in
+        // their workspace (platform prompt), so Codex's is off.
+        args.add("-c");
+        args.add("memories.generate_memories=false");
+        args.add("-c");
+        args.add("memories.use_memories=false");
 
         String model = AgentCliProvider.configuredModel(agent, access);
         if (model != null) {
@@ -195,16 +237,22 @@ public class CodexProvider implements AgentCliProvider
     public Map<String, String> environment(AgenticAccess access, String providerDirForCli)
     {
         Map<String, String> env = new LinkedHashMap<>();
-        env.put("CODEX_API_KEY", access.getApiKey());
-        env.put("CODEX_HOME", providerDirForCli + "/" + STATE_SUBDIRECTORY);
+
+        if (access.getAuthMode() == AgenticAuthMode.API_KEY) {
+            env.put("CODEX_API_KEY", access.getApiKey());
+        }
+
+        // The access's CODEX_HOME beside the agent's directory - host path or container path.
+        int lastSeparator = Math.max(providerDirForCli.lastIndexOf('/'), providerDirForCli.lastIndexOf('\\'));
+        env.put("CODEX_HOME", providerDirForCli.substring(0, lastSeparator + 1) + homeDirectoryName(access));
 
         return env;
     }
 
     @Override
-    public TurnParser parser(Agent agent, Path providerDir)
+    public TurnParser parser(Agent agent, AgenticAccess access, Path providerDir)
     {
-        return new CodexTurnParser(providerDir.resolve(STATE_SUBDIRECTORY).resolve(USAGE_FILE));
+        return new CodexTurnParser(codexHome(providerDir, access).resolve(profile(agent) + "-thread-usage.json"));
     }
 
     /**

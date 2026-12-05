@@ -129,7 +129,10 @@ public class AgenticAccess
     public Date getCreatedAt() { return createdAt; }
     public void setCreatedAt(Date createdAt) { this.createdAt = createdAt; }
 
-    /** Whether a turn can run on this access at all: OAUTH needs no key, the others do. */
+    /**
+     * Whether a turn can run on this access at all: OAUTH needs no key (Claude: host login; Codex:
+     * the ChatGPT login KSFX keeps per access - CodexProvider checks it), the others do.
+     */
     @Transient
     public boolean isUsable()
     {
@@ -141,7 +144,11 @@ public class AgenticAccess
     public String getMaskedKey()
     {
         if (authMode == AgenticAuthMode.OAUTH) {
-            return "host login";
+            return provider == AgenticProvider.CODEX ? "ChatGPT login" : "host login";
+        }
+
+        if (authMode == AgenticAuthMode.SETUP_TOKEN && provider == AgenticProvider.GEMINI) {
+            return apiKey == null || apiKey.trim().isEmpty() ? "no login pasted" : "Google login";
         }
 
         if (apiKey == null || apiKey.trim().isEmpty()) {
@@ -157,10 +164,14 @@ public class AgenticAccess
     public String getAuthModeLabel()
     {
         if (authMode == AgenticAuthMode.SETUP_TOKEN) {
-            return "Setup token";
+            return provider == AgenticProvider.GEMINI ? "Google login" : "Setup token";
         }
 
-        return authMode == AgenticAuthMode.OAUTH ? "OAuth" : "API key";
+        if (authMode == AgenticAuthMode.OAUTH) {
+            return provider == AgenticProvider.CODEX ? "ChatGPT login" : "OAuth";
+        }
+
+        return "API key";
     }
 
     /**

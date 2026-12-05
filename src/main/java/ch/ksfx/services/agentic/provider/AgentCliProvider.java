@@ -42,7 +42,7 @@ public interface AgentCliProvider
      * the turn (null if nothing is to delete) plus the path the CLI is given (container-side for
      * Docker). {@code agentWorkspaceInContainer} is the workspace path inside the container.
      */
-    PromptFile writeSystemPrompt(Agent agent, Path workspace, Path providerDir, String prompt, boolean docker, String agentWorkspaceInContainer) throws IOException;
+    PromptFile writeSystemPrompt(Agent agent, AgenticAccess access, Path workspace, Path providerDir, String prompt, boolean docker, String agentWorkspaceInContainer) throws IOException;
 
     /** The CLI's arguments, starting with the executable ({@code executable} - host path or container name). */
     List<String> arguments(Agent agent, AgenticAccess access, String executable, String userMessage, String promptPathForCli);
@@ -54,7 +54,16 @@ public interface AgentCliProvider
     String hostExecutable(AgenticConfig config);
 
     /** A reader for one turn's output (state per turn, see TurnParser). */
-    TurnParser parser(Agent agent, Path providerDir);
+    TurnParser parser(Agent agent, AgenticAccess access, Path providerDir);
+
+    /**
+     * Why a turn cannot run on this access yet although it is configured (e.g. a ChatGPT access
+     * nobody has signed in to), or null - checked before the turn, shown in the chat.
+     */
+    default String credentialProblem(AgenticAccess access, Path providerDir)
+    {
+        return null;
+    }
 
     /**
      * The model configured for this agent (agent override, else the access default), or null -

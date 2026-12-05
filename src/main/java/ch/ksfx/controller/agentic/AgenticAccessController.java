@@ -5,6 +5,9 @@ import ch.ksfx.dao.ProjectDAO;
 import ch.ksfx.model.Agent;
 import ch.ksfx.model.AgenticAccess;
 import ch.ksfx.services.agentic.AgenticAccessService;
+import ch.ksfx.services.agentic.CodexLoginService;
+import ch.ksfx.services.agentic.provider.GeminiProvider;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.ksfx.model.AgenticAuthMode;
 import ch.ksfx.model.AgenticProvider;
 import ch.ksfx.model.Project;
@@ -16,9 +19,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.io.IOException;
 import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -37,13 +44,18 @@ public class AgenticAccessController
     private final AgenticAccessDAO agenticAccessDAO;
     private final UserScope userScope;
     private final AgenticAccessService agenticAccessService;
+    private final CodexLoginService codexLoginService;
+    private final ObjectMapper objectMapper;
 
-    public AgenticAccessController(ProjectDAO projectDAO, AgenticAccessDAO agenticAccessDAO, UserScope userScope, AgenticAccessService agenticAccessService)
+    public AgenticAccessController(ProjectDAO projectDAO, AgenticAccessDAO agenticAccessDAO, UserScope userScope, AgenticAccessService agenticAccessService,
+                                   CodexLoginService codexLoginService, ObjectMapper objectMapper)
     {
         this.projectDAO = projectDAO;
         this.agenticAccessDAO = agenticAccessDAO;
         this.userScope = userScope;
         this.agenticAccessService = agenticAccessService;
+        this.codexLoginService = codexLoginService;
+        this.objectMapper = objectMapper;
     }
 
     /**
@@ -66,15 +78,97 @@ public class AgenticAccessController
     }
 
     @GetMapping("/{accessId}/edit")
-    public String edit(@PathVariable Long projectId, @PathVariable Long accessId, Model model)
+    public String edit(@PathVariable Long projectId, @PathVariable Long accessId,
+                       @RequestParam(value = "returnTo", required = false) String returnTo, Model model)
     {
         Project project = requireProject(projectId);
 
+        AgenticAccess access = requireAccess(project, accessId);
+
         model.addAttribute("project", project);
-        model.addAttribute("access", requireAccess(project, accessId));
+        model.addAttribute("access", access);
+        model.addAttribute("returnTo", returnTo);
         model.addAttribute("providers", AgenticProvider.values());
+        addChatGptLogin(access, model);
 
         return "agentic/project/agentic_access_edit";
+    }
+
+    /** The ChatGPT login panel of a Codex access with auth mode OAUTH (see CodexLoginService). */
+    private void addChatGptLogin(AgenticAccess access, Model model)
+    {
+        if (access.getId() != null && access.getProvider() == AgenticProvider.CODEX && access.getAuthMode() == AgenticAuthMode.OAUTH) {
+            model.addAttribute("chatGptLogin", true);
+            model.addAttribute("chatGptSignedInAs", codexLoginService.signedInAs(access));
+        }
+    }
+
+    @PostMapping("/{accessId}/chatgpt-login/start")
+    @ResponseBody
+    public Map<String, Object> startChatGptLogin(@PathVariable Long projectId, @PathVariable Long accessId)
+    {
+        AgenticAccess access = requireChatGptAccess(projectId, accessId);
+
+        try {
+            return loginState(codexLoginService.start(access), access);
+        } catch (IOException e) {
+            Map<String, Object> state = new LinkedHashMap<>();
+            state.put("status", "FAILED");
+            state.put("message", "Could not start the Codex CLI: " + e.getMessage());
+            return state;
+        }
+    }
+
+    @GetMapping("/{accessId}/chatgpt-login/status")
+    @ResponseBody
+    public Map<String, Object> chatGptLoginStatus(@PathVariable Long projectId, @PathVariable Long accessId)
+    {
+        AgenticAccess access = requireChatGptAccess(projectId, accessId);
+
+        return loginState(codexLoginService.status(access), access);
+    }
+
+    @PostMapping("/{accessId}/chatgpt-login/cancel")
+    @ResponseBody
+    public Map<String, Object> cancelChatGptLogin(@PathVariable Long projectId, @PathVariable Long accessId)
+    {
+        AgenticAccess access = requireChatGptAccess(projectId, accessId);
+        codexLoginService.cancel(access);
+
+        return loginState(null, access);
+    }
+
+    @PostMapping("/{accessId}/chatgpt-logout")
+    public String chatGptLogout(@PathVariable Long projectId, @PathVariable Long accessId, RedirectAttributes redirectAttributes) throws IOException
+    {
+        AgenticAccess access = requireChatGptAccess(projectId, accessId);
+        codexLoginService.logout(access);
+        redirectAttributes.addFlashAttribute("message", "'" + access.getName() + "' is signed out of ChatGPT - its agents cannot run until someone signs in again.");
+
+        return "redirect:/agentic/projects/" + projectId + "/accesses/" + accessId + "/edit";
+    }
+
+    private Map<String, Object> loginState(CodexLoginService.Attempt attempt, AgenticAccess access)
+    {
+        Map<String, Object> state = new LinkedHashMap<>();
+        state.put("status", attempt != null ? attempt.getStatus() : "NONE");
+        state.put("url", attempt != null ? attempt.getUrl() : null);
+        state.put("code", attempt != null ? attempt.getCode() : null);
+        state.put("message", attempt != null ? attempt.getMessage() : null);
+        state.put("signedInAs", codexLoginService.signedInAs(access));
+
+        return state;
+    }
+
+    private AgenticAccess requireChatGptAccess(Long projectId, Long accessId)
+    {
+        AgenticAccess access = requireAccess(requireProject(projectId), accessId);
+
+        if (access.getProvider() != AgenticProvider.CODEX || access.getAuthMode() != AgenticAuthMode.OAUTH) {
+            throw new IllegalArgumentException("Access " + accessId + " is not a Codex access with ChatGPT login");
+        }
+
+        return access;
     }
 
     @PostMapping("/save")
@@ -104,6 +198,8 @@ public class AgenticAccessController
         String error = access.getName().isEmpty() ? "Please give the access a name, e.g. \"Company API key\"."
                 : !provider.isAvailable() ? provider.getLabel() + " is not available yet - KSFX cannot run agents on it so far."
                 : !provider.supports(authMode) ? provider.getLabel() + " accesses support " + authModesText(provider) + " only."
+                : provider == AgenticProvider.GEMINI && authMode == AgenticAuthMode.SETUP_TOKEN && GeminiProvider.googleLoginProblem(objectMapper, access.getApiKey()) != null
+                        ? "Google login: " + GeminiProvider.googleLoginProblem(objectMapper, access.getApiKey())
                 : null;
 
         if (error != null) {
@@ -112,6 +208,7 @@ public class AgenticAccessController
             model.addAttribute(access.getName().isEmpty() ? "nameError" : "providerError", error);
             model.addAttribute("returnTo", returnTo);
             model.addAttribute("providers", AgenticProvider.values());
+            addChatGptLogin(access, model);
 
             return "agentic/project/agentic_access_edit";
         }
@@ -122,6 +219,14 @@ public class AgenticAccessController
         }
 
         agenticAccessDAO.saveOrUpdateAgenticAccess(access);
+
+        // A ChatGPT access is only half done before someone signs in - that happens on its edit page.
+        if (provider == AgenticProvider.CODEX && authMode == AgenticAuthMode.OAUTH && codexLoginService.signedInAs(access) == null) {
+            redirectAttributes.addFlashAttribute("message", "Access '" + access.getName() + "' saved - now sign in with ChatGPT below.");
+
+            return "redirect:/agentic/projects/" + projectId + "/accesses/" + access.getId() + "/edit"
+                    + ("newAgent".equals(returnTo) ? "?returnTo=newAgent" : "");
+        }
 
         if ("newAgent".equals(returnTo)) {
             redirectAttributes.addFlashAttribute("resultMessage", "Access '" + access.getName() + "' saved - step 2 of 2: create the first agent, it runs on that access.");
@@ -160,7 +265,9 @@ public class AgenticAccessController
     private static String authModesText(AgenticProvider provider)
     {
         return provider.getAuthModes().stream()
-                .map(mode -> mode == AgenticAuthMode.API_KEY ? "API key" : mode == AgenticAuthMode.SETUP_TOKEN ? "setup token" : "host login")
+                .map(mode -> mode == AgenticAuthMode.API_KEY ? "API key"
+                        : mode == AgenticAuthMode.SETUP_TOKEN ? (provider == AgenticProvider.GEMINI ? "Google login" : "setup token")
+                        : provider == AgenticProvider.CODEX ? "ChatGPT login" : "host login")
                 .collect(Collectors.joining(", "));
     }
 

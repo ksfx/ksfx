@@ -2,6 +2,7 @@ package ch.ksfx.services.agentic.provider;
 
 import ch.ksfx.model.Agent;
 import ch.ksfx.model.AgenticAccess;
+import ch.ksfx.model.AgenticAuthMode;
 import ch.ksfx.model.AgenticConfig;
 import ch.ksfx.services.systemlogger.SystemLogger;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -13,21 +14,26 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Google's Gemini CLI ({@code gemini -p ... -o stream-json}), API key only for now. Verified
+ * Google's Gemini CLI ({@code gemini -p ... -o stream-json}) with an API key or a Google login. Verified
  * 2026-12-04 against the real CLI 0.72.0 talking to a local Gemini API stub (no Google key at hand):
  *
  * - State: GEMINI_CLI_HOME = {@code <agent provider dir>/gemini}; the CLI keeps everything in
  *   {@code $GEMINI_CLI_HOME/.gemini} (settings, sessions under tmp/<workspace dir name>/chats).
- * - Credential: GEMINI_API_KEY. The auth type must be in settings.json
- *   ({@code security.auth.selectedType = gemini-api-key}) - without it a headless run guesses from
- *   the environment and fails with "Invalid auth method selected" as soon as e.g.
- *   GOOGLE_GEMINI_BASE_URL is set.
+ * - Credential: API_KEY -> GEMINI_API_KEY. SETUP_TOKEN ("Google login") -> the content of the
+ *   {@code ~/.gemini/oauth_creds.json} a `gemini` login (Login with Google) wrote on any computer,
+ *   pasted into the access; KSFX puts it into the agent's {@code .gemini/oauth_creds.json}. The
+ *   headless CLI loads cached credentials fine, but cannot log in itself (the code-paste flow needs
+ *   an interactive terminal). Google refresh tokens are not single-use, so copies are safe (unlike
+ *   Codex). The auth type must be in settings.json ({@code security.auth.selectedType} =
+ *   gemini-api-key / oauth-personal) - without it a headless run guesses from the environment and
+ *   fails with "Invalid auth method selected" as soon as e.g. GOOGLE_GEMINI_BASE_URL is set.
  * - Our appended system prompt: the global context file {@code $GEMINI_CLI_HOME/.gemini/GEMINI.md}.
  *   Gemini puts it into the system instruction and re-reads it on EVERY run, resumed sessions
  *   included - unlike Claude and Codex there is no stale-prompt problem. (GEMINI_SYSTEM_MD would
@@ -48,6 +54,7 @@ import java.util.Map;
 public class GeminiProvider implements AgentCliProvider
 {
     static final String STATE_SUBDIRECTORY = "gemini";
+    private static final String OAUTH_CREDENTIALS_FILE = "oauth_creds.json";
 
     private final ObjectMapper objectMapper;
     private final SystemLogger systemLogger;
@@ -91,16 +98,79 @@ public class GeminiProvider implements AgentCliProvider
     @Override
     public void prepareCredentials(Path providerDir, AgenticAccess access)
     {
-        // API key only - it travels as GEMINI_API_KEY (environment).
+        if (access.getAuthMode() != AgenticAuthMode.SETUP_TOKEN) {
+            return; // API key: GEMINI_API_KEY (environment)
+        }
+
+        try {
+            JsonNode pasted = objectMapper.readTree(access.getApiKey());
+            Path geminiDir = providerDir.resolve(STATE_SUBDIRECTORY).resolve(".gemini");
+            Path credentials = geminiDir.resolve(OAUTH_CREDENTIALS_FILE);
+            Files.createDirectories(geminiDir);
+
+            // The CLI rewrites the file with every refreshed access token - only a different login
+            // (other refresh token) replaces it, so a turn does not start with an expired token.
+            if (Files.isRegularFile(credentials)) {
+                JsonNode current = objectMapper.readTree(credentials.toFile());
+                if (current.path("refresh_token").asText("").equals(pasted.path("refresh_token").asText())) {
+                    return;
+                }
+            }
+
+            Files.write(credentials, objectMapper.writeValueAsBytes(pasted));
+
+            try {
+                Files.setPosixFilePermissions(credentials, PosixFilePermissions.fromString("rw-------"));
+            } catch (UnsupportedOperationException e) {
+                // Windows - no POSIX permissions, the directory ACL has to do.
+            }
+        } catch (IOException e) {
+            systemLogger.logMessage("AGENTIC", "Gemini: could not write the Google login into '" + providerDir + "'", e);
+        }
     }
 
     @Override
-    public PromptFile writeSystemPrompt(Agent agent, Path workspace, Path providerDir, String prompt, boolean docker, String agentWorkspaceInContainer) throws IOException
+    public String credentialProblem(AgenticAccess access, Path providerDir)
+    {
+        if (access.getAuthMode() != AgenticAuthMode.SETUP_TOKEN) {
+            return null;
+        }
+
+        String problem = googleLoginProblem(objectMapper, access.getApiKey());
+
+        return problem != null ? "The Google login of the access '" + access.getName() + "' is not usable: " + problem : null;
+    }
+
+    /**
+     * Whether a pasted Google login (oauth_creds.json) can work: JSON with a refresh token - the
+     * access token in it expires within the hour, the refresh token is what lasts. Null if fine.
+     */
+    public static String googleLoginProblem(ObjectMapper objectMapper, String pasted)
+    {
+        if (pasted == null || pasted.trim().isEmpty()) {
+            return "nothing pasted - paste the content of ~/.gemini/oauth_creds.json.";
+        }
+
+        try {
+            JsonNode credentials = objectMapper.readTree(pasted);
+
+            if (!credentials.isObject() || credentials.path("refresh_token").asText("").isEmpty()) {
+                return "no refresh_token in it - paste the whole content of ~/.gemini/oauth_creds.json after logging in with `gemini` (Login with Google).";
+            }
+        } catch (IOException e) {
+            return "not JSON - paste the whole content of ~/.gemini/oauth_creds.json.";
+        }
+
+        return null;
+    }
+
+    @Override
+    public PromptFile writeSystemPrompt(Agent agent, AgenticAccess access, Path workspace, Path providerDir, String prompt, boolean docker, String agentWorkspaceInContainer) throws IOException
     {
         Path geminiDir = providerDir.resolve(STATE_SUBDIRECTORY).resolve(".gemini");
         Files.createDirectories(geminiDir);
 
-        writeSettings(geminiDir.resolve("settings.json"));
+        writeSettings(geminiDir.resolve("settings.json"), access.getAuthMode() == AgenticAuthMode.SETUP_TOKEN ? "oauth-personal" : "gemini-api-key");
         Files.write(geminiDir.resolve("GEMINI.md"), prompt.getBytes(StandardCharsets.UTF_8));
 
         return new PromptFile(null, null);
@@ -108,9 +178,9 @@ public class GeminiProvider implements AgentCliProvider
 
     /**
      * The settings KSFX needs, merged into whatever is there (an agent may have changed others with
-     * the CLI): API-key auth, no update checks or usage statistics from a server process.
+     * the CLI): the auth type, no update checks or usage statistics from a server process.
      */
-    private void writeSettings(Path settingsFile) throws IOException
+    private void writeSettings(Path settingsFile, String authType) throws IOException
     {
         ObjectNode settings = null;
 
@@ -127,7 +197,7 @@ public class GeminiProvider implements AgentCliProvider
             settings = objectMapper.createObjectNode();
         }
 
-        settings.with("security").with("auth").put("selectedType", "gemini-api-key");
+        settings.with("security").with("auth").put("selectedType", authType);
         settings.with("general").put("enableAutoUpdate", false);
         settings.with("general").put("enableAutoUpdateNotification", false);
         settings.with("privacy").put("usageStatisticsEnabled", false);
@@ -192,14 +262,17 @@ public class GeminiProvider implements AgentCliProvider
     public Map<String, String> environment(AgenticAccess access, String providerDirForCli)
     {
         Map<String, String> env = new LinkedHashMap<>();
-        env.put("GEMINI_API_KEY", access.getApiKey());
+        if (access.getAuthMode() == AgenticAuthMode.API_KEY) {
+            env.put("GEMINI_API_KEY", access.getApiKey());
+        }
+
         env.put("GEMINI_CLI_HOME", providerDirForCli + "/" + STATE_SUBDIRECTORY);
 
         return env;
     }
 
     @Override
-    public TurnParser parser(Agent agent, Path providerDir)
+    public TurnParser parser(Agent agent, AgenticAccess access, Path providerDir)
     {
         return new GeminiTurnParser();
     }

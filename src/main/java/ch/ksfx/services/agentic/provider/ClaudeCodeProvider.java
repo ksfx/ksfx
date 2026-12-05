@@ -124,7 +124,7 @@ public class ClaudeCodeProvider implements AgentCliProvider
      * A resumed session would keep the CLI's stored prompt - see PromptRenderPointService.
      */
     @Override
-    public PromptFile writeSystemPrompt(Agent agent, Path workspace, Path providerDir, String prompt, boolean docker, String agentWorkspaceInContainer) throws IOException
+    public PromptFile writeSystemPrompt(Agent agent, AgenticAccess access, Path workspace, Path providerDir, String prompt, boolean docker, String agentWorkspaceInContainer) throws IOException
     {
         Path file = docker
                 ? workspace.resolve(".agentic-system-prompt.txt")
@@ -192,7 +192,7 @@ public class ClaudeCodeProvider implements AgentCliProvider
 
     /** Stream-json carries no state across lines that KSFX needs - one stateless reader. */
     @Override
-    public TurnParser parser(Agent agent, Path providerDir)
+    public TurnParser parser(Agent agent, AgenticAccess access, Path providerDir)
     {
         return this::handleEvent;
     }

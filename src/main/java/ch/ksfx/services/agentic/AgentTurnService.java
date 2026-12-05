@@ -673,12 +673,14 @@ public class AgentTurnService
             return "API key/token missing for the access '" + access.getName() + "' (" + access.getAuthModeLabel() + "). Set one on the project's Agentic Settings page or switch it to OAuth.";
         }
 
-        if (agentCliProviders.providerFor(access) == null) {
+        AgentCliProvider provider = agentCliProviders.providerFor(access);
+
+        if (provider == null) {
             return "The access '" + access.getName() + "' runs on " + access.getProvider().getLabel() + " - KSFX cannot run agents on "
                     + access.getProvider().getLabel() + " yet. Pick a Claude access for this agent on its edit page.";
         }
 
-        return null;
+        return provider.credentialProblem(access, agentWorkspaceService.resolveProviderDir(agent, config));
     }
 
     private AgentMessage persistUserMessage(Agent agent, String content, String attachmentsJson, boolean voiceInput, User fromUser)
@@ -838,7 +840,7 @@ public class AgentTurnService
             // Where the appended system prompt goes is the provider's business (Claude: a file passed
             // with --append-system-prompt-file, plus the prompt-render-point workaround).
             String agentWorkspaceInContainer = "/workspace/agent-" + agent.getId();
-            AgentCliProvider.PromptFile promptFile = provider.writeSystemPrompt(agent, workspace, providerDir, buildAppendedSystemPrompt(agent), useDocker, agentWorkspaceInContainer);
+            AgentCliProvider.PromptFile promptFile = provider.writeSystemPrompt(agent, access, workspace, providerDir, buildAppendedSystemPrompt(agent), useDocker, agentWorkspaceInContainer);
             systemPromptFile = promptFile.fileToDelete;
 
             // Some CLIs keep a resumed session's old instructions; their provider then hands the
@@ -884,7 +886,7 @@ public class AgentTurnService
             Thread stderrDrain = new Thread(() -> drainStream(startedProcess.getErrorStream(), stderrOutput));
             stderrDrain.start();
 
-            TurnParser parser = provider.parser(agent, providerDir);
+            TurnParser parser = provider.parser(agent, access, providerDir);
             readStdout(process, provider, parser, agent.getId(), turnState, capturedSessionId, rateLimitSnapshot, turnUsage);
 
             process.waitFor();
@@ -896,9 +898,10 @@ public class AgentTurnService
                     throw new IOException("Turn stopped by user.");
                 }
 
-                // The CLI's own failure reason where it reports one (Codex: turn.failed), else stderr.
+                // The CLI's own failure reason where it reports one (Codex: turn.failed), else stderr -
+                // without terminal colour codes (Gemini colours its errors even without a terminal).
                 throw new IOException(provider.displayName() + " process exited with exit code " + process.exitValue() + ": "
-                        + (turnUsage.error != null ? turnUsage.error : stderrOutput));
+                        + String.valueOf(turnUsage.error != null ? turnUsage.error : stderrOutput).replaceAll("\u001B\\[[0-9;]*[A-Za-z]", ""));
             }
 
             parser.finish();

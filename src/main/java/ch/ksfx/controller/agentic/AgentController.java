@@ -8,6 +8,7 @@ import ch.ksfx.dao.AgentUnitDAO;
 import ch.ksfx.model.AgentUnit;
 import ch.ksfx.services.agentic.AgentUnitService;
 import ch.ksfx.model.AgenticAccess;
+import ch.ksfx.model.AgenticProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import ch.ksfx.services.project.UserScope;
 import ch.ksfx.services.project.ProjectContextService;
@@ -226,8 +227,11 @@ public class AgentController
 
         // A session belongs to one CLI: on an access of another provider the agent starts a new
         // conversation (its chat history in KSFX stays) - never hand a Claude session id to Codex.
+        // Codex keeps its threads per access (shared CODEX_HOME, see CodexProvider), so another
+        // Codex access cannot resume them either.
         if (previousAgent != null && previousAgent.getAgenticAccess() != null
-                && previousAgent.getAgenticAccess().getProvider() != chosenAccess.getProvider()) {
+                && (previousAgent.getAgenticAccess().getProvider() != chosenAccess.getProvider()
+                    || (chosenAccess.getProvider() == AgenticProvider.CODEX && !previousAgent.getAgenticAccess().getId().equals(chosenAccess.getId())))) {
             agent.setClaudeSessionId(null);
         }
 
