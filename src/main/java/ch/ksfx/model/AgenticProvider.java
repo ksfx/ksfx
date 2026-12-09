@@ -24,6 +24,45 @@ public enum AgenticProvider
             "a Gemini model id - empty = Gemini CLI's own default",
             "default / acceptEdits / bypassPermissions / plan (Gemini approval modes) - only bypassPermissions has a shell, so curl/KSFX API and builds need it");
 
+    /** The KSFX permission modes - one vocabulary, mapped to each CLI by its AgentCliProvider. */
+    public static final List<String> PERMISSION_MODES = Arrays.asList("default", "acceptEdits", "bypassPermissions", "plan");
+
+    public static boolean isPermissionMode(String mode)
+    {
+        return PERMISSION_MODES.contains(mode);
+    }
+
+    /** What a permission mode means on this provider - the text of the dropdown entries. */
+    public String permissionModeLabel(String mode)
+    {
+        switch (this) {
+            case CODEX:
+                switch (mode) {
+                    case "default": return "default - sandbox: may write in its workspace, network allowed";
+                    case "acceptEdits": return "acceptEdits - same as default for Codex (workspace sandbox)";
+                    case "bypassPermissions": return "bypassPermissions - no sandbox at all (for Docker-isolated agents)";
+                    case "plan": return "plan - read-only sandbox, changes nothing";
+                    default: return mode;
+                }
+            case GEMINI:
+                switch (mode) {
+                    case "default": return "default - reading tools only (edits and shell need an approval a chat turn cannot give)";
+                    case "acceptEdits": return "acceptEdits (auto_edit) - edits without asking, no shell";
+                    case "bypassPermissions": return "bypassPermissions (yolo) - everything incl. shell - needed for curl/KSFX API and builds";
+                    case "plan": return "plan - read-only, plans but changes nothing";
+                    default: return mode;
+                }
+            default:
+                switch (mode) {
+                    case "default": return "default - tools that need approval are refused (headless)";
+                    case "acceptEdits": return "acceptEdits - file edits without asking";
+                    case "bypassPermissions": return "bypassPermissions - no permission checks (for isolated agents)";
+                    case "plan": return "plan - read-only, plans but changes nothing";
+                    default: return mode;
+                }
+        }
+    }
+
     private final String label;
     private final boolean available;
     private final List<AgenticAuthMode> authModes;

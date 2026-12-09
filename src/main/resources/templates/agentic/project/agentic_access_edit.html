@@ -159,14 +159,22 @@
                    data-label-gemini="Gemini API key, or for the Google login the content of ~/.gemini/oauth_creds.json" />
         </div>
         <h6 class="ksfx-access-form-section">Defaults for the agents on this access</h6>
+        <!-- Model and permission mode: dropdowns per provider (agentic-model-select.js); the text
+             input is what is submitted - shown for "Other model..." or when the list is unavailable. -->
         <div class="form-group">
-            <label for="defaultModel">Default Model</label>
+            <label for="defaultModelSelect">Default Model</label>
+            <select class="form-control" id="defaultModelSelect" hidden="hidden" th:data-options-url="@{/agentic/projects/{id}/accesses/options(id=${project.id})}"></select>
             <input type="text" class="form-control" id="defaultModel" name="defaultModel" th:value="${access.defaultModel}" th:placeholder="${access.provider.modelHint}" />
             <small class="form-text text-muted">Used by every agent on this access that has no own model set.</small>
         </div>
         <div class="form-group">
             <label for="defaultPermissionMode">Default Permission Mode</label>
-            <input type="text" class="form-control" id="defaultPermissionMode" name="defaultPermissionMode" th:value="${access.defaultPermissionMode}" th:placeholder="${access.provider.permissionModeHint}" />
+            <select class="form-control" id="defaultPermissionMode" name="defaultPermissionMode">
+                <option th:each="mode : ${T(ch.ksfx.model.AgenticProvider).PERMISSION_MODES}" th:value="${mode}" th:text="${access.provider.permissionModeLabel(mode)}"
+                        th:selected="${mode == (access.defaultPermissionMode != null ? access.defaultPermissionMode : 'default')}">default</option>
+                <option th:if="${access.defaultPermissionMode != null and !T(ch.ksfx.model.AgenticProvider).isPermissionMode(access.defaultPermissionMode)}"
+                        th:value="${access.defaultPermissionMode}" th:text="|${access.defaultPermissionMode} (not a KSFX mode - choose another)|" selected="selected">x</option>
+            </select>
             <small class="form-text text-muted">Used by every agent on this access that has no own permission mode set.</small>
         </div>
         <div class="form-group form-check">
@@ -174,6 +182,7 @@
             <label class="form-check-label" for="enabled">Enabled - agents on this access may run</label>
             <small class="form-text text-muted">Switch an account off (blocked, over budget) and exactly its agents stop, with a clear message in their chat.</small>
         </div>
+        <script th:src="@{/script/agentic-model-select.js}"></script>
         <script>
             // The auth modes and hints follow the chosen provider (AgenticProvider) - the server
             // checks the combination again on save.
@@ -205,10 +214,21 @@
                     var mode = document.querySelector('input[name=authMode]:checked');
                     document.getElementById('apiKeyGroup').hidden = !!mode && mode.value === 'OAUTH';
                     document.getElementById('defaultModel').placeholder = option.getAttribute('data-model-hint') || '';
-                    document.getElementById('defaultPermissionMode').placeholder = option.getAttribute('data-permission-hint') || '';
                 }
-                select.addEventListener('change', apply);
-                document.querySelectorAll('input[name=authMode]').forEach(function (radio) { radio.addEventListener('change', apply); });
+                var dropdowns = KsfxModelSelect({
+                    optionsUrl: document.getElementById('defaultModelSelect').getAttribute('data-options-url'),
+                    modelSelect: document.getElementById('defaultModelSelect'),
+                    modelInput: document.getElementById('defaultModel'),
+                    permissionSelect: document.getElementById('defaultPermissionMode'),
+                    context: function () {
+                        var mode = document.querySelector('input[name=authMode]:checked');
+                        return {provider: select.value, authMode: mode ? mode.value : 'API_KEY', inherit: false};
+                    }
+                });
+                select.addEventListener('change', function () { apply(); dropdowns.refresh(true); });
+                document.querySelectorAll('input[name=authMode]').forEach(function (radio) {
+                    radio.addEventListener('change', function () { apply(); dropdowns.refresh(true); });
+                });
                 apply();
             })();
         </script>

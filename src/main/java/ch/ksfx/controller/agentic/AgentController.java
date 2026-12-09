@@ -208,16 +208,25 @@ public class AgentController
         AgenticAccess chosenAccess = agenticAccessId != null ? agenticAccessDAO.getAgenticAccessForId(agenticAccessId) : null;
         boolean accessValid = chosenAccess != null && agent.getProject() != null && chosenAccess.getProject().getId().equals(agent.getProject().getId());
 
-        if (!accessValid) {
-            agent.setAgenticAccess(null);
+        // The form offers the KSFX permission modes only; anything else would run silently as "default".
+        boolean permissionValid = agent.getPermissionMode() == null || agent.getPermissionMode().trim().isEmpty()
+                || AgenticProvider.isPermissionMode(agent.getPermissionMode().trim());
+
+        if (!accessValid || !permissionValid) {
+            if (!permissionValid) {
+                model.addAttribute("permissionError", "Unknown permission mode '" + agent.getPermissionMode() + "' - choose one of the list.");
+            }
+            agent.setAgenticAccess(accessValid ? chosenAccess : null);
             model.addAttribute("agent", agent);
             model.addAttribute("autoAppendedSystemPrompt", agentTurnService.buildAutoAppendedSystemPrompt(agent));
             model.addAttribute("effectiveModel", effectiveModelService.effectiveModelFor(agent));
             model.addAttribute("lastActualModel", isNew ? null : effectiveModelService.lastActualModelFor(agent));
             addAccessChoices(agent, model);
-            model.addAttribute("accessError", agenticAccessService.accessesFor(agent.getProject()).isEmpty()
-                    ? "This project has no access yet - add one on the project's Agentic Settings page first."
-                    : "Please choose the access this agent runs on.");
+            if (!accessValid) {
+                model.addAttribute("accessError", agenticAccessService.accessesFor(agent.getProject()).isEmpty()
+                        ? "This project has no access yet - add one on the project's Agentic Settings page first."
+                        : "Please choose the access this agent runs on.");
+            }
 
             return "agentic/agent/agent_edit";
         }

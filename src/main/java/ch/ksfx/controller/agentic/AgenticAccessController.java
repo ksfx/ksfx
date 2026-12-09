@@ -4,6 +4,7 @@ import ch.ksfx.dao.AgenticAccessDAO;
 import ch.ksfx.dao.ProjectDAO;
 import ch.ksfx.model.Agent;
 import ch.ksfx.model.AgenticAccess;
+import ch.ksfx.services.agentic.AgentModelCatalog;
 import ch.ksfx.services.agentic.AgenticAccessService;
 import ch.ksfx.services.agentic.CodexLoginService;
 import ch.ksfx.services.agentic.provider.GeminiProvider;
@@ -46,10 +47,12 @@ public class AgenticAccessController
     private final AgenticAccessService agenticAccessService;
     private final CodexLoginService codexLoginService;
     private final ObjectMapper objectMapper;
+    private final AgentModelCatalog agentModelCatalog;
 
     public AgenticAccessController(ProjectDAO projectDAO, AgenticAccessDAO agenticAccessDAO, UserScope userScope, AgenticAccessService agenticAccessService,
-                                   CodexLoginService codexLoginService, ObjectMapper objectMapper)
+                                   CodexLoginService codexLoginService, ObjectMapper objectMapper, AgentModelCatalog agentModelCatalog)
     {
+        this.agentModelCatalog = agentModelCatalog;
         this.projectDAO = projectDAO;
         this.agenticAccessDAO = agenticAccessDAO;
         this.userScope = userScope;
@@ -92,6 +95,36 @@ public class AgenticAccessController
         addChatGptLogin(access, model);
 
         return "agentic/project/agentic_access_edit";
+    }
+
+    /**
+     * What the model and permission-mode dropdowns offer for a provider and auth mode - for the
+     * access form and the agent form (agentic-model-select.js), both OWNER-only like this.
+     */
+    @GetMapping("/options")
+    @ResponseBody
+    public Map<String, Object> options(@PathVariable Long projectId, @RequestParam("provider") AgenticProvider provider,
+                                       @RequestParam(value = "authMode", defaultValue = "API_KEY") AgenticAuthMode authMode)
+    {
+        requireProject(projectId);
+
+        AgentModelCatalog.Catalog catalog = agentModelCatalog.catalogFor(provider, authMode);
+        List<Map<String, String>> permissionModes = new java.util.ArrayList<>();
+
+        for (String mode : AgenticProvider.PERMISSION_MODES) {
+            Map<String, String> option = new LinkedHashMap<>();
+            option.put("value", mode);
+            option.put("label", provider.permissionModeLabel(mode));
+            permissionModes.add(option);
+        }
+
+        Map<String, Object> options = new LinkedHashMap<>();
+        options.put("models", catalog.getModels());
+        options.put("defaultLabel", catalog.getDefaultLabel());
+        options.put("source", catalog.getSource());
+        options.put("permissionModes", permissionModes);
+
+        return options;
     }
 
     /** The ChatGPT login panel of a Codex access with auth mode OAUTH (see CodexLoginService). */
@@ -198,6 +231,7 @@ public class AgenticAccessController
         String error = access.getName().isEmpty() ? "Please give the access a name, e.g. \"Company API key\"."
                 : !provider.isAvailable() ? provider.getLabel() + " is not available yet - KSFX cannot run agents on it so far."
                 : !provider.supports(authMode) ? provider.getLabel() + " accesses support " + authModesText(provider) + " only."
+                : !AgenticProvider.isPermissionMode(access.getDefaultPermissionMode()) ? "Unknown permission mode '" + access.getDefaultPermissionMode() + "' - choose one of the list."
                 : provider == AgenticProvider.GEMINI && authMode == AgenticAuthMode.SETUP_TOKEN && GeminiProvider.googleLoginProblem(objectMapper, access.getApiKey()) != null
                         ? "Google login: " + GeminiProvider.googleLoginProblem(objectMapper, access.getApiKey())
                 : null;

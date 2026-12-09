@@ -69,27 +69,12 @@
                 </details>
             </div>
             <div class="form-group">
-                <label for="permissionMode">Permission Mode (Override)</label>
-                <input type="text" class="form-control" id="permissionMode" th:field="*{permissionMode}" th:placeholder="|empty = default of the access (${effectiveAccess != null and effectiveAccess.defaultPermissionMode != null ? effectiveAccess.defaultPermissionMode : 'default'})|" />
-                <small class="form-text text-muted">Optional: default / acceptEdits / bypassPermissions / plan. Leave empty to use the default of the agent's access.</small>
-            </div>
-            <div class="form-group">
-                <label for="model">Model (Override)</label>
-                <input type="text" class="form-control" id="model" th:field="*{model}" th:placeholder="|empty = default of the access (${effectiveAccess != null and effectiveAccess.defaultModel != null ? effectiveAccess.defaultModel : 'provider default'})|" />
-                <small class="form-text text-muted">Optional: alias (sonnet / opus / fable) or full model name. Leave empty to use the default of the agent's access.</small>
-                <small class="form-text text-muted" th:if="${effectiveModel != null and #strings.contains(effectiveModel.source, 'resumed')}">
-                    Note: a resumed session keeps the model it last ran - clearing overrides does NOT return it to the account default. To change it, set a model explicitly (one turn is enough to re-pin) or reset the session.
-                </small>
-                <small class="form-text" th:if="${effectiveModel != null}">
-                    Effective now: <strong th:text="${effectiveModel.display}">model (source)</strong><th:block th:if="${lastActualModel != null}"> &middot; last turn actually ran: <strong th:text="${lastActualModel}">model</strong></th:block>
-                </small>
-            </div>
-            <div class="form-group">
                 <label for="agenticAccessId">Access</label>
                 <select class="form-control" id="agenticAccessId" name="agenticAccessId" required="required" th:classappend="${accessError} ? 'is-invalid' : ''">
                     <!-- A new agent in a project with exactly one access gets it preselected - the only possible choice. -->
                     <option value="" disabled="disabled" th:selected="${agent.agenticAccess == null and #lists.size(accesses) != 1}">– choose the access this agent runs on –</option>
                     <option th:each="x : ${accesses}" th:value="${x.id}"
+                            th:attr="data-provider=${x.provider.name()},data-auth-mode=${x.authMode.name()},data-default-model=${x.defaultModel},data-default-permission=${x.defaultPermissionMode}"
                             th:selected="${(agent.agenticAccess != null and agent.agenticAccess.id == x.id) or (agent.agenticAccess == null and #lists.size(accesses) == 1)}"
                             th:text="|${x.name} · ${x.provider.label} · ${T(ch.ksfx.services.agentic.AgenticAccessService).statusLabel(x)}|">Access</option>
                 </select>
@@ -98,6 +83,34 @@
                     <a th:if="${@projectContextService.canManage() and agent.project != null}" th:href="@{/agentic/projects/{id}/accesses/new(id=${agent.project.id},returnTo='newAgent')}"><i class="fa fa-key"></i> Add access</a><th:block th:unless="${@projectContextService.canManage()}"> Only the project's owners can add one.</th:block>
                 </small>
                 <small class="form-text text-muted">The account this agent runs on - required, there is no default. Accesses are managed on the project's Agentic Settings page; the status is what the last turn on that access reported.</small>
+            </div>
+            <div class="form-group">
+                <!-- Dropdowns per provider of the chosen access (agentic-model-select.js) - the labels
+                     say what a mode means on that CLI. Rendered server-side too, for the first paint. -->
+                <label for="permissionMode">Permission Mode (Override)</label>
+                <select class="form-control" id="permissionMode" name="permissionMode" th:classappend="${permissionError} ? 'is-invalid' : ''">
+                    <option value="" th:selected="${agent.permissionMode == null or agent.permissionMode == ''}"
+                            th:text="|From the access: ${effectiveAccess != null and effectiveAccess.defaultPermissionMode != null ? effectiveAccess.defaultPermissionMode : 'default'}|">From the access</option>
+                    <option th:each="mode : ${T(ch.ksfx.model.AgenticProvider).PERMISSION_MODES}" th:value="${mode}"
+                            th:text="${effectiveAccess != null ? effectiveAccess.provider.permissionModeLabel(mode) : mode}" th:selected="${mode == agent.permissionMode}">mode</option>
+                    <option th:if="${agent.permissionMode != null and agent.permissionMode != '' and !T(ch.ksfx.model.AgenticProvider).isPermissionMode(agent.permissionMode)}"
+                            th:value="${agent.permissionMode}" th:text="|${agent.permissionMode} (not a KSFX mode - choose another)|" selected="selected">x</option>
+                </select>
+                <div class="invalid-feedback" th:if="${permissionError}" th:text="${permissionError}"></div>
+                <small class="form-text text-muted">Optional - "From the access" uses the default of the agent's access.</small>
+            </div>
+            <div class="form-group">
+                <label for="modelSelect">Model (Override)</label>
+                <select class="form-control" id="modelSelect" hidden="hidden" th:if="${agent.project != null}"
+                        th:data-options-url="@{/agentic/projects/{id}/accesses/options(id=${agent.project.id})}"></select>
+                <input type="text" class="form-control" id="model" th:field="*{model}" th:placeholder="|empty = default of the access (${effectiveAccess != null and effectiveAccess.defaultModel != null ? effectiveAccess.defaultModel : 'provider default'})|" />
+                <small class="form-text text-muted">Optional - "From the access" uses the default model of the agent's access; "Other model…" takes any model name.</small>
+                <small class="form-text text-muted" th:if="${effectiveModel != null and #strings.contains(effectiveModel.source, 'resumed')}">
+                    Note: a resumed session keeps the model it last ran - clearing overrides does NOT return it to the account default. To change it, set a model explicitly (one turn is enough to re-pin) or reset the session.
+                </small>
+                <small class="form-text" th:if="${effectiveModel != null}">
+                    Effective now: <strong th:text="${effectiveModel.display}">model (source)</strong><th:block th:if="${lastActualModel != null}"> &middot; last turn actually ran: <strong th:text="${lastActualModel}">model</strong></th:block>
+                </small>
             </div>
             <!-- What this agent has used (AgenticUsageStatsService.usageForAgent) - per period, and
                  per access when it ran on more than one. -->
@@ -136,6 +149,32 @@
             <a th:href="@{/agentic/}" id="cancel" name="cancel" class="btn btn-secondary">Cancel</a>
             <a th:if="${agent.id}" th:attr="data-href=@{/agentic/delete/{id}(id=${agent.id})}" data-toggle="modal" data-target="#standard-confirm" class="btn btn-danger" style="float:right">Delete</a>
         </form>
+        <script th:src="@{/script/agentic-model-select.js}"></script>
+        <script>
+            (function () {
+                var modelSelect = document.getElementById('modelSelect');
+                var accessSelect = document.getElementById('agenticAccessId');
+                if (!modelSelect || !accessSelect) { return; }
+                var dropdowns = KsfxModelSelect({
+                    optionsUrl: modelSelect.getAttribute('data-options-url'),
+                    modelSelect: modelSelect,
+                    modelInput: document.getElementById('model'),
+                    permissionSelect: document.getElementById('permissionMode'),
+                    context: function () {
+                        var access = accessSelect.options[accessSelect.selectedIndex];
+                        if (!access || !access.getAttribute('data-provider')) { return {}; }
+                        return {
+                            provider: access.getAttribute('data-provider'),
+                            authMode: access.getAttribute('data-auth-mode'),
+                            inheritModel: access.getAttribute('data-default-model'),
+                            inheritPermission: access.getAttribute('data-default-permission'),
+                            inherit: true
+                        };
+                    }
+                });
+                accessSelect.addEventListener('change', function () { dropdowns.refresh(true); });
+            })();
+        </script>
 </div>
 </div>
 </div>
