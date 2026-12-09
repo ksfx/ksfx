@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.LinkedHashMap;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -54,6 +55,8 @@ import java.util.concurrent.TimeUnit;
 @Service
 public class AgenticDockerService
 {
+    /** Node.js major line from NodeSource for fresh containers - an LTS line still receiving security updates. */
+    private static final int NODE_MAJOR = 24;
     private static final String BOOTSTRAP_MARKER_FILE = "/root/.ksfx-claude-installed";
     private static final long TRUSTED_SUBNET_CACHE_MS = TimeUnit.MINUTES.toMillis(5);
 
@@ -248,13 +251,36 @@ public class AgenticDockerService
     private String bootstrapScript()
     {
         return "apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl ca-certificates sudo "
-                + "&& curl -fsSL https://deb.nodesource.com/setup_20.x | bash - >/dev/null "
-                + "&& apt-get install -y -qq nodejs && npm install -g " + String.join(" ", npmPackages()) + " "
+                + "&& curl -fsSL https://deb.nodesource.com/setup_" + NODE_MAJOR + ".x | bash - >/dev/null "
+                + "&& apt-get install -y -qq nodejs && " + npmInstallGlobal(npmPackages()) + " "
                 + "&& useradd -m -s /bin/bash " + CONTAINER_USER + " "
                 + "&& echo '" + CONTAINER_USER + " ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/" + CONTAINER_USER + " "
                 + "&& mkdir -p /home/" + CONTAINER_USER + "/.claude "
                 + "&& chown -R " + CONTAINER_USER + ":" + CONTAINER_USER + " /home/" + CONTAINER_USER + " "
                 + "&& touch " + BOOTSTRAP_MARKER_FILE;
+    }
+
+    /**
+     * {@code npm install -g} of the given packages, each at its {@code @latest} dist-tag and with its
+     * install scripts explicitly allowed:
+     * <ul>
+     * <li>without an explicit tag npm resolves {@code *} and skips versions whose {@code engines}
+     * don't match the container's Node - on Node 20 that silently pinned claude-code to 2.1.197
+     * (months old) instead of failing;</li>
+     * <li>npm 12 no longer runs install scripts by default, but the agent CLIs fetch their native
+     * binary in postinstall ("claude native binary not installed" otherwise). Older npm versions
+     * just warn about the unknown flag.</li>
+     * </ul>
+     */
+    private static String npmInstallGlobal(List<String> packages)
+    {
+        List<String> specs = new ArrayList<>();
+
+        for (String npmPackage : packages) {
+            specs.add(npmPackage + "@latest");
+        }
+
+        return "npm install -g --allow-scripts=" + String.join(",", packages) + " " + String.join(" ", specs);
     }
 
     /** The npm packages of every agent CLI KSFX can run - all installed by the bootstrap. */
@@ -286,7 +312,7 @@ public class AgenticDockerService
         }
 
         requireSuccess(runProcess(300, "docker", "exec", name, "bash", "-lc",
-                "command -v " + provider.containerExecutable() + " >/dev/null 2>&1 || npm install -g " + provider.npmPackage()));
+                "command -v " + provider.containerExecutable() + " >/dev/null 2>&1 || " + npmInstallGlobal(Collections.singletonList(provider.npmPackage()))));
         verifiedClis.add(key);
     }
 
