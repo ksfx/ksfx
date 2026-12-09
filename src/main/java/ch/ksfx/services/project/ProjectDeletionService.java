@@ -35,6 +35,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -255,8 +257,8 @@ public class ProjectDeletionService
         AgenticConfig config = agenticConfigDAO.getAgenticConfig();
 
         if (config != null) {
-            deleteTree(agentWorkspaceService.resolveProjectWorkspace(project, config));
-            deleteTree(agentWorkspaceService.resolveProjectProviderDir(project, config)); // the agents' CLI state (transcripts, memory)
+            deleteTree(project, agentWorkspaceService.resolveProjectWorkspace(project, config));
+            deleteTree(project, agentWorkspaceService.resolveProjectProviderDir(project, config)); // the agents' CLI state (transcripts, memory)
         }
 
         if (project.getDockerIsolationEnabled()) {
@@ -272,7 +274,14 @@ public class ProjectDeletionService
         return project != null && id.equals(project.getId());
     }
 
-    private void deleteTree(Path root) throws Exception
+    /**
+     * Deletes a project's directory tree. Files an isolated project's container wrote belong to the
+     * container user and are often unreadable for the KSFX user (see
+     * {@link AgenticDockerService#deleteTreeAsRoot}) - whatever the plain walk can't remove is then
+     * removed as root through Docker. Fails loudly if anything is left, instead of silently leaving
+     * half a tree behind; a retry of the deletion is safe.
+     */
+    private void deleteTree(Project project, Path root) throws Exception
     {
         if (root == null || !Files.exists(root)) {
             return;
@@ -280,6 +289,16 @@ public class ProjectDeletionService
 
         try (Stream<Path> walk = Files.walk(root)) {
             walk.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);
+        } catch (UncheckedIOException | IOException e) {
+            // unreadable subtree - handled below
+        }
+
+        if (Files.exists(root) && project.getDockerIsolationEnabled()) {
+            agenticDockerService.deleteTreeAsRoot(root);
+        }
+
+        if (Files.exists(root)) {
+            throw new IOException("Could not completely delete " + root + " (missing permissions?) - delete it manually and retry.");
         }
     }
 }

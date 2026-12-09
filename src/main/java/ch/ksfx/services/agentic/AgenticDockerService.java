@@ -542,6 +542,28 @@ public class AgenticDockerService
      * Project (matching that cascade's existing "never block on cleanup" behavior for the
      * agent-workspace side). A leftover container in that edge case needs manual `docker rm`.
      */
+    /**
+     * Deletes a host directory tree as root, via a throwaway container that only bind-mounts the
+     * tree's parent. Needed for trees an isolated project's container wrote: their files belong to
+     * the container user (uid 1001), and the Claude CLI creates them 0600/0700, which sets the ACL
+     * mask to --- and voids the group:ksfxagent default ACL - so the KSFX JVM user can neither list
+     * nor delete them (AccessDeniedException on .../provider/claude/project-N/agent-M/sessions).
+     * Works whether or not the project's own container still exists.
+     */
+    public void deleteTreeAsRoot(Path tree) throws IOException
+    {
+        Path absolute = tree.toAbsolutePath().normalize();
+        Path parent = absolute.getParent();
+        String name = absolute.getFileName() == null ? "" : absolute.getFileName().toString();
+
+        if (parent == null || name.isEmpty() || name.equals("..") || name.equals(".")) {
+            throw new IOException("Refusing to delete '" + tree + "' as root");
+        }
+
+        requireSuccess(runProcess(600, "docker", "run", "--rm", "-v", parent + ":/ksfx-delete-parent", "ubuntu:24.04",
+                "rm", "-rf", "--one-file-system", "/ksfx-delete-parent/" + name));
+    }
+
     public void deleteContainer(Project project)
     {
         String name = containerNameFor(project.getId());
