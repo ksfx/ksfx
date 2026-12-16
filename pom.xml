@@ -14,41 +14,43 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>2.4.2</version>
+		<version>4.2.0</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-		<java.version>1.8</java.version>
+		<java.version>25</java.version>
+		<ebean.version>19.6.0</ebean.version>
+		<lucene.version>10.6.1</lucene.version>
 	</properties>
 
 	<dependencies>
 			<dependency>
 				<groupId>com.google.guava</groupId>
 				<artifactId>guava</artifactId>
-				<version>23.0</version>
+				<version>33.8.0-jre</version>
 			</dependency>
 		<dependency>
 			<groupId>org.seleniumhq.selenium</groupId>
 			<artifactId>selenium-java</artifactId>
-			<version>4.1.4</version>
+			<version>${selenium.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.seleniumhq.selenium</groupId>
 			<artifactId>selenium-api</artifactId>
-			<version>4.1.4</version>
+			<version>${selenium.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.seleniumhq.selenium</groupId>
 			<artifactId>selenium-remote-driver</artifactId>
-			<version>4.1.4</version>
+			<version>${selenium.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.seleniumhq.selenium</groupId>
 			<artifactId>selenium-firefox-driver</artifactId>
-			<version>4.1.4</version>
+			<version>${selenium.version}</version>
 		</dependency>
 		<!-- Trial: isolated, optional Playwright fetch path for the WebshareProxyProvider CodeLib -
 		     see the Webshare Proxy CodeLib wiki page. Unlike Selenium/geckodriver above, browser
@@ -58,7 +60,7 @@
 		<dependency>
 			<groupId>com.microsoft.playwright</groupId>
 			<artifactId>playwright</artifactId>
-			<version>1.62.0</version>
+			<version>1.66.0</version>
 		</dependency>
 		<!-- Spring Boot Dependencies -->
 		<dependency>
@@ -110,14 +112,25 @@
 			<artifactId>junit-platform-launcher</artifactId>
 			<scope>test</scope>
 		</dependency>
-        <dependency>
-            <groupId>org.thymeleaf.extras</groupId>
-            <artifactId>thymeleaf-extras-springsecurity4</artifactId>
-            <version>3.0.4.RELEASE</version>
-        </dependency>
-		<dependency><!-- Pageable, Page etc. -->
-			<groupId>org.springframework.data</groupId>
-			<artifactId>spring-data-commons</artifactId>
+		<dependency>
+			<groupId>org.thymeleaf.extras</groupId>
+			<artifactId>thymeleaf-extras-springsecurity6</artifactId>
+		</dependency>
+		<!-- KSFX uses Jackson 2 (com.fasterxml) throughout; Boot 4 defaults to Jackson 3. This keeps
+		     Boot's Jackson 2 ObjectMapper bean (and, via spring.http.converters.preferred-json-mapper,
+		     the MVC JSON conversion) as before. -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-jackson2</artifactId>
+		</dependency>
+		<dependency><!-- @XmlRootElement/@XmlTransient on the spidering model classes -->
+			<groupId>jakarta.xml.bind</groupId>
+			<artifactId>jakarta.xml.bind-api</artifactId>
+		</dependency>
+		<dependency><!-- Pageable, Page etc.; the Boot module brings the Pageable/Sort argument
+		     resolvers for controllers (part of Boot's autoconfiguration until 3.x) -->
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-data-commons</artifactId>
 		</dependency>
 		<!-- End Spring Boot Dependencies -->
 
@@ -125,12 +138,11 @@
 		<dependency>
 			<groupId>org.liquibase</groupId>
 			<artifactId>liquibase-core</artifactId>
-			<version>3.9.0</version>
 		</dependency>
 		<dependency>
 			<groupId>io.ebean</groupId>
 			<artifactId>ebean</artifactId>
-			<version>11.2.1</version>
+			<version>${ebean.version}</version>
 		</dependency>
 <!--
 		<dependency>
@@ -142,41 +154,44 @@
    <dependency>
                         <groupId>org.postgresql</groupId>
                         <artifactId>postgresql</artifactId>
-                        <version>42.7.3</version>
                 </dependency>
 		<dependency>
-			<groupId>mysql</groupId>
-			<artifactId>mysql-connector-java</artifactId>
-			<version>8.0.22</version>
+			<groupId>com.mysql</groupId>
+			<artifactId>mysql-connector-j</artifactId>
 		</dependency>
 		<!-- End Database Dependencies -->
 
 		<dependency>
-			<groupId>commons-configuration</groupId>
-			<artifactId>commons-configuration</artifactId>
-			<version>1.6</version>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-configuration2</artifactId>
+			<version>2.15.1</version>
+		</dependency>
+		<dependency><!-- XPath expressions in conf.xml lookups (commons-configuration2 needs it explicitly) -->
+			<groupId>commons-beanutils</groupId>
+			<artifactId>commons-beanutils</artifactId>
+			<version>1.11.0</version>
 		</dependency>
 		<dependency>
-			<groupId>com.datastax.oss</groupId>
+			<groupId>org.apache.cassandra</groupId>
 			<artifactId>java-driver-core</artifactId>
-			<version>4.10.0</version>
+			<version>4.19.4</version>
 		</dependency>
 		<dependency>
-			<groupId>com.datastax.oss</groupId>
+			<groupId>org.apache.cassandra</groupId>
 			<artifactId>java-driver-query-builder</artifactId>
-			<version>4.10.0</version>
+			<version>4.19.4</version>
 		</dependency>
 		<dependency>
-			<groupId>org.codehaus.groovy</groupId>
+			<groupId>org.apache.groovy</groupId>
 			<artifactId>groovy-all</artifactId>
-			<version>3.0.7</version>
+			<version>${groovy.version}</version>
 			<type>pom</type>
 			<exclusions>
 				<!-- pulls in org.testng:testng, which makes Surefire's provider
 				     auto-detection pick the TestNG provider over JUnit and silently
 				     run 0 tests -->
 				<exclusion>
-					<groupId>org.codehaus.groovy</groupId>
+					<groupId>org.apache.groovy</groupId>
 					<artifactId>groovy-testng</artifactId>
 				</exclusion>
 			</exclusions>
@@ -184,53 +199,47 @@
 		<dependency>
 			<groupId>org.quartz-scheduler</groupId>
 			<artifactId>quartz</artifactId>
-			<version>2.3.2</version>
 		</dependency>
 		<dependency> <!-- Git-backed Activity source storage -->
 			<groupId>org.eclipse.jgit</groupId>
 			<artifactId>org.eclipse.jgit</artifactId>
-			<version>5.13.3.202401111512-r</version>
+			<version>8.0.0.202612020050-r</version>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.lucene</groupId>
 			<artifactId>lucene-core</artifactId>
-			<version>8.8.1</version>
-			<!-- <version>5.3.0</version> -->
+			<version>${lucene.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.lucene</groupId>
-			<artifactId>lucene-analyzers-common</artifactId>
-			<version>8.8.1</version>
-			<!-- <version>5.3.0</version> -->
+			<artifactId>lucene-analysis-common</artifactId>
+			<version>${lucene.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.lucene</groupId>
 			<artifactId>lucene-queryparser</artifactId>
-			<version>8.8.1</version>
-			<!-- <version>5.3.0</version> -->
+			<version>${lucene.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>javax.mail</groupId>
-			<artifactId>mail</artifactId>
-			<version>1.4.4</version>
+			<groupId>org.eclipse.angus</groupId>
+			<artifactId>angus-mail</artifactId>
 		</dependency>
-		<!-- Markdown -> HTML for outgoing mails (MailService); 0.21 is the last line built for Java 8 -->
+		<!-- Markdown -> HTML for outgoing mails (MailService) -->
 		<dependency>
 			<groupId>org.commonmark</groupId>
 			<artifactId>commonmark</artifactId>
-			<version>0.21.0</version>
+			<version>0.33.0</version>
 		</dependency>
 		<dependency>
 			<groupId>org.commonmark</groupId>
 			<artifactId>commonmark-ext-gfm-tables</artifactId>
-			<version>0.21.0</version>
+			<version>0.33.0</version>
 		</dependency>
 
 		<!-- Bean validation only works with Validator on CP -->
 		<dependency>
 			<groupId>org.hibernate.validator</groupId>
 			<artifactId>hibernate-validator</artifactId>
-			<version>6.0.13.Final</version>
 		</dependency>
 
 		<!-- Dependencies for Publishing Strategies, Activities, Spidering etc. -->
@@ -242,7 +251,7 @@
 		<dependency>
 			<groupId>com.ibm.icu</groupId>
 			<artifactId>icu4j</artifactId>
-			<version>68.2</version>
+			<version>79.1</version>
 		</dependency>
 		<dependency>
 			<groupId>commons-httpclient</groupId>
@@ -257,16 +266,16 @@
 		</dependency>
 		<!-- SFTP/SSH client for Activities (Groovy scripts have no @Grab here - no Ivy on the
 		     classpath), maintained fork of JCraft JSch: modern key exchange / host-key algorithms
-		     that current OpenSSH servers require, still Java 8 compatible. -->
+		     that current OpenSSH servers require. -->
 		<dependency>
 			<groupId>com.github.mwiede</groupId>
 			<artifactId>jsch</artifactId>
-			<version>0.2.17</version>
+			<version>2.28.9</version>
 		</dependency>
 		<dependency>
 			<groupId>commons-net</groupId>
 			<artifactId>commons-net</artifactId>
-			<version>3.5</version>
+			<version>3.13.0</version>
 			<exclusions>
 				<exclusion>
 					<groupId>commons-logging</groupId>
@@ -277,37 +286,36 @@
 		<dependency> <!-- OneDrive backup upload: MSAL device-code auth against Microsoft Graph -->
 			<groupId>com.microsoft.azure</groupId>
 			<artifactId>msal4j</artifactId>
-			<version>1.25.1</version>
+			<version>1.26.1</version>
 		</dependency>
 		<dependency>
 			<groupId>org.jfree</groupId>
 			<artifactId>jfreechart</artifactId>
-			<version>1.0.19</version>
+			<version>1.5.6</version>
 		</dependency>
 		<dependency>
 			<groupId>org.jfree</groupId>
-			<artifactId>jfreesvg</artifactId>
-			<version>3.4.2</version>
+			<artifactId>org.jfree.svg</artifactId>
+			<version>5.0.7</version>
 		</dependency>
 		<dependency>
-			<groupId>net.sourceforge.htmlunit</groupId>
+			<groupId>org.htmlunit</groupId>
 			<artifactId>htmlunit</artifactId>
-			<version>2.61.0</version>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-text</artifactId>
-			<version>1.9</version>
+			<version>1.15.0</version>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.pdfbox</groupId>
 			<artifactId>pdfbox</artifactId>
-			<version>2.0.29</version>
+			<version>3.0.8</version>
 		</dependency>
 		<dependency>
-			<groupId>net.sf.opencsv</groupId>
+			<groupId>com.opencsv</groupId>
 			<artifactId>opencsv</artifactId>
-			<version>1.8</version>
+			<version>5.12.0</version>
 		</dependency>
 		<dependency>
 			<groupId>com.syncthemall</groupId>
@@ -323,7 +331,7 @@
 		<dependency>
 			<groupId>com.github.jbytecode</groupId>
 			<artifactId>RCaller</artifactId>
-			<version>3.0.2</version>
+			<version>4.0.2</version>
 		</dependency>
 		<dependency> <!-- Only needed because of xml-apis dependencies of boilerpipe... -->
 			<groupId>xml-apis</groupId>
@@ -343,7 +351,7 @@
 			<plugin>
 				<groupId>io.ebean</groupId>
 				<artifactId>ebean-maven-plugin</artifactId>
-				<version>11.1.2</version>
+				<version>${ebean.version}</version>
 				<executions>
 					<execution>
 						<id>main</id>
@@ -361,11 +369,9 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 				<configuration>
-					<!-- Java 8 on Windows defaults file.encoding/sun.jnu.encoding to the system ANSI
-					     codepage (e.g. Cp1252), not UTF-8, which silently corrupts non-ASCII text passed
-					     as OS process arguments (e.g. ClaudeCliSessionService's Agentic system prompt
-					     builder, which appends it to the CLI subprocess it spawns). No-op on Linux/Docker,
-					     where UTF-8 is already the platform default. -->
+					<!-- Java 18+ defaults file.encoding to UTF-8 (JEP 400), but sun.jnu.encoding - used for
+					     OS process arguments such as the Agentic system prompt - still follows the system
+					     codepage on Windows. No-op on Linux/Docker. -->
 					<jvmArguments>-Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8</jvmArguments>
 				</configuration>
 			</plugin>
