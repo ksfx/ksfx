@@ -22,7 +22,7 @@
 
 <div th:if="${resultMessage}" th:classappend="${resultError} ? 'alert-danger' : 'alert-success'" class="alert" th:text="${resultMessage}"></div>
 
-<div class="agentic-layout" th:classappend="${#session?.getAttribute('ksfxdisplaymode') == 'dark'} ? ' agentic-dark' : ''">
+<div class="agentic-layout" th:classappend="${ksfxdisplaymode == 'dark'} ? ' agentic-dark' : ''">
 
     <aside class="agentic-sidebar" th:data-status-endpoint="@{/agentic/status}"
            th:data-csrf-header="${_csrf.headerName}" th:data-csrf-token="${_csrf.token}">
@@ -94,7 +94,7 @@
         </div>
 
         <div id="agenticChatRoot" class="agentic-chat-wrapper"
-             th:data-agent-id="${agent.id}" th:data-user-label="${@userScope.currentUser() != null ? (#strings.isEmpty(@userScope.currentUser().firstName) ? @userScope.currentUser().username : @userScope.currentUser().firstName) : 'User'}"
+             th:data-agent-id="${agent.id}" th:with="chatUserLabel=${@userScope.currentUser() != null ? (#strings.isEmpty(@userScope.currentUser().firstName) ? @userScope.currentUser().username : @userScope.currentUser().firstName) : 'User'}" th:data-user-label="${chatUserLabel}"
              th:data-chat-endpoint="@{/agentic/chat/{id}(id=${agent.id})}"
              th:data-stream-endpoint="@{/agentic/chat/{id}/stream(id=${agent.id})}" th:data-snapshot-endpoint="@{/agentic/chat/{id}/snapshot(id=${agent.id})}"
              th:data-agent-running="${agentRunning}"

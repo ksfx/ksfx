@@ -4,16 +4,20 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.util.WebUtils;
 
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 /**
  * The display mode (bright/dark) lives in the cookie {@value #NAME}; the templates read it from
  * the session. This interceptor keeps the session in line with the cookie on every page, so the
  * mode no longer depends on having visited the start page first (which used to be the only place
  * the cookie was copied - a fresh session showed bright until "/" switched it to dark).
+ *
+ * It also hands the layout the request path ({@value #REQUEST_URI}, for the active menu entry):
+ * Thymeleaf 3.1 no longer exposes #request/#session/#httpServletRequest to templates, so both
+ * values travel as request attributes, which templates see as plain variables.
  */
 @Component
 public class DisplayModeInterceptor implements HandlerInterceptor
@@ -21,6 +25,7 @@ public class DisplayModeInterceptor implements HandlerInterceptor
     public static final String NAME = "ksfxdisplaymode";
     public static final String DARK = "dark";
     public static final String BRIGHT = "bright";
+    public static final String REQUEST_URI = "ksfxRequestUri";
     /** One month: 30*24*60*60. */
     public static final int MAX_AGE = 2592000;
 
@@ -28,6 +33,8 @@ public class DisplayModeInterceptor implements HandlerInterceptor
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
     {
         String mode = cookieMode(request);
+        request.setAttribute(NAME, mode);
+        request.setAttribute(REQUEST_URI, request.getRequestURI());
         HttpSession session = request.getSession(mode != null);
 
         if (session == null) {

@@ -15,7 +15,7 @@
 
 <div th:if="${resultMessage}" th:classappend="${resultError} ? 'alert-danger' : 'alert-success'" class="alert" th:text="${resultMessage}"></div>
 
-<div th:classappend="${#session?.getAttribute('ksfxdisplaymode') == 'dark'} ? ' wiki-dark' : ''">
+<div th:classappend="${ksfxdisplaymode == 'dark'} ? ' wiki-dark' : ''">
     <div class="wiki-empty">
         <p>There are no wikis yet.</p>
         <form th:if="${@projectContextService.canManage()}" th:action="@{/wiki/create}" method="post" class="wiki-create-first-form">

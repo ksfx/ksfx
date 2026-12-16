@@ -4,14 +4,14 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /**
@@ -27,7 +27,7 @@ import java.io.IOException;
 public class ApiTokenAuthenticationFilter extends OncePerRequestFilter
 {
     private final AuthenticationManager authenticationManager;
-    private final RequestMatcher apiMatcher = new AntPathRequestMatcher("/api/**");
+    private final RequestMatcher apiMatcher = PathPatternRequestMatcher.withDefaults().matcher("/api/**");
 
     public ApiTokenAuthenticationFilter(AuthenticationManager authenticationManager)
     {

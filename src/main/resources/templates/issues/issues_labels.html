@@ -16,7 +16,7 @@
 
 <div th:if="${resultMessage}" th:classappend="${resultError} ? 'alert-danger' : 'alert-success'" class="alert" th:text="${resultMessage}"></div>
 
-<div class="issues-layout" th:classappend="${#session?.getAttribute('ksfxdisplaymode') == 'dark'} ? ' issues-dark' : ''">
+<div class="issues-layout" th:classappend="${ksfxdisplaymode == 'dark'} ? ' issues-dark' : ''">
     <div th:replace="issues/issues_sidebar :: sidebar"></div>
 
     <div class="issues-main">

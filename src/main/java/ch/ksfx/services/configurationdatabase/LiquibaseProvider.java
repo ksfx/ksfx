@@ -9,7 +9,6 @@ import org.springframework.stereotype.Component;
 public class LiquibaseProvider
 {
     @Bean
-    @Autowired
     public SpringLiquibase liquibase(ConfigurationDatabaseProvider configurationDatabaseProvider)
     {
         SpringLiquibase liquibase = new SpringLiquibase();

@@ -17,9 +17,10 @@
 
 package ch.ksfx.services;
 
-import org.apache.commons.configuration.Configuration;
-import org.apache.commons.configuration.ConfigurationException;
-import org.apache.commons.configuration.XMLConfiguration;
+import org.apache.commons.configuration2.Configuration;
+import org.apache.commons.configuration2.XMLConfiguration;
+import org.apache.commons.configuration2.builder.fluent.Configurations;
+import org.apache.commons.configuration2.ex.ConfigurationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -62,8 +63,7 @@ public class SystemEnvironment
     public Configuration getMainConfiguration()
     {
         try {
-            Configuration mainConfiguration = new XMLConfiguration(getConfigurationFilePath());
-            return mainConfiguration;
+            return new Configurations().xml(new File(getConfigurationFilePath()));
         } catch (ConfigurationException e) {
             logger.error("Could not get configuration!", e);
 

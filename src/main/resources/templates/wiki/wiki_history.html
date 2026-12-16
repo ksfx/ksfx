@@ -17,7 +17,7 @@
 
 <div th:if="${resultMessage}" th:classappend="${resultError} ? 'alert-danger' : 'alert-success'" class="alert" th:text="${resultMessage}"></div>
 
-<div class="wiki-layout" th:classappend="${#session?.getAttribute('ksfxdisplaymode') == 'dark'} ? ' wiki-dark' : ''">
+<div class="wiki-layout" th:classappend="${ksfxdisplaymode == 'dark'} ? ' wiki-dark' : ''">
     <div th:replace="wiki/wiki_tree :: sidebar"></div>
 
     <div class="wiki-main">

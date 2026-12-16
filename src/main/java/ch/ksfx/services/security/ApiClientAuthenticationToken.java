@@ -16,7 +16,7 @@ public class ApiClientAuthenticationToken extends AbstractAuthenticationToken
 
     public ApiClientAuthenticationToken(String rawToken)
     {
-        super(null);
+        super(java.util.Collections.<org.springframework.security.core.GrantedAuthority>emptyList());
         this.principal = null;
         this.credentials = rawToken;
         setAuthenticated(false);

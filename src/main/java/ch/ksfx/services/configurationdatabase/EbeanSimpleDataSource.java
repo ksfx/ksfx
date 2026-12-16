@@ -1,6 +1,6 @@
 package ch.ksfx.services.configurationdatabase;
 
-import io.ebean.Ebean;
+import io.ebean.DB;
 import io.ebean.Transaction;
 
 import javax.sql.DataSource;
@@ -18,9 +18,9 @@ public class EbeanSimpleDataSource implements DataSource
 
     public Connection getConnection() throws SQLException
     {
-        Transaction t = Ebean.getServer(null).createTransaction();
+        Transaction t = DB.getDefault().createTransaction();
 
-        Connection c = t.getConnection();
+        Connection c = t.connection();
         c.setAutoCommit(true);
 
         return c;
@@ -28,8 +28,8 @@ public class EbeanSimpleDataSource implements DataSource
 
     public Connection getConnection(String string, String string1) throws SQLException
     {
-        Transaction t = Ebean.getServer(null).createTransaction();
-        Connection c = t.getConnection();
+        Transaction t = DB.getDefault().createTransaction();
+        Connection c = t.connection();
         c.setAutoCommit(true);
 
         return c;

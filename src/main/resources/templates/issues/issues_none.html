@@ -15,7 +15,7 @@
 
 <div th:if="${resultMessage}" th:classappend="${resultError} ? 'alert-danger' : 'alert-success'" class="alert" th:text="${resultMessage}"></div>
 
-<div th:classappend="${#session?.getAttribute('ksfxdisplaymode') == 'dark'} ? ' issues-dark' : ''">
+<div th:classappend="${ksfxdisplaymode == 'dark'} ? ' issues-dark' : ''">
     <div class="issues-empty">
         <p>There are no issue trackers yet.</p>
         <form th:if="${@projectContextService.canManage()}" th:action="@{/issues/create}" method="post" class="issues-create-first-form">

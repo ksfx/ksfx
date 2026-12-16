@@ -5,9 +5,9 @@ import org.springframework.security.web.authentication.rememberme.CookieTheftExc
 import org.springframework.security.web.authentication.rememberme.InvalidCookieException;
 import org.springframework.security.web.authentication.rememberme.PersistentTokenBasedRememberMeServices;
 import org.springframework.security.core.userdetails.UserDetails;
-import javax.servlet.DispatcherType;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.security.web.util.matcher.NegatedRequestMatcher;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
@@ -21,22 +21,25 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
-import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.builders.WebSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.security.authentication.RememberMeAuthenticationProvider;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.firewall.HttpFirewall;
 import org.springframework.security.web.firewall.StrictHttpFirewall;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 
 @Configuration
 @EnableWebSecurity
-public class WebSecurityConfig extends WebSecurityConfigurerAdapter
+public class WebSecurityConfig
 {
     /** "Angemeldet bleiben" lasts 30 days - and is renewed on every use, so a daily user is never logged out. */
     static final int REMEMBER_ME_SECONDS = 30 * 24 * 60 * 60;
@@ -56,32 +59,34 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter
     @org.springframework.beans.factory.annotation.Value("${server.servlet.session.cookie.name:JSESSIONID}")
     private String sessionCookieName;
 
-    @Override
-    protected void configure(HttpSecurity http) throws Exception
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationManager authenticationManager) throws Exception
     {
         http
-                .authorizeRequests()
-                .antMatchers("/", "/home","/toggledisplaymode", "/images/**", "/styles/**", "/script/**", "/publishing/publicationviewer/**", "/agentic/api/**", "/ports/ask").permitAll()
-                // Spring Boot's error page: the container forwards every failed request here, and
-                // that forward runs through this chain again - protected, an anonymous visitor's
-                // error became "please log in" with /error as the post-login target (status 999).
-                .antMatchers("/error").permitAll()
-                // Project-level admin pages (code libs, dashboard) stay open to every
-                // member - the controllers apply the membership level; the personal pages (profile,
-                // password) live under /user/** outside /admin. Everything else under the
-                // Admin menu is an instance concern: role ADMIN only (membership concept, step 2).
-                .antMatchers("/admin/codelib/**", "/admin/dashboardmanager/**").authenticated()
-                .antMatchers("/admin/**", "/dataexplorer/**", "/informationretrieval/**", "/apiclients/**", "/noteviewer/**").hasAuthority("ADMIN")
-                .anyRequest().authenticated()
-                .and()
-                .formLogin()
-                .loginPage("/login")
-                .permitAll()
-                .and()
-                .logout()
-                .logoutSuccessUrl("/")
-                .permitAll()
-                .and()
+                .authenticationManager(authenticationManager)
+                .authorizeHttpRequests(auth -> auth
+                        // Spring Security 6+ authorizes every dispatch, not just the original request.
+                        // Forwards and async dispatches (SSE streams) were already checked as the
+                        // request they belong to - as with the old authorizeRequests().
+                        .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ASYNC).permitAll()
+                        .requestMatchers("/", "/home","/toggledisplaymode", "/images/**", "/styles/**", "/script/**", "/publishing/publicationviewer/**", "/agentic/api/**", "/ports/ask").permitAll()
+                        // Spring Boot's error page: the container forwards every failed request here, and
+                        // that forward runs through this chain again - protected, an anonymous visitor's
+                        // error became "please log in" with /error as the post-login target (status 999).
+                        .requestMatchers("/error").permitAll()
+                        // Project-level admin pages (code libs, dashboard) stay open to every
+                        // member - the controllers apply the membership level; the personal pages (profile,
+                        // password) live under /user/** outside /admin. Everything else under the
+                        // Admin menu is an instance concern: role ADMIN only (membership concept, step 2).
+                        .requestMatchers("/admin/codelib/**", "/admin/dashboardmanager/**").authenticated()
+                        .requestMatchers("/admin/**", "/dataexplorer/**", "/informationretrieval/**", "/apiclients/**", "/noteviewer/**").hasAuthority("ADMIN")
+                        .anyRequest().authenticated())
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .permitAll())
+                .logout(logout -> logout
+                        .logoutSuccessUrl("/")
+                        .permitAll())
                 // /agentic/api/** is the agent self-service scheduling API, called via curl from
                 // inside the headless Claude CLI's Bash tool - no browser session/CSRF token
                 // available to it, so it's permitAll() above and does its own bearer-token check
@@ -92,57 +97,58 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter
                 // are equally token-only, so it needs the same CSRF exemption.
                 // The publication viewer is public and accepts posted forms (contact forms, small
                 // sites hosted as publications) from visitors who have no session or token.
-                .csrf()
-                .ignoringAntMatchers("/agentic/api/**", "/api/**", "/publishing/publicationviewer/**")
-                .and()
+                .csrf(csrf -> csrf
+                        .ignoringRequestMatchers("/agentic/api/**", "/api/**", "/publishing/publicationviewer/**"))
                 // Only real page navigations (GET with Accept: text/html) enter the saved-request
                 // cache. Background requests - the chat sidebar polls /agentic/status every 2.5s,
                 // plus ports status, SSE streams, favicon - used to overwrite the cache while the
                 // session was expired, so the post-login redirect landed on a raw JSON endpoint
                 // instead of the page the user actually wanted.
-                .requestCache()
-                .requestCache(htmlNavigationRequestCache())
-                .and()
+                .requestCache(cache -> cache
+                        .requestCache(htmlNavigationRequestCache()))
                 // "Angemeldet bleiben": sessions die with every restart/deploy; the persistent
                 // remember-me cookie re-authenticates silently (checkbox on the login form, on by
                 // default). Logout removes the user's tokens via the same services.
-                .rememberMe()
-                .key(REMEMBER_ME_KEY)
-                .rememberMeServices(rememberMeServices())
-                .and()
-                .exceptionHandling()
-                // Explicit catch-all as well as the /api/** mapping - registering ANY mapping here
-                // replaces the implicit default (normally auto-derived from formLogin's login page)
-                // with a DelegatingAuthenticationEntryPoint that has no fallback unless one is given
-                // explicitly, so without this line every other unauthenticated request in the app
-                // (not just /api/**) would get the JSON 401 too instead of being redirected to
-                // /login. Order matters - DelegatingAuthenticationEntryPoint uses the first matching
-                // entry, so the specific /api/** mapping must come before this catch-all.
-                .defaultAuthenticationEntryPointFor(apiUnauthorizedEntryPoint(), new AntPathRequestMatcher("/api/**"))
-                // Non-navigation requests (no text/html in Accept - XHR polls, fetches, SSE) get a
-                // clean 401 instead of the redirect-to-login HTML, so client scripts can detect the
-                // expired session (agentic-chat.js stops its poll) rather than choking on a login
-                // page served as JSON.
-                .defaultAuthenticationEntryPointFor(apiUnauthorizedEntryPoint(), new NegatedRequestMatcher(HTML_NAVIGATION))
-                .defaultAuthenticationEntryPointFor(loginUrlAuthenticationEntryPoint(), new AntPathRequestMatcher("/**"))
-                .and()
-                .addFilterBefore(new ApiTokenAuthenticationFilter(authenticationManagerBean()), UsernamePasswordAuthenticationFilter.class);
+                .rememberMe(rememberMe -> rememberMe
+                        .key(REMEMBER_ME_KEY)
+                        .rememberMeServices(rememberMeServices()))
+                .exceptionHandling(exceptions -> exceptions
+                        // Explicit catch-all as well as the /api/** mapping - registering ANY mapping here
+                        // replaces the implicit default (normally auto-derived from formLogin's login page)
+                        // with a DelegatingAuthenticationEntryPoint that has no fallback unless one is given
+                        // explicitly, so without this line every other unauthenticated request in the app
+                        // (not just /api/**) would get the JSON 401 too instead of being redirected to
+                        // /login. Order matters - DelegatingAuthenticationEntryPoint uses the first matching
+                        // entry, so the specific /api/** mapping must come before this catch-all.
+                        .defaultAuthenticationEntryPointFor(apiUnauthorizedEntryPoint(), PathPatternRequestMatcher.withDefaults().matcher("/api/**"))
+                        // Non-navigation requests (no text/html in Accept - XHR polls, fetches, SSE) get a
+                        // clean 401 instead of the redirect-to-login HTML, so client scripts can detect the
+                        // expired session (agentic-chat.js stops its poll) rather than choking on a login
+                        // page served as JSON.
+                        .defaultAuthenticationEntryPointFor(apiUnauthorizedEntryPoint(), new NegatedRequestMatcher(HTML_NAVIGATION))
+                        .defaultAuthenticationEntryPointFor(loginUrlAuthenticationEntryPoint(), AnyRequestMatcher.INSTANCE))
+                .addFilterBefore(new ApiTokenAuthenticationFilter(authenticationManager), UsernamePasswordAuthenticationFilter.class)
+                .headers(headers -> headers
+                        .frameOptions(frameOptions -> frameOptions.sameOrigin()));
 
-        http.headers().frameOptions().sameOrigin();
+        return http.build();
     }
 
-    @Override
-    public void configure(WebSecurity web) throws Exception
+    @Bean
+    public WebSecurityCustomizer webSecurityCustomizer()
     {
-        super.configure(web);
-        web.httpFirewall(allowUrlEncodedSlashHttpFirewall());
+        return web -> web.httpFirewall(allowUrlEncodedSlashHttpFirewall());
     }
 
-    @Autowired
-    public void configureGlobal(AuthenticationManagerBuilder auth, KsfxUserDetailsService ksfxUserDetailsService, ApiClientDAO apiClientDAO) throws Exception
+    /**
+     * Users (form login), "Angemeldet bleiben" cookies and API clients (bearer tokens on /api/**).
+     * The remember-me provider has to be listed here: with an explicit AuthenticationManager the
+     * one rememberMe() would register is not used, and the auto-login was rejected.
+     */
+    @Bean
+    public AuthenticationManager authenticationManager(DaoAuthenticationProvider authenticationProvider, ApiClientAuthenticationProvider apiClientAuthenticationProvider)
     {
-        auth.authenticationProvider(authenticationProvider(ksfxUserDetailsService));
-        auth.authenticationProvider(apiClientAuthenticationProvider(apiClientDAO));
+        return new ProviderManager(authenticationProvider, new RememberMeAuthenticationProvider(REMEMBER_ME_KEY), apiClientAuthenticationProvider);
     }
 
     @Bean
@@ -152,8 +158,7 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter
 
         System.out.println("Encrypted Password: " + encoder.encode("12345"));
 
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
-        authProvider.setUserDetailsService(ksfxUserDetailsService);
+        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(ksfxUserDetailsService);
         authProvider.setPasswordEncoder(encoder);
 
         return authProvider;
@@ -214,6 +219,8 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter
     {
         HttpSessionRequestCache requestCache = new HttpSessionRequestCache();
         requestCache.setRequestMatcher(LOGIN_TARGET);
+        // Spring Security 6+ appends "?continue" to the post-login redirect by default; keep the plain URL.
+        requestCache.setMatchingRequestParameterName(null);
 
         return requestCache;
     }

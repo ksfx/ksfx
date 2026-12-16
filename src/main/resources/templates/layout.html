@@ -30,13 +30,13 @@
 
     <link rel="stylesheet" th:href="@{/styles/autocomplete.css}" />
     <link rel="stylesheet" th:href="@{/styles/cookie-consent.css}" />
-    <th:block th:if="${#session?.getAttribute('ksfxdisplaymode')}">
-        <link th:if="${#session?.getAttribute('ksfxdisplaymode') == 'dark'}" rel="stylesheet" th:href="@{/styles/bootstrap-dark.css}" />
+    <th:block th:if="${ksfxdisplaymode}">
+        <link th:if="${ksfxdisplaymode == 'dark'}" rel="stylesheet" th:href="@{/styles/bootstrap-dark.css}" />
     </th:block>
-    <th:block th:if="${#session?.getAttribute('ksfxdisplaymode')}" >
-        <link th:unless="${#session?.getAttribute('ksfxdisplaymode') == 'dark'}" rel="stylesheet" th:href="@{/styles/bootstrap.css}" />
+    <th:block th:if="${ksfxdisplaymode}" >
+        <link th:unless="${ksfxdisplaymode == 'dark'}" rel="stylesheet" th:href="@{/styles/bootstrap.css}" />
     </th:block>
-    <th:block th:unless="${#session?.getAttribute('ksfxdisplaymode')}" >
+    <th:block th:unless="${ksfxdisplaymode}" >
         <link rel="stylesheet" th:href="@{/styles/bootstrap.css}" />
     </th:block>
     <!--  -->
@@ -68,7 +68,7 @@
             <!--
             <a th:href="@{/}">Home</a>
             <div sec:authorize="isAuthenticated()">
-                <h1 th:inline="text">Logged in as [[${#httpServletRequest.remoteUser}]]!</h1>
+                <h1 th:inline="text">Logged in as [[${#authentication?.name}]]!</h1>
                 <a th:href="@{/admin/admin}">Admin Stuff</a>
                 <form th:action="@{/logout}" method="post">
                     <input type="submit" value="Sign Out"/>
@@ -202,7 +202,7 @@
                         <a class="ksfx-footer-mail fa fa-envelope-o" th:href="@{/publishing/publicationviewer/0/contact}" title="Contact" aria-label="Contact"></a>
                     </div>
                     <a class="ksfx-footer-right" th:href="@{/toggledisplaymode}" title="Switch light / dark">
-                        <i class="fa" th:classappend="${#session?.getAttribute('ksfxdisplaymode') == 'dark'} ? 'fa-toggle-on' : 'fa-toggle-off'"></i> Dark mode
+                        <i class="fa" th:classappend="${ksfxdisplaymode == 'dark'} ? 'fa-toggle-on' : 'fa-toggle-off'"></i> Dark mode
                     </a>
                 </div>
             </div>
@@ -293,19 +293,19 @@
 
                 <div class="collapse navbar-collapse" id="navbarsExample03">
                     <ul class="navbar-nav mr-auto" sec:authorize="isAuthenticated()">
-                        <li th:class="${#strings.contains(#httpServletRequest.requestURI, 'dashboard')} ? 'nav-item active' : 'nav-item'">
+                        <li th:class="${#strings.contains(ksfxRequestUri, 'dashboard')} ? 'nav-item active' : 'nav-item'">
                             <a class="nav-link" th:href="@{/dashboard/}">Dashboard</a>
                         </li>
-                        <li th:class="${#strings.contains(#httpServletRequest.requestURI, 'agentic')} ? 'nav-item active' : 'nav-item'">
+                        <li th:class="${#strings.contains(ksfxRequestUri, 'agentic')} ? 'nav-item active' : 'nav-item'">
                             <a class="nav-link" th:href="@{/agentic/}">Agentic</a>
                         </li>
-                        <li th:class="${#strings.contains(#httpServletRequest.requestURI, 'issues')} ? 'nav-item active' : 'nav-item'">
+                        <li th:class="${#strings.contains(ksfxRequestUri, 'issues')} ? 'nav-item active' : 'nav-item'">
                             <a class="nav-link" th:href="@{/issues/}">Issues</a>
                         </li>
-                        <li th:class="${#strings.contains(#httpServletRequest.requestURI, 'wiki')} ? 'nav-item active' : 'nav-item'">
+                        <li th:class="${#strings.contains(ksfxRequestUri, 'wiki')} ? 'nav-item active' : 'nav-item'">
                             <a class="nav-link" th:href="@{/wiki/}">Wiki</a>
                         </li>
-                        <li th:class="${#strings.contains(#httpServletRequest.requestURI, 'activity')} ? 'nav-item dropdown active' : 'nav-item dropdown'">
+                        <li th:class="${#strings.contains(ksfxRequestUri, 'activity')} ? 'nav-item dropdown active' : 'nav-item dropdown'">
                             <a class="nav-link dropdown-toggle" href="http://example.com" id="dropdown01" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Activities</a>
                             <div class="dropdown-menu" aria-labelledby="dropdown01">
                                 <a class="dropdown-item" th:href="@{/activity/}">Activities</a>
@@ -313,14 +313,14 @@
                                 <a class="dropdown-item" href="#">Activity Categories</a>
                             </div>
                         </li>
-                        <li th:class="${#strings.contains(#httpServletRequest.requestURI, 'publishing')} ? 'nav-item dropdown active' : 'nav-item dropdown'">
+                        <li th:class="${#strings.contains(ksfxRequestUri, 'publishing')} ? 'nav-item dropdown active' : 'nav-item dropdown'">
                             <a class="nav-link dropdown-toggle" href="http://example.com" id="dropdown02" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Reports</a>
                             <div class="dropdown-menu" aria-labelledby="dropdown02">
                                 <a class="dropdown-item" th:href="@{/publishing/}">Reports</a>
                                 <a class="dropdown-item" href="#">Report Categories</a>
                             </div>
                         </li>
-                        <li sec:authorize="hasAuthority('ADMIN')" th:class="${#strings.contains(#httpServletRequest.requestURI, 'admin') or #strings.contains(#httpServletRequest.requestURI, 'dataexplorer') or #strings.contains(#httpServletRequest.requestURI, 'informationretrieval')} ? 'nav-item dropdown active' : 'nav-item dropdown'">
+                        <li sec:authorize="hasAuthority('ADMIN')" th:class="${#strings.contains(ksfxRequestUri, 'admin') or #strings.contains(ksfxRequestUri, 'dataexplorer') or #strings.contains(ksfxRequestUri, 'informationretrieval')} ? 'nav-item dropdown active' : 'nav-item dropdown'">
                             <a class="nav-link dropdown-toggle" href="http://example.com" id="dropdown04" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Admin</a>
                             <div class="dropdown-menu" aria-labelledby="dropdown04">
                                 <a class="dropdown-item" href="#">Admin</a>
@@ -383,7 +383,7 @@
 
                     <ul class="navbar-nav ml-auto" sec:authorize="isAuthenticated()">
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:inline="text"><span class="ksfx-user-badge"><i class="fa fa-user"></i></span> [[${#httpServletRequest.remoteUser}]]</a>
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:inline="text"><span class="ksfx-user-badge"><i class="fa fa-user"></i></span> [[${#authentication?.name}]]</a>
                             <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
                                 <a class="dropdown-item" th:href="@{/user/profile}"><i class="fa fa-id-card-o"></i> Profile</a>
                                 <a class="dropdown-item" th:href="@{/user/changepassword}"><i class="fa fa-key"></i> Change Password</a>

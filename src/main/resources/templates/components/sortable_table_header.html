@@ -13,7 +13,7 @@ path (String):                  path to the page with sortable header
     <tr>
         <th:block th:each="header,headerStatus : ${headers}">
             <th:block th:if="${#lists.contains(sortables, header)}">
-                <block th:if="${names != null && headers.size == names.size}">
+                <block th:if="${names != null && #lists.size(headers) == #lists.size(names)}">
                     <th th:inline="text">[[${names[__${headerStatus.index}__]}]] <a th:href="${path} + @{/(sort=(*{page?.sort?.getOrderFor(header)?.ascending} ?  ${header} + ',desc' : ${header} + ',asc'))}">s</a></th>
                 </block>
                 <block th:unless="${names != null}">
@@ -21,7 +21,7 @@ path (String):                  path to the page with sortable header
                 </block>
             </th:block>
             <th:block th:unless="${#lists.contains(sortables, header)}">
-                <block th:if="${names != null && headers.size == names.size}">
+                <block th:if="${names != null && #lists.size(headers) == #lists.size(names)}">
                     <th th:inline="text">[[${names[__${headerStatus.index}__]}]]</th>
                 </block>
                 <block th:unless="${names != null}">

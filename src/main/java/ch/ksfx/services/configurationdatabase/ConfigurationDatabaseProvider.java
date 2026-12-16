@@ -19,15 +19,11 @@ package ch.ksfx.services.configurationdatabase;
 
 import ch.ksfx.services.SystemEnvironment;
 import ch.ksfx.services.configurationdatabase.EbeanSimpleDataSource;
-import io.ebean.Ebean;
-import io.ebean.EbeanServer;
-import io.ebean.EbeanServerFactory;
+import io.ebean.DatabaseFactory;
 import io.ebean.annotation.TxIsolation;
-import io.ebean.config.ServerConfig;
+import io.ebean.config.DatabaseConfig;
 import io.ebean.config.UnderscoreNamingConvention;
-import liquibase.Liquibase;
-import liquibase.integration.spring.SpringLiquibase;
-import org.avaje.datasource.DataSourceConfig;
+import io.ebean.datasource.DataSourceConfig;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.annotation.Bean;
@@ -51,7 +47,7 @@ public class ConfigurationDatabaseProvider
 
         systemEnvironment.getMainConfiguration();
 
-        ServerConfig serverConfig = new ServerConfig();
+        DatabaseConfig serverConfig = new DatabaseConfig();
         serverConfig.setName("default");
         serverConfig.setDdlGenerate(false);
         serverConfig.setDdlRun(false);
@@ -72,6 +68,6 @@ public class ConfigurationDatabaseProvider
         serverConfig.setRegister(true);
         serverConfig.addPackage("ch.ksfx.model");
 
-        EbeanServerFactory.create(serverConfig);
+        DatabaseFactory.create(serverConfig);
     }
 }
