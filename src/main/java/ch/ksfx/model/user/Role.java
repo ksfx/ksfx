@@ -17,7 +17,7 @@
 
 package ch.ksfx.model.user;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.io.Serializable;
 
 
@@ -25,11 +25,11 @@ import java.io.Serializable;
 @Table(uniqueConstraints = {@UniqueConstraint(columnNames = "name")}, name = "ksfxrole")
 public class Role implements Serializable
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
     private String name;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;

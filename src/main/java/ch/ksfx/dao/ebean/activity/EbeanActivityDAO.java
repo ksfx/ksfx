@@ -20,7 +20,7 @@ package ch.ksfx.dao.ebean.activity;
 import ch.ksfx.dao.activity.ActivityDAO;
 import ch.ksfx.model.activity.*;
 import ch.ksfx.model.note.NoteActivity;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import ch.ksfx.dao.ebean.EbeanPaging;
 import io.ebean.ExpressionList;
 import org.springframework.data.domain.Page;
@@ -39,9 +39,9 @@ public class EbeanActivityDAO implements ActivityDAO
     public void saveOrUpdateActivity(Activity activity)
     {
         if (activity.getId() != null) {
-            Ebean.update(activity);
+            DB.update(activity);
         } else {
-            Ebean.save(activity);
+            DB.save(activity);
         }
     }
 
@@ -49,9 +49,9 @@ public class EbeanActivityDAO implements ActivityDAO
     public void saveOrUpdateRequiredActivity(RequiredActivity requiredActivity)
     {
         if (requiredActivity.getId() != null) {
-            Ebean.update(requiredActivity);
+            DB.update(requiredActivity);
         } else {
-            Ebean.save(requiredActivity);
+            DB.save(requiredActivity);
         }
     }
 
@@ -59,25 +59,25 @@ public class EbeanActivityDAO implements ActivityDAO
     public void saveOrUpdateTriggerActivity(TriggerActivity triggersActivity)
     {
         if (triggersActivity.getId() != null) {
-            Ebean.update(triggersActivity);
+            DB.update(triggersActivity);
         } else {
-            Ebean.save(triggersActivity);
+            DB.save(triggersActivity);
         }
     }
 
     @Override
     public List<Activity> getAllActivities()
     {
-        return Ebean.find(Activity.class).findList();
+        return DB.find(Activity.class).findList();
     }
 
     @Override
     public List<Activity> getAllActivitiesForActivityCategory(ActivityCategory activityCategory)
     {
         if (activityCategory == null) {
-            return Ebean.find(Activity.class).findList();
+            return DB.find(Activity.class).findList();
         } else {
-            return Ebean.find(Activity.class).where().eq("activityCategory", activityCategory).findList();
+            return DB.find(Activity.class).where().eq("activityCategory", activityCategory).findList();
         }
     }
 
@@ -90,19 +90,19 @@ public class EbeanActivityDAO implements ActivityDAO
     @Override
     public List<Activity> getAllActivitiesForProject(Long projectId)
     {
-        return Ebean.find(Activity.class).where().eq("project.id", projectId).order().asc("name").findList();
+        return DB.find(Activity.class).where().eq("project.id", projectId).orderBy().asc("name").findList();
     }
 
     @Override
     public List<ActivityCategory> getAllActivityCategoriesForProject(Long projectId)
     {
-        return Ebean.find(ActivityCategory.class).where().eq("project.id", projectId).findList();
+        return DB.find(ActivityCategory.class).where().eq("project.id", projectId).findList();
     }
 
     @Override
     public Page<Activity> searchActivities(Pageable pageable, Long projectId, Long activityCategoryId, String query, boolean inCode)
     {
-        ExpressionList<Activity> expressionList = Ebean.find(Activity.class).where().eq("project.id", projectId);
+        ExpressionList<Activity> expressionList = DB.find(Activity.class).where().eq("project.id", projectId);
 
         if (activityCategoryId != null) {
             expressionList.eq("activityCategory.id", activityCategoryId);
@@ -122,7 +122,7 @@ public class EbeanActivityDAO implements ActivityDAO
     @Override
     public Page<Activity> getActivitiesForPageableAndActivityCategoryAndProject(Pageable pageable, ActivityCategory activityCategory, Long projectId)
     {
-        ExpressionList expressionList = Ebean.find(Activity.class).where();
+        ExpressionList expressionList = DB.find(Activity.class).where();
 
         if (activityCategory != null) {
             expressionList.eq("activityCategory", activityCategory);
@@ -142,11 +142,11 @@ public class EbeanActivityDAO implements ActivityDAO
 
                 if (!order.getProperty().equals("UNSORTED")) {
                     if (order.isAscending()) {
-                        expressionList.order().asc(order.getProperty());
+                        expressionList.orderBy().asc(order.getProperty());
                     }
 
                     if (order.isDescending()) {
-                        expressionList.order().desc(order.getProperty());
+                        expressionList.orderBy().desc(order.getProperty());
                     }
                 }
             }
@@ -160,64 +160,64 @@ public class EbeanActivityDAO implements ActivityDAO
     @Override
     public Activity getActivityForId(Long activityId)
     {
-        return Ebean.find(Activity.class, activityId);
+        return DB.find(Activity.class, activityId);
     }
 
     @Override
     public void deleteActivity(Activity activity)
     {
-        List<NoteActivity> noteActivities = Ebean.find(NoteActivity.class).where().eq("activity",activity).findList();
+        List<NoteActivity> noteActivities = DB.find(NoteActivity.class).where().eq("activity",activity).findList();
         
         for (NoteActivity noteActivity : noteActivities) {
-            Ebean.delete(noteActivity);   
+            DB.delete(noteActivity);   
         }
 
-        Ebean.delete(activity);
+        DB.delete(activity);
     }
 
     @Override
     public List<Activity> getScheduledActivities()
     {
-        return Ebean.find(Activity.class).where().eq("cronScheduleEnabled",true).findList();
+        return DB.find(Activity.class).where().eq("cronScheduleEnabled",true).findList();
     }
 
     @Override
     public ActivityApprovalStrategy getActivityApprovalStrategyForId(Long activityApprovalStrategyId)
     {
-        return Ebean.find(ActivityApprovalStrategy.class, activityApprovalStrategyId);
+        return DB.find(ActivityApprovalStrategy.class, activityApprovalStrategyId);
     }
 
     @Override
     public void saveOrUpdateActivityCategory(ActivityCategory activityCategory)
     {
         if (activityCategory.getId() != null) {
-            Ebean.update(activityCategory);
+            DB.update(activityCategory);
         } else {
-            Ebean.save(activityCategory);
+            DB.save(activityCategory);
         }
     }
 
     @Override
     public ActivityCategory getActivityCategoryForId(Long activityCategoryId)
     {
-        return Ebean.find(ActivityCategory.class, activityCategoryId);
+        return DB.find(ActivityCategory.class, activityCategoryId);
     }
 
     @Override
     public List<ActivityCategory> getAllActivityCategories()
     {
-        return Ebean.find(ActivityCategory.class).findList();
+        return DB.find(ActivityCategory.class).findList();
     }
 
     @Override
     public void deleteActivityCategory(ActivityCategory activityCategory)
     {
-        Ebean.delete(activityCategory);
+        DB.delete(activityCategory);
     }
 
     @Override
     public List<ActivityApprovalStrategy> getAllActivityApprovalStrategies()
     {
-        return Ebean.find(ActivityApprovalStrategy.class).findList();
+        return DB.find(ActivityApprovalStrategy.class).findList();
     }
 }

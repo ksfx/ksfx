@@ -17,19 +17,19 @@
 
 package ch.ksfx.model;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 
 @Entity
 @Table(name = "time_series_type")
 public class TimeSeriesType
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
     private String name;
     private String observationView;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;

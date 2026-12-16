@@ -2,7 +2,7 @@ package ch.ksfx.dao.ebean;
 
 import ch.ksfx.dao.AgentUnitDAO;
 import ch.ksfx.model.AgentUnit;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,13 +13,13 @@ public class EbeanAgentUnitDAO implements AgentUnitDAO
     @Override
     public AgentUnit getAgentUnitForId(Long id)
     {
-        return id != null ? Ebean.find(AgentUnit.class, id) : null;
+        return id != null ? DB.find(AgentUnit.class, id) : null;
     }
 
     @Override
     public List<AgentUnit> getUnitsForProject(Long projectId)
     {
-        return Ebean.find(AgentUnit.class).where().eq("project.id", projectId)
+        return DB.find(AgentUnit.class).where().eq("project.id", projectId)
                 .orderBy("sortOrder asc, name asc")
                 .findList();
     }
@@ -28,9 +28,9 @@ public class EbeanAgentUnitDAO implements AgentUnitDAO
     public void saveOrUpdateAgentUnit(AgentUnit unit)
     {
         if (unit.getId() != null) {
-            Ebean.update(unit);
+            DB.update(unit);
         } else {
-            Ebean.save(unit);
+            DB.save(unit);
         }
     }
 
@@ -38,6 +38,6 @@ public class EbeanAgentUnitDAO implements AgentUnitDAO
     public void deleteAgentUnit(AgentUnit unit)
     {
         // agent.agent_unit_id is ON DELETE SET NULL: the unit's agents just lose their unit.
-        Ebean.delete(unit);
+        DB.delete(unit);
     }
 }

@@ -17,22 +17,25 @@
 
 package ch.ksfx.model.publishing;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 
 @Entity
 @Table(name = "publishing_configuration_cache_data")
 public class PublishingConfigurationCacheData
 {
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Long id;
+	@ManyToOne
+	@JoinColumn(name = "publishing_configuration")
 	private PublishingConfiguration publishingConfiguration;
 	private String uriParameter;
+	@Lob
 	private byte[] cacheData;
 	private String contentType;
 	private String fileNameOrPageTitle;
 	
-	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
 	public Long getId()
 	{
 		return id;
@@ -43,8 +46,6 @@ public class PublishingConfigurationCacheData
 		this.id = id;
 	}
 	
-	@ManyToOne
-	@JoinColumn(name = "publishing_configuration")
 	public PublishingConfiguration getPublishingConfiguration()
 	{
 		return publishingConfiguration;
@@ -65,7 +66,6 @@ public class PublishingConfigurationCacheData
 		this.uriParameter = uriParameter;
 	}
 	
-	@Lob
 	public byte[] getCacheData()
 	{
 		return cacheData;

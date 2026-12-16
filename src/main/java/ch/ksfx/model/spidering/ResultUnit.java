@@ -17,8 +17,8 @@
 
 package ch.ksfx.model.spidering;
 
-import javax.persistence.*;
-import javax.xml.bind.annotation.XmlTransient;
+import jakarta.persistence.*;
+import jakarta.xml.bind.annotation.XmlTransient;
 
 /**
  * Created by Kejo on 26.10.2014.
@@ -27,14 +27,18 @@ import javax.xml.bind.annotation.XmlTransient;
 @Table(name = "result_unit")
 public class ResultUnit
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "result_unit_type")
     private ResultUnitType resultUnitType;
     private boolean siteIdentifier = false;
     private String value;
+    @ManyToOne
+    @JoinColumn(name = "result")
     private Result result;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -45,8 +49,6 @@ public class ResultUnit
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "result_unit_type")
     public ResultUnitType getResultUnitType()
     {
         return resultUnitType;
@@ -78,9 +80,7 @@ public class ResultUnit
         this.value = value;
     }
 
-    @ManyToOne
     @XmlTransient
-    @JoinColumn(name = "result")
     public Result getResult()
     {
         return result;

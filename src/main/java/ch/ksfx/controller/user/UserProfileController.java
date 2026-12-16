@@ -41,7 +41,7 @@ public class UserProfileController
      * are not tracked per user; after that they need the password again.
      */
     @PostMapping("/logout-everywhere")
-    public String logoutEverywhere(javax.servlet.http.HttpServletRequest request, javax.servlet.http.HttpServletResponse response)
+    public String logoutEverywhere(jakarta.servlet.http.HttpServletRequest request, jakarta.servlet.http.HttpServletResponse response)
     {
         org.springframework.security.core.Authentication authentication = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
 

@@ -17,7 +17,7 @@
 
 package ch.ksfx.model.logger;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 
@@ -25,14 +25,17 @@ import java.util.Date;
 @Table(name = "log_message")
 public class LogMessage
 {
-    private Long id;
-    private Date date;
-    private String tag;
-    private String message;
-    private String stackTrace;
-
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date date;
+    private String tag;
+    @Lob
+    private String message;
+    @Lob
+    private String stackTrace;
+
     public Long getId()
     {
         return id;
@@ -43,7 +46,6 @@ public class LogMessage
         this.id = id;
     }
 
-    @Temporal(TemporalType.TIMESTAMP)
     public Date getDate() {
         return date;
     }
@@ -63,7 +65,6 @@ public class LogMessage
         this.tag = tag;
     }
 
-    @Lob
     public String getMessage()
     {
         return message;
@@ -74,7 +75,6 @@ public class LogMessage
         this.message = message;
     }
 
-    @Lob
     public String getStackTrace()
     {
         return stackTrace;

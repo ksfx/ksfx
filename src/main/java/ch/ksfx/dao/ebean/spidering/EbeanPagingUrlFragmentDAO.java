@@ -20,7 +20,7 @@ package ch.ksfx.dao.ebean.spidering;
 import ch.ksfx.dao.spidering.PagingUrlFragmentDAO;
 import ch.ksfx.model.spidering.PagingUrlFragment;
 import ch.ksfx.model.spidering.UrlFragmentFinder;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -31,28 +31,28 @@ public class EbeanPagingUrlFragmentDAO implements PagingUrlFragmentDAO
     @Override
     public PagingUrlFragment getPagingUrlFragmentForId(Long pagingUrlFragmentId)
     {
-        return Ebean.find(PagingUrlFragment.class, pagingUrlFragmentId);
+        return DB.find(PagingUrlFragment.class, pagingUrlFragmentId);
     }
 
     @Override
     public void saveOrUpdate(PagingUrlFragment pagingUrlFragment)
     {
         if (pagingUrlFragment.getId() != null) {
-            Ebean.update(pagingUrlFragment);
+            DB.update(pagingUrlFragment);
         } else {
-            Ebean.save(pagingUrlFragment);
+            DB.save(pagingUrlFragment);
         }
     }
 
     @Override
     public void delete(PagingUrlFragment pagingUrlFragment)
     {
-        Ebean.delete(pagingUrlFragment);
+        DB.delete(pagingUrlFragment);
     }
 
     @Override
     public List<UrlFragmentFinder> getAllUrlFragmentFinders()
     {
-        return Ebean.find(UrlFragmentFinder.class).findList();
+        return DB.find(UrlFragmentFinder.class).findList();
     }
 }

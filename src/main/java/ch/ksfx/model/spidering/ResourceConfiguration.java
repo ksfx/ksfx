@@ -17,7 +17,7 @@
 
 package ch.ksfx.model.spidering;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.List;
 
 
@@ -25,19 +25,28 @@ import java.util.List;
 @Table(name = "resource_configuration")
 public class ResourceConfiguration
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "spidering_configuration")
     private SpideringConfiguration spideringConfiguration;
+    @ManyToOne
+    @JoinColumn(name = "resource_loader_plugin_configuration")
     private ResourceLoaderPluginConfiguration resourceLoaderPluginConfiguration;
+    @OneToMany(mappedBy = "resourceConfiguration")
     List<UrlFragment> urlFragments;
+    @ManyToOne
+    @JoinColumn(name = "paging_resource_loader_plugin_configuration")
     private ResourceLoaderPluginConfiguration pagingResourceLoaderPluginConfiguration;
+    @OneToMany(mappedBy = "resourceConfiguration")
     List<PagingUrlFragment> pagingUrlFragments;
+    @OneToMany(mappedBy = "resourceConfiguration")
     List<ResultUnitConfiguration> resultUnitConfigurations;
     private boolean paging;
     private Integer depth;
     private boolean baseLevel = false;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -48,8 +57,6 @@ public class ResourceConfiguration
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "spidering_configuration")
     public SpideringConfiguration getSpideringConfiguration()
     {
         return spideringConfiguration;
@@ -60,8 +67,6 @@ public class ResourceConfiguration
         this.spideringConfiguration = spideringConfiguration;
     }
     
-    @ManyToOne
-    @JoinColumn(name = "resource_loader_plugin_configuration")
     public ResourceLoaderPluginConfiguration getResourceLoaderPluginConfiguration()
     {
         return resourceLoaderPluginConfiguration;
@@ -72,7 +77,6 @@ public class ResourceConfiguration
         this.resourceLoaderPluginConfiguration = resourceLoaderPluginConfiguration;
     }
 
-    @OneToMany(mappedBy = "resourceConfiguration")
     public List<UrlFragment> getUrlFragments()
     {
         return urlFragments;
@@ -83,8 +87,6 @@ public class ResourceConfiguration
         this.urlFragments = urlFragments;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "paging_resource_loader_plugin_configuration")
     public ResourceLoaderPluginConfiguration getPagingResourceLoaderPluginConfiguration()
     {
         return pagingResourceLoaderPluginConfiguration;
@@ -95,7 +97,6 @@ public class ResourceConfiguration
         this.pagingResourceLoaderPluginConfiguration = pagingResourceLoaderPluginConfiguration;
     }
 
-    @OneToMany(mappedBy = "resourceConfiguration")
     public List<PagingUrlFragment> getPagingUrlFragments()
     {
         return pagingUrlFragments;
@@ -106,7 +107,6 @@ public class ResourceConfiguration
         this.pagingUrlFragments = pagingUrlFragments;
     }
 
-    @OneToMany(mappedBy = "resourceConfiguration")
     public List<ResultUnitConfiguration> getResultUnitConfigurations()
     {
         return resultUnitConfigurations;

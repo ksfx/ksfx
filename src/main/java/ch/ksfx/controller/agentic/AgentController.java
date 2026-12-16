@@ -45,8 +45,8 @@ import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -439,7 +439,7 @@ public class AgentController
     /** Polling fallback for buffering proxies - see AgentTurnService.getTurnSnapshot and agentic-chat.js pollTurn. */
     @GetMapping(value = "/chat/{id}/snapshot", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
-    public Map<String, Object> turnSnapshot(@PathVariable(value = "id") Long agentId, javax.servlet.http.HttpServletResponse response)
+    public Map<String, Object> turnSnapshot(@PathVariable(value = "id") Long agentId, jakarta.servlet.http.HttpServletResponse response)
     {
         userScope.requireRead(agentDAO.getAgentForId(agentId).getProject());
         response.setHeader("Cache-Control", "no-cache, no-store");
@@ -449,7 +449,7 @@ public class AgentController
 
     @GetMapping(value = "/chat/{id}/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     @ResponseBody
-    public SseEmitter attach(@PathVariable(value = "id") Long agentId, javax.servlet.http.HttpServletResponse response)
+    public SseEmitter attach(@PathVariable(value = "id") Long agentId, jakarta.servlet.http.HttpServletResponse response)
     {
         userScope.requireRead(agentDAO.getAgentForId(agentId).getProject());
         // The ONE live path of the chat (sending and reloading mid-turn): EventSource GET. Told not

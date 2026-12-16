@@ -20,7 +20,7 @@ package ch.ksfx.dao.ebean.spidering;
 import ch.ksfx.dao.spidering.UrlFragmentDAO;
 import ch.ksfx.model.spidering.UrlFragment;
 import ch.ksfx.model.spidering.UrlFragmentFinder;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -31,28 +31,28 @@ public class EbeanUrlFragmentDAO implements UrlFragmentDAO
     @Override
     public UrlFragment getUrlFragmentForId(Long urlFragmentId)
     {
-        return Ebean.find(UrlFragment.class, urlFragmentId);
+        return DB.find(UrlFragment.class, urlFragmentId);
     }
 
     @Override
     public void saveOrUpdate(UrlFragment urlFragment)
     {
         if (urlFragment.getId() != null) {
-            Ebean.update(urlFragment);
+            DB.update(urlFragment);
         } else {
-            Ebean.save(urlFragment);
+            DB.save(urlFragment);
         }
     }
 
     @Override
     public void delete(UrlFragment urlFragment)
     {
-        Ebean.delete(urlFragment);
+        DB.delete(urlFragment);
     }
 
     @Override
     public List<UrlFragmentFinder> getAllUrlFragmentFinders()
     {
-        return Ebean.find(UrlFragmentFinder.class).findList();
+        return DB.find(UrlFragmentFinder.class).findList();
     }
 }

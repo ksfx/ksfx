@@ -17,7 +17,7 @@
 
 package ch.ksfx.model.spidering;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 /**
  * This class represents a name value pair for a HTTP POST request
@@ -30,9 +30,13 @@ import javax.persistence.*;
 @Table(name = "response_header")
 public class ResponseHeader
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
     private String name;
     private String value;
+    @ManyToOne
+    @JoinColumn(name = "resource")
     private Resource resource;
 
     public ResponseHeader(String name, String value)
@@ -46,8 +50,6 @@ public class ResponseHeader
 
     }
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -78,8 +80,6 @@ public class ResponseHeader
          this.value = value;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "resource")
     public Resource getResource()
     {
         return resource;

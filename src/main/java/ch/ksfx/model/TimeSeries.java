@@ -17,7 +17,7 @@
 
 package ch.ksfx.model;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 /**
  * Created by Kejo on 20.04.2015.
@@ -27,17 +27,19 @@ import javax.persistence.*;
 @Table(name = "time_series")
 public class TimeSeries
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
     private String name;
     private String locator;
     private String source;
     private String sourceId;
     private Integer approximateSize;
+    @ManyToOne
+    @JoinColumn(name = "time_series_type")
     private TimeSeriesType timeSeriesType;
     private boolean indexable;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -98,8 +100,6 @@ public class TimeSeries
     	this.approximateSize = approximateSize;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "time_series_type")
     public TimeSeriesType getTimeSeriesType()
     {
         return timeSeriesType;

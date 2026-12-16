@@ -21,9 +21,9 @@ public final class EbeanPaging
         for (Sort.Order order : pageable.getSort()) {
             if (!order.getProperty().equals("UNSORTED")) {
                 if (order.isAscending()) {
-                    expressionList.order().asc(order.getProperty());
+                    expressionList.orderBy().asc(order.getProperty());
                 } else {
-                    expressionList.order().desc(order.getProperty());
+                    expressionList.orderBy().desc(order.getProperty());
                 }
 
                 sorted = true;
@@ -31,7 +31,7 @@ public final class EbeanPaging
         }
 
         if (!sorted && defaultOrder != null) {
-            expressionList.order().asc(defaultOrder);
+            expressionList.orderBy().asc(defaultOrder);
         }
 
         expressionList.setFirstRow((int) pageable.getOffset());

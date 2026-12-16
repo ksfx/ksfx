@@ -17,7 +17,7 @@
 
 package ch.ksfx.model.spidering;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 /**
  * Created by Kejo on 26.10.2014.
@@ -26,11 +26,11 @@ import javax.persistence.*;
 @Table(name = "result_unit_finder")
 public class ResultUnitFinder
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
     private String name; //XPATH / REGEX
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;

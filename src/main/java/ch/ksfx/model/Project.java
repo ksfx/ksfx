@@ -1,9 +1,9 @@
 package ch.ksfx.model;
 
-import javax.persistence.*;
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.util.Date;
 
 /**
@@ -14,9 +14,15 @@ import java.util.Date;
 @Table(name = "project")
 public class Project
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @Column(name = "is_default")
     private boolean defaultProject = false;
+    @Column(name = "is_admin")
     private boolean adminProject = false;
+    @Lob
+    @Column(name = "dashboard_content")
     private String dashboardContent;
 
     @NotNull
@@ -29,6 +35,7 @@ public class Project
     // Middle tier of the system-prompt hierarchy (hardcoded platform boilerplate -> this ->
     // Agent.systemPrompt), see AgentTurnService.buildAutoAppendedSystemPrompt. Optional,
     // like Agent.systemPrompt - a project with none set contributes nothing, same as today.
+    @Lob
     private String systemPrompt;
 
     // Docker isolation is opt-in and off by default - see AgenticDockerService. When disabled (the
@@ -39,8 +46,6 @@ public class Project
     private DockerContainerStatus dockerContainerStatus = DockerContainerStatus.NOT_CREATED;
     private Date dockerContainerLastCheckedAt;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -71,7 +76,6 @@ public class Project
         this.description = description;
     }
 
-    @Lob
     public String getSystemPrompt()
     {
         return systemPrompt;
@@ -137,7 +141,6 @@ public class Project
      * the fallback for everything created without an explicit project and the one project that can
      * never be deleted (see ProjectController#delete). Exactly one row has this set.
      */
-    @Column(name = "is_default")
     public boolean getDefaultProject()
     {
         return defaultProject;
@@ -153,7 +156,6 @@ public class Project
      * message every agent; agents of ordinary projects are confined to their own project (see
      * AgentScope). Decided 2026-10-10 (concept, Q6).
      */
-    @Column(name = "is_admin")
     public boolean getAdminProject()
     {
         return adminProject;
@@ -165,8 +167,6 @@ public class Project
     }
 
     /** The project's dashboard (HTML), shown at /dashboard/ while this is the current project; edited via Admin > Dashboard Manager. Was one global Generic Data Store entry before phase 3. */
-    @Lob
-    @Column(name = "dashboard_content")
     public String getDashboardContent()
     {
         return dashboardContent;

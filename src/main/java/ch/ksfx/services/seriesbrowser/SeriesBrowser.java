@@ -21,7 +21,7 @@ import ch.ksfx.dao.CategoryDAO;
 import ch.ksfx.dao.TimeSeriesDAO;
 import ch.ksfx.model.Category;
 import ch.ksfx.model.TimeSeries;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.UriComponentsBuilder;
 

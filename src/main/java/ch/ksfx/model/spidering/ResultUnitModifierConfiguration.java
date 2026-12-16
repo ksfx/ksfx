@@ -17,7 +17,7 @@
 
 package ch.ksfx.model.spidering;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 /**
  * Created by Kejo on 28.01.2015.
@@ -26,12 +26,13 @@ import javax.persistence.*;
 @Table(name = "result_unit_modifier_configuration")
 public class ResultUnitModifierConfiguration
 {
-    private Long id;
-    private String name;
-    private String groovyCode;
-
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+    private String name;
+    @Lob
+    private String groovyCode;
+
     public Long getId()
     {
         return id;
@@ -52,7 +53,6 @@ public class ResultUnitModifierConfiguration
         this.name = name;
     }
 
-    @Lob
     public String getGroovyCode()
     {
         return groovyCode;

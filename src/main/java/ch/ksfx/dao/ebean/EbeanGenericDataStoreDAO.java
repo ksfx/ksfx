@@ -20,7 +20,7 @@ package ch.ksfx.dao.ebean;
 import ch.ksfx.dao.GenericDataStoreDAO;
 import ch.ksfx.model.GenericDataStore;
 import ch.ksfx.model.activity.ActivityInstance;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import io.ebean.ExpressionList;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -37,13 +37,13 @@ public class EbeanGenericDataStoreDAO implements GenericDataStoreDAO
     @Override
     public List<GenericDataStore> getAllGenericDataStores()
     {
-        return Ebean.find(GenericDataStore.class).findList();
+        return DB.find(GenericDataStore.class).findList();
     }
 
     @Override
     public Page<GenericDataStore> getGenericDataStoresForPageable(Pageable pageable)
     {
-        ExpressionList expressionList = Ebean.find(GenericDataStore.class).where();
+        ExpressionList expressionList = DB.find(GenericDataStore.class).where();
 
         expressionList.setFirstRow(new Long(pageable.getOffset()).intValue());
         expressionList.setMaxRows(pageable.getPageSize());
@@ -55,11 +55,11 @@ public class EbeanGenericDataStoreDAO implements GenericDataStoreDAO
 
                 if (!order.getProperty().equals("UNSORTED")) {
                     if (order.isAscending()) {
-                        expressionList.order().asc(order.getProperty());
+                        expressionList.orderBy().asc(order.getProperty());
                     }
 
                     if (order.isDescending()) {
-                        expressionList.order().desc(order.getProperty());
+                        expressionList.orderBy().desc(order.getProperty());
                     }
                 }
             }
@@ -74,27 +74,27 @@ public class EbeanGenericDataStoreDAO implements GenericDataStoreDAO
     public void saveOrUpdateGenericDataStore(GenericDataStore genericDataStore)
     {
         if (genericDataStore.getId() != null) {
-            Ebean.update(genericDataStore);
+            DB.update(genericDataStore);
         } else {
-            Ebean.save(genericDataStore);
+            DB.save(genericDataStore);
         }
     }
 
     @Override
     public void deleteGenericDataStore(GenericDataStore genericDataStore)
     {
-        Ebean.delete(genericDataStore);
+        DB.delete(genericDataStore);
     }
 
     @Override
     public GenericDataStore getGenericDataStoreForId(Long genericDataStoreId)
     {
-        return Ebean.find(GenericDataStore.class, genericDataStoreId);
+        return DB.find(GenericDataStore.class, genericDataStoreId);
     }
 
     @Override
     public GenericDataStore getGenericDataStoreForKey(String dataKey)
     {
-        return Ebean.find(GenericDataStore.class).where().eq("dataKey",dataKey).findUnique();
+        return DB.find(GenericDataStore.class).where().eq("dataKey",dataKey).findOne();
     }
 }

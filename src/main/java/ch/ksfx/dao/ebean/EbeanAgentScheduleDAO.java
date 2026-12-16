@@ -2,7 +2,7 @@ package ch.ksfx.dao.ebean;
 
 import ch.ksfx.dao.AgentScheduleDAO;
 import ch.ksfx.model.AgentSchedule;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -14,33 +14,33 @@ public class EbeanAgentScheduleDAO implements AgentScheduleDAO
     public void saveOrUpdateAgentSchedule(AgentSchedule agentSchedule)
     {
         if (agentSchedule.getId() != null) {
-            Ebean.update(agentSchedule);
+            DB.update(agentSchedule);
         } else {
-            Ebean.save(agentSchedule);
+            DB.save(agentSchedule);
         }
     }
 
     @Override
     public void deleteAgentSchedule(AgentSchedule agentSchedule)
     {
-        Ebean.delete(agentSchedule);
+        DB.delete(agentSchedule);
     }
 
     @Override
     public AgentSchedule getAgentScheduleForId(Long agentScheduleId)
     {
-        return Ebean.find(AgentSchedule.class, agentScheduleId);
+        return DB.find(AgentSchedule.class, agentScheduleId);
     }
 
     @Override
     public List<AgentSchedule> getSchedulesForAgent(Long agentId)
     {
-        return Ebean.find(AgentSchedule.class).where().eq("agent.id", agentId).order().asc("name").findList();
+        return DB.find(AgentSchedule.class).where().eq("agent.id", agentId).orderBy().asc("name").findList();
     }
 
     @Override
     public List<AgentSchedule> getAllEnabledSchedules()
     {
-        return Ebean.find(AgentSchedule.class).where().eq("cronScheduleEnabled", true).findList();
+        return DB.find(AgentSchedule.class).where().eq("cronScheduleEnabled", true).findList();
     }
 }

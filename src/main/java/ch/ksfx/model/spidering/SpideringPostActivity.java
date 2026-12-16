@@ -19,7 +19,7 @@ package ch.ksfx.model.spidering;
 
 import ch.ksfx.model.activity.Activity;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 /**
  * Created by Kejo on 09.04.2015.
@@ -28,12 +28,16 @@ import javax.persistence.*;
 @Table(name = "spidering_post_activity")
 public class SpideringPostActivity
 {
-    public Long id;
-    public SpideringConfiguration spideringConfiguration;
-    public Activity activity;
-
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
+    public Long id;
+    @ManyToOne
+    @JoinColumn(name = "spidering_configuration")
+    public SpideringConfiguration spideringConfiguration;
+    @ManyToOne
+    @JoinColumn(name = "activity")
+    public Activity activity;
+
     public Long getId()
     {
         return id;
@@ -44,8 +48,6 @@ public class SpideringPostActivity
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "spidering_configuration")
     public SpideringConfiguration getSpideringConfiguration()
     {
         return this.spideringConfiguration;
@@ -56,8 +58,6 @@ public class SpideringPostActivity
         this.spideringConfiguration = spideringConfiguration;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "activity")
     public Activity getActivity()
     {
         return activity;

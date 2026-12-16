@@ -17,7 +17,7 @@
 
 package ch.ksfx.model;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -26,8 +26,11 @@ import java.util.Map;
 @Table(name = "generic_data_store")
 public class GenericDataStore
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
     private String dataKey;
+    @Lob
     private String dataValue;
 
     //is that used?
@@ -44,8 +47,6 @@ public class GenericDataStore
         this.dataValue = data;
     }
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -66,7 +67,6 @@ public class GenericDataStore
         this.dataKey = dataKey;
     }
 
-    @Lob
     public String getDataValue()
     {
         return dataValue;

@@ -2,7 +2,7 @@ package ch.ksfx.dao.ebean;
 
 import ch.ksfx.dao.ApiClientDAO;
 import ch.ksfx.model.ApiClient;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -14,33 +14,33 @@ public class EbeanApiClientDAO implements ApiClientDAO
     public void saveOrUpdateApiClient(ApiClient apiClient)
     {
         if (apiClient.getId() != null) {
-            Ebean.update(apiClient);
+            DB.update(apiClient);
         } else {
-            Ebean.save(apiClient);
+            DB.save(apiClient);
         }
     }
 
     @Override
     public void deleteApiClient(ApiClient apiClient)
     {
-        Ebean.delete(apiClient);
+        DB.delete(apiClient);
     }
 
     @Override
     public List<ApiClient> getAllApiClients()
     {
-        return Ebean.find(ApiClient.class).order().asc("name").findList();
+        return DB.find(ApiClient.class).orderBy().asc("name").findList();
     }
 
     @Override
     public ApiClient getApiClientForId(Long id)
     {
-        return Ebean.find(ApiClient.class, id);
+        return DB.find(ApiClient.class, id);
     }
 
     @Override
     public ApiClient getApiClientForToken(String apiToken)
     {
-        return Ebean.find(ApiClient.class).where().eq("apiToken", apiToken).findUnique();
+        return DB.find(ApiClient.class).where().eq("apiToken", apiToken).findOne();
     }
 }

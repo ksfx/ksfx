@@ -18,11 +18,11 @@
 package ch.ksfx.model.spidering;
 
 import ch.ksfx.util.MD5Helper;
-import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.commons.text.StringEscapeUtils;
 
-import javax.persistence.*;
-import javax.xml.bind.annotation.XmlRootElement;
-import javax.xml.bind.annotation.XmlTransient;
+import jakarta.persistence.*;
+import jakarta.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlTransient;
 import java.util.Date;
 import java.util.List;
 
@@ -32,15 +32,26 @@ import java.util.List;
 @XmlRootElement
 public class Result
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "base_level_resource")
     private Resource baseLevelResource;
+    @Temporal(TemporalType.TIMESTAMP)
     private Date firstFound;
+    @Temporal(TemporalType.TIMESTAMP)
     private Date lastFound;
+    @OneToMany(mappedBy = "result")
     private List<ResultUnit> resultUnits;
     private String resultHash;
     private String siteIdentifierHash;
+    @ManyToOne
+    @JoinColumn(name = "spidering")
     private Spidering spidering;
     //For performance reasons
+    @ManyToOne
+    @JoinColumn(name = "spidering_configuration")
     private SpideringConfiguration spideringConfiguration;
     private String uriString;
     private boolean isValid = true;
@@ -50,8 +61,6 @@ public class Result
 //    private String url;
 //    private Long sourceId;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -62,9 +71,7 @@ public class Result
         this.id = id;
     }
 
-    @ManyToOne
     @XmlTransient
-    @JoinColumn(name = "spidering")
     public Spidering getSpidering()
     {
         return spidering;
@@ -75,9 +82,7 @@ public class Result
         this.spidering = spidering;
     }
 
-    @ManyToOne
     @XmlTransient
-    @JoinColumn(name = "base_level_resource")
     public Resource getBaseLevelResource()
     {
         return baseLevelResource;
@@ -88,7 +93,6 @@ public class Result
         this.baseLevelResource = baseLevelResource;
     }
 
-    @Temporal(TemporalType.TIMESTAMP)
     public Date getFirstFound()
     {
         return firstFound;
@@ -99,7 +103,6 @@ public class Result
         this.firstFound = firstFound;
     }
 
-    @Temporal(TemporalType.TIMESTAMP)
     public Date getLastFound()
     {
         return lastFound;
@@ -110,7 +113,6 @@ public class Result
         this.lastFound = lastFound;
     }
 
-    @OneToMany(mappedBy = "result")
     public List<ResultUnit> getResultUnits()
     {
         return resultUnits;
@@ -131,9 +133,7 @@ public class Result
         this.resultHash = resultHash;
     }
 
-    @ManyToOne
     @XmlTransient
-    @JoinColumn(name = "spidering_configuration")
     public SpideringConfiguration getSpideringConfiguration()
     {
         return spideringConfiguration;
@@ -255,13 +255,12 @@ public class Result
         return null;
     }
 
-    @Transient
     public String getFormattedHtmlData()
     {
         String data = "";
         data += "<table><tr>";
         for (ResultUnit resultUnit : getResultUnits()) {
-            data += "<td valign='top'>" + StringEscapeUtils.escapeHtml(resultUnit.getValue()) + "</td>";
+            data += "<td valign='top'>" + StringEscapeUtils.escapeHtml4(resultUnit.getValue()) + "</td>";
         }
         data += "</tr></table>";
 

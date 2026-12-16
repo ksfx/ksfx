@@ -3,7 +3,7 @@ package ch.ksfx.dao.ebean;
 import ch.ksfx.dao.IssueDAO;
 import ch.ksfx.model.issues.Issue;
 import ch.ksfx.model.issues.IssueStatus;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import io.ebean.ExpressionList;
 import org.springframework.stereotype.Repository;
 
@@ -16,35 +16,35 @@ public class EbeanIssueDAO implements IssueDAO
     public void saveOrUpdateIssue(Issue issue)
     {
         if (issue.getId() != null) {
-            Ebean.update(issue);
+            DB.update(issue);
         } else {
-            Ebean.save(issue);
+            DB.save(issue);
         }
     }
 
     @Override
     public void deleteIssue(Issue issue)
     {
-        Ebean.delete(issue);
+        DB.delete(issue);
     }
 
     @Override
     public Issue getIssueForId(Long issueId)
     {
-        return Ebean.find(Issue.class, issueId);
+        return DB.find(Issue.class, issueId);
     }
 
     @Override
     public Issue getIssueForTrackerAndNumber(Long issueTrackerId, Long number)
     {
-        return Ebean.find(Issue.class).where().eq("issueTracker.id", issueTrackerId).eq("number", number).findUnique();
+        return DB.find(Issue.class).where().eq("issueTracker.id", issueTrackerId).eq("number", number).findOne();
     }
 
     @Override
     public long getMaxNumberForTracker(Long issueTrackerId)
     {
-        Issue highest = Ebean.find(Issue.class).where().eq("issueTracker.id", issueTrackerId)
-                .order().desc("number").setMaxRows(1).findOneOrEmpty().orElse(null);
+        Issue highest = DB.find(Issue.class).where().eq("issueTracker.id", issueTrackerId)
+                .orderBy().desc("number").setMaxRows(1).findOneOrEmpty().orElse(null);
 
         return highest != null && highest.getNumber() != null ? highest.getNumber() : 0L;
     }
@@ -52,7 +52,7 @@ public class EbeanIssueDAO implements IssueDAO
     @Override
     public List<Issue> getIssuesForTracker(Long issueTrackerId, List<IssueStatus> statuses)
     {
-        return scoped(issueTrackerId, statuses).order().desc("updatedAt").findList();
+        return scoped(issueTrackerId, statuses).orderBy().desc("updatedAt").findList();
     }
 
     @Override
@@ -63,7 +63,7 @@ public class EbeanIssueDAO implements IssueDAO
 
     private ExpressionList<Issue> scoped(Long issueTrackerId, List<IssueStatus> statuses)
     {
-        ExpressionList<Issue> query = Ebean.find(Issue.class)
+        ExpressionList<Issue> query = DB.find(Issue.class)
                 .fetch("labels").fetch("assigneeUser").fetch("assigneeAgent")
                 .where().eq("issueTracker.id", issueTrackerId);
 

@@ -17,7 +17,7 @@
 
 package ch.ksfx.model.spidering;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 /**
  * Created by Kejo on 28.01.2015.
@@ -27,12 +27,16 @@ import javax.persistence.*;
 @Table(name = "result_unit_configuration_modifiers")
 public class ResultUnitConfigurationModifiers
 {
-    private Long id;
-    private ResultUnitConfiguration resultUnitConfiguration;
-    private ResultUnitModifierConfiguration resultUnitModifierConfiguration;
-
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+    @ManyToOne
+    @JoinColumn(name = "result_unit_configuration")
+    private ResultUnitConfiguration resultUnitConfiguration;
+    @ManyToOne
+    @JoinColumn(name = "result_unit_modifier_configuration")
+    private ResultUnitModifierConfiguration resultUnitModifierConfiguration;
+
     public Long getId()
     {
         return id;
@@ -43,8 +47,6 @@ public class ResultUnitConfigurationModifiers
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "result_unit_configuration")
     public ResultUnitConfiguration getResultUnitConfiguration()
     {
         return resultUnitConfiguration;
@@ -55,8 +57,6 @@ public class ResultUnitConfigurationModifiers
         this.resultUnitConfiguration = resultUnitConfiguration;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "result_unit_modifier_configuration")
     public ResultUnitModifierConfiguration getResultUnitModifierConfiguration()
     {
         return resultUnitModifierConfiguration;

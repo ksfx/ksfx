@@ -17,7 +17,7 @@
 
 package ch.ksfx.model.spidering;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.List;
 
 /**
@@ -29,17 +29,24 @@ import java.util.List;
 @Table(name = "result_unit_configuration")
 public class ResultUnitConfiguration
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "result_unit_type")
     private ResultUnitType resultUnitType;
+    @ManyToOne
+    @JoinColumn(name = "result_unit_finder")
     private ResultUnitFinder resultUnitFinder;
+    @ManyToOne
+    @JoinColumn(name = "resource_configuration")
     private ResourceConfiguration resourceConfiguration;
     private boolean siteIdentifier = false;
     private boolean lockedForUpdates = false;
     private String finderQuery;
+    @OneToMany(mappedBy = "resultUnitConfiguration")
     private List<ResultUnitConfigurationModifiers> resultUnitConfigurationModifiers;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -50,8 +57,6 @@ public class ResultUnitConfiguration
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "result_unit_type")
     public ResultUnitType getResultUnitType()
     {
         return resultUnitType;
@@ -62,8 +67,6 @@ public class ResultUnitConfiguration
         this.resultUnitType = resultUnitType;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "result_unit_finder")
     public ResultUnitFinder getResultUnitFinder()
     {
         return resultUnitFinder;
@@ -74,8 +77,6 @@ public class ResultUnitConfiguration
         this.resultUnitFinder = resultUnitFinder;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "resource_configuration")
     public ResourceConfiguration getResourceConfiguration()
     {
         return resourceConfiguration;
@@ -116,7 +117,6 @@ public class ResultUnitConfiguration
         this.finderQuery = finderQuery;
     }
 
-    @OneToMany(mappedBy = "resultUnitConfiguration")
     public List<ResultUnitConfigurationModifiers> getResultUnitConfigurationModifiers()
     {
         return resultUnitConfigurationModifiers;

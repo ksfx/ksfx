@@ -19,7 +19,7 @@ package ch.ksfx.dao.ebean;
 
 import ch.ksfx.dao.GitSyncConfigDAO;
 import ch.ksfx.model.GitSyncConfig;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -31,22 +31,22 @@ public class EbeanGitSyncConfigDAO implements GitSyncConfigDAO
     @Override
     public GitSyncConfig getGitSyncConfigForProject(Long projectId)
     {
-        return Ebean.find(GitSyncConfig.class).where().eq("project.id", projectId).setMaxRows(1).findOne();
+        return DB.find(GitSyncConfig.class).where().eq("project.id", projectId).setMaxRows(1).findOne();
     }
 
     @Override
     public List<GitSyncConfig> getAllGitSyncConfigs()
     {
-        return Ebean.find(GitSyncConfig.class).findList();
+        return DB.find(GitSyncConfig.class).findList();
     }
 
     @Override
     public void saveOrUpdateGitSyncConfig(GitSyncConfig gitSyncConfig)
     {
         if (gitSyncConfig.getId() != null) {
-            Ebean.update(gitSyncConfig);
+            DB.update(gitSyncConfig);
         } else {
-            Ebean.save(gitSyncConfig);
+            DB.save(gitSyncConfig);
         }
     }
 }

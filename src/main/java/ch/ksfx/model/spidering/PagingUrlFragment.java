@@ -17,7 +17,7 @@
 
 package ch.ksfx.model.spidering;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 /**
  * Created by Kejo on 26.10.2014.
@@ -26,13 +26,17 @@ import javax.persistence.*;
 @Table(name = "paging_url_fragment")
 public class PagingUrlFragment
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "url_fragment_finder")
     private UrlFragmentFinder urlFragmentFinder;
+    @ManyToOne
+    @JoinColumn(name = "resource_configuration")
     private ResourceConfiguration resourceConfiguration;
     private String fragmentQuery;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -43,8 +47,6 @@ public class PagingUrlFragment
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "url_fragment_finder")
     public UrlFragmentFinder getUrlFragmentFinder()
     {
         return urlFragmentFinder;
@@ -55,8 +57,6 @@ public class PagingUrlFragment
         this.urlFragmentFinder = urlFragmentFinder;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "resource_configuration")
     public ResourceConfiguration getResourceConfiguration()
     {
         return resourceConfiguration;

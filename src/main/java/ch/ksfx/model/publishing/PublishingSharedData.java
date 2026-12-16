@@ -17,22 +17,25 @@
 
 package ch.ksfx.model.publishing;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
  
 
 @Entity
 @Table(name = "publishing_shared_data")
 public class PublishingSharedData
 {
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Long id;
+	@ManyToOne
+	@JoinColumn(name = "publishing_configuration")
 	private PublishingConfiguration publishingConfiguration;
 	private String dataKey;
 	private String textData;
+	@Lob
 	private byte[] rawData;
 	private String contentType;
 	
-	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
 	public Long getId()
 	{
 		return id;
@@ -43,8 +46,6 @@ public class PublishingSharedData
 		this.id = id;
 	}
 	
-	@ManyToOne
-	@JoinColumn(name = "publishing_configuration")
 	public PublishingConfiguration getPublishingConfiguration()
 	{
 		return publishingConfiguration;
@@ -75,7 +76,6 @@ public class PublishingSharedData
 		this.textData = textData;
 	}
 	
-	@Lob
 	public byte[] getRawData()
 	{
 		return rawData;

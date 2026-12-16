@@ -2,7 +2,7 @@ package ch.ksfx.dao.ebean;
 
 import ch.ksfx.dao.IssueTrackerDAO;
 import ch.ksfx.model.issues.IssueTracker;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -14,27 +14,27 @@ public class EbeanIssueTrackerDAO implements IssueTrackerDAO
     public void saveOrUpdateIssueTracker(IssueTracker issueTracker)
     {
         if (issueTracker.getId() != null) {
-            Ebean.update(issueTracker);
+            DB.update(issueTracker);
         } else {
-            Ebean.save(issueTracker);
+            DB.save(issueTracker);
         }
     }
 
     @Override
     public void deleteIssueTracker(IssueTracker issueTracker)
     {
-        Ebean.delete(issueTracker);
+        DB.delete(issueTracker);
     }
 
     @Override
     public IssueTracker getIssueTrackerForId(Long issueTrackerId)
     {
-        return Ebean.find(IssueTracker.class, issueTrackerId);
+        return DB.find(IssueTracker.class, issueTrackerId);
     }
 
     @Override
     public List<IssueTracker> getAllIssueTrackers()
     {
-        return Ebean.find(IssueTracker.class).order().asc("name").findList();
+        return DB.find(IssueTracker.class).orderBy().asc("name").findList();
     }
 }

@@ -17,7 +17,7 @@
 
 package ch.ksfx.model.spidering;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 import java.util.List;
 
@@ -26,10 +26,17 @@ import java.util.List;
 @Table(name = "spidering")
 public class Spidering
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @Temporal(TemporalType.TIMESTAMP)
     private Date started;
+    @Temporal(TemporalType.TIMESTAMP)
     private Date finished;
+    @OneToMany(mappedBy = "spidering")
     private List<Result> results;
+    @ManyToOne
+    @JoinColumn(name = "spidering_configuration")
     private SpideringConfiguration spideringConfiguration;
     private Integer newResultCount;
     private Integer updatedResultCount;
@@ -38,8 +45,6 @@ public class Spidering
     private Integer validResultCount;
     private Integer invalidResultCount;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -50,7 +55,6 @@ public class Spidering
         this.id = id;
     }
 
-    @Temporal(TemporalType.TIMESTAMP)
     public Date getStarted()
     {
         return started;
@@ -61,7 +65,6 @@ public class Spidering
         this.started = started;
     }
 
-    @Temporal(TemporalType.TIMESTAMP)
     public Date getFinished()
     {
         return finished;
@@ -72,7 +75,6 @@ public class Spidering
         this.finished = finished;
     }
 
-    @OneToMany(mappedBy = "spidering")
     public List<Result> getResults()
     {
         return results;
@@ -83,8 +85,6 @@ public class Spidering
         this.results = results;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "spidering_configuration")
     public SpideringConfiguration getSpideringConfiguration()
     {
         return spideringConfiguration;

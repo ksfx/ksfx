@@ -20,7 +20,7 @@ package ch.ksfx.dao.ebean.publishing;
 import ch.ksfx.dao.publishing.PublishingSharedDataDAO;
 import ch.ksfx.model.publishing.PublishingConfiguration;
 import ch.ksfx.model.publishing.PublishingSharedData;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import io.ebean.ExpressionList;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -38,46 +38,46 @@ public class EbeanPublishingSharedDataDAO implements PublishingSharedDataDAO
 	public void saveOrUpdatePublishingSharedData(PublishingSharedData publishingSharedData)
 	{
 		if (publishingSharedData.getId() != null) {
-			Ebean.update(publishingSharedData);
+			DB.update(publishingSharedData);
 		} else {
-			Ebean.save(publishingSharedData);
+			DB.save(publishingSharedData);
 		}
 	}
 	
 	@Override
 	public List<PublishingSharedData> getAllPublishingSharedDatas()
 	{
-		return Ebean.find(PublishingSharedData.class).findList();
+		return DB.find(PublishingSharedData.class).findList();
 	}
 	
 	@Override
 	public PublishingSharedData getPublishingSharedDataForId(Long publishingSharedDataId)
 	{
-		return Ebean.find(PublishingSharedData.class, publishingSharedDataId);
+		return DB.find(PublishingSharedData.class, publishingSharedDataId);
 	}
 	
 	@Override
 	public PublishingSharedData getPublishingSharedDataForDataKeyAndPublishingConfiguration(String dataKey, PublishingConfiguration publishingConfiguration)
 	{
-		return Ebean.find(PublishingSharedData.class).where().eq("dataKey", dataKey).eq("publishingConfiguration", publishingConfiguration).findUnique();
+		return DB.find(PublishingSharedData.class).where().eq("dataKey", dataKey).eq("publishingConfiguration", publishingConfiguration).findOne();
 	}
 	
 	@Override
 	public void deletePublishingSharedData(PublishingSharedData publishingSharedData)
 	{
-		Ebean.delete(publishingSharedData);
+		DB.delete(publishingSharedData);
 	}
 	
 	@Override
 	public List<PublishingSharedData> getAllPublishingSharedDatasForPublishingConfiguration(PublishingConfiguration publishingConfiguration)
 	{
-		return Ebean.find(PublishingSharedData.class).where().eq("publishingConfiguration", publishingConfiguration).findList();
+		return DB.find(PublishingSharedData.class).where().eq("publishingConfiguration", publishingConfiguration).findList();
 	}
 
 	@Override
 	public Page<PublishingSharedData> getPublishingSharedDataForPageableAndPublishingConfiguration(Pageable pageable, PublishingConfiguration publishingConfiguration)
 	{
-		ExpressionList expressionList = Ebean.find(PublishingSharedData.class).where();
+		ExpressionList expressionList = DB.find(PublishingSharedData.class).where();
 
 		if (publishingConfiguration != null) {
 			expressionList.eq("publishingConfiguration", publishingConfiguration);
@@ -93,11 +93,11 @@ public class EbeanPublishingSharedDataDAO implements PublishingSharedDataDAO
 
 				if (!order.getProperty().equals("UNSORTED")) {
 					if (order.isAscending()) {
-						expressionList.order().asc(order.getProperty());
+						expressionList.orderBy().asc(order.getProperty());
 					}
 
 					if (order.isDescending()) {
-						expressionList.order().desc(order.getProperty());
+						expressionList.orderBy().desc(order.getProperty());
 					}
 				}
 			}

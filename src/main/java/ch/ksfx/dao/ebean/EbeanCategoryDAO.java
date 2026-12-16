@@ -20,7 +20,7 @@ package ch.ksfx.dao.ebean;
 import ch.ksfx.dao.CategoryDAO;
 import ch.ksfx.model.Category;
 import ch.ksfx.model.TimeSeries;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import io.ebean.ExpressionList;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -38,22 +38,22 @@ public class EbeanCategoryDAO implements CategoryDAO
 	public void saveOrUpdateCategory(Category category)
 	{
 		if (category.getId() != null) {
-			Ebean.update(category);
+			DB.update(category);
 		} else {
-			Ebean.save(category);
+			DB.save(category);
 		}
 	}
 	
 	@Override
 	public List<Category> getAllCategories()
 	{
-		return Ebean.find(Category.class).findList();
+		return DB.find(Category.class).findList();
 	}
 
 	@Override
 	public Page<Category> getCategoriesForPageable(Pageable pageable)
 	{
-		ExpressionList expressionList = Ebean.find(Category.class).where();
+		ExpressionList expressionList = DB.find(Category.class).where();
 
 		expressionList.setFirstRow(new Long(pageable.getOffset()).intValue());
 		expressionList.setMaxRows(pageable.getPageSize());
@@ -65,11 +65,11 @@ public class EbeanCategoryDAO implements CategoryDAO
 
 				if (!order.getProperty().equals("UNSORTED")) {
 					if (order.isAscending()) {
-						expressionList.order().asc(order.getProperty());
+						expressionList.orderBy().asc(order.getProperty());
 					}
 
 					if (order.isDescending()) {
-						expressionList.order().desc(order.getProperty());
+						expressionList.orderBy().desc(order.getProperty());
 					}
 				}
 			}
@@ -83,18 +83,18 @@ public class EbeanCategoryDAO implements CategoryDAO
 	@Override
 	public Category getCategoryForId(Long categoryId)
 	{
-		return Ebean.find(Category.class, categoryId);
+		return DB.find(Category.class, categoryId);
 	}
 	
 	@Override
 	public Category getCategoryForLocator(String locator)
 	{
-		return Ebean.find(Category.class).where().eq("locator", locator).findUnique();
+		return DB.find(Category.class).where().eq("locator", locator).findOne();
 	}
 	
 	@Override
 	public void deleteCategory(Category category)
 	{
-		Ebean.delete(category);
+		DB.delete(category);
 	}
 }

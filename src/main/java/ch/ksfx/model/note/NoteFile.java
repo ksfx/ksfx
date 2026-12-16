@@ -17,21 +17,24 @@
 
 package ch.ksfx.model.note;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "note_file")
 public class NoteFile
 {
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Long id;
+	@Lob
 	private byte[] fileContent;
 	private String fileName;
 	private String contentType;
 	private String comment;
+	@ManyToOne
+	@JoinColumn(name = "note")
 	private Note note;
 	
-	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
 	public Long getId()
 	{
 		return id;
@@ -42,7 +45,6 @@ public class NoteFile
 		this.id = id;
 	}
 	
-	@Lob
 	public byte[] getFileContent()
 	{
 		return fileContent;
@@ -83,8 +85,6 @@ public class NoteFile
 		this.comment = comment;
 	}
 	
-	@ManyToOne
-	@JoinColumn(name = "note")
 	public Note getNote()
 	{
 		return note;

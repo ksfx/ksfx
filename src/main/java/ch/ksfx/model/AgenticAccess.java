@@ -2,17 +2,17 @@ package ch.ksfx.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.Transient;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import java.util.Date;
 
 /**
@@ -133,14 +133,12 @@ public class AgenticAccess
      * Whether a turn can run on this access at all: OAUTH needs no key (Claude: host login; Codex:
      * the ChatGPT login KSFX keeps per access - CodexProvider checks it), the others do.
      */
-    @Transient
     public boolean isUsable()
     {
         return authMode == AgenticAuthMode.OAUTH || (apiKey != null && !apiKey.trim().isEmpty());
     }
 
     /** The key for display: first and last characters only. */
-    @Transient
     public String getMaskedKey()
     {
         if (authMode == AgenticAuthMode.OAUTH) {
@@ -160,7 +158,6 @@ public class AgenticAccess
         return key.length() <= 12 ? "••••" : key.substring(0, 7) + "…" + key.substring(key.length() - 4);
     }
 
-    @Transient
     public String getAuthModeLabel()
     {
         if (authMode == AgenticAuthMode.SETUP_TOKEN) {
@@ -179,7 +176,6 @@ public class AgenticAccess
      * A "rejected" snapshot whose reset time has passed is shown as unknown - the block is over,
      * but no turn has confirmed the new state yet.
      */
-    @Transient
     public String getStatusKey()
     {
         if (claudeRateLimitStatus == null) {

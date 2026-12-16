@@ -41,32 +41,32 @@ public class EbeanNoteDAO implements NoteDAO
 	public void saveOrUpdateNote(Note note)
 	{
 		if (note.getId() != null) {
-			Ebean.update(note);
+			DB.update(note);
 		} else {
-			Ebean.save(note);
+			DB.save(note);
 		}
 	}
 	
 	@Override
 	public List<Note> getAllNotes()
 	{
-		return Ebean.find(Note.class).findList();
+		return DB.find(Note.class).findList();
 	}
 	
 	@Override
 	public List<Note> getNotesForNoteCategory(NoteCategory noteCategory)
 	{
 		if (noteCategory == null) {
-			return Ebean.find(Note.class).findList();
+			return DB.find(Note.class).findList();
 		} else {
-			return Ebean.find(Note.class).where().eq("noteCategory", noteCategory).findList();
+			return DB.find(Note.class).where().eq("noteCategory", noteCategory).findList();
 		}
 	}
 
 	@Override
 	public Page<Note> getNotesForPageableAndNoteCategory(Pageable pageable, NoteCategory noteCategory)
 	{
-		ExpressionList expressionList = Ebean.find(Note.class).where();
+		ExpressionList expressionList = DB.find(Note.class).where();
 
 		if (noteCategory != null) {
 			expressionList.eq("noteCategory", noteCategory);
@@ -82,11 +82,11 @@ public class EbeanNoteDAO implements NoteDAO
 
 				if (!order.getProperty().equals("UNSORTED")) {
 					if (order.isAscending()) {
-						expressionList.order().asc(order.getProperty());
+						expressionList.orderBy().asc(order.getProperty());
 					}
 
 					if (order.isDescending()) {
-						expressionList.order().desc(order.getProperty());
+						expressionList.orderBy().desc(order.getProperty());
 					}
 				}
 			}
@@ -99,22 +99,22 @@ public class EbeanNoteDAO implements NoteDAO
 
 	public List<NoteActivity> getNoteActivitiesForActivity(Activity activity)
 	{
-		return Ebean.find(NoteActivity.class).where().eq("activity", activity).findList();
+		return DB.find(NoteActivity.class).where().eq("activity", activity).findList();
 	}
 	
 	public List<NoteTimeSeries> getNoteTimeSeriesForTimeSeries(TimeSeries timeSeries)
 	{
-		return Ebean.find(NoteTimeSeries.class).where().eq("timeSeries", timeSeries).findList();
+		return DB.find(NoteTimeSeries.class).where().eq("timeSeries", timeSeries).findList();
 	}
 	
 	public List<NotePublishingConfiguration> getNotePublishingConfigurationForPublishingConfiguration(PublishingConfiguration publishingConfiguration)
 	{
-		return Ebean.find(NotePublishingConfiguration.class).where().eq("publishingConfiguration", publishingConfiguration).findList();
+		return DB.find(NotePublishingConfiguration.class).where().eq("publishingConfiguration", publishingConfiguration).findList();
 	}
 	
 	public List<NoteSpideringConfiguration> getNoteSpideringConfigurationForSpideringConfiguration(SpideringConfiguration spideringConfiguration)
 	{
-		return Ebean.find(NoteSpideringConfiguration.class).where().eq("spideringConfiguration", spideringConfiguration).findList();
+		return DB.find(NoteSpideringConfiguration.class).where().eq("spideringConfiguration", spideringConfiguration).findList();
 	}
 	
 	@Override
@@ -184,7 +184,7 @@ public class EbeanNoteDAO implements NoteDAO
 							.columnMapping("n.last_updated","lastUpdated")
 							.create();
 						
-		Query<Note> query = Ebean.find(Note.class);
+		Query<Note> query = DB.find(Note.class);
 		query.setRawSql(rawSql);
 		
 		return query.findList();	
@@ -193,73 +193,73 @@ public class EbeanNoteDAO implements NoteDAO
 	@Override
 	public Note getNoteForId(Long noteId)
 	{
-		return Ebean.find(Note.class, noteId);
+		return DB.find(Note.class, noteId);
 	}
 	
 	@Override
 	public void deleteNote(Note note)
 	{
 		for (NoteFile noteFile : note.getNoteFiles()) {
-			Ebean.delete(noteFile);
+			DB.delete(noteFile);
 		}
 		
 		for (NoteActivity noteActivity : note.getNoteActivities()) {
-			Ebean.delete(noteActivity);
+			DB.delete(noteActivity);
 		}
 		
 		for (NoteTimeSeries noteTimeSeries : note.getNoteTimeSeries()) {
-			Ebean.delete(noteTimeSeries);
+			DB.delete(noteTimeSeries);
 		}
 		
 		for (NotePublishingConfiguration notePublishingConfiguration : note.getNotePublishingConfigurations()) {
-			Ebean.delete(notePublishingConfiguration);	
+			DB.delete(notePublishingConfiguration);	
 		}
 		
 		for (NoteSpideringConfiguration noteSpideringConfiguration : note.getNoteSpideringConfigurations()) {
-			Ebean.delete(noteSpideringConfiguration);	
+			DB.delete(noteSpideringConfiguration);	
 		}
 		
-		Ebean.delete(note);
+		DB.delete(note);
 	}
 	
 	@Override
 	public void saveOrUpdateNoteCategory(NoteCategory noteCategory)
 	{
 		if (noteCategory.getId() != null) {
-			Ebean.update(noteCategory);
+			DB.update(noteCategory);
 		} else {
-			Ebean.save(noteCategory);
+			DB.save(noteCategory);
 		}
 	}
 	
 	@Override
 	public List<NoteCategory> getAllNoteCategories()
 	{
-		return Ebean.find(NoteCategory.class).findList();
+		return DB.find(NoteCategory.class).findList();
 	}
 	
 	@Override
 	public NoteCategory getNoteCategoryForId(Long noteCategoryId)
 	{
-		return Ebean.find(NoteCategory.class, noteCategoryId);
+		return DB.find(NoteCategory.class, noteCategoryId);
 	}
 	
 	@Override
 	public void deleteNoteCategory(NoteCategory noteCategory)
 	{
-		Ebean.delete(noteCategory);
+		DB.delete(noteCategory);
 	}
 	
 	@Override
 	public NoteFile getNoteFileForId(Long noteFileId)
 	{
-		return Ebean.find(NoteFile.class, noteFileId);
+		return DB.find(NoteFile.class, noteFileId);
 	}
 
 	@Override
 	public Page<NoteFile> getNoteFilesForPageableAndNote(Pageable pageable, Note note)
 	{
-		ExpressionList expressionList = Ebean.find(NoteFile.class).where();
+		ExpressionList expressionList = DB.find(NoteFile.class).where();
 
 		if (note != null) {
 			expressionList.eq("note", note);
@@ -275,11 +275,11 @@ public class EbeanNoteDAO implements NoteDAO
 
 				if (!order.getProperty().equals("UNSORTED")) {
 					if (order.isAscending()) {
-						expressionList.order().asc(order.getProperty());
+						expressionList.orderBy().asc(order.getProperty());
 					}
 
 					if (order.isDescending()) {
-						expressionList.order().desc(order.getProperty());
+						expressionList.orderBy().desc(order.getProperty());
 					}
 				}
 			}
@@ -293,148 +293,148 @@ public class EbeanNoteDAO implements NoteDAO
 	@Override
 	public void deleteNoteFile(NoteFile noteFile)
 	{
-		Ebean.delete(noteFile);
+		DB.delete(noteFile);
 	}
 	
 	@Override
 	public void saveOrUpdateNoteFile(NoteFile noteFile)
 	{
 		if (noteFile.getId() != null) {
-			Ebean.update(noteFile);
+			DB.update(noteFile);
 		} else {
-			Ebean.save(noteFile);
+			DB.save(noteFile);
 		}
 	}
 	
 	@Override
 	public NoteTimeSeries getNoteTimeSeriesForId(Long noteTimeSeriesId)
 	{
-		return Ebean.find(NoteTimeSeries.class, noteTimeSeriesId);
+		return DB.find(NoteTimeSeries.class, noteTimeSeriesId);
 	}
 	
 	@Override
 	public void saveOrUpdateNoteTimeSeries(NoteTimeSeries noteTimeSeries)
 	{
 		if (noteTimeSeries.getId() != null) {
-			Ebean.update(noteTimeSeries);
+			DB.update(noteTimeSeries);
 		} else {
-			Ebean.save(noteTimeSeries);
+			DB.save(noteTimeSeries);
 		}
 	}
 	
 	@Override
 	public void deleteNoteTimeSeries(NoteTimeSeries noteTimeSeries)
 	{
-		Ebean.delete(noteTimeSeries);
+		DB.delete(noteTimeSeries);
 	}
 	
 	@Override
 	public NoteActivity getNoteActivityForId(Long noteActivityId)
 	{
-		return Ebean.find(NoteActivity.class, noteActivityId);
+		return DB.find(NoteActivity.class, noteActivityId);
 	}
 	
 	@Override
 	public void saveOrUpdateNoteActivity(NoteActivity noteActivity)
 	{
 		if (noteActivity.getId() != null) {
-			Ebean.update(noteActivity);
+			DB.update(noteActivity);
 		} else {
-			Ebean.save(noteActivity);
+			DB.save(noteActivity);
 		}
 	}
 	
 	@Override
 	public void deleteNoteActivity(NoteActivity noteActivity)
 	{
-		Ebean.delete(noteActivity);
+		DB.delete(noteActivity);
 	}
 	
 	@Override
 	public NoteSpideringConfiguration getNoteSpideringConfigurationForId(Long noteSpideringConfigurationId)
 	{
-		return Ebean.find(NoteSpideringConfiguration.class, noteSpideringConfigurationId);
+		return DB.find(NoteSpideringConfiguration.class, noteSpideringConfigurationId);
 	}
 	
 	@Override
 	public void saveOrUpdateNoteSpideringConfiguration(NoteSpideringConfiguration noteSpideringConfiguration)
 	{
 		if (noteSpideringConfiguration.getId() != null) {
-			Ebean.update(noteSpideringConfiguration);
+			DB.update(noteSpideringConfiguration);
 		} else {
-			Ebean.save(noteSpideringConfiguration);
+			DB.save(noteSpideringConfiguration);
 		}
 	}
 	
 	@Override
 	public void deleteNoteSpideringConfiguration(NoteSpideringConfiguration noteSpideringConfiguration)
 	{
-		Ebean.delete(noteSpideringConfiguration);
+		DB.delete(noteSpideringConfiguration);
 	}
 	
 	@Override
 	public NotePublishingConfiguration getNotePublishingConfigurationForId(Long notePublishingConfigurationId)
 	{
-		return Ebean.find(NotePublishingConfiguration.class, notePublishingConfigurationId);
+		return DB.find(NotePublishingConfiguration.class, notePublishingConfigurationId);
 	}
 	
 	@Override
 	public void saveOrUpdateNotePublishingConfiguration(NotePublishingConfiguration notePublishingConfiguration)
 	{
 		if (notePublishingConfiguration.getId() != null) {
-			Ebean.update(notePublishingConfiguration);
+			DB.update(notePublishingConfiguration);
 		} else {
-			Ebean.save(notePublishingConfiguration);
+			DB.save(notePublishingConfiguration);
 		}
 	}
 	
 	@Override
 	public void deleteNotePublishingConfiguration(NotePublishingConfiguration notePublishingConfiguration)
 	{
-		Ebean.delete(notePublishingConfiguration);
+		DB.delete(notePublishingConfiguration);
 	}
 	
 	@Override
 	public NoteResourceLoaderPluginConfiguration getNoteResourceLoaderPluginConfigurationForId(Long noteResourceLoaderPluginConfigurationId)
 	{
-		return Ebean.find(NoteResourceLoaderPluginConfiguration.class, noteResourceLoaderPluginConfigurationId);
+		return DB.find(NoteResourceLoaderPluginConfiguration.class, noteResourceLoaderPluginConfigurationId);
 	}
 	
 	@Override
 	public void saveOrUpdateNoteResourceLoaderPluginConfiguration(NoteResourceLoaderPluginConfiguration noteResourceLoaderPluginConfiguration)
 	{
 		if (noteResourceLoaderPluginConfiguration.getId() != null) {
-			Ebean.update(noteResourceLoaderPluginConfiguration);
+			DB.update(noteResourceLoaderPluginConfiguration);
 		} else {
-			Ebean.save(noteResourceLoaderPluginConfiguration);
+			DB.save(noteResourceLoaderPluginConfiguration);
 		}
 	}
 	
 	@Override
 	public void deleteNoteResourceLoaderPluginConfiguration(NoteResourceLoaderPluginConfiguration noteResourceLoaderPluginConfiguration)
 	{
-		Ebean.delete(noteResourceLoaderPluginConfiguration);
+		DB.delete(noteResourceLoaderPluginConfiguration);
 	}
 	
 	@Override
 	public NoteNote getNoteNoteForId(Long noteNoteId)
 	{
-		return Ebean.find(NoteNote.class, noteNoteId);
+		return DB.find(NoteNote.class, noteNoteId);
 	}
 	
 	@Override
 	public void saveOrUpdateNoteNote(NoteNote noteNote)
 	{
 		if (noteNote.getId() != null) {
-			Ebean.update(noteNote);
+			DB.update(noteNote);
 		} else {
-			Ebean.save(noteNote);
+			DB.save(noteNote);
 		}
 	}
 	
 	@Override
 	public void deleteNoteNote(NoteNote noteNote)
 	{
-		Ebean.delete(noteNote);
+		DB.delete(noteNote);
 	}
 }

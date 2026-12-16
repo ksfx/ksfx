@@ -17,19 +17,23 @@
 
 package ch.ksfx.model.activity;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 
 @Entity
 @Table(name = "required_activity")
 public class RequiredActivity
 {
-    private Long id;
-    private Activity activity;
-    private Activity requiredActivity;
-
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+    @ManyToOne
+    @JoinColumn(name = "activity")
+    private Activity activity;
+    @ManyToOne
+    @JoinColumn(name = "required_activity")
+    private Activity requiredActivity;
+
     public Long getId()
     {
         return id;
@@ -40,8 +44,6 @@ public class RequiredActivity
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "activity")
     public Activity getActivity()
     {
         return activity;
@@ -52,8 +54,6 @@ public class RequiredActivity
         this.activity = activity;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "required_activity")
     public Activity getRequiredActivity()
     {
         return requiredActivity;

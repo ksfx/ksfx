@@ -4,7 +4,7 @@ import ch.ksfx.model.Agent;
 import ch.ksfx.model.AgentMessage;
 import ch.ksfx.model.user.User;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 /**
@@ -26,16 +26,25 @@ import java.util.Date;
 @Table(name = "wiki_page_version")
 public class WikiPageVersion
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "wiki_page_id")
     private WikiPage wikiPage;
+    @Lob
     private String content;
+    @ManyToOne
+    @JoinColumn(name = "edited_by_user_id")
     private User editedByUser;
+    @ManyToOne
+    @JoinColumn(name = "edited_by_agent_id")
     private Agent editedByAgent;
+    @ManyToOne
+    @JoinColumn(name = "source_agent_message_id")
     private AgentMessage sourceAgentMessage;
     private Date createdAt;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -46,8 +55,6 @@ public class WikiPageVersion
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "wiki_page_id")
     public WikiPage getWikiPage()
     {
         return wikiPage;
@@ -58,7 +65,6 @@ public class WikiPageVersion
         this.wikiPage = wikiPage;
     }
 
-    @Lob
     public String getContent()
     {
         return content;
@@ -69,8 +75,6 @@ public class WikiPageVersion
         this.content = content;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "edited_by_user_id")
     public User getEditedByUser()
     {
         return editedByUser;
@@ -81,8 +85,6 @@ public class WikiPageVersion
         this.editedByUser = editedByUser;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "edited_by_agent_id")
     public Agent getEditedByAgent()
     {
         return editedByAgent;
@@ -93,8 +95,6 @@ public class WikiPageVersion
         this.editedByAgent = editedByAgent;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "source_agent_message_id")
     public AgentMessage getSourceAgentMessage()
     {
         return sourceAgentMessage;

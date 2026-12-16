@@ -3,7 +3,7 @@ package ch.ksfx.model.issues;
 import ch.ksfx.model.Agent;
 import ch.ksfx.model.user.User;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 /**
@@ -18,18 +18,25 @@ import java.util.Date;
 @Table(name = "issue_asset")
 public class IssueAsset
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "issue_id")
     private Issue issue;
     private String fileName;
     private String contentType;
+    @Lob
     private byte[] content;
     private Long fileSize;
+    @ManyToOne
+    @JoinColumn(name = "uploaded_by_user_id")
     private User uploadedByUser;
+    @ManyToOne
+    @JoinColumn(name = "uploaded_by_agent_id")
     private Agent uploadedByAgent;
     private Date createdAt;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -40,8 +47,6 @@ public class IssueAsset
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "issue_id")
     public Issue getIssue()
     {
         return issue;
@@ -72,7 +77,6 @@ public class IssueAsset
         this.contentType = contentType;
     }
 
-    @Lob
     public byte[] getContent()
     {
         return content;
@@ -93,8 +97,6 @@ public class IssueAsset
         this.fileSize = fileSize;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "uploaded_by_user_id")
     public User getUploadedByUser()
     {
         return uploadedByUser;
@@ -105,8 +107,6 @@ public class IssueAsset
         this.uploadedByUser = uploadedByUser;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "uploaded_by_agent_id")
     public Agent getUploadedByAgent()
     {
         return uploadedByAgent;

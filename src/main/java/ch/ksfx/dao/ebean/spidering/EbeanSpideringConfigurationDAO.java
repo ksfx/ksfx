@@ -21,7 +21,7 @@ import ch.ksfx.dao.spidering.ResourceConfigurationDAO;
 import ch.ksfx.dao.spidering.SpideringConfigurationDAO;
 import ch.ksfx.model.spidering.ResourceConfiguration;
 import ch.ksfx.model.spidering.SpideringConfiguration;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import io.ebean.ExpressionList;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -40,22 +40,22 @@ public class EbeanSpideringConfigurationDAO implements SpideringConfigurationDAO
     public void saveOrUpdate(SpideringConfiguration spideringConfiguration)
     {
         if (spideringConfiguration.getId() != null) {
-            Ebean.update(spideringConfiguration);
+            DB.update(spideringConfiguration);
         } else {
-            Ebean.save(spideringConfiguration);
+            DB.save(spideringConfiguration);
         }
     }
 
     @Override
     public List<SpideringConfiguration> getAllSpideringConfigurations()
     {
-        return Ebean.find(SpideringConfiguration.class).findList();
+        return DB.find(SpideringConfiguration.class).findList();
     }
 
     @Override
     public Page<SpideringConfiguration> getSpideringConfigutationsForPageable(Pageable pageable)
     {
-        ExpressionList expressionList = Ebean.find(SpideringConfiguration.class).where();
+        ExpressionList expressionList = DB.find(SpideringConfiguration.class).where();
         expressionList.setFirstRow(new Long(pageable.getOffset()).intValue());
         expressionList.setMaxRows(pageable.getPageSize());
 
@@ -66,11 +66,11 @@ public class EbeanSpideringConfigurationDAO implements SpideringConfigurationDAO
 
                 if (!order.getProperty().equals("UNSORTED")) {
                     if (order.isAscending()) {
-                        expressionList.order().asc(order.getProperty());
+                        expressionList.orderBy().asc(order.getProperty());
                     }
 
                     if (order.isDescending()) {
-                        expressionList.order().desc(order.getProperty());
+                        expressionList.orderBy().desc(order.getProperty());
                     }
                 }
             }
@@ -84,13 +84,13 @@ public class EbeanSpideringConfigurationDAO implements SpideringConfigurationDAO
     @Override
     public List<SpideringConfiguration> getScheduledSpideringConfigurations()
     {
-        return Ebean.find(SpideringConfiguration.class).where().eq("cronScheduleEnabled",true).findList();
+        return DB.find(SpideringConfiguration.class).where().eq("cronScheduleEnabled",true).findList();
     }
 
     @Override
     public SpideringConfiguration getSpideringConfigurationForId(Long spideringConfigurationId)
     {
-        return Ebean.find(SpideringConfiguration.class, spideringConfigurationId);
+        return DB.find(SpideringConfiguration.class, spideringConfigurationId);
     }
 
     @Override
@@ -104,6 +104,6 @@ public class EbeanSpideringConfigurationDAO implements SpideringConfigurationDAO
             }
         }
 
-        Ebean.delete(spideringConfiguration);
+        DB.delete(spideringConfiguration);
     }
 }

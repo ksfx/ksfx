@@ -20,7 +20,7 @@ package ch.ksfx.dao.ebean.spidering;
 import ch.ksfx.dao.spidering.ResultVerifierConfigurationDAO;
 import ch.ksfx.model.spidering.ResultUnitModifierConfiguration;
 import ch.ksfx.model.spidering.ResultVerifierConfiguration;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import io.ebean.ExpressionList;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -38,22 +38,22 @@ public class EbeanResultVerifierConfigurationDAO implements ResultVerifierConfig
     public void saveOrUpdate(ResultVerifierConfiguration resultVerifierConfiguration)
     {
         if (resultVerifierConfiguration.getId() != null) {
-            Ebean.update(resultVerifierConfiguration);
+            DB.update(resultVerifierConfiguration);
         } else {
-            Ebean.save(resultVerifierConfiguration);
+            DB.save(resultVerifierConfiguration);
         }
     }
 
     @Override
     public List<ResultVerifierConfiguration> getAllResultVerifierConfigurations()
     {
-        return Ebean.find(ResultVerifierConfiguration.class).findList();
+        return DB.find(ResultVerifierConfiguration.class).findList();
     }
 
     @Override
     public Page<ResultVerifierConfiguration> getResultVerifierConfigurationsForPageable(Pageable pageable)
     {
-        ExpressionList expressionList = Ebean.find(ResultVerifierConfiguration.class).where();
+        ExpressionList expressionList = DB.find(ResultVerifierConfiguration.class).where();
 
         expressionList.setFirstRow(new Long(pageable.getOffset()).intValue());
         expressionList.setMaxRows(pageable.getPageSize());
@@ -65,11 +65,11 @@ public class EbeanResultVerifierConfigurationDAO implements ResultVerifierConfig
 
                 if (!order.getProperty().equals("UNSORTED")) {
                     if (order.isAscending()) {
-                        expressionList.order().asc(order.getProperty());
+                        expressionList.orderBy().asc(order.getProperty());
                     }
 
                     if (order.isDescending()) {
-                        expressionList.order().desc(order.getProperty());
+                        expressionList.orderBy().desc(order.getProperty());
                     }
                 }
             }
@@ -83,12 +83,12 @@ public class EbeanResultVerifierConfigurationDAO implements ResultVerifierConfig
     @Override
     public ResultVerifierConfiguration getResultVerifierConfigurationForId(Long resultVerifierConfigurationId)
     {
-        return Ebean.find(ResultVerifierConfiguration.class, resultVerifierConfigurationId);
+        return DB.find(ResultVerifierConfiguration.class, resultVerifierConfigurationId);
     }
 
     @Override
     public void deleteResultVerifierConfiguration(ResultVerifierConfiguration resultVerifierConfiguration)
     {
-        Ebean.delete(resultVerifierConfiguration);
+        DB.delete(resultVerifierConfiguration);
     }
 }

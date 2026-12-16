@@ -21,9 +21,9 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import javax.persistence.*;
-//import javax.validation.constraints.NotNull;
-//import javax.validation.constraints.Size;
+import jakarta.persistence.*;
+//import jakarta.validation.constraints.NotNull;
+//import jakarta.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -35,6 +35,8 @@ import java.util.Set;
 @Table(uniqueConstraints = {@UniqueConstraint(columnNames = "username")}, name = "ksfxuser")
 public class User implements UserDetails
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
     private String firstName;
     private String lastName;
@@ -45,10 +47,10 @@ public class User implements UserDetails
     private String password;
     private String email;
     private boolean enabled;
+    @ManyToMany
+    @JoinTable(name = "user_ksfxroles", joinColumns = @JoinColumn(name = "user"), inverseJoinColumns = @JoinColumn(name = "ksfxroles"))
     private Set<Role> roles = new HashSet<Role>();
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -59,7 +61,6 @@ public class User implements UserDetails
         this.id = id;
     }
 
-    @Transient
     public List<GrantedAuthority> getAuthorities()
     {
         List<GrantedAuthority> authorities = new ArrayList<GrantedAuthority>();
@@ -120,8 +121,6 @@ public class User implements UserDetails
         this.username = username;
     }
 
-    @ManyToMany
-    @JoinTable(name = "user_ksfxroles", joinColumns = @JoinColumn(name = "user"), inverseJoinColumns = @JoinColumn(name = "ksfxroles"))
     public Set<Role> getRoles()
     {
         return roles;
@@ -132,19 +131,16 @@ public class User implements UserDetails
         this.roles = roles;
     }
 
-    @Transient
     public boolean isAccountNonExpired()
     {
         return true;
     }
 
-    @Transient
     public boolean isAccountNonLocked()
     {
         return true;
     }
 
-    @Transient
     public boolean isCredentialsNonExpired()
     {
         return true;
@@ -166,7 +162,6 @@ public class User implements UserDetails
         return username;
     }
 
-    @Transient
     public String getFormattedName()
     {
         return String.format("%s %s", firstName, lastName).trim();

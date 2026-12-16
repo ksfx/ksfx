@@ -24,7 +24,7 @@ import ch.ksfx.model.TimeSeries;
 import ch.ksfx.model.TimeSeriesType;
 import ch.ksfx.model.note.NoteTimeSeries;
 import ch.ksfx.model.spidering.ResourceLoaderPluginConfiguration;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import io.ebean.ExpressionList;
 import io.ebean.RawSqlBuilder;
 import org.springframework.data.domain.Page;
@@ -42,25 +42,25 @@ public class EbeanTimeSeriesDAO implements TimeSeriesDAO
     @Override
     public TimeSeries getFirstTimeSeriesInDatabase()
     {
-        return Ebean.find(TimeSeries.class).setMaxRows(1).orderBy("id ASC").findUnique();
+        return DB.find(TimeSeries.class).setMaxRows(1).orderBy("id ASC").findOne();
     }
 
     @Override
     public TimeSeries getTimeSeriesForId(Long timeSeriesId)
     {
-        return Ebean.find(TimeSeries.class, timeSeriesId);
+        return DB.find(TimeSeries.class, timeSeriesId);
     }
 
 	@Override
     public TimeSeries getTimeSeriesForName(String timeSeriesName)
     {
-        return Ebean.find(TimeSeries.class).where().eq("name", timeSeriesName).findUnique();
+        return DB.find(TimeSeries.class).where().eq("name", timeSeriesName).findOne();
     }
     
     @Override
     public List<TimeSeries> getIndexableTimeSeries()
     {
-    	return Ebean.find(TimeSeries.class).where().eq("indexable", true).findList();
+    	return DB.find(TimeSeries.class).where().eq("indexable", true).findList();
     }
     
     @Override
@@ -77,7 +77,7 @@ public class EbeanTimeSeriesDAO implements TimeSeriesDAO
 
         //logger.info("SIMULATION_TRACE " + sql);
 
-        //return Ebean.find(AssetPrice.class).setRawSql(RawSqlBuilder.parse(sql).columnMappingIgnore("rownum").columnMapping("pricing_time", "pricingTime").columnMapping("asset", "asset.id").create()).findList();
+        //return DB.find(AssetPrice.class).setRawSql(RawSqlBuilder.parse(sql).columnMappingIgnore("rownum").columnMapping("pricing_time", "pricingTime").columnMapping("asset", "asset.id").create()).findList();
 
 	    //private Long id;
 	    //private String name;
@@ -90,15 +90,15 @@ public class EbeanTimeSeriesDAO implements TimeSeriesDAO
 
 		String sql = "SELECT id, name, locator, source, source_id, approximate_size, time_series_type, indexable FROM time_series WHERE MATCH(name) AGAINST('" + timeSeriesName + "*' IN BOOLEAN MODE) LIMIT " + limit + ";";
 
-    	return Ebean.find(TimeSeries.class).setRawSql(RawSqlBuilder.parse(sql).columnMapping("source_id", "sourceId").columnMapping("approximate_size", "approximateSize").columnMapping("time_series_type", "timeSeriesType.id").create()).findList();
+    	return DB.find(TimeSeries.class).setRawSql(RawSqlBuilder.parse(sql).columnMapping("source_id", "sourceId").columnMapping("approximate_size", "approximateSize").columnMapping("time_series_type", "timeSeriesType.id").create()).findList();
     	
-        //return Ebean.find(TimeSeries.class).where().like("name", "%" + timeSeriesName + "%").findList();
+        //return DB.find(TimeSeries.class).where().like("name", "%" + timeSeriesName + "%").findList();
     }
 
     @Override
     public Page<TimeSeries> getTimeSeriesForPageable(Pageable pageable)
     {
-        ExpressionList expressionList = Ebean.find(TimeSeries.class).where();
+        ExpressionList expressionList = DB.find(TimeSeries.class).where();
 
         expressionList.setFirstRow(new Long(pageable.getOffset()).intValue());
         expressionList.setMaxRows(pageable.getPageSize());
@@ -110,11 +110,11 @@ public class EbeanTimeSeriesDAO implements TimeSeriesDAO
 
                 if (!order.getProperty().equals("UNSORTED")) {
                     if (order.isAscending()) {
-                        expressionList.order().asc(order.getProperty());
+                        expressionList.orderBy().asc(order.getProperty());
                     }
 
                     if (order.isDescending()) {
-                        expressionList.order().desc(order.getProperty());
+                        expressionList.orderBy().desc(order.getProperty());
                     }
                 }
             }
@@ -129,47 +129,47 @@ public class EbeanTimeSeriesDAO implements TimeSeriesDAO
     public void saveOrUpdate(TimeSeries timeSeries)
     {
         if (timeSeries.getId() != null) {
-            Ebean.update(timeSeries);
+            DB.update(timeSeries);
         } else {
-            Ebean.save(timeSeries);
+            DB.save(timeSeries);
         }
     }
 
     @Override
     public void delete(TimeSeries timeSeries)
     {
-        List<NoteTimeSeries> noteTimeSerieses = Ebean.find(NoteTimeSeries.class).where().eq("timeSeries",timeSeries).findList();
+        List<NoteTimeSeries> noteTimeSerieses = DB.find(NoteTimeSeries.class).where().eq("timeSeries",timeSeries).findList();
         
         for (NoteTimeSeries noteTimeSeries : noteTimeSerieses) {
-            Ebean.delete(noteTimeSeries);   
+            DB.delete(noteTimeSeries);   
         }
     
-        Ebean.delete(timeSeries);
+        DB.delete(timeSeries);
     }
 
     @Override
     public List<TimeSeries> getAllTimeSeries()
     {
-        return Ebean.find(TimeSeries.class).findList();
+        return DB.find(TimeSeries.class).findList();
     }
 
     @Override
     public TimeSeriesType getTimeSeriesTypeForId(Long timeSeriesTypeId)
     {
-        return Ebean.find(TimeSeriesType.class, timeSeriesTypeId);
+        return DB.find(TimeSeriesType.class, timeSeriesTypeId);
     }
 
     @Override
     public List<TimeSeriesType> getAllTimeSeriesTypes()
     {
-        return Ebean.find(TimeSeriesType.class).findList();
+        return DB.find(TimeSeriesType.class).findList();
     }
 
     /*
     @Override
     public GridDataSource getTimeSeriesGridDataSource()
     {
-        ExpressionList expressionList = Ebean.find(TimeSeries.class).where();
+        ExpressionList expressionList = DB.find(TimeSeries.class).where();
 
         return new EbeanGridDataSource(expressionList, TimeSeries.class);
     }
@@ -178,18 +178,18 @@ public class EbeanTimeSeriesDAO implements TimeSeriesDAO
     @Override
     public List<AssetPricingTimeRange> getAllAssetPricingTimeRanges()
     {
-        return Ebean.find(AssetPricingTimeRange.class).findList();
+        return DB.find(AssetPricingTimeRange.class).findList();
     }
 
     @Override
     public List<ImportableField> getAllImportableFields()
     {
-        return Ebean.find(ImportableField.class).findList();
+        return DB.find(ImportableField.class).findList();
     }
     
     @Override
     public AssetPricingTimeRange getAssetPricingTimeRangeForName(String name)
     {
-        return Ebean.find(AssetPricingTimeRange.class).where().eq("name", name).findUnique();
+        return DB.find(AssetPricingTimeRange.class).where().eq("name", name).findOne();
     }
 }

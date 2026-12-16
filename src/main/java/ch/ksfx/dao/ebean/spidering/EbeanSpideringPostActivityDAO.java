@@ -19,7 +19,7 @@ package ch.ksfx.dao.ebean.spidering;
 
 import ch.ksfx.dao.spidering.SpideringPostActivityDAO;
 import ch.ksfx.model.spidering.SpideringPostActivity;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -31,27 +31,27 @@ public class EbeanSpideringPostActivityDAO implements SpideringPostActivityDAO
     public void saveOrUpdate(SpideringPostActivity spideringPostActivity)
     {
         if (spideringPostActivity.getId() != null) {
-            Ebean.update(spideringPostActivity);
+            DB.update(spideringPostActivity);
         } else {
-            Ebean.save(spideringPostActivity);
+            DB.save(spideringPostActivity);
         }
     }
 
     @Override
     public List<SpideringPostActivity> getAllSpideringPostActivities()
     {
-        return Ebean.find(SpideringPostActivity.class).findList();
+        return DB.find(SpideringPostActivity.class).findList();
     }
 
     @Override
     public SpideringPostActivity getSpideringPostActivityForId(Long spideringPostActivityId)
     {
-        return Ebean.find(SpideringPostActivity.class, spideringPostActivityId);
+        return DB.find(SpideringPostActivity.class, spideringPostActivityId);
     }
 
     @Override
     public void deleteSpideringPostActivity(SpideringPostActivity spideringPostActivity)
     {
-        Ebean.delete(spideringPostActivity);
+        DB.delete(spideringPostActivity);
     }
 }

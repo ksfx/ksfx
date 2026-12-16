@@ -18,10 +18,10 @@
 package ch.ksfx.model.activity;
 
 import ch.ksfx.model.Project;
-import javax.persistence.*;
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.util.List;
 
 /**
@@ -31,27 +31,36 @@ import java.util.List;
 @Table(name = "activity")
 public class Activity
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "project_id")
     private Project project;
 
     @NotNull
     @Size(min=2, max=200)
     @NotEmpty
     private String name;
+    @ManyToOne
+    @JoinColumn(name = "activity_category")
     private ActivityCategory activityCategory;
     private String cronSchedule;
     private boolean cronScheduleEnabled = false;
+    @Lob
     private String groovyCode;
     private String gitPath;
 
     @Deprecated
     private boolean requiresApproval = false;
+    @OneToMany(mappedBy = "activity")
     private List<RequiredActivity> requiredActivities;
+    @OneToMany(mappedBy = "activity")
     private List<TriggerActivity> triggerActivities;
+    @ManyToOne
+    @JoinColumn(name = "activity_approval_strategy")
     private ActivityApprovalStrategy activityApprovalStrategy;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -72,8 +81,6 @@ public class Activity
         this.name = name;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "activity_category")
     public ActivityCategory getActivityCategory()
     {
         return activityCategory;
@@ -94,7 +101,6 @@ public class Activity
         this.cronSchedule = cronSchedule;
     }
 
-    @Lob
     public String getGroovyCode()
     {
         return groovyCode;
@@ -135,7 +141,6 @@ public class Activity
         this.cronScheduleEnabled = cronScheduleEnabled;
     }
 
-    @OneToMany(mappedBy = "activity")
     public List<RequiredActivity> getRequiredActivities()
     {
         return requiredActivities;
@@ -146,7 +151,6 @@ public class Activity
         this.requiredActivities = requiredActivities;
     }
 
-    @OneToMany(mappedBy = "activity")
     public List<TriggerActivity> getTriggerActivities()
     {
         return triggerActivities;
@@ -157,8 +161,6 @@ public class Activity
         this.triggerActivities = triggerActivities;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "activity_approval_strategy")
     public ActivityApprovalStrategy getActivityApprovalStrategy()
     {
         return this.activityApprovalStrategy;
@@ -169,8 +171,6 @@ public class Activity
         this.activityApprovalStrategy = activityApprovalStrategy;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "project_id")
     public Project getProject()
     {
         return project;

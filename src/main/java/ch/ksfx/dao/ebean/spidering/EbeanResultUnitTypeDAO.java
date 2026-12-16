@@ -19,7 +19,7 @@ package ch.ksfx.dao.ebean.spidering;
 
 import ch.ksfx.dao.spidering.ResultUnitTypeDAO;
 import ch.ksfx.model.spidering.ResultUnitType;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -31,27 +31,27 @@ public class EbeanResultUnitTypeDAO implements ResultUnitTypeDAO
     public void saveOrUpdate(ResultUnitType resultUnitType)
     {
         if (resultUnitType.getId() != null) {
-            Ebean.update(resultUnitType);
+            DB.update(resultUnitType);
         } else {
-            Ebean.save(resultUnitType);
+            DB.save(resultUnitType);
         }
     }
 
     @Override
     public List<ResultUnitType> getAllResultUnitTypes()
     {
-        return Ebean.find(ResultUnitType.class).findList();
+        return DB.find(ResultUnitType.class).findList();
     }
 
     @Override
     public ResultUnitType getResultUnitTypeForId(Long resultUnitTypeId)
     {
-        return Ebean.find(ResultUnitType.class, resultUnitTypeId);
+        return DB.find(ResultUnitType.class, resultUnitTypeId);
     }
 
     @Override
     public void deleteResultUnitType(ResultUnitType resultUnitType)
     {
-        Ebean.delete(resultUnitType);
+        DB.delete(resultUnitType);
     }
 }

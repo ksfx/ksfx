@@ -20,7 +20,7 @@ package ch.ksfx.dao.ebean.spidering;
 import ch.ksfx.dao.spidering.ResourceLoaderPluginConfigurationDAO;
 import ch.ksfx.model.activity.Activity;
 import ch.ksfx.model.spidering.ResourceLoaderPluginConfiguration;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import io.ebean.ExpressionList;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -38,22 +38,22 @@ public class EbeanResourceLoaderPluginConfigurationDAO implements ResourceLoader
     public void saveOrUpdate(ResourceLoaderPluginConfiguration resourceLoaderPluginConfiguration)
     {
         if (resourceLoaderPluginConfiguration.getId() != null) {
-            Ebean.update(resourceLoaderPluginConfiguration);
+            DB.update(resourceLoaderPluginConfiguration);
         } else {
-            Ebean.save(resourceLoaderPluginConfiguration);
+            DB.save(resourceLoaderPluginConfiguration);
         }
     }
 
     @Override
     public List<ResourceLoaderPluginConfiguration> getAllResourceLoaderPluginConfigurations()
     {
-        return Ebean.find(ResourceLoaderPluginConfiguration.class).findList();
+        return DB.find(ResourceLoaderPluginConfiguration.class).findList();
     }
 
     @Override
     public Page<ResourceLoaderPluginConfiguration> getResourceLoaderPluginConfigurationsForPageable(Pageable pageable)
     {
-        ExpressionList expressionList = Ebean.find(ResourceLoaderPluginConfiguration.class).where();
+        ExpressionList expressionList = DB.find(ResourceLoaderPluginConfiguration.class).where();
 
         expressionList.setFirstRow(new Long(pageable.getOffset()).intValue());
         expressionList.setMaxRows(pageable.getPageSize());
@@ -65,11 +65,11 @@ public class EbeanResourceLoaderPluginConfigurationDAO implements ResourceLoader
 
                 if (!order.getProperty().equals("UNSORTED")) {
                     if (order.isAscending()) {
-                        expressionList.order().asc(order.getProperty());
+                        expressionList.orderBy().asc(order.getProperty());
                     }
 
                     if (order.isDescending()) {
-                        expressionList.order().desc(order.getProperty());
+                        expressionList.orderBy().desc(order.getProperty());
                     }
                 }
             }
@@ -83,12 +83,12 @@ public class EbeanResourceLoaderPluginConfigurationDAO implements ResourceLoader
     @Override
     public ResourceLoaderPluginConfiguration getResourceLoaderPluginConfigurationForId(Long resourceLoaderPluginConfigurationId)
     {
-        return Ebean.find(ResourceLoaderPluginConfiguration.class, resourceLoaderPluginConfigurationId);
+        return DB.find(ResourceLoaderPluginConfiguration.class, resourceLoaderPluginConfigurationId);
     }
 
     @Override
     public void deleteResourceLoaderPluginConfiguration(ResourceLoaderPluginConfiguration resourceLoaderPluginConfiguration)
     {
-        Ebean.delete(resourceLoaderPluginConfiguration);
+        DB.delete(resourceLoaderPluginConfiguration);
     }
 }

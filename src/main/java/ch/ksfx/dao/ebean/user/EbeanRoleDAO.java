@@ -2,7 +2,7 @@ package ch.ksfx.dao.ebean.user;
 
 import ch.ksfx.dao.user.RoleDAO;
 import ch.ksfx.model.user.Role;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,12 +13,12 @@ public class EbeanRoleDAO implements RoleDAO
     @Override
     public Role getRoleForId(Long roleId)
     {
-        return Ebean.find(Role.class, roleId);
+        return DB.find(Role.class, roleId);
     }
 
     @Override
     public List<Role> getAllRoles()
     {
-        return Ebean.find(Role.class).order().asc("name").findList();
+        return DB.find(Role.class).orderBy().asc("name").findList();
     }
 }

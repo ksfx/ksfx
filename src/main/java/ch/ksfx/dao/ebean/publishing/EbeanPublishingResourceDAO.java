@@ -21,7 +21,7 @@ import ch.ksfx.dao.publishing.PublishingResourceDAO;
 import ch.ksfx.model.publishing.PublishingConfiguration;
 import ch.ksfx.model.publishing.PublishingResource;
 import ch.ksfx.model.publishing.PublishingResourceCacheData;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import io.ebean.SqlUpdate;
 import org.springframework.stereotype.Repository;
 
@@ -34,68 +34,68 @@ public class EbeanPublishingResourceDAO implements PublishingResourceDAO
 	public void saveOrUpdatePublishingResource(PublishingResource publishingResource)
 	{
 		if (publishingResource.getId() != null) {
-			Ebean.update(publishingResource);
+			DB.update(publishingResource);
 		} else {
-			Ebean.save(publishingResource);
+			DB.save(publishingResource);
 		}
 	}
 	
 	@Override
 	public List<PublishingResource> getAllPublishingResources()
 	{
-		return Ebean.find(PublishingResource.class).findList();
+		return DB.find(PublishingResource.class).findList();
 	}
 	
 	@Override
 	public PublishingResource getPublishingResourceForId(Long publishingResourceId)
 	{
-		return Ebean.find(PublishingResource.class, publishingResourceId);
+		return DB.find(PublishingResource.class, publishingResourceId);
 	}
 	
 	@Override
 	public PublishingResource getPublishingResourceForUri(String uri)
 	{
-		return Ebean.find(PublishingResource.class).where().eq("uri", uri).findUnique();
+		return DB.find(PublishingResource.class).where().eq("uri", uri).findOne();
 	}
 	
 	@Override
 	public void deletePublishingResource(PublishingResource publishingResource)
 	{
-		Ebean.delete(publishingResource);
+		DB.delete(publishingResource);
 	}
 	
 	@Override
 	public List<PublishingResource> getAllPublishingResourcesForPublishingConfiguration(PublishingConfiguration publishingConfiguration)
 	{
-		return Ebean.find(PublishingResource.class).where().eq("publishingConfiguration", publishingConfiguration).findList();
+		return DB.find(PublishingResource.class).where().eq("publishingConfiguration", publishingConfiguration).findList();
 	}
 	
 	@Override
 	public PublishingResource getPublishingResourceForPublishingConfigurationAndUri(PublishingConfiguration publishingConfiguration, String uri)
 	{
-		return Ebean.find(PublishingResource.class).where().eq("uri", uri).eq("publishingConfiguration", publishingConfiguration).findUnique();
+		return DB.find(PublishingResource.class).where().eq("uri", uri).eq("publishingConfiguration", publishingConfiguration).findOne();
 	}
 	
 	@Override
 	public void saveOrUpdatePublishingResourceCacheData(PublishingResourceCacheData publishingResourceCacheData)
 	{
 		if (publishingResourceCacheData.getId() != null) {
-			Ebean.update(publishingResourceCacheData);
+			DB.update(publishingResourceCacheData);
 		} else {
-			Ebean.save(publishingResourceCacheData);
+			DB.save(publishingResourceCacheData);
 		}
 	}
 	
 	@Override
 	public PublishingResourceCacheData getPublishingResourceCacheDataForPublishingResourceAndUriParameter(PublishingResource publishingResource, String uriParameter)
 	{
-		return Ebean.find(PublishingResourceCacheData.class).where().eq("publishingResource", publishingResource).eq("uriParameter", uriParameter).setOrderBy("id DESC").setMaxRows(1).findUnique();
+		return DB.find(PublishingResourceCacheData.class).where().eq("publishingResource", publishingResource).eq("uriParameter", uriParameter).orderBy("id DESC").setMaxRows(1).findOne();
 	}
 
 	@Override
 	public void deletePublishingResourceCacheDataForPublishingResourceAndUriParameter(PublishingResource publishingResource, String uriParameter)
 	{
-		SqlUpdate update = Ebean.createSqlUpdate("DELETE FROM publishing_resource_cache_data WHERE publishing_resource = :publishingResourceId AND uri_parameter = :uriParameter");
+		SqlUpdate update = DB.sqlUpdate("DELETE FROM publishing_resource_cache_data WHERE publishing_resource = :publishingResourceId AND uri_parameter = :uriParameter");
 		update.setParameter("publishingResourceId", publishingResource.getId());
 		update.setParameter("uriParameter", uriParameter);
 		update.execute();
@@ -104,7 +104,7 @@ public class EbeanPublishingResourceDAO implements PublishingResourceDAO
 	@Override
 	public void deletePublishingResourceCacheData(PublishingResourceCacheData publishingResourceCacheData)
 	{
-		Ebean.delete(publishingResourceCacheData);
+		DB.delete(publishingResourceCacheData);
 	}
 }
  

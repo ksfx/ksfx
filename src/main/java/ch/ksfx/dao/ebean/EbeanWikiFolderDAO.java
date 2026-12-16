@@ -2,7 +2,7 @@ package ch.ksfx.dao.ebean;
 
 import ch.ksfx.dao.WikiFolderDAO;
 import ch.ksfx.model.wiki.WikiFolder;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import io.ebean.ExpressionList;
 import org.springframework.stereotype.Repository;
 
@@ -15,34 +15,34 @@ public class EbeanWikiFolderDAO implements WikiFolderDAO
     public void saveOrUpdateWikiFolder(WikiFolder wikiFolder)
     {
         if (wikiFolder.getId() != null) {
-            Ebean.update(wikiFolder);
+            DB.update(wikiFolder);
         } else {
-            Ebean.save(wikiFolder);
+            DB.save(wikiFolder);
         }
     }
 
     @Override
     public void deleteWikiFolder(WikiFolder wikiFolder)
     {
-        Ebean.delete(wikiFolder);
+        DB.delete(wikiFolder);
     }
 
     @Override
     public WikiFolder getWikiFolderForId(Long wikiFolderId)
     {
-        return Ebean.find(WikiFolder.class, wikiFolderId);
+        return DB.find(WikiFolder.class, wikiFolderId);
     }
 
     @Override
     public List<WikiFolder> getFoldersForWiki(Long wikiId)
     {
-        return Ebean.find(WikiFolder.class).where().eq("wiki.id", wikiId).order().asc("name").findList();
+        return DB.find(WikiFolder.class).where().eq("wiki.id", wikiId).orderBy().asc("name").findList();
     }
 
     @Override
     public WikiFolder getFolderByParentAndName(Long wikiId, Long parentFolderId, String name)
     {
-        ExpressionList<WikiFolder> query = Ebean.find(WikiFolder.class).where().eq("wiki.id", wikiId).eq("name", name);
+        ExpressionList<WikiFolder> query = DB.find(WikiFolder.class).where().eq("wiki.id", wikiId).eq("name", name);
 
         if (parentFolderId != null) {
             query = query.eq("parent.id", parentFolderId);
@@ -50,6 +50,6 @@ public class EbeanWikiFolderDAO implements WikiFolderDAO
             query = query.isNull("parent");
         }
 
-        return query.findUnique();
+        return query.findOne();
     }
 }

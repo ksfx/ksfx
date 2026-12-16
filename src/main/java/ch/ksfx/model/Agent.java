@@ -1,9 +1,9 @@
 package ch.ksfx.model;
 
-import javax.persistence.*;
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.util.Date;
 
 /**
@@ -15,9 +15,17 @@ import java.util.Date;
 @Table(name = "agent")
 public class Agent
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "project_id")
     private Project project;
+    @ManyToOne
+    @JoinColumn(name = "agentic_access_id")
     private AgenticAccess agenticAccess;
+    @ManyToOne
+    @JoinColumn(name = "agent_unit_id")
     private AgentUnit agentUnit;
 
     @NotNull
@@ -25,6 +33,7 @@ public class Agent
     @NotEmpty
     private String name;
     private String description;
+    @Lob
     private String systemPrompt;
     private String claudeSessionId;
     private String workspacePath;
@@ -34,8 +43,6 @@ public class Agent
     private boolean enabled = true;
     private Date createdAt;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -46,8 +53,6 @@ public class Agent
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "project_id")
     public Project getProject()
     {
         return project;
@@ -63,8 +68,6 @@ public class Agent
      * another project (left over after the agent moved) is ignored the same way - see
      * AgenticAccessService.effectiveAccessFor.
      */
-    @ManyToOne
-    @JoinColumn(name = "agentic_access_id")
     public AgenticAccess getAgenticAccess()
     {
         return agenticAccess;
@@ -79,8 +82,6 @@ public class Agent
      * The unit this agent is shown in (sidebar group); null = none, listed on top. A unit of
      * another project (left over after a move) counts as none - see AgentUnitService.
      */
-    @ManyToOne
-    @JoinColumn(name = "agent_unit_id")
     public AgentUnit getAgentUnit()
     {
         return agentUnit;
@@ -111,7 +112,6 @@ public class Agent
         this.description = description;
     }
 
-    @Lob
     public String getSystemPrompt()
     {
         return systemPrompt;

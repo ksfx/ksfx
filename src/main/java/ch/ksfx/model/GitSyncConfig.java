@@ -17,7 +17,7 @@
 
 package ch.ksfx.model;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 /**
@@ -30,18 +30,21 @@ import java.util.Date;
 @Table(name = "git_sync_config")
 public class GitSyncConfig
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "project_id")
     private Project project;
     private String repoUrl;
     private String branch = "master";
+    @Lob
     private String accessToken;
     private String localClonePath;
     private String lastSyncedCommit;
     private Date lastSyncedAt;
     private boolean enabled = false;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -72,7 +75,6 @@ public class GitSyncConfig
         this.branch = branch;
     }
 
-    @Lob
     public String getAccessToken()
     {
         return accessToken;
@@ -123,8 +125,6 @@ public class GitSyncConfig
         this.enabled = enabled;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "project_id")
     public Project getProject()
     {
         return project;

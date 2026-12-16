@@ -28,8 +28,8 @@ import org.springframework.web.bind.annotation.*;
 import ch.ksfx.web.ListSearch;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import java.io.*;
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;

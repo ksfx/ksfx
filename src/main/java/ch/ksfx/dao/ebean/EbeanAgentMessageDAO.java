@@ -3,7 +3,7 @@ package ch.ksfx.dao.ebean;
 import ch.ksfx.dao.AgentMessageDAO;
 import ch.ksfx.model.AgentMessage;
 import ch.ksfx.model.AgentMessageRole;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collections;
@@ -15,27 +15,27 @@ public class EbeanAgentMessageDAO implements AgentMessageDAO
     @Override
     public void saveAgentMessage(AgentMessage agentMessage)
     {
-        Ebean.save(agentMessage);
+        DB.save(agentMessage);
     }
 
     @Override
     public void deleteAgentMessage(AgentMessage agentMessage)
     {
-        Ebean.delete(agentMessage);
+        DB.delete(agentMessage);
     }
 
     @Override
     public AgentMessage getAgentMessageForId(Long agentMessageId)
     {
-        return Ebean.find(AgentMessage.class, agentMessageId);
+        return DB.find(AgentMessage.class, agentMessageId);
     }
 
     @Override
     public List<AgentMessage> getRecentMessagesForAgent(Long agentId, int limit)
     {
-        return oldestFirst(Ebean.find(AgentMessage.class).fetch("fromAgent")
+        return oldestFirst(DB.find(AgentMessage.class).fetch("fromAgent")
                 .where().eq("agent.id", agentId).eq("internal", false)
-                .order().desc("id")
+                .orderBy().desc("id")
                 .setMaxRows(limit)
                 .findList());
     }
@@ -43,9 +43,9 @@ public class EbeanAgentMessageDAO implements AgentMessageDAO
     @Override
     public List<AgentMessage> getMessagesForAgentBefore(Long agentId, Long beforeMessageId, int limit)
     {
-        return oldestFirst(Ebean.find(AgentMessage.class).fetch("fromAgent")
+        return oldestFirst(DB.find(AgentMessage.class).fetch("fromAgent")
                 .where().eq("agent.id", agentId).eq("internal", false).lt("id", beforeMessageId)
-                .order().desc("id")
+                .orderBy().desc("id")
                 .setMaxRows(limit)
                 .findList());
     }
@@ -53,9 +53,9 @@ public class EbeanAgentMessageDAO implements AgentMessageDAO
     @Override
     public AgentMessage getLastMessageForAgent(Long agentId)
     {
-        return Ebean.find(AgentMessage.class)
+        return DB.find(AgentMessage.class)
                 .where().eq("agent.id", agentId).eq("internal", false)
-                .order().desc("id")
+                .orderBy().desc("id")
                 .setMaxRows(1)
                 .findOneOrEmpty()
                 .orElse(null);
@@ -77,9 +77,9 @@ public class EbeanAgentMessageDAO implements AgentMessageDAO
     {
         // Already oldest-first by construction (ascending id) - no reversal needed, unlike the
         // "before"/"recent" queries above.
-        return Ebean.find(AgentMessage.class).fetch("fromAgent")
+        return DB.find(AgentMessage.class).fetch("fromAgent")
                 .where().eq("agent.id", agentId).eq("internal", false).gt("id", afterMessageId)
-                .order().asc("id")
+                .orderBy().asc("id")
                 .setMaxRows(limit)
                 .findList();
     }
@@ -87,25 +87,25 @@ public class EbeanAgentMessageDAO implements AgentMessageDAO
     @Override
     public List<AgentMessage> getAssistantMessagesWithUsage()
     {
-        return Ebean.find(AgentMessage.class).where().eq("role", AgentMessageRole.ASSISTANT).isNotNull("inputTokens").order().desc("createdAt").findList();
+        return DB.find(AgentMessage.class).where().eq("role", AgentMessageRole.ASSISTANT).isNotNull("inputTokens").orderBy().desc("createdAt").findList();
     }
 
     @Override
     public List<AgentMessage> getAssistantMessagesWithUsageForProject(Long projectId)
     {
-        return Ebean.find(AgentMessage.class).where().eq("role", AgentMessageRole.ASSISTANT).isNotNull("inputTokens").eq("agent.project.id", projectId).order().desc("createdAt").findList();
+        return DB.find(AgentMessage.class).where().eq("role", AgentMessageRole.ASSISTANT).isNotNull("inputTokens").eq("agent.project.id", projectId).orderBy().desc("createdAt").findList();
     }
 
     @Override
     public List<AgentMessage> getAssistantMessagesWithUsageForAgent(Long agentId)
     {
-        return Ebean.find(AgentMessage.class).fetch("agenticAccess", "name").where().eq("role", AgentMessageRole.ASSISTANT).isNotNull("inputTokens").eq("agent.id", agentId).order().desc("createdAt").findList();
+        return DB.find(AgentMessage.class).fetch("agenticAccess", "name").where().eq("role", AgentMessageRole.ASSISTANT).isNotNull("inputTokens").eq("agent.id", agentId).orderBy().desc("createdAt").findList();
     }
 
     @Override
     public String getLatestModelForAgent(Long agentId)
     {
-        AgentMessage message = Ebean.find(AgentMessage.class).where().eq("agent.id", agentId).eq("role", AgentMessageRole.ASSISTANT).isNotNull("model").order().desc("id").setMaxRows(1).findOne();
+        AgentMessage message = DB.find(AgentMessage.class).where().eq("agent.id", agentId).eq("role", AgentMessageRole.ASSISTANT).isNotNull("model").orderBy().desc("id").setMaxRows(1).findOne();
 
         return message != null ? message.getModel() : null;
     }
@@ -113,9 +113,9 @@ public class EbeanAgentMessageDAO implements AgentMessageDAO
     @Override
     public List<AgentMessage> searchMessages(String term, int limit)
     {
-        return Ebean.find(AgentMessage.class).fetch("agent").fetch("fromAgent")
+        return DB.find(AgentMessage.class).fetch("agent").fetch("fromAgent")
                 .where().eq("internal", false).icontains("content", term)
-                .order().desc("id")
+                .orderBy().desc("id")
                 .setMaxRows(limit)
                 .findList();
     }
@@ -123,10 +123,10 @@ public class EbeanAgentMessageDAO implements AgentMessageDAO
     @Override
     public List<AgentMessage> getRecentTasksForProject(Long projectId, int limit)
     {
-        return Ebean.find(AgentMessage.class).fetch("agent").fetch("fromAgent").fetch("fromUser")
+        return DB.find(AgentMessage.class).fetch("agent").fetch("fromAgent").fetch("fromUser")
                 .where().eq("agent.project.id", projectId).eq("internal", false)
                 .in("role", AgentMessageRole.USER, AgentMessageRole.AGENT)
-                .order().desc("id")
+                .orderBy().desc("id")
                 .setMaxRows(limit)
                 .findList();
     }
@@ -134,10 +134,10 @@ public class EbeanAgentMessageDAO implements AgentMessageDAO
     @Override
     public AgentMessage getOutcomeAfter(Long agentId, Long afterMessageId)
     {
-        return Ebean.find(AgentMessage.class)
+        return DB.find(AgentMessage.class)
                 .where().eq("agent.id", agentId).eq("internal", false).gt("id", afterMessageId)
                 .in("role", AgentMessageRole.ASSISTANT, AgentMessageRole.SYSTEM)
-                .order().asc("id")
+                .orderBy().asc("id")
                 .setMaxRows(1)
                 .findOne();
     }

@@ -19,7 +19,7 @@ package ch.ksfx.dao.ebean.user;
 
 import ch.ksfx.dao.user.UserDAO;
 import ch.ksfx.model.user.User;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -30,33 +30,33 @@ public class EbeanUserDAO implements UserDAO
     @Override
     public User getUser(Long id)
     {
-        return Ebean.find(User.class, id);
+        return DB.find(User.class, id);
     }
 
     @Override
     public User getUserByName(String name) {
-        return Ebean.find(User.class).where().eq("username", name).findUnique();
+        return DB.find(User.class).where().eq("username", name).findOne();
     }
 
     @Override
     public List<User> getAllUsers()
     {
-        return Ebean.find(User.class).findList();
+        return DB.find(User.class).findList();
     }
 
     @Override
     public void save(User user)
     {
         if (user.getId() != null) {
-            Ebean.update(user);
+            DB.update(user);
         } else {
-            Ebean.save(user);
+            DB.save(user);
         }
     }
 
     @Override
     public void delete(User user)
     {
-        Ebean.delete(user);
+        DB.delete(user);
     }
 }

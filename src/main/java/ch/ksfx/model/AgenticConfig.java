@@ -1,6 +1,6 @@
 package ch.ksfx.model;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 /**
@@ -14,21 +14,28 @@ import java.util.Date;
 @Table(name = "agentic_config")
 public class AgenticConfig
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
     private String claudeCliPath = "claude";
+    @Column(name = "codex_cli_path")
     private String codexCliPath;
+    @Column(name = "gemini_cli_path")
     private String geminiCliPath;
     private String workspaceRoot;
     private boolean enabled = false;
     private String portLinkTemplate;
+    @Column(name = "voice_enabled")
     private boolean voiceEnabled = false;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "voice_auth_mode")
     private AgenticAuthMode voiceAuthMode = AgenticAuthMode.API_KEY;
+    @Column(name = "voice_api_key")
     private String voiceApiKey;
+    @Column(name = "voice_model")
     private String voiceModel;
 
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -55,7 +62,6 @@ public class AgenticConfig
 
 
     /** Path of the codex CLI on the host (non-Docker agents of Codex accesses); empty = "codex" from the PATH. */
-    @Column(name = "codex_cli_path")
     public String getCodexCliPath()
     {
         return codexCliPath;
@@ -67,7 +73,6 @@ public class AgenticConfig
     }
 
     /** Path of the gemini CLI on the host (non-Docker agents of Gemini accesses); empty = "gemini" from the PATH. */
-    @Column(name = "gemini_cli_path")
     public String getGeminiCliPath()
     {
         return geminiCliPath;
@@ -109,7 +114,6 @@ public class AgenticConfig
      * agents' own accesses and providers, that cleans up dictated messages. Off, or unusable for any
      * reason, means the dictated text goes to the agent as the browser delivered it.
      */
-    @Column(name = "voice_enabled")
     public boolean getVoiceEnabled()
     {
         return voiceEnabled;
@@ -121,8 +125,6 @@ public class AgenticConfig
     }
 
     /** API_KEY (Anthropic Console) or SETUP_TOKEN (`claude setup-token`) - a reusable credential; OAUTH has none. */
-    @Enumerated(EnumType.STRING)
-    @Column(name = "voice_auth_mode")
     public AgenticAuthMode getVoiceAuthMode()
     {
         return voiceAuthMode;
@@ -133,7 +135,6 @@ public class AgenticConfig
         this.voiceAuthMode = voiceAuthMode;
     }
 
-    @Column(name = "voice_api_key")
     public String getVoiceApiKey()
     {
         return voiceApiKey;
@@ -145,7 +146,6 @@ public class AgenticConfig
     }
 
     /** Model for the cleanup; empty = VoiceCleanupService.DEFAULT_MODEL (a small, fast one). */
-    @Column(name = "voice_model")
     public String getVoiceModel()
     {
         return voiceModel;

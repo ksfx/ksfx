@@ -3,7 +3,7 @@ package ch.ksfx.model.issues;
 import ch.ksfx.model.Agent;
 import ch.ksfx.model.user.User;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 /**
@@ -14,15 +14,22 @@ import java.util.Date;
 @Table(name = "issue_comment")
 public class IssueComment
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "issue_id")
     private Issue issue;
+    @Lob
     private String content;
+    @ManyToOne
+    @JoinColumn(name = "created_by_user_id")
     private User createdByUser;
+    @ManyToOne
+    @JoinColumn(name = "created_by_agent_id")
     private Agent createdByAgent;
     private Date createdAt;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -33,8 +40,6 @@ public class IssueComment
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "issue_id")
     public Issue getIssue()
     {
         return issue;
@@ -45,7 +50,6 @@ public class IssueComment
         this.issue = issue;
     }
 
-    @Lob
     public String getContent()
     {
         return content;
@@ -56,8 +60,6 @@ public class IssueComment
         this.content = content;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "created_by_user_id")
     public User getCreatedByUser()
     {
         return createdByUser;
@@ -68,8 +70,6 @@ public class IssueComment
         this.createdByUser = createdByUser;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "created_by_agent_id")
     public Agent getCreatedByAgent()
     {
         return createdByAgent;

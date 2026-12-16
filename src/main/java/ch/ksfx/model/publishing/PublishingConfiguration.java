@@ -18,7 +18,7 @@
 package ch.ksfx.model.publishing;
 
 import ch.ksfx.model.Project;
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.List;
 
 
@@ -26,13 +26,21 @@ import java.util.List;
 @Table(name = "publishing_configuration")
 public class PublishingConfiguration
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "project_id")
     private Project project;
     private String name;
 	private String uri;
+    @ManyToOne
+    @JoinColumn(name = "publishing_category")
     private PublishingCategory publishingCategory;
+    @Lob
     private String publishingStrategy;
     private String console;
+	@Lob
 	private byte[] cacheData;
 //	private String contentType;
 	private boolean embedInLayout;
@@ -44,10 +52,9 @@ public class PublishingConfiguration
 	private String cronSchedule;
 	private boolean cronScheduleEnabled;
 	private String gitPath;
+    @OneToMany(mappedBy = "publishingConfiguration")
     private List<PublishingConfigurationCacheData> publishingConfigurationCacheDatas;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -78,8 +85,6 @@ public class PublishingConfiguration
         this.name = name;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "publishing_category")
     public PublishingCategory getPublishingCategory()
     {
         return publishingCategory;
@@ -90,7 +95,6 @@ public class PublishingConfiguration
         this.publishingCategory = publishingCategory;
     }
 
-    @Lob
     public String getPublishingStrategy()
     {
         return publishingStrategy;
@@ -111,7 +115,6 @@ public class PublishingConfiguration
     	this.console = console;
     }
 	
-	@Lob
 	public byte[] getCacheData()
 	{
 		return cacheData;
@@ -218,7 +221,6 @@ public class PublishingConfiguration
 		this.gitPath = gitPath;
 	}
 
-	@OneToMany(mappedBy = "publishingConfiguration")
 	public List<PublishingConfigurationCacheData> getPublishingConfigurationCacheDatas()
 	{
 		return publishingConfigurationCacheDatas;
@@ -229,7 +231,6 @@ public class PublishingConfiguration
 		this.publishingConfigurationCacheDatas = publishingConfigurationCacheDatas;
 	}
 	
-	@Transient
 	public PublishingConfigurationCacheData getPublishingConfigurationCacheDataForUriParameter(String uriParameter)
 	{
 		for (PublishingConfigurationCacheData publishingConfigurationCacheData : publishingConfigurationCacheDatas) {
@@ -241,8 +242,6 @@ public class PublishingConfiguration
 		return null;
 	}
 
-    @ManyToOne
-    @JoinColumn(name = "project_id")
     public Project getProject()
     {
         return project;

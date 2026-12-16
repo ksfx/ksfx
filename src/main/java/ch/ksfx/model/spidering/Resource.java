@@ -17,7 +17,7 @@
 
 package ch.ksfx.model.spidering;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,26 +28,34 @@ import java.util.List;
 @Table(name = "resource")
 public class Resource
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
     private String url;
     private String content;
+    @Lob
     private byte[] rawContent;
     private String mimeType;
+    @Enumerated(EnumType.STRING)
     private HttpMethod httpMethod;
+    @OneToMany(mappedBy = "resource")
     private List<NameValuePair> nameValuePairs; //postData
     private boolean loadSucceed;
     private boolean isBinary;
     private Integer httpStatusCode;
     private String encoding;
+    @OneToMany(mappedBy = "resource")
     private List<ResponseHeader> responseHeaders;
     private Integer depth;
+    @ManyToOne
+    @JoinColumn(name = "previous_resource")
     private Resource previousResource;
     private Integer pagingDepth;
     private Long size;
+    @ManyToOne
+    @JoinColumn(name = "spidering")
     private Spidering spidering;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId() {
         return id;
     }
@@ -102,7 +110,6 @@ public class Resource
         this.httpStatusCode = httpStatusCode;
     }
 
-    @OneToMany(mappedBy = "resource")
     public List<NameValuePair> getNameValuePairs()
     {
         return nameValuePairs;
@@ -113,7 +120,6 @@ public class Resource
         this.nameValuePairs = nameValuePairs;
     }
 
-    @OneToMany(mappedBy = "resource")
     public List<ResponseHeader> getResponseHeaders()
     {
         return responseHeaders;
@@ -134,7 +140,6 @@ public class Resource
         this.mimeType = mimeType;
     }
 
-    @Lob
     public byte[] getRawContent()
     {
         return rawContent;
@@ -155,7 +160,6 @@ public class Resource
         this.encoding = encoding;
     }
 
-    @Enumerated(EnumType.STRING)
     public HttpMethod getHttpMethod()
     {
         return httpMethod;
@@ -176,8 +180,6 @@ public class Resource
         this.depth = depth;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "previous_resource")
     public Resource getPreviousResource()
     {
         return previousResource;
@@ -208,8 +210,6 @@ public class Resource
         this.size = size;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "spidering")
     public Spidering getSpidering()
     {
         return spidering;

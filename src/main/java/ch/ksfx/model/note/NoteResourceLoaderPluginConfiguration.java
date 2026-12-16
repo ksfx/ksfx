@@ -19,20 +19,24 @@ package ch.ksfx.model.note;
 
 import ch.ksfx.model.spidering.ResourceLoaderPluginConfiguration;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 
 @Entity
 @Table(name = "note_resource_loader_plugin_configuration")
 public class NoteResourceLoaderPluginConfiguration
 {
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Long id;
+	@ManyToOne
+	@JoinColumn(name = "note")
 	private Note note;
+	@ManyToOne
+	@JoinColumn(name = "resource_loader_plugin_configuration")
 	private ResourceLoaderPluginConfiguration resourceLoaderPluginConfiguration;
 	private boolean mainNote;
 	
-	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
 	public Long getId()
 	{
 		return id;
@@ -43,8 +47,6 @@ public class NoteResourceLoaderPluginConfiguration
 		this.id = id;
 	}
 	
-	@ManyToOne
-	@JoinColumn(name = "note")
 	public Note getNote()
 	{
 		return note;
@@ -55,8 +57,6 @@ public class NoteResourceLoaderPluginConfiguration
 		this.note = note;
 	}
 	
-	@ManyToOne
-	@JoinColumn(name = "resource_loader_plugin_configuration")
 	public ResourceLoaderPluginConfiguration getResourceLoaderPluginConfiguration()
 	{
 		return resourceLoaderPluginConfiguration;

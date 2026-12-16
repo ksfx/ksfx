@@ -6,7 +6,7 @@ import ch.ksfx.dao.PublishingConfigurationDAO;
 import ch.ksfx.dao.activity.ActivityInstanceDAO;
 import ch.ksfx.model.activity.ActivityInstance;
 import ch.ksfx.model.publishing.PublishingConfiguration;
-import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.commons.text.StringEscapeUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -36,10 +36,10 @@ public class ConsoleController
 
         if (entityType.equals("activityInstance")) {
             userScope.requireRead(activityInstanceDAO.getActivityInstanceForId(entityId).getActivity().getProject());
-            console = StringEscapeUtils.escapeHtml(activityInstanceDAO.getActivityInstanceForId(entityId).getConsole());
+            console = StringEscapeUtils.escapeHtml4(activityInstanceDAO.getActivityInstanceForId(entityId).getConsole());
         } else if (entityType.equals("publishingConfiguration")) {
             userScope.requireRead(publishingConfigurationDAO.getPublishingConfigurationForId(entityId).getProject());
-            console = StringEscapeUtils.escapeHtml(publishingConfigurationDAO.getPublishingConfigurationForId(entityId).getConsole());
+            console = StringEscapeUtils.escapeHtml4(publishingConfigurationDAO.getPublishingConfigurationForId(entityId).getConsole());
         }
 
         model.addAttribute("entityType",entityType);

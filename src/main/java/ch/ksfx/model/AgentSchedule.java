@@ -1,9 +1,9 @@
 package ch.ksfx.model;
 
-import javax.persistence.*;
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.util.Date;
 
 /**
@@ -17,23 +17,27 @@ import java.util.Date;
 @Table(name = "agent_schedule")
 public class AgentSchedule
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "agent_id")
     private Agent agent;
 
     @NotNull
     @Size(min = 2, max = 255)
     @NotEmpty
     private String name;
+    @Lob
     private String taskPrompt;
     private String cronSchedule;
     private boolean cronScheduleEnabled = false;
     private Date lastRunAt;
     private String lastRunStatus;
+    @Lob
     private String lastRunError;
     private Date createdAt;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -44,8 +48,6 @@ public class AgentSchedule
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "agent_id")
     public Agent getAgent()
     {
         return agent;
@@ -66,7 +68,6 @@ public class AgentSchedule
         this.name = name;
     }
 
-    @Lob
     public String getTaskPrompt()
     {
         return taskPrompt;
@@ -117,7 +118,6 @@ public class AgentSchedule
         this.lastRunStatus = lastRunStatus;
     }
 
-    @Lob
     public String getLastRunError()
     {
         return lastRunError;

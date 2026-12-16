@@ -24,7 +24,7 @@ import ch.ksfx.model.publishing.PublishingConfiguration;
 import ch.ksfx.model.note.NotePublishingConfiguration;
 import ch.ksfx.model.publishing.PublishingConfigurationCacheData;
 import ch.ksfx.util.Console;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import io.ebean.ExpressionList;
 import io.ebean.SqlUpdate;
 import org.springframework.data.domain.Page;
@@ -42,22 +42,22 @@ public class EbeanPublishingConfigurationDAO implements PublishingConfigurationD
     @Override
     public PublishingConfiguration getPublishingConfigurationForId(Long publishingConfigurationId)
     {
-        return Ebean.find(PublishingConfiguration.class, publishingConfigurationId);
+        return DB.find(PublishingConfiguration.class, publishingConfigurationId);
     }
 
     @Override
     public List<PublishingConfiguration> getAllPublishingConfigurations()
     {
-        return Ebean.find(PublishingConfiguration.class).findList();
+        return DB.find(PublishingConfiguration.class).findList();
     }
 
     @Override
     public List<PublishingConfiguration> getPublishingConfigurationsForPublishingCategory(PublishingCategory publishingCategory)
     {
         if (publishingCategory == null) {
-            return Ebean.find(PublishingConfiguration.class).findList();
+            return DB.find(PublishingConfiguration.class).findList();
         } else {
-            return Ebean.find(PublishingConfiguration.class).where().eq("publishingCategory",publishingCategory).findList();
+            return DB.find(PublishingConfiguration.class).where().eq("publishingCategory",publishingCategory).findList();
         }
     }
 
@@ -69,19 +69,19 @@ public class EbeanPublishingConfigurationDAO implements PublishingConfigurationD
     @Override
     public List<PublishingConfiguration> getAllPublishingConfigurationsForProject(Long projectId)
     {
-        return Ebean.find(PublishingConfiguration.class).where().eq("project.id", projectId).order().asc("name").findList();
+        return DB.find(PublishingConfiguration.class).where().eq("project.id", projectId).orderBy().asc("name").findList();
     }
 
     @Override
     public List<PublishingCategory> getAllPublishingCategoriesForProject(Long projectId)
     {
-        return Ebean.find(PublishingCategory.class).where().eq("project.id", projectId).findList();
+        return DB.find(PublishingCategory.class).where().eq("project.id", projectId).findList();
     }
 
     @Override
     public Page<PublishingConfiguration> searchPublishingConfigurations(Pageable pageable, Long projectId, Long publishingCategoryId, String query, boolean inCode)
     {
-        ExpressionList<PublishingConfiguration> expressionList = Ebean.find(PublishingConfiguration.class).where().eq("project.id", projectId);
+        ExpressionList<PublishingConfiguration> expressionList = DB.find(PublishingConfiguration.class).where().eq("project.id", projectId);
 
         if (publishingCategoryId != null) {
             expressionList.eq("publishingCategory.id", publishingCategoryId);
@@ -101,7 +101,7 @@ public class EbeanPublishingConfigurationDAO implements PublishingConfigurationD
     @Override
     public Page<PublishingConfiguration> getPublishingConfigurationsForPageableAndPublishingCategoryAndProject(Pageable pageable, PublishingCategory publishingCategory, Long projectId)
     {
-        ExpressionList expressionList = Ebean.find(PublishingConfiguration.class).where();
+        ExpressionList expressionList = DB.find(PublishingConfiguration.class).where();
 
         if (publishingCategory != null) {
             expressionList.eq("publishingCategory", publishingCategory);
@@ -121,11 +121,11 @@ public class EbeanPublishingConfigurationDAO implements PublishingConfigurationD
 
                 if (!order.getProperty().equals("UNSORTED")) {
                     if (order.isAscending()) {
-                        expressionList.order().asc(order.getProperty());
+                        expressionList.orderBy().asc(order.getProperty());
                     }
 
                     if (order.isDescending()) {
-                        expressionList.order().desc(order.getProperty());
+                        expressionList.orderBy().desc(order.getProperty());
                     }
                 }
             }
@@ -140,50 +140,50 @@ public class EbeanPublishingConfigurationDAO implements PublishingConfigurationD
     public void saveOrUpdatePublishingConfiguration(PublishingConfiguration publishingConfiguration)
     {
         if (publishingConfiguration.getId() != null) {
-            Ebean.update(publishingConfiguration);
+            DB.update(publishingConfiguration);
         } else {
-            Ebean.save(publishingConfiguration);
+            DB.save(publishingConfiguration);
         }
     }
 
     @Override
     public void deletePublishingConfiguration(PublishingConfiguration publishingConfiguration)
     {
-        List<NotePublishingConfiguration> notePublishingConfigurations = Ebean.find(NotePublishingConfiguration.class).where().eq("publishingConfiguration",publishingConfiguration).findList();
+        List<NotePublishingConfiguration> notePublishingConfigurations = DB.find(NotePublishingConfiguration.class).where().eq("publishingConfiguration",publishingConfiguration).findList();
         
         for (NotePublishingConfiguration notePublishingConfiguration : notePublishingConfigurations) {
-            Ebean.delete(notePublishingConfiguration);   
+            DB.delete(notePublishingConfiguration);   
         }
         
-        Ebean.delete(publishingConfiguration);
+        DB.delete(publishingConfiguration);
     }
 
     @Override
     public PublishingCategory getPublishingCategoryForId(Long publishingCategoryId)
     {
-        return Ebean.find(PublishingCategory.class, publishingCategoryId);
+        return DB.find(PublishingCategory.class, publishingCategoryId);
     }
 
     @Override
     public void saveOrUpdatePublishingCategory(PublishingCategory publishingCategory)
     {
         if (publishingCategory.getId() != null) {
-            Ebean.update(publishingCategory);
+            DB.update(publishingCategory);
         } else {
-            Ebean.save(publishingCategory);
+            DB.save(publishingCategory);
         }
     }
 
     @Override
     public List<PublishingCategory> getAllPublishingCategories()
     {
-        return Ebean.find(PublishingCategory.class).findList();
+        return DB.find(PublishingCategory.class).findList();
     }
 
     @Override
     public void deletePublishingCategory(PublishingCategory publishingCategory)
     {
-        Ebean.delete(publishingCategory);
+        DB.delete(publishingCategory);
     }
     
     @Override
@@ -214,35 +214,35 @@ public class EbeanPublishingConfigurationDAO implements PublishingConfigurationD
     @Override
     public PublishingConfiguration getPublishingConfigurationForUri(String uri)
     {
-		return Ebean.find(PublishingConfiguration.class).where().eq("uri", uri).findUnique();
+		return DB.find(PublishingConfiguration.class).where().eq("uri", uri).findOne();
     }
 
     @Override
     public List<PublishingConfiguration> getScheduledPublishingConfigurations()
     {
-        return Ebean.find(PublishingConfiguration.class).where().eq("cronScheduleEnabled",true).findList();
+        return DB.find(PublishingConfiguration.class).where().eq("cronScheduleEnabled",true).findList();
     }
 
 	@Override
 	public void saveOrUpdatePublishingConfigurationCacheData(PublishingConfigurationCacheData publishingConfigurationCacheData)
 	{
 		if (publishingConfigurationCacheData.getId() != null) {
-			Ebean.update(publishingConfigurationCacheData);
+			DB.update(publishingConfigurationCacheData);
 		} else {
-			Ebean.save(publishingConfigurationCacheData);
+			DB.save(publishingConfigurationCacheData);
 		}
 	}
 	
 	@Override
 	public PublishingConfigurationCacheData getPublishingConfigurationCacheDataForPublishingConfigurationAndUriParameter(PublishingConfiguration publishingConfiguration, String uriParameter)
 	{
-		return Ebean.find(PublishingConfigurationCacheData.class).where().eq("publishingConfiguration", publishingConfiguration).eq("uriParameter", uriParameter).findUnique();
+		return DB.find(PublishingConfigurationCacheData.class).where().eq("publishingConfiguration", publishingConfiguration).eq("uriParameter", uriParameter).findOne();
 	}
 
     @Override
     public void deletePublishingConfigurationCacheDataForPublishingConfigurationAndUriParameter(PublishingConfiguration publishingConfiguration, String uriParameter)
     {
-        SqlUpdate update = Ebean.createSqlUpdate("DELETE FROM publishing_configuration_cache_data WHERE publishing_configuration = :publishingConfigurationId AND uri_parameter = :uriParameter");
+        SqlUpdate update = DB.sqlUpdate("DELETE FROM publishing_configuration_cache_data WHERE publishing_configuration = :publishingConfigurationId AND uri_parameter = :uriParameter");
         update.setParameter("publishingConfigurationId", publishingConfiguration.getId());
         update.setParameter("uriParameter", uriParameter);
         update.execute();
@@ -251,6 +251,6 @@ public class EbeanPublishingConfigurationDAO implements PublishingConfigurationD
 	@Override
 	public void deletePublishingConfigurationCacheData(PublishingConfigurationCacheData publishingConfigurationCacheData)
 	{
-		Ebean.delete(publishingConfigurationCacheData);
+		DB.delete(publishingConfigurationCacheData);
 	}
 }

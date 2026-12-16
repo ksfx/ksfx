@@ -19,7 +19,7 @@ package ch.ksfx.dao.ebean.spidering;
 
 import ch.ksfx.dao.spidering.ResultDAO;
 import ch.ksfx.model.spidering.*;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import io.ebean.ExpressionList;
 import io.ebean.SqlUpdate;
 import org.springframework.data.domain.Page;
@@ -37,16 +37,16 @@ public class EbeanResultDAO implements ResultDAO
     public void saveOrUpdate(Result result)
     {
         if (result.getId() != null) {
-            Ebean.update(result);
+            DB.update(result);
         } else {
-            Ebean.save(result);
+            DB.save(result);
         }
     }
 
     @Override
     public List<Result> getAllResults()
     {
-        return Ebean.find(Result.class).findList();
+        return DB.find(Result.class).findList();
     }
 
     @Override
@@ -58,18 +58,18 @@ public class EbeanResultDAO implements ResultDAO
 //            spideringIds.add(spidering.getId());
 //        }
 
-        return Ebean.find(Result.class).where().in("spideringConfiguration.id", spideringConfiguration.getId()).findList();
+        return DB.find(Result.class).where().in("spideringConfiguration.id", spideringConfiguration.getId()).findList();
     }
 
     public List<Result> getResultsForSpidering(Spidering spidering)
     {
-        return Ebean.find(Result.class).where().in("spidering.id", spidering.getId()).findList();
+        return DB.find(Result.class).where().in("spidering.id", spidering.getId()).findList();
     }
 
     @Override
     public Page<Result> getResultsForPageableAndSpideringConfigurationAndFilter(Pageable pageable, SpideringConfiguration spideringConfiguration, boolean filterInvalid)
     {
-        ExpressionList expressionList = Ebean.find(Result.class).where();
+        ExpressionList expressionList = DB.find(Result.class).where();
 
         if (spideringConfiguration != null) {
             expressionList.eq("spideringConfiguration", spideringConfiguration);
@@ -89,11 +89,11 @@ public class EbeanResultDAO implements ResultDAO
 
                 if (!order.getProperty().equals("UNSORTED")) {
                     if (order.isAscending()) {
-                        expressionList.order().asc(order.getProperty());
+                        expressionList.orderBy().asc(order.getProperty());
                     }
 
                     if (order.isDescending()) {
-                        expressionList.order().desc(order.getProperty());
+                        expressionList.orderBy().desc(order.getProperty());
                     }
                 }
             }
@@ -108,7 +108,7 @@ public class EbeanResultDAO implements ResultDAO
     @Override
     public GridDataSource getResultGridDataSourceForSpideringConfiguration(SpideringConfiguration spideringConfiguration, boolean filterInvalid)
     {
-        ExpressionList expressionList = Ebean.find(Result.class).where().eq("spideringConfiguration.id", spideringConfiguration.getId());
+        ExpressionList expressionList = DB.find(Result.class).where().eq("spideringConfiguration.id", spideringConfiguration.getId());
 		
 		if (filterInvalid) {
 			expressionList = expressionList.eq("isValid", false);
@@ -121,7 +121,7 @@ public class EbeanResultDAO implements ResultDAO
     @Override
     public Result getResultForId(Long resultId)
     {
-        return Ebean.find(Result.class, resultId);
+        return DB.find(Result.class, resultId);
     }
 
     @Override
@@ -129,28 +129,28 @@ public class EbeanResultDAO implements ResultDAO
     {
     	//Not needed due to referencial integrity
         //for (ResultUnit resultUnit : result.getResultUnits()) {
-        //    Ebean.delete(resultUnit);
+        //    DB.delete(resultUnit);
         //}
 
-        Ebean.delete(result);
+        DB.delete(result);
     }
 	
     @Override
     public List<Result> getResultsNotFoundSince(Date date)
     {
-        return Ebean.find(Result.class).where().le("lastFound",date).findList();
+        return DB.find(Result.class).where().le("lastFound",date).findList();
     }
     
     @Override
 	public List<Result> getResultsNotFoundSinceForSpideringConfiguration(Date date, SpideringConfiguration spideringConfiguration)
 	{
-		return Ebean.find(Result.class).where().le("lastFound",date).eq("spideringConfiguration.id", spideringConfiguration.getId()).findList();
+		return DB.find(Result.class).where().le("lastFound",date).eq("spideringConfiguration.id", spideringConfiguration.getId()).findList();
 	}
 
     @Override
     public void deleteResultsForSpideringConfiguration(SpideringConfiguration spideringConfiguration)
     {
-        SqlUpdate update = Ebean.createSqlUpdate("DELETE FROM result WHERE spidering_configuration = :spideringConfiguration");
+        SqlUpdate update = DB.sqlUpdate("DELETE FROM result WHERE spidering_configuration = :spideringConfiguration");
         update.setParameter("spideringConfiguration", spideringConfiguration.getId());
         update.execute();
     }
@@ -158,7 +158,7 @@ public class EbeanResultDAO implements ResultDAO
     @Override
     public Result getResultForResultHash(String resultHash)
     {
-        return Ebean.find(Result.class).where().eq("resultHash", resultHash).findUnique();
+        return DB.find(Result.class).where().eq("resultHash", resultHash).findOne();
     }
 
     @Override
@@ -169,7 +169,7 @@ public class EbeanResultDAO implements ResultDAO
         }
 
         //FindList instead of findUnique to prevent Exceptions on wrong spidering configurations
-        List<ResultUnit> resultUnitsExisting = Ebean.find(ResultUnit.class).where().eq("result.spideringConfiguration.id",spideringConfigurationId).eq("value",resultUnit.getValue()).eq("resultUnitType.id", resultUnit.getResultUnitType().getId()).findList();
+        List<ResultUnit> resultUnitsExisting = DB.find(ResultUnit.class).where().eq("result.spideringConfiguration.id",spideringConfigurationId).eq("value",resultUnit.getValue()).eq("resultUnitType.id", resultUnit.getResultUnitType().getId()).findList();
 
         if (resultUnitsExisting == null || resultUnitsExisting.size() == 0) {
             return null;
@@ -181,7 +181,7 @@ public class EbeanResultDAO implements ResultDAO
     @Override
     public Result getResultForSiteIdentifierHash(Long spideringConfigurationId, String siteIdentifierHash)
     {
-    	List<Result> results = Ebean.find(Result.class).where().eq("spideringConfiguration.id",spideringConfigurationId).eq("siteIdentifierHash",siteIdentifierHash).findList();	
+    	List<Result> results = DB.find(Result.class).where().eq("spideringConfiguration.id",spideringConfigurationId).eq("siteIdentifierHash",siteIdentifierHash).findList();	
     
     	if (results == null || results.size() == 0) {
             return null;
@@ -193,10 +193,10 @@ public class EbeanResultDAO implements ResultDAO
     @Override
     public List<Result> searchResults(String query, Date fromDate, Date toDate, Integer startPosition, Integer resultSize, Long spideringConfigurationId)
     {
-        ExpressionList<Result> expressionList = Ebean.find(Result.class).where();
+        ExpressionList<Result> expressionList = DB.find(Result.class).where();
 
         if (query != null) {
-            List<ResultUnit> resultUnits = Ebean.find(ResultUnit.class).where().like("value","%" + query + "%").findList();
+            List<ResultUnit> resultUnits = DB.find(ResultUnit.class).where().like("value","%" + query + "%").findList();
 
             Set<Long> resultIds = new HashSet<Long>();
 
@@ -232,7 +232,7 @@ public class EbeanResultDAO implements ResultDAO
             expressionList.setMaxRows(100);
         }
 
-        expressionList.order().desc("firstFound");
+        expressionList.orderBy().desc("firstFound");
 
 
         return expressionList.findList();

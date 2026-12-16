@@ -21,7 +21,7 @@ import ch.ksfx.dao.spidering.ResourceConfigurationDAO;
 import ch.ksfx.model.spidering.ResourceConfiguration;
 import ch.ksfx.model.spidering.ResultUnitConfiguration;
 import ch.ksfx.model.spidering.UrlFragment;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -33,22 +33,22 @@ public class EbeanResourceConfigurationDAO implements ResourceConfigurationDAO
     public void saveOrUpdate(ResourceConfiguration resourceConfiguration)
     {
         if (resourceConfiguration.getId() != null) {
-            Ebean.update(resourceConfiguration);
+            DB.update(resourceConfiguration);
         } else {
-            Ebean.save(resourceConfiguration);
+            DB.save(resourceConfiguration);
         }
     }
 
     @Override
     public List<ResourceConfiguration> getAllResourceConfigurations()
     {
-        return Ebean.find(ResourceConfiguration.class).findList();
+        return DB.find(ResourceConfiguration.class).findList();
     }
 
     @Override
     public ResourceConfiguration getResourceConfigurationForId(Long resourceConfigurationId)
     {
-        return Ebean.find(ResourceConfiguration.class, resourceConfigurationId);
+        return DB.find(ResourceConfiguration.class, resourceConfigurationId);
     }
 
     @Override
@@ -56,16 +56,16 @@ public class EbeanResourceConfigurationDAO implements ResourceConfigurationDAO
     {
         if (resourceConfiguration.getUrlFragments() != null) {
             for (UrlFragment uf : resourceConfiguration.getUrlFragments()) {
-                Ebean.delete(uf);
+                DB.delete(uf);
             }
         }
 
         if (resourceConfiguration.getResultUnitConfigurations() != null) {
             for (ResultUnitConfiguration ru : resourceConfiguration.getResultUnitConfigurations()) {
-                Ebean.delete(ru);
+                DB.delete(ru);
             }
         }
 
-        Ebean.delete(resourceConfiguration);
+        DB.delete(resourceConfiguration);
     }
 }

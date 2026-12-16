@@ -17,7 +17,7 @@
 
 package ch.ksfx.model.activity;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 /**
  * Created by Kejo on 15.07.2015.
@@ -26,11 +26,11 @@ import javax.persistence.*;
 @Table(name = "activity_approval_strategy")
 public class ActivityApprovalStrategy
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
     private String name;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;

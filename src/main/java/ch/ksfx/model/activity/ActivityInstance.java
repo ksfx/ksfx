@@ -17,7 +17,7 @@
 
 package ch.ksfx.model.activity;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 import java.util.List;
 
@@ -28,17 +28,23 @@ import java.util.List;
 @Table(name = "activity_instance")
 public class ActivityInstance
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @Temporal(TemporalType.TIMESTAMP)
     private Date started;
+    @Temporal(TemporalType.TIMESTAMP)
     private Date finished;
     private boolean approved = false;
+    @ManyToOne
+    @JoinColumn(name = "activity")
     private Activity activity;
+    @OneToMany(mappedBy = "activityInstance")
     private List<ActivityInstancePersistentData> activityInstancePersistentDatas;
+    @OneToMany(mappedBy = "activityInstance")
     private List<ActivityInstanceParameter> activityInstanceParameters;
     private String console;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -49,7 +55,6 @@ public class ActivityInstance
         this.id = id;
     }
 
-    @Temporal(TemporalType.TIMESTAMP)
     public Date getStarted()
     {
         return started;
@@ -60,7 +65,6 @@ public class ActivityInstance
         this.started = started;
     }
 
-    @Temporal(TemporalType.TIMESTAMP)
     public Date getFinished()
     {
         return finished;
@@ -71,8 +75,6 @@ public class ActivityInstance
         this.finished = finished;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "activity")
     public Activity getActivity()
     {
         return activity;
@@ -83,7 +85,6 @@ public class ActivityInstance
         this.activity = activity;
     }
 
-    @OneToMany(mappedBy = "activityInstance")
     public List<ActivityInstancePersistentData> getActivityInstancePersistentDatas()
     {
         return activityInstancePersistentDatas;
@@ -94,7 +95,6 @@ public class ActivityInstance
         this.activityInstancePersistentDatas = activityInstancePersistentDatas;
     }
 
-    @OneToMany(mappedBy = "activityInstance")
     public List<ActivityInstanceParameter> getActivityInstanceParameters()
     {
         return activityInstanceParameters;

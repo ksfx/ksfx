@@ -17,7 +17,7 @@
 
 package ch.ksfx.model.activity;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 /**
  * Created by Kejo on 24.02.2015.
@@ -26,12 +26,16 @@ import javax.persistence.*;
 @Table(name = "trigger_activity")
 public class TriggerActivity
 {
-    private Long id;
-    private Activity activity;
-    private Activity triggerActivity;
-
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+    @ManyToOne
+    @JoinColumn(name = "activity")
+    private Activity activity;
+    @ManyToOne
+    @JoinColumn(name = "trigger_activity")
+    private Activity triggerActivity;
+
     public Long getId()
     {
         return id;
@@ -42,8 +46,6 @@ public class TriggerActivity
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "activity")
     public Activity getActivity()
     {
         return activity;
@@ -54,8 +56,6 @@ public class TriggerActivity
         this.activity = activity;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "trigger_activity")
     public Activity getTriggerActivity()
     {
         return triggerActivity;

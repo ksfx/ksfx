@@ -19,20 +19,24 @@ package ch.ksfx.model.note;
 
 import ch.ksfx.model.activity.Activity;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 
 @Entity
 @Table(name = "note_activity")
 public class NoteActivity
 {
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Long id;
+	@ManyToOne
+	@JoinColumn(name = "note")
 	private Note note;
+	@ManyToOne
+	@JoinColumn(name = "activity")
 	private Activity activity;
 	private boolean mainNote;
 	
-	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
 	public Long getId()
 	{
 		return id;
@@ -43,8 +47,6 @@ public class NoteActivity
 		this.id = id;
 	}
 	
-	@ManyToOne
-	@JoinColumn(name = "note")
 	public Note getNote()
 	{
 		return note;
@@ -55,8 +57,6 @@ public class NoteActivity
 		this.note = note;
 	}
 	
-	@ManyToOne
-	@JoinColumn(name = "activity")
 	public Activity getActivity()
 	{
 		return activity;

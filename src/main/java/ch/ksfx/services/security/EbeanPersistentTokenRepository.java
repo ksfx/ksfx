@@ -1,7 +1,7 @@
 package ch.ksfx.services.security;
 
 import ch.ksfx.model.user.PersistentLogin;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import org.springframework.security.web.authentication.rememberme.PersistentRememberMeToken;
 import org.springframework.security.web.authentication.rememberme.PersistentTokenRepository;
 import org.springframework.stereotype.Service;
@@ -24,25 +24,25 @@ public class EbeanPersistentTokenRepository implements PersistentTokenRepository
         login.setUsername(token.getUsername());
         login.setToken(token.getTokenValue());
         login.setLastUsed(token.getDate());
-        Ebean.insert(login);
+        DB.insert(login);
     }
 
     @Override
     public void updateToken(String series, String tokenValue, Date lastUsed)
     {
-        PersistentLogin login = Ebean.find(PersistentLogin.class, series);
+        PersistentLogin login = DB.find(PersistentLogin.class, series);
 
         if (login != null) {
             login.setToken(tokenValue);
             login.setLastUsed(lastUsed);
-            Ebean.update(login);
+            DB.update(login);
         }
     }
 
     @Override
     public PersistentRememberMeToken getTokenForSeries(String seriesId)
     {
-        PersistentLogin login = Ebean.find(PersistentLogin.class, seriesId);
+        PersistentLogin login = DB.find(PersistentLogin.class, seriesId);
 
         return login == null ? null : new PersistentRememberMeToken(login.getUsername(), login.getSeries(), login.getToken(), login.getLastUsed());
     }
@@ -51,6 +51,6 @@ public class EbeanPersistentTokenRepository implements PersistentTokenRepository
     @Override
     public void removeUserTokens(String username)
     {
-        Ebean.find(PersistentLogin.class).where().eq("username", username).delete();
+        DB.find(PersistentLogin.class).where().eq("username", username).delete();
     }
 }

@@ -17,7 +17,7 @@
 
 package ch.ksfx.model.note;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 import java.util.List;
 
@@ -26,22 +26,34 @@ import java.util.List;
 @Table(name = "note")
 public class Note
 {
-	private Long id;
-	private String title;
-	private NoteCategory noteCategory;
-	private String content;
-	private Date created;
-	private Date lastUpdated;
-	private List<NoteTimeSeries> noteTimeSeries;
-	private List<NoteActivity> noteActivities;
-	private List<NotePublishingConfiguration> notePublishingConfigurations;
-	private List<NoteSpideringConfiguration> noteSpideringConfigurations;
-	private List<NoteResourceLoaderPluginConfiguration> noteResourceLoaderPluginConfigurations;
-	private List<NoteFile> noteFiles;
-	private List<NoteNote> noteNotes;
-	
 	@Id
 	@GeneratedValue(strategy = GenerationType.AUTO)
+	private Long id;
+	private String title;
+	@ManyToOne
+	@JoinColumn(name = "note_category")
+	private NoteCategory noteCategory;
+	@Lob
+	private String content;
+	@Temporal(TemporalType.TIMESTAMP)
+	private Date created;
+	@Temporal(TemporalType.TIMESTAMP)
+	private Date lastUpdated;
+	@OneToMany(mappedBy = "note")
+	private List<NoteTimeSeries> noteTimeSeries;
+	@OneToMany(mappedBy = "note")
+	private List<NoteActivity> noteActivities;
+	@OneToMany(mappedBy = "note")
+	private List<NotePublishingConfiguration> notePublishingConfigurations;
+	@OneToMany(mappedBy = "note")
+	private List<NoteSpideringConfiguration> noteSpideringConfigurations;
+	@OneToMany(mappedBy = "note")
+	private List<NoteResourceLoaderPluginConfiguration> noteResourceLoaderPluginConfigurations;
+	@OneToMany(mappedBy = "note")
+	private List<NoteFile> noteFiles;
+	@OneToMany(mappedBy = "note")
+	private List<NoteNote> noteNotes;
+	
 	public Long getId()
 	{
 		return id;
@@ -62,8 +74,6 @@ public class Note
 		this.title = title;
 	}
 	
-	@ManyToOne
-	@JoinColumn(name = "note_category")
 	public NoteCategory getNoteCategory()
 	{
 		return noteCategory;
@@ -74,7 +84,6 @@ public class Note
 		this.noteCategory = noteCategory;
 	}
 	
-	@Lob
 	public String getContent()
 	{
 		return content;
@@ -85,7 +94,6 @@ public class Note
 		this.content = content;
 	}
 	
-	@Temporal(TemporalType.TIMESTAMP)
 	public Date getCreated()
 	{
 		return created;
@@ -96,7 +104,6 @@ public class Note
 		this.created = created;
 	}
 	
-	@Temporal(TemporalType.TIMESTAMP)
 	public Date getLastUpdated()
 	{
 		return lastUpdated;
@@ -107,7 +114,6 @@ public class Note
 		this.lastUpdated = lastUpdated;
 	}
 	
-	@OneToMany(mappedBy = "note")
 	public List<NoteTimeSeries> getNoteTimeSeries()
 	{
 		return noteTimeSeries;
@@ -118,7 +124,6 @@ public class Note
 		this.noteTimeSeries = noteTimeSeries;
 	}
 	
-	@OneToMany(mappedBy = "note")
 	public List<NoteActivity> getNoteActivities()
 	{
 		return noteActivities;
@@ -129,7 +134,6 @@ public class Note
 		this.noteActivities = noteActivities;
 	}
 	
-	@OneToMany(mappedBy = "note")
 	public List<NotePublishingConfiguration> getNotePublishingConfigurations()
 	{
 		return notePublishingConfigurations;
@@ -140,7 +144,6 @@ public class Note
 		this.notePublishingConfigurations = notePublishingConfigurations;
 	}
 	
-	@OneToMany(mappedBy = "note")
 	public List<NoteSpideringConfiguration> getNoteSpideringConfigurations()
 	{
 		return noteSpideringConfigurations;
@@ -151,7 +154,6 @@ public class Note
 		this.noteSpideringConfigurations = noteSpideringConfigurations;
 	}
 	
-	@OneToMany(mappedBy = "note")
 	public List<NoteResourceLoaderPluginConfiguration> getNoteResourceLoaderPluginConfigurations()
 	{
 		return noteResourceLoaderPluginConfigurations;
@@ -162,7 +164,6 @@ public class Note
 		this.noteResourceLoaderPluginConfigurations = noteResourceLoaderPluginConfigurations;
 	}
 	
-	@OneToMany(mappedBy = "note")
 	public List<NoteFile> getNoteFiles()
 	{
 		return noteFiles;
@@ -173,7 +174,6 @@ public class Note
 		this.noteFiles = noteFiles;
 	}
 	
-	@OneToMany(mappedBy = "note")
 	public List<NoteNote> getNoteNotes()
 	{
 		return noteNotes;

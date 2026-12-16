@@ -2,16 +2,16 @@ package ch.ksfx.model;
 
 import ch.ksfx.model.user.User;
 
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.EnumType;
-import javax.persistence.Enumerated;
-import javax.persistence.GeneratedValue;
-import javax.persistence.GenerationType;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import java.util.Date;
 
 /**
@@ -23,14 +23,20 @@ import java.util.Date;
 @Table(name = "project_membership")
 public class ProjectMembership
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "user_id")
     private User user;
+    @ManyToOne
+    @JoinColumn(name = "project_id")
     private Project project;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "level")
     private ProjectMembershipLevel level = ProjectMembershipLevel.WRITER;
     private Date createdAt;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -41,8 +47,6 @@ public class ProjectMembership
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "user_id")
     public User getUser()
     {
         return user;
@@ -53,8 +57,6 @@ public class ProjectMembership
         this.user = user;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "project_id")
     public Project getProject()
     {
         return project;
@@ -65,8 +67,6 @@ public class ProjectMembership
         this.project = project;
     }
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "level")
     public ProjectMembershipLevel getLevel()
     {
         return level;

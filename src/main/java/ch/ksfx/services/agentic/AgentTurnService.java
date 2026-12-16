@@ -106,7 +106,7 @@ public class AgentTurnService
         return thread;
     });
 
-    @javax.annotation.PostConstruct
+    @jakarta.annotation.PostConstruct
     void startStreamHeartbeat()
     {
         streamHeartbeat.scheduleAtFixedRate(() -> {

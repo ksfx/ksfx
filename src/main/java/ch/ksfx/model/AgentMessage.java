@@ -1,7 +1,7 @@
 package ch.ksfx.model;
 
 import ch.ksfx.model.user.User;
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 /**
@@ -14,15 +14,30 @@ import java.util.Date;
 @Table(name = "agent_message")
 public class AgentMessage
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "agent_id")
     private Agent agent;
+    @ManyToOne
+    @JoinColumn(name = "from_agent_id")
     private Agent fromAgent;
+    @ManyToOne
+    @JoinColumn(name = "from_user_id")
     private User fromUser;
+    @ManyToOne
+    @JoinColumn(name = "agentic_access_id")
     private AgenticAccess agenticAccess;
+    @Enumerated(EnumType.STRING)
     private AgentMessageRole role;
+    @Lob
     private String content;
+    @Lob
     private String toolActivity;
+    @Lob
     private String attachments;
+    @Lob
     private String generatedFiles;
     private Date createdAt;
 
@@ -53,8 +68,6 @@ public class AgentMessage
     private Integer cacheReadInputTokens;
     private Integer durationMs;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -65,8 +78,6 @@ public class AgentMessage
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "agent_id")
     public Agent getAgent()
     {
         return agent;
@@ -82,8 +93,6 @@ public class AgentMessage
      * (an agent-to-agent message via AgentMessageApiController) - null for USER/ASSISTANT/SYSTEM rows.
      */
     /** The human who sent a USER message from the chat; null for older rows, schedule prompts and non-USER rows. */
-    @ManyToOne
-    @JoinColumn(name = "from_user_id")
     public User getFromUser()
     {
         return fromUser;
@@ -99,8 +108,6 @@ public class AgentMessage
      * rows; null for other rows and for an access that was deleted since. Recorded per answer so
      * usage stays with the account it was spent on, even after the agent switches access.
      */
-    @ManyToOne
-    @JoinColumn(name = "agentic_access_id")
     public AgenticAccess getAgenticAccess()
     {
         return agenticAccess;
@@ -112,7 +119,6 @@ public class AgentMessage
     }
 
     /** Label for the chat: the sender's first name, else the login name; "User" when unknown (older messages, schedule prompts). */
-    @Transient
     public String getUserLabel()
     {
         if (fromUser == null) {
@@ -122,8 +128,6 @@ public class AgentMessage
         return fromUser.getFirstName() != null && !fromUser.getFirstName().trim().isEmpty() ? fromUser.getFirstName().trim() : fromUser.getUsername();
     }
 
-    @ManyToOne
-    @JoinColumn(name = "from_agent_id")
     public Agent getFromAgent()
     {
         return fromAgent;
@@ -134,7 +138,6 @@ public class AgentMessage
         this.fromAgent = fromAgent;
     }
 
-    @Enumerated(EnumType.STRING)
     public AgentMessageRole getRole()
     {
         return role;
@@ -145,7 +148,6 @@ public class AgentMessage
         this.role = role;
     }
 
-    @Lob
     public String getContent()
     {
         return content;
@@ -156,7 +158,6 @@ public class AgentMessage
         this.content = content;
     }
 
-    @Lob
     public String getToolActivity()
     {
         return toolActivity;
@@ -172,7 +173,6 @@ public class AgentMessage
      * saved into the agent's own workspace directory so the CLI can read/see them via its normal
      * tools; this column only holds the display metadata for rendering attachment chips in the UI.
      */
-    @Lob
     public String getAttachments()
     {
         return attachments;
@@ -188,7 +188,6 @@ public class AgentMessage
      * started), detected by diffing the workspace before and after - see AgentTurnService.
      * Same {fileName, path} shape as {@link #attachments}, just for the other direction.
      */
-    @Lob
     public String getGeneratedFiles()
     {
         return generatedFiles;

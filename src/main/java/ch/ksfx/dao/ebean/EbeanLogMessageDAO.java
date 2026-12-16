@@ -21,7 +21,7 @@ import ch.ksfx.dao.LogMessageDAO;
 import ch.ksfx.model.logger.LogMessage;
 import ch.ksfx.model.spidering.ResultVerifierConfiguration;
 import com.datastax.oss.driver.api.core.metadata.schema.ClusteringOrder;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import io.ebean.ExpressionList;
 import io.ebean.SqlRow;
 import org.springframework.data.domain.Page;
@@ -51,14 +51,14 @@ public class EbeanLogMessageDAO implements LogMessageDAO
                         " ) foo" +
                         ")";
 
-        Ebean.createSqlUpdate(sql).execute();
+        DB.sqlUpdate(sql).execute();
     }
 
     @Override
     public List<String> getLogMessageTags()
     {
         List<String> tags = new ArrayList<String>();
-        List<SqlRow> rows = Ebean.createSqlQuery("SELECT DISTINCT tag FROM log_message").findList();
+        List<SqlRow> rows = DB.sqlQuery("SELECT DISTINCT tag FROM log_message").findList();
 
         for (SqlRow r : rows) {
             tags.add(r.getString("tag"));
@@ -70,35 +70,35 @@ public class EbeanLogMessageDAO implements LogMessageDAO
     @Override
     public List<LogMessage> getLogMessagesForTag(String tag)
     {
-        return Ebean.find(LogMessage.class).where().eq("tag", tag).findList();
+        return DB.find(LogMessage.class).where().eq("tag", tag).findList();
     }
 
     @Override
     public List<LogMessage> getAllLogMessages()
     {
-        return Ebean.find(LogMessage.class).findList();
+        return DB.find(LogMessage.class).findList();
     }
 
     @Override
     public void saveOrUpdateLogMessage(LogMessage logMessage)
     {
         if (logMessage.getId() != null) {
-            Ebean.update(logMessage);
+            DB.update(logMessage);
         } else {
-            Ebean.save(logMessage);
+            DB.save(logMessage);
         }
     }
 
     @Override
     public void clearLogMessages()
     {
-        Ebean.createSqlUpdate("DELETE FROM log_message").execute();
+        DB.sqlUpdate("DELETE FROM log_message").execute();
     }
 
     @Override
     public Page<LogMessage> getLogMessagesForPageableAndTag(Pageable pageable, String tag)
     {
-        ExpressionList expressionList = Ebean.find(LogMessage.class).where();
+        ExpressionList expressionList = DB.find(LogMessage.class).where();
 
         expressionList.setFirstRow(new Long(pageable.getOffset()).intValue());
         expressionList.setMaxRows(pageable.getPageSize());
@@ -116,12 +116,12 @@ public class EbeanLogMessageDAO implements LogMessageDAO
 
                 if (!order.getProperty().equals("UNSORTED")) {
                     if (order.isAscending()) {
-                        expressionList.order().asc(order.getProperty());
+                        expressionList.orderBy().asc(order.getProperty());
                         hasOrder = true;
                     }
 
                     if (order.isDescending()) {
-                        expressionList.order().desc(order.getProperty());
+                        expressionList.orderBy().desc(order.getProperty());
                         hasOrder = true;
                     }
                 }
@@ -129,7 +129,7 @@ public class EbeanLogMessageDAO implements LogMessageDAO
         }
 
         if (hasOrder == false) {
-            expressionList.order().desc("date");
+            expressionList.orderBy().desc("date");
         }
 
         Page<LogMessage> page = new PageImpl<LogMessage>(expressionList.findList(), pageable, expressionList.findCount());
@@ -141,7 +141,7 @@ public class EbeanLogMessageDAO implements LogMessageDAO
     @Override
     public GridDataSource getDataSourceForTag(String tag)
     {
-        ExpressionList expressionList = Ebean.find(LogMessage.class).where();
+        ExpressionList expressionList = DB.find(LogMessage.class).where();
 
         if (tag != null && !tag.isEmpty()) {
             expressionList.eq("tag", tag);

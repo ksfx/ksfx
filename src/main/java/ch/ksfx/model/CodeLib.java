@@ -17,10 +17,10 @@
 
 package ch.ksfx.model;
 
-import javax.persistence.*;
-import javax.validation.constraints.NotEmpty;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
  * A named, reusable Groovy library script (e.g. the "SQL writer" used by spidering Activities).
@@ -33,7 +33,11 @@ import javax.validation.constraints.Size;
 @Table(name = "code_lib")
 public class CodeLib
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "project_id")
     private Project project;
 
     @NotNull
@@ -41,11 +45,10 @@ public class CodeLib
     @NotEmpty
     private String name;
     private String description;
+    @Lob
     private String groovyCode;
     private String gitPath;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -76,7 +79,6 @@ public class CodeLib
         this.description = description;
     }
 
-    @Lob
     public String getGroovyCode()
     {
         return groovyCode;
@@ -97,8 +99,6 @@ public class CodeLib
         this.gitPath = gitPath;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "project_id")
     public Project getProject()
     {
         return project;

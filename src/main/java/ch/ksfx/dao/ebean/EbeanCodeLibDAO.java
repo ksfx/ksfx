@@ -19,7 +19,7 @@ package ch.ksfx.dao.ebean;
 
 import ch.ksfx.dao.CodeLibDAO;
 import ch.ksfx.model.CodeLib;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import io.ebean.ExpressionList;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -37,28 +37,28 @@ public class EbeanCodeLibDAO implements CodeLibDAO
     public void saveOrUpdateCodeLib(CodeLib codeLib)
     {
         if (codeLib.getId() != null) {
-            Ebean.update(codeLib);
+            DB.update(codeLib);
         } else {
-            Ebean.save(codeLib);
+            DB.save(codeLib);
         }
     }
 
     @Override
     public void deleteCodeLib(CodeLib codeLib)
     {
-        Ebean.delete(codeLib);
+        DB.delete(codeLib);
     }
 
     @Override
     public List<CodeLib> getAllCodeLibs()
     {
-        return Ebean.find(CodeLib.class).findList();
+        return DB.find(CodeLib.class).findList();
     }
 
     @Override
     public List<CodeLib> getAllCodeLibsForProject(Long projectId)
     {
-        return Ebean.find(CodeLib.class).where().eq("project.id", projectId).order().asc("name").findList();
+        return DB.find(CodeLib.class).where().eq("project.id", projectId).orderBy().asc("name").findList();
     }
 
     @Override
@@ -70,7 +70,7 @@ public class EbeanCodeLibDAO implements CodeLibDAO
     @Override
     public Page<CodeLib> getCodeLibsForPageableAndProject(Pageable pageable, Long projectId)
     {
-        ExpressionList expressionList = Ebean.find(CodeLib.class).where();
+        ExpressionList expressionList = DB.find(CodeLib.class).where();
 
         if (projectId != null) {
             expressionList.eq("project.id", projectId);
@@ -88,12 +88,12 @@ public class EbeanCodeLibDAO implements CodeLibDAO
 
                 if (!order.getProperty().equals("UNSORTED")) {
                     if (order.isAscending()) {
-                        expressionList.order().asc(order.getProperty());
+                        expressionList.orderBy().asc(order.getProperty());
                         hasOrder = true;
                     }
 
                     if (order.isDescending()) {
-                        expressionList.order().desc(order.getProperty());
+                        expressionList.orderBy().desc(order.getProperty());
                         hasOrder = true;
                     }
                 }
@@ -101,7 +101,7 @@ public class EbeanCodeLibDAO implements CodeLibDAO
         }
 
         if (!hasOrder) {
-            expressionList.order().asc("name");
+            expressionList.orderBy().asc("name");
         }
 
         return new PageImpl<CodeLib>(expressionList.findList(), pageable, expressionList.findCount());
@@ -110,18 +110,18 @@ public class EbeanCodeLibDAO implements CodeLibDAO
     @Override
     public CodeLib getCodeLibForId(Long codeLibId)
     {
-        return Ebean.find(CodeLib.class, codeLibId);
+        return DB.find(CodeLib.class, codeLibId);
     }
 
     @Override
     public List<CodeLib> getCodeLibsForName(String name)
     {
-        return Ebean.find(CodeLib.class).where().eq("name", name).findList();
+        return DB.find(CodeLib.class).where().eq("name", name).findList();
     }
 
     @Override
     public CodeLib getCodeLibForProjectAndName(Long projectId, String name)
     {
-        return Ebean.find(CodeLib.class).where().eq("project.id", projectId).eq("name", name).setMaxRows(1).findOne();
+        return DB.find(CodeLib.class).where().eq("project.id", projectId).eq("name", name).setMaxRows(1).findOne();
     }
 }

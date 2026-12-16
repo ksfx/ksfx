@@ -1,6 +1,6 @@
 package ch.ksfx.controller.admin.timeseries;
 
-import au.com.bytecode.opencsv.CSVReader;
+import com.opencsv.CSVReader;
 import ch.ksfx.dao.ObservationDAO;
 import ch.ksfx.dao.TimeSeriesDAO;
 import ch.ksfx.model.ImportableField;
@@ -13,8 +13,8 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import java.io.File;
 import java.io.FileReader;
 import java.text.SimpleDateFormat;
@@ -72,7 +72,7 @@ public class DataImportController
                 quoteChar = csvQuoteChar.charAt(0);
             }
 
-            CSVReader reader = new CSVReader(new FileReader(file), seperator, quoteChar);
+            CSVReader reader = new com.opencsv.CSVReaderBuilder(new FileReader(file)).withCSVParser(new com.opencsv.CSVParserBuilder().withSeparator(seperator).withQuoteChar(quoteChar).build()).build();
 
             List<String[]> importedLines = reader.readAll();
 

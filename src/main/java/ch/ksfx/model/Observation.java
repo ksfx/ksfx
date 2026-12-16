@@ -20,7 +20,7 @@ package ch.ksfx.model;
 import ch.ksfx.util.DateFormatUtil;
 import org.springframework.format.annotation.DateTimeFormat;
 
-import javax.persistence.Transient;
+import jakarta.persistence.Transient;
 import java.util.*;
 
 public class Observation
@@ -33,13 +33,17 @@ public class Observation
     private Map<String, String> complexValue = new HashMap<String, String>();
 
     //Transient only for Form...
+    @Transient
     private List<String> complexValueNames;
+    @Transient
     private List<String> complexValueValues;
 
     private Map<String, String> metaData = new HashMap<String, String>();
 
     //Transient only for Form...
+    @Transient
     private List<String> metaDataNames;
+    @Transient
     private List<String> metaDataValues;
 
     public Integer getTimeSeriesId()
@@ -131,7 +135,6 @@ public class Observation
         return null;
     }
 
-    @Transient
     public List<String> getComplexValueNames()
     {
         return complexValueNames;
@@ -142,7 +145,6 @@ public class Observation
         this.complexValueNames = complexValueNames;
     }
 
-    @Transient
     public List<String> getComplexValueValues()
     {
         return complexValueValues;
@@ -153,7 +155,6 @@ public class Observation
         this.complexValueValues = complexValueValues;
     }
 
-    @Transient
     public List<String> getMetaDataNames()
     {
         return metaDataNames;
@@ -164,7 +165,6 @@ public class Observation
         this.metaDataNames = metaDataNames;
     }
 
-    @Transient
     public List<String> getMetaDataValues() {
         return metaDataValues;
     }

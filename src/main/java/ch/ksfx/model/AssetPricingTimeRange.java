@@ -17,9 +17,9 @@
 
 package ch.ksfx.model;
 
-import org.apache.commons.lang.time.DateUtils;
+import org.apache.commons.lang3.time.DateUtils;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 
@@ -27,12 +27,12 @@ import java.util.Date;
 @Table(name = "asset_pricing_time_range")
 public class AssetPricingTimeRange
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
     private String name;
     private Integer offsetMin;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -63,7 +63,6 @@ public class AssetPricingTimeRange
         this.offsetMin = offsetMin;
     }
 
-    @Transient
     public Date getStartDate()
     {
     	if (name.equalsIgnoreCase("max")) {

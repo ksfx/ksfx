@@ -17,9 +17,9 @@
 
 package ch.ksfx.model.spidering;
 
-import javax.persistence.*;
-import javax.xml.bind.annotation.XmlRootElement;
-import javax.xml.bind.annotation.XmlTransient;
+import jakarta.persistence.*;
+import jakarta.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlTransient;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,19 +29,24 @@ import java.util.List;
 @XmlRootElement
 public class SpideringConfiguration
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
     private String name;
     private String cronSchedule;
     private boolean checkDuplicatesGlobally = false;
     private boolean cronScheduleEnabled = false;
     private boolean debugSpidering = false;
+    @OneToMany(mappedBy = "spideringConfiguration")
     private List<ResourceConfiguration> resourceConfigurations;
+    @OneToMany(mappedBy = "spideringConfiguration")
     private List<Spidering> spiderings;
+    @ManyToOne
+    @JoinColumn(name = "result_verifier_configuration")
     private ResultVerifierConfiguration resultVerifierConfiguration;
+    @OneToMany(mappedBy = "spideringConfiguration")
     private List<SpideringPostActivity> spideringPostActivities;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -105,7 +110,6 @@ public class SpideringConfiguration
     }
 
     @XmlTransient
-    @OneToMany(mappedBy = "spideringConfiguration")
     public List<ResourceConfiguration> getResourceConfigurations()
     {
         return resourceConfigurations;
@@ -117,7 +121,6 @@ public class SpideringConfiguration
     }
 
     @XmlTransient
-    @OneToMany(mappedBy = "spideringConfiguration")
     public List<Spidering> getSpiderings()
     {
         return spiderings;
@@ -129,8 +132,6 @@ public class SpideringConfiguration
     }
 
     @XmlTransient
-    @ManyToOne
-    @JoinColumn(name = "result_verifier_configuration")
     public ResultVerifierConfiguration getResultVerifierConfiguration()
     {
         return resultVerifierConfiguration;
@@ -142,7 +143,6 @@ public class SpideringConfiguration
     }
 
     @XmlTransient
-    @OneToMany(mappedBy = "spideringConfiguration")
     public List<SpideringPostActivity> getSpideringPostActivities()
     {
         return spideringPostActivities;
@@ -173,7 +173,6 @@ public class SpideringConfiguration
     public void setRootUrl(String rootUrl) {}
 
     @XmlTransient
-    @Transient
     public List<ResultUnitType> getNotUpdateableResultUnitTypes()
     {
         List<ResultUnitType> lockedResultUnitTypes = new ArrayList<ResultUnitType>();

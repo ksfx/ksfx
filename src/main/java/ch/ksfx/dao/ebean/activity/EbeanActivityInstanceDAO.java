@@ -24,7 +24,7 @@ import ch.ksfx.model.activity.ActivityInstance;
 import ch.ksfx.model.activity.ActivityInstanceParameter;
 import ch.ksfx.model.activity.ActivityInstancePersistentData;
 import ch.ksfx.util.Console;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import io.ebean.ExpressionList;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -44,9 +44,9 @@ public class EbeanActivityInstanceDAO implements ActivityInstanceDAO
     public void saveOrUpdateActivityInstance(ActivityInstance activityInstance)
     {
         if (activityInstance.getId() != null) {
-            Ebean.update(activityInstance);
+            DB.update(activityInstance);
         } else {
-            Ebean.save(activityInstance);
+            DB.save(activityInstance);
         }
     }
 
@@ -54,9 +54,9 @@ public class EbeanActivityInstanceDAO implements ActivityInstanceDAO
     public void saveOrUpdateActivityInstancePersistentData(ActivityInstancePersistentData activityInstancePersistentData)
     {
         if (activityInstancePersistentData.getId() != null) {
-            Ebean.update(activityInstancePersistentData);
+            DB.update(activityInstancePersistentData);
         } else {
-            Ebean.save(activityInstancePersistentData);
+            DB.save(activityInstancePersistentData);
         }
     }
 
@@ -64,28 +64,28 @@ public class EbeanActivityInstanceDAO implements ActivityInstanceDAO
     public void saveOrUpdateActivityInstanceParameter(ActivityInstanceParameter activityInstanceParameter)
     {
         if (activityInstanceParameter.getId() != null) {
-            Ebean.update(activityInstanceParameter);
+            DB.update(activityInstanceParameter);
         } else {
-            Ebean.save(activityInstanceParameter);
+            DB.save(activityInstanceParameter);
         }
     }
 
     @Override
     public List<ActivityInstance> getAllActivityInstances()
     {
-        return Ebean.find(ActivityInstance.class).findList();
+        return DB.find(ActivityInstance.class).findList();
     }
 
     @Override
     public List<ActivityInstance> getActivityInstancesForActivity(Activity activity)
     {
-        return Ebean.find(ActivityInstance.class).where().eq("activity.id", activity.getId()).findList();
+        return DB.find(ActivityInstance.class).where().eq("activity.id", activity.getId()).findList();
     }
 
     @Override
     public Page<ActivityInstance> getActivityInstancesForPageableAndActivity(Pageable pageable, Activity activity, boolean filterUnApproved)
     {
-        ExpressionList expressionList = Ebean.find(ActivityInstance.class).where();
+        ExpressionList expressionList = DB.find(ActivityInstance.class).where();
 
         if (activity != null) {
             expressionList.eq("activity", activity);
@@ -107,12 +107,12 @@ public class EbeanActivityInstanceDAO implements ActivityInstanceDAO
 
                 if (!order.getProperty().equals("UNSORTED")) {
                     if (order.isAscending()) {
-                        expressionList.order().asc(order.getProperty());
+                        expressionList.orderBy().asc(order.getProperty());
                         hasOrder = true;
                     }
 
                     if (order.isDescending()) {
-                        expressionList.order().desc(order.getProperty());
+                        expressionList.orderBy().desc(order.getProperty());
                         hasOrder = true;
                     }
                 }
@@ -120,7 +120,7 @@ public class EbeanActivityInstanceDAO implements ActivityInstanceDAO
         }
 
         if (hasOrder == false) {
-            expressionList.order().desc("id");
+            expressionList.orderBy().desc("id");
         }
 
         Page<ActivityInstance> page = new PageImpl<ActivityInstance>(expressionList.findList(), pageable, expressionList.findCount());
@@ -131,7 +131,7 @@ public class EbeanActivityInstanceDAO implements ActivityInstanceDAO
     @Override
     public Page<ActivityInstance> getUnapprovedActivityInstancesForPageableAndProject(Pageable pageable, Long projectId)
     {
-        ExpressionList<ActivityInstance> expressionList = Ebean.find(ActivityInstance.class).where().eq("approved", false);
+        ExpressionList<ActivityInstance> expressionList = DB.find(ActivityInstance.class).where().eq("approved", false);
 
         if (projectId != null) {
             expressionList.eq("activity.project.id", projectId);
@@ -139,7 +139,7 @@ public class EbeanActivityInstanceDAO implements ActivityInstanceDAO
 
         expressionList.setFirstRow(new Long(pageable.getOffset()).intValue());
         expressionList.setMaxRows(pageable.getPageSize());
-        expressionList.order().desc("id");
+        expressionList.orderBy().desc("id");
 
         return new PageImpl<ActivityInstance>(expressionList.findList(), pageable, expressionList.findCount());
     }
@@ -150,7 +150,7 @@ public class EbeanActivityInstanceDAO implements ActivityInstanceDAO
     {
         // "console" is a LONGTEXT on the same row - never load it for a listing (same blob-in-listing
         // trap as EbeanWikiAssetDAO), a crawler Activity alone has tens of thousands of rows.
-        ExpressionList<ActivityInstance> expressionList = Ebean.find(ActivityInstance.class)
+        ExpressionList<ActivityInstance> expressionList = DB.find(ActivityInstance.class)
                 .select("id, started, finished, approved, activity")
                 .fetch("activity", "id, name")
                 .where();
@@ -187,53 +187,53 @@ public class EbeanActivityInstanceDAO implements ActivityInstanceDAO
 
         expressionList.setFirstRow(new Long(pageable.getOffset()).intValue());
         expressionList.setMaxRows(pageable.getPageSize());
-        expressionList.order().desc("id");
+        expressionList.orderBy().desc("id");
 
         return new PageImpl<ActivityInstance>(expressionList.findList(), pageable, expressionList.findCount());
     }
 
     public List<ActivityInstance> getActivityInstancesWithApprovalRequired()
     {
-        return Ebean.find(ActivityInstance.class).where().eq("approved", false).order().asc("id").findList();
+        return DB.find(ActivityInstance.class).where().eq("approved", false).orderBy().asc("id").findList();
     }
 
     @Override
     public ActivityInstance getActivityInstanceForId(Long activityInstanceId)
     {
-        return Ebean.find(ActivityInstance.class, activityInstanceId);
+        return DB.find(ActivityInstance.class, activityInstanceId);
     }
 
     @Override
     public ActivityInstanceParameter getActivityInstanceParameterForId(Long activityInstanceParameterId)
     {
-        return Ebean.find(ActivityInstanceParameter.class, activityInstanceParameterId);
+        return DB.find(ActivityInstanceParameter.class, activityInstanceParameterId);
     }
 
     @Override
     public void deleteActivityInstance(ActivityInstance activityInstance)
     {
         for (ActivityInstanceParameter activityInstanceParameter : activityInstance.getActivityInstanceParameters()) {
-            Ebean.delete(activityInstanceParameter);
+            DB.delete(activityInstanceParameter);
         }
 
         for (ActivityInstancePersistentData activityInstancePersistentData : activityInstance.getActivityInstancePersistentDatas()) {
-            Ebean.delete(activityInstancePersistentData);
+            DB.delete(activityInstancePersistentData);
         }
 
-        Ebean.delete(activityInstance);
+        DB.delete(activityInstance);
     }
 
     @Override
     public void deleteActivityInstanceParameter(ActivityInstanceParameter activityInstanceParameter)
     {
-        Ebean.delete(activityInstanceParameter);
+        DB.delete(activityInstanceParameter);
     }
 
     /*
     @Override
     public GridDataSource getActivityInstanceGridDataSourceForActivity(Activity activity)
     {
-        ExpressionList expressionList = Ebean.find(ActivityInstance.class).where().eq("activity.id", activity.getId());
+        ExpressionList expressionList = DB.find(ActivityInstance.class).where().eq("activity.id", activity.getId());
 
         return new EbeanGridDataSource(expressionList, ActivityInstance.class);
     }

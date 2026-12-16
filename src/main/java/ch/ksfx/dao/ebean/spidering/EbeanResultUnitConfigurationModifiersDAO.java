@@ -19,7 +19,7 @@ package ch.ksfx.dao.ebean.spidering;
 
 import ch.ksfx.dao.spidering.ResultUnitConfigurationModifiersDAO;
 import ch.ksfx.model.spidering.ResultUnitConfigurationModifiers;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -29,21 +29,21 @@ public class EbeanResultUnitConfigurationModifiersDAO implements ResultUnitConfi
     public void saveOrUpdate(ResultUnitConfigurationModifiers resultUnitConfigurationModifiers)
     {
         if (resultUnitConfigurationModifiers.getId() != null) {
-            Ebean.update(resultUnitConfigurationModifiers);
+            DB.update(resultUnitConfigurationModifiers);
         } else {
-            Ebean.save(resultUnitConfigurationModifiers);
+            DB.save(resultUnitConfigurationModifiers);
         }
     }
 
     @Override
     public ResultUnitConfigurationModifiers getResultUnitConfigurationModifiersForId(Long resultUnitConfigurationModifiersId)
     {
-        return Ebean.find(ResultUnitConfigurationModifiers.class, resultUnitConfigurationModifiersId);
+        return DB.find(ResultUnitConfigurationModifiers.class, resultUnitConfigurationModifiersId);
     }
 
     @Override
     public void delete(ResultUnitConfigurationModifiers resultUnitConfigurationModifiers)
     {
-        Ebean.delete(resultUnitConfigurationModifiers);
+        DB.delete(resultUnitConfigurationModifiers);
     }
 }

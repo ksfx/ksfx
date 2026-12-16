@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import ch.ksfx.services.agentic.CronDescription;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;

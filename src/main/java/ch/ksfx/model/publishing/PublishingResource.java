@@ -17,7 +17,7 @@
 
 package ch.ksfx.model.publishing;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.List;
 
 
@@ -25,19 +25,23 @@ import java.util.List;
 @Table(name = "publishing_resource")
 public class PublishingResource
 {
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Long id;
 	private String title;
+	@ManyToOne
+	@JoinColumn(name = "publishing_configuration")
 	private PublishingConfiguration publishingConfiguration;
 	private String uri;
+	@Lob
 	private String publishingStrategy;
 //	private String contentType;
+	@OneToMany(mappedBy = "publishingResource")
 	private List<PublishingResourceCacheData> publishingResourceCacheDatas;
     private boolean embedInLayout;
     private String layoutIntegration;
 	private String gitPath;
 	
-	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
 	public Long getId()
 	{
 		return id;
@@ -58,8 +62,6 @@ public class PublishingResource
 		this.title = title;
 	}
 	
-	@ManyToOne
-	@JoinColumn(name = "publishing_configuration")
 	public PublishingConfiguration getPublishingConfiguration()
 	{
 		return publishingConfiguration;
@@ -80,7 +82,6 @@ public class PublishingResource
 		this.uri = uri;
 	}
 	
-	@Lob
 	public String getPublishingStrategy()
 	{
 		return publishingStrategy;
@@ -101,7 +102,6 @@ public class PublishingResource
 //		this.contentType = contentType;
 //	}
 	
-	@OneToMany(mappedBy = "publishingResource")
 	public List<PublishingResourceCacheData> getPublishingResourceCacheDatas()
 	{
 		return publishingResourceCacheDatas;
@@ -112,7 +112,6 @@ public class PublishingResource
 		this.publishingResourceCacheDatas = publishingResourceCacheDatas;
 	}
 	
-	@Transient
 	public PublishingResourceCacheData getPublishingResourceCacheDataForUriParameter(String uriParameter)
 	{
 		for (PublishingResourceCacheData publishingResourceCacheData : publishingResourceCacheDatas) {

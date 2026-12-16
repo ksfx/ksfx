@@ -17,7 +17,7 @@
 
 package ch.ksfx.model.activity;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 /**
  * Created by Kejo on 27.02.2015.
@@ -26,9 +26,14 @@ import javax.persistence.*;
 @Table(name = "activity_instance_parameter")
 public class ActivityInstanceParameter
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "activity_instance")
     private ActivityInstance activityInstance;
     private String dataKey;
+    @Lob
     private String dataValue;
 
     public ActivityInstanceParameter()
@@ -42,8 +47,6 @@ public class ActivityInstanceParameter
         this.dataValue = dataValue;
     }
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -54,8 +57,6 @@ public class ActivityInstanceParameter
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "activity_instance")
     public ActivityInstance getActivityInstance()
     {
         return activityInstance;
@@ -76,7 +77,6 @@ public class ActivityInstanceParameter
         this.dataKey = dataKey;
     }
 
-	@Lob
     public String getDataValue()
     {
         return dataValue;

@@ -21,7 +21,7 @@ import ch.ksfx.dao.ObservationDAO;
 import ch.ksfx.model.Observation;
 import ch.ksfx.util.DateFormatUtil;
 import ch.ksfx.services.SystemEnvironment;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.standard.StandardAnalyzer;
 import org.apache.lucene.document.Document;
@@ -140,9 +140,9 @@ public class ObservationSearch
 			throw new RuntimeException("Error in Lucene query GET TOTAL HITS");
 		}
 
-		System.out.println("Relation: " + results.totalHits.relation + " Results: " + results.totalHits + " total hits value: " + results.totalHits.value + " vs. results.scoreDocs.length" + results.scoreDocs.length);
+		System.out.println("Relation: " + results.totalHits.relation() + " Results: " + results.totalHits + " total hits value: " + results.totalHits.value() + " vs. results.scoreDocs.length" + results.scoreDocs.length);
 		
-		return results.scoreDocs.length; //new Long(results.totalHits.value).intValue();
+		return results.scoreDocs.length; //new Long(results.totalHits.value()).intValue();
 	}
 	
 	public List<Observation> getObservations(Integer startIndex, Integer endIndex)
@@ -153,12 +153,12 @@ public class ObservationSearch
 			TopDocs results = searcher.search(query, endIndex + 1);
 	        ScoreDoc[] hits = results.scoreDocs;
 	    	
-	    	for (int i = startIndex; i < results.totalHits.value; i++) { //.value right???
+	    	for (int i = startIndex; i < results.totalHits.value(); i++) { //.value right???
 	      		if (i > (endIndex)) {
 					break;
 	      		}
 	
-	            Document doc = searcher.doc(hits[i].doc);
+	            Document doc = searcher.storedFields().document(hits[i].doc);
 	
 	            observations.add(
 	      			observationDAO.getObservationForTimeSeriesIdObservationTimeAndSourceId(

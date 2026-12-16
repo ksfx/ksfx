@@ -3,7 +3,7 @@ package ch.ksfx.model.issues;
 import ch.ksfx.model.Agent;
 import ch.ksfx.model.user.User;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 import java.util.List;
 
@@ -28,28 +28,45 @@ import java.util.List;
 @Table(name = "issue")
 public class Issue
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "issue_tracker_id")
     private IssueTracker issueTracker;
     private Long number;
     private String title;
+    @Lob
     private String description;
+    @Enumerated(EnumType.STRING)
     private IssueStatus status = IssueStatus.OPEN;
+    @Enumerated(EnumType.STRING)
     private IssuePriority priority = IssuePriority.MEDIUM;
 
     // Deliberately NOT initialized to an ArrayList: Ebean's enhanced load path casts the field to
     // its own BeanCollection when fetching the many-to-many, and a plain pre-initialized ArrayList
     // makes every fetch("labels") query blow up with a ClassCastException. Callers must null-guard
     // (Thymeleaf's th:each already treats null as empty).
+    @ManyToMany
+    @JoinTable(name = "issue_issue_label",
+            joinColumns = @JoinColumn(name = "issue_id"),
+            inverseJoinColumns = @JoinColumn(name = "issue_label_id"))
     private List<IssueLabel> labels;
+    @ManyToOne
+    @JoinColumn(name = "assignee_user_id")
     private User assigneeUser;
+    @ManyToOne
+    @JoinColumn(name = "assignee_agent_id")
     private Agent assigneeAgent;
+    @ManyToOne
+    @JoinColumn(name = "created_by_user_id")
     private User createdByUser;
+    @ManyToOne
+    @JoinColumn(name = "created_by_agent_id")
     private Agent createdByAgent;
     private Date createdAt;
     private Date updatedAt;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -60,8 +77,6 @@ public class Issue
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "issue_tracker_id")
     public IssueTracker getIssueTracker()
     {
         return issueTracker;
@@ -92,7 +107,6 @@ public class Issue
         this.title = title;
     }
 
-    @Lob
     public String getDescription()
     {
         return description;
@@ -103,7 +117,6 @@ public class Issue
         this.description = description;
     }
 
-    @Enumerated(EnumType.STRING)
     public IssueStatus getStatus()
     {
         return status;
@@ -114,7 +127,6 @@ public class Issue
         this.status = status;
     }
 
-    @Enumerated(EnumType.STRING)
     public IssuePriority getPriority()
     {
         return priority;
@@ -125,10 +137,6 @@ public class Issue
         this.priority = priority;
     }
 
-    @ManyToMany
-    @JoinTable(name = "issue_issue_label",
-            joinColumns = @JoinColumn(name = "issue_id"),
-            inverseJoinColumns = @JoinColumn(name = "issue_label_id"))
     public List<IssueLabel> getLabels()
     {
         return labels;
@@ -139,8 +147,6 @@ public class Issue
         this.labels = labels;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "assignee_user_id")
     public User getAssigneeUser()
     {
         return assigneeUser;
@@ -151,8 +157,6 @@ public class Issue
         this.assigneeUser = assigneeUser;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "assignee_agent_id")
     public Agent getAssigneeAgent()
     {
         return assigneeAgent;
@@ -163,8 +167,6 @@ public class Issue
         this.assigneeAgent = assigneeAgent;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "created_by_user_id")
     public User getCreatedByUser()
     {
         return createdByUser;
@@ -175,8 +177,6 @@ public class Issue
         this.createdByUser = createdByUser;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "created_by_agent_id")
     public Agent getCreatedByAgent()
     {
         return createdByAgent;

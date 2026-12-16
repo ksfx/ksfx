@@ -19,20 +19,24 @@ package ch.ksfx.model.note;
 
 import ch.ksfx.model.spidering.SpideringConfiguration;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 
 @Entity
 @Table(name = "note_spidering_configuration")
 public class NoteSpideringConfiguration
 {
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Long id;
+	@ManyToOne
+	@JoinColumn(name = "note")
 	private Note note;
+	@ManyToOne
+	@JoinColumn(name = "spidering_configuration")
 	private SpideringConfiguration spideringConfiguration;
 	private boolean mainNote;
 	
-	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
 	public Long getId()
 	{
 		return id;
@@ -43,8 +47,6 @@ public class NoteSpideringConfiguration
 		this.id = id;
 	}
 	
-	@ManyToOne
-	@JoinColumn(name = "note")
 	public Note getNote()
 	{
 		return note;
@@ -55,8 +57,6 @@ public class NoteSpideringConfiguration
 		this.note = note;
 	}
 	
-	@ManyToOne
-	@JoinColumn(name = "spidering_configuration")
 	public SpideringConfiguration getSpideringConfiguration()
 	{
 		return spideringConfiguration;

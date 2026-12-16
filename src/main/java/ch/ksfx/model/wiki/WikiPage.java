@@ -1,6 +1,6 @@
 package ch.ksfx.model.wiki;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 /**
@@ -23,17 +23,23 @@ import java.util.Date;
 @Table(name = "wiki_page")
 public class WikiPage
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "wiki_id")
     private Wiki wiki;
+    @ManyToOne
+    @JoinColumn(name = "folder_id")
     private WikiFolder folder;
+    @ManyToOne
+    @JoinColumn(name = "parent_page_id")
     private WikiPage parentPage;
     private String slug;
     private String title;
     private Date createdAt;
     private Date updatedAt;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -44,8 +50,6 @@ public class WikiPage
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "wiki_id")
     public Wiki getWiki()
     {
         return wiki;
@@ -56,8 +60,6 @@ public class WikiPage
         this.wiki = wiki;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "folder_id")
     public WikiFolder getFolder()
     {
         return folder;
@@ -68,8 +70,6 @@ public class WikiPage
         this.folder = folder;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "parent_page_id")
     public WikiPage getParentPage()
     {
         return parentPage;

@@ -3,7 +3,7 @@ package ch.ksfx.model.wiki;
 import ch.ksfx.model.Agent;
 import ch.ksfx.model.user.User;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 /**
@@ -24,18 +24,25 @@ import java.util.Date;
 @Table(name = "wiki_asset")
 public class WikiAsset
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "wiki_page_id")
     private WikiPage wikiPage;
     private String fileName;
     private String contentType;
+    @Lob
     private byte[] content;
     private Long fileSize;
+    @ManyToOne
+    @JoinColumn(name = "uploaded_by_user_id")
     private User uploadedByUser;
+    @ManyToOne
+    @JoinColumn(name = "uploaded_by_agent_id")
     private Agent uploadedByAgent;
     private Date createdAt;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -46,8 +53,6 @@ public class WikiAsset
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "wiki_page_id")
     public WikiPage getWikiPage()
     {
         return wikiPage;
@@ -78,7 +83,6 @@ public class WikiAsset
         this.contentType = contentType;
     }
 
-    @Lob
     public byte[] getContent()
     {
         return content;
@@ -99,8 +103,6 @@ public class WikiAsset
         this.fileSize = fileSize;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "uploaded_by_user_id")
     public User getUploadedByUser()
     {
         return uploadedByUser;
@@ -111,8 +113,6 @@ public class WikiAsset
         this.uploadedByUser = uploadedByUser;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "uploaded_by_agent_id")
     public Agent getUploadedByAgent()
     {
         return uploadedByAgent;

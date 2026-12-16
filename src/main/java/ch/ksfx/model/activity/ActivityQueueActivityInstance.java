@@ -17,7 +17,7 @@
 
 package ch.ksfx.model.activity;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 /**
@@ -27,13 +27,18 @@ import java.util.Date;
 @Table(name = "activity_queue_activity_instance")
 public class ActivityQueueActivityInstance
 {
-    private Long id;
-    private ActivityInstance activityInstance;
-    private ActivityQueue activityQueue;
-    private Date queued;
-
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+    @ManyToOne
+    @JoinColumn(name = "activity_instance")
+    private ActivityInstance activityInstance;
+    @ManyToOne
+    @JoinColumn(name = "activity_queue")
+    private ActivityQueue activityQueue;
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date queued;
+
     public Long getId()
     {
         return id;
@@ -44,8 +49,6 @@ public class ActivityQueueActivityInstance
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "activity_instance")
     public ActivityInstance getActivityInstance()
     {
         return activityInstance;
@@ -56,8 +59,6 @@ public class ActivityQueueActivityInstance
         this.activityInstance = activityInstance;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "activity_queue")
     public ActivityQueue getActivityQueue()
     {
         return activityQueue;
@@ -68,7 +69,6 @@ public class ActivityQueueActivityInstance
         this.activityQueue = activityQueue;
     }
 
-    @Temporal(TemporalType.TIMESTAMP)
     public Date getQueued()
     {
         return queued;

@@ -19,20 +19,24 @@ package ch.ksfx.model.note;
 
 import ch.ksfx.model.publishing.PublishingConfiguration;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 
 @Entity
 @Table(name = "note_publishing_configuration")
 public class NotePublishingConfiguration
 {
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
 	private Long id;
+	@ManyToOne
+	@JoinColumn(name = "note")
 	private Note note;
+	@ManyToOne
+	@JoinColumn(name = "publishing_configuration")
 	private PublishingConfiguration publishingConfiguration;
 	private boolean mainNote;
 	
-	@Id
-	@GeneratedValue(strategy = GenerationType.AUTO)
 	public Long getId()
 	{
 		return id;
@@ -43,8 +47,6 @@ public class NotePublishingConfiguration
 		this.id = id;
 	}
 	
-	@ManyToOne
-	@JoinColumn(name = "note")
 	public Note getNote()
 	{
 		return note;
@@ -55,8 +57,6 @@ public class NotePublishingConfiguration
 		this.note = note;
 	}
 	
-	@ManyToOne
-	@JoinColumn(name = "publishing_configuration")
 	public PublishingConfiguration getPublishingConfiguration()
 	{
 		return publishingConfiguration;

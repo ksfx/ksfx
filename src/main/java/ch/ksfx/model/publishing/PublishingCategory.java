@@ -18,19 +18,21 @@
 package ch.ksfx.model.publishing;
 
 import ch.ksfx.model.Project;
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 
 @Entity
 @Table(name = "publishing_category")
 public class PublishingCategory
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "project_id")
     private Project project;
     private String name;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -50,8 +52,6 @@ public class PublishingCategory
         this.name = name;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "project_id")
     public Project getProject()
     {
         return project;

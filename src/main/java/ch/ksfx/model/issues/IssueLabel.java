@@ -1,6 +1,6 @@
 package ch.ksfx.model.issues;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 /**
@@ -13,14 +13,16 @@ import java.util.Date;
 @Table(name = "issue_label")
 public class IssueLabel
 {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
+    @ManyToOne
+    @JoinColumn(name = "issue_tracker_id")
     private IssueTracker issueTracker;
     private String name;
     private String color;
     private Date createdAt;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
     public Long getId()
     {
         return id;
@@ -31,8 +33,6 @@ public class IssueLabel
         this.id = id;
     }
 
-    @ManyToOne
-    @JoinColumn(name = "issue_tracker_id")
     public IssueTracker getIssueTracker()
     {
         return issueTracker;

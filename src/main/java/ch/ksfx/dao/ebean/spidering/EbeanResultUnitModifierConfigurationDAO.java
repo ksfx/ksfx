@@ -20,7 +20,7 @@ package ch.ksfx.dao.ebean.spidering;
 import ch.ksfx.dao.spidering.ResultUnitModifierConfigurationDAO;
 import ch.ksfx.model.spidering.ResourceLoaderPluginConfiguration;
 import ch.ksfx.model.spidering.ResultUnitModifierConfiguration;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import io.ebean.ExpressionList;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -38,22 +38,22 @@ public class EbeanResultUnitModifierConfigurationDAO implements ResultUnitModifi
     public void saveOrUpdate(ResultUnitModifierConfiguration resultUnitModifierConfiguration)
     {
         if (resultUnitModifierConfiguration.getId() != null) {
-            Ebean.update(resultUnitModifierConfiguration);
+            DB.update(resultUnitModifierConfiguration);
         } else {
-            Ebean.save(resultUnitModifierConfiguration);
+            DB.save(resultUnitModifierConfiguration);
         }
     }
 
     @Override
     public List<ResultUnitModifierConfiguration> getAllResultUnitModifierConfigurations()
     {
-        return Ebean.find(ResultUnitModifierConfiguration.class).findList();
+        return DB.find(ResultUnitModifierConfiguration.class).findList();
     }
 
     @Override
     public Page<ResultUnitModifierConfiguration> getResultUnitModifierConfigurationsForPageable(Pageable pageable)
     {
-        ExpressionList expressionList = Ebean.find(ResultUnitModifierConfiguration.class).where();
+        ExpressionList expressionList = DB.find(ResultUnitModifierConfiguration.class).where();
 
         expressionList.setFirstRow(new Long(pageable.getOffset()).intValue());
         expressionList.setMaxRows(pageable.getPageSize());
@@ -65,11 +65,11 @@ public class EbeanResultUnitModifierConfigurationDAO implements ResultUnitModifi
 
                 if (!order.getProperty().equals("UNSORTED")) {
                     if (order.isAscending()) {
-                        expressionList.order().asc(order.getProperty());
+                        expressionList.orderBy().asc(order.getProperty());
                     }
 
                     if (order.isDescending()) {
-                        expressionList.order().desc(order.getProperty());
+                        expressionList.orderBy().desc(order.getProperty());
                     }
                 }
             }
@@ -83,12 +83,12 @@ public class EbeanResultUnitModifierConfigurationDAO implements ResultUnitModifi
     @Override
     public ResultUnitModifierConfiguration getResultUnitModifierConfigurationForId(Long resultUnitModifierConfigurationId)
     {
-        return Ebean.find(ResultUnitModifierConfiguration.class, resultUnitModifierConfigurationId);
+        return DB.find(ResultUnitModifierConfiguration.class, resultUnitModifierConfigurationId);
     }
 
     @Override
     public void deleteResultUnitModifierConfiguration(ResultUnitModifierConfiguration resultUnitModifierConfiguration)
     {
-        Ebean.delete(resultUnitModifierConfiguration);
+        DB.delete(resultUnitModifierConfiguration);
     }
 }

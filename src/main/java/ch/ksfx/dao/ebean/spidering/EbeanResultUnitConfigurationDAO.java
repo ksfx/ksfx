@@ -21,7 +21,7 @@ import ch.ksfx.dao.spidering.ResultUnitConfigurationDAO;
 import ch.ksfx.model.spidering.ResultUnitConfiguration;
 import ch.ksfx.model.spidering.ResultUnitFinder;
 import ch.ksfx.model.spidering.ResultUnitType;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -32,34 +32,34 @@ public class EbeanResultUnitConfigurationDAO implements ResultUnitConfigurationD
     @Override
     public ResultUnitConfiguration getResultUnitConfigurationForId(Long resultUnitConfigurationId)
     {
-        return Ebean.find(ResultUnitConfiguration.class, resultUnitConfigurationId);
+        return DB.find(ResultUnitConfiguration.class, resultUnitConfigurationId);
     }
 
     @Override
     public void saveOrUpdate(ResultUnitConfiguration resultUnitConfiguration)
     {
         if (resultUnitConfiguration.getId() != null) {
-            Ebean.update(resultUnitConfiguration);
+            DB.update(resultUnitConfiguration);
         } else {
-            Ebean.save(resultUnitConfiguration);
+            DB.save(resultUnitConfiguration);
         }
     }
 
     @Override
     public void delete(ResultUnitConfiguration resultUnitConfiguration)
     {
-        Ebean.delete(resultUnitConfiguration);
+        DB.delete(resultUnitConfiguration);
     }
 
     @Override
     public List<ResultUnitFinder> getAllResultUnitFinders()
     {
-        return Ebean.find(ResultUnitFinder.class).findList();
+        return DB.find(ResultUnitFinder.class).findList();
     }
 
     @Override
     public List<ResultUnitType> getAllResultUnitTypes()
     {
-        return Ebean.find(ResultUnitType.class).findList();
+        return DB.find(ResultUnitType.class).findList();
     }
 }

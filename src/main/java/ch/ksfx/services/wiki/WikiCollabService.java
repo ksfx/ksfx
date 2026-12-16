@@ -387,7 +387,7 @@ public class WikiCollabService
     }
 
     /** A restart ends every session - save what was typed but not saved yet. */
-    @javax.annotation.PreDestroy
+    @jakarta.annotation.PreDestroy
     public void saveAllOnShutdown()
     {
         sessions.values().forEach(this::saveUnsaved);

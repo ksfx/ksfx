@@ -2,7 +2,7 @@ package ch.ksfx.dao.ebean;
 
 import ch.ksfx.dao.ProjectDAO;
 import ch.ksfx.model.Project;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import io.ebean.ExpressionList;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -20,28 +20,28 @@ public class EbeanProjectDAO implements ProjectDAO
     public void saveOrUpdateProject(Project project)
     {
         if (project.getId() != null) {
-            Ebean.update(project);
+            DB.update(project);
         } else {
-            Ebean.save(project);
+            DB.save(project);
         }
     }
 
     @Override
     public void deleteProject(Project project)
     {
-        Ebean.delete(project);
+        DB.delete(project);
     }
 
     @Override
     public List<Project> getAllProjects()
     {
-        return Ebean.find(Project.class).order().asc("name").findList();
+        return DB.find(Project.class).orderBy().asc("name").findList();
     }
 
     @Override
     public Page<Project> getProjectsForPageable(Pageable pageable)
     {
-        ExpressionList expressionList = Ebean.find(Project.class).where();
+        ExpressionList expressionList = DB.find(Project.class).where();
 
         expressionList.setFirstRow(new Long(pageable.getOffset()).intValue());
         expressionList.setMaxRows(pageable.getPageSize());
@@ -55,12 +55,12 @@ public class EbeanProjectDAO implements ProjectDAO
 
                 if (!order.getProperty().equals("UNSORTED")) {
                     if (order.isAscending()) {
-                        expressionList.order().asc(order.getProperty());
+                        expressionList.orderBy().asc(order.getProperty());
                         hasOrder = true;
                     }
 
                     if (order.isDescending()) {
-                        expressionList.order().desc(order.getProperty());
+                        expressionList.orderBy().desc(order.getProperty());
                         hasOrder = true;
                     }
                 }
@@ -68,7 +68,7 @@ public class EbeanProjectDAO implements ProjectDAO
         }
 
         if (!hasOrder) {
-            expressionList.order().asc("name");
+            expressionList.orderBy().asc("name");
         }
 
         return new PageImpl<Project>(expressionList.findList(), pageable, expressionList.findCount());
@@ -77,12 +77,12 @@ public class EbeanProjectDAO implements ProjectDAO
     @Override
     public Project getProjectForId(Long projectId)
     {
-        return Ebean.find(Project.class, projectId);
+        return DB.find(Project.class, projectId);
     }
 
     @Override
     public Project getDefaultProject()
     {
-        return Ebean.find(Project.class).where().eq("defaultProject", true).setMaxRows(1).findOne();
+        return DB.find(Project.class).where().eq("defaultProject", true).setMaxRows(1).findOne();
     }
 }

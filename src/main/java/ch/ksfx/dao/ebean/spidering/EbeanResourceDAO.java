@@ -21,7 +21,7 @@ import ch.ksfx.dao.spidering.ResourceDAO;
 import ch.ksfx.model.spidering.Resource;
 import ch.ksfx.model.spidering.Result;
 import ch.ksfx.model.spidering.Spidering;
-import io.ebean.Ebean;
+import io.ebean.DB;
 import io.ebean.ExpressionList;
 import io.ebean.QueryIterator;
 import org.springframework.data.domain.Page;
@@ -43,9 +43,9 @@ public class EbeanResourceDAO implements ResourceDAO
     public void saveOrUpdate(Resource resource)
     {
         if (resource.getId() != null) {
-            Ebean.update(resource);
+            DB.update(resource);
         } else {
-            Ebean.save(resource);
+            DB.save(resource);
         }
     }
     
@@ -80,25 +80,25 @@ public class EbeanResourceDAO implements ResourceDAO
     @Override
     public List<Resource> getAllResources()
     {
-        return Ebean.find(Resource.class).findList();
+        return DB.find(Resource.class).findList();
     }
 
     @Override
     public List<Resource> getResourcesForSpideringAndDepth(Spidering spidering, Integer depth)
     {
-        return Ebean.find(Resource.class).where().eq("spidering.id", spidering.getId()).eq("depth", depth).findList();
+        return DB.find(Resource.class).where().eq("spidering.id", spidering.getId()).eq("depth", depth).findList();
     }
 
     @Override
     public QueryIterator<Resource> getResourcesForSpideringAndDepthIterator(Spidering spidering, Integer depth)
     {
-        return Ebean.find(Resource.class).where().eq("spidering.id", spidering.getId()).eq("depth", depth).findIterate();
+        return DB.find(Resource.class).where().eq("spidering.id", spidering.getId()).eq("depth", depth).findIterate();
     }
 
     @Override
     public List getResourcesForSpideringAndDepthIds(Spidering spidering, Integer depth)
     {
-        return Ebean.find(Resource.class).where().eq("spidering.id", spidering.getId()).eq("depth", depth).findIds();
+        return DB.find(Resource.class).where().eq("spidering.id", spidering.getId()).eq("depth", depth).findIds();
     }
 
     @Override
@@ -111,7 +111,7 @@ public class EbeanResourceDAO implements ResourceDAO
         relevantIds.add(resource.getId());
 
         do {
-            results = Ebean.find(Resource.class).where().in("previousResource.id", relevantIds).findList();
+            results = DB.find(Resource.class).where().in("previousResource.id", relevantIds).findList();
 
             if (results != null && !results.isEmpty()) {
                 allResults.addAll(results);
@@ -130,7 +130,7 @@ public class EbeanResourceDAO implements ResourceDAO
     @Override
     public Page<Resource> getResourcesForPageableAndSpidering(Pageable pageable, Spidering spidering)
     {
-        ExpressionList expressionList = Ebean.find(Resource.class).where();
+        ExpressionList expressionList = DB.find(Resource.class).where();
 
         if (spidering != null) {
             expressionList.eq("spidering", spidering);
@@ -146,11 +146,11 @@ public class EbeanResourceDAO implements ResourceDAO
 
                 if (!order.getProperty().equals("UNSORTED")) {
                     if (order.isAscending()) {
-                        expressionList.order().asc(order.getProperty());
+                        expressionList.orderBy().asc(order.getProperty());
                     }
 
                     if (order.isDescending()) {
-                        expressionList.order().desc(order.getProperty());
+                        expressionList.orderBy().desc(order.getProperty());
                     }
                 }
             }
@@ -165,7 +165,7 @@ public class EbeanResourceDAO implements ResourceDAO
     @Override
     public GridDataSource getResourceGridDataSourceForSpidering(Spidering spidering)
     {
-        ExpressionList expressionList = Ebean.find(Resource.class).where().eq("spidering.id", spidering.getId());
+        ExpressionList expressionList = DB.find(Resource.class).where().eq("spidering.id", spidering.getId());
 
         return new EbeanGridDataSource(expressionList, Resource.class);
     }
@@ -174,12 +174,12 @@ public class EbeanResourceDAO implements ResourceDAO
     @Override
     public Resource getResourceForId(Long resourceId)
     {
-        return Ebean.find(Resource.class, resourceId);
+        return DB.find(Resource.class, resourceId);
     }
 
     @Override
     public void deleteResource(Resource resource)
     {
-        Ebean.delete(resource);
+        DB.delete(resource);
     }
 }
