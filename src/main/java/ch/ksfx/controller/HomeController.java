@@ -3,12 +3,11 @@ package ch.ksfx.controller;
 
 import ch.ksfx.dao.GenericDataStoreDAO;
 import ch.ksfx.model.GenericDataStore;
+import ch.ksfx.services.DisplayModeInterceptor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.util.WebUtils;
 
-import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
@@ -25,14 +24,8 @@ public class HomeController
     }
 
     @RequestMapping("/")
-    public String index(Model model, HttpServletRequest request)
+    public String index(Model model)
     {
-        Cookie cookie = WebUtils.getCookie(request, "ksfxdisplaymode");
-
-        if (cookie != null) {
-            request.getSession().setAttribute("ksfxdisplaymode", cookie.getValue());
-        }
-
         GenericDataStore genericDataStore = genericDataStoreDAO.getGenericDataStoreForKey(HomeController.HOMEPAGE_CONTENT_KEY);
 
         if (genericDataStore == null) {
@@ -44,29 +37,41 @@ public class HomeController
         return "home";
     }
 
+    /**
+     * Flips the mode the user currently sees and goes back to the page the switch was clicked on.
+     * Only the path of the Referer is used, so this can never redirect to another host.
+     */
     @RequestMapping("/toggledisplaymode")
     public String toggleDisplayMode(HttpServletRequest request, HttpServletResponse response)
     {
-        Cookie cookie = WebUtils.getCookie(request, "ksfxdisplaymode");
+        String mode = DisplayModeInterceptor.DARK.equals(DisplayModeInterceptor.cookieMode(request))
+                ? DisplayModeInterceptor.BRIGHT : DisplayModeInterceptor.DARK;
 
-        if (cookie == null) {
-            cookie = new Cookie("ksfxdisplaymode", "dark");
-        } else if (cookie.getValue() != null && cookie.getValue().equals("bright")) {
-            cookie.setValue("dark");
-        } else if (cookie.getValue() != null && cookie.getValue().equals("dark")) {
-            cookie.setValue("bright");
+        DisplayModeInterceptor.writeCookie(response, mode);
+        request.getSession().setAttribute(DisplayModeInterceptor.NAME, mode);
+
+        return "redirect:" + backTarget(request);
+    }
+
+    private String backTarget(HttpServletRequest request)
+    {
+        String referer = request.getHeader("Referer");
+
+        if (referer == null) {
+            return "/";
         }
 
-//maxAge is one month: 30*24*60*60
-        cookie.setMaxAge(2592000);
-//cookie.setDomain("projectName");
-//cookie.setPath("/");
-        response.addCookie(cookie);
+        try {
+            java.net.URI uri = new java.net.URI(referer);
+            String path = uri.getRawPath();
 
-//        if (request.getHeader("Referer") != null) {
-//            return "redirect:" + request.getHeader("Referer");
-//        }
+            if (path == null || !path.startsWith("/") || path.startsWith("//") || path.startsWith("/toggledisplaymode")) {
+                return "/";
+            }
 
-        return "redirect:/";
+            return uri.getRawQuery() == null ? path : path + "?" + uri.getRawQuery();
+        } catch (java.net.URISyntaxException e) {
+            return "/";
+        }
     }
 }

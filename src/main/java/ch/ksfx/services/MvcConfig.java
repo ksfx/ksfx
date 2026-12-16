@@ -17,11 +17,13 @@ public class MvcConfig implements WebMvcConfigurer
 {
     private final AgenticApiAccessInterceptor agenticApiAccessInterceptor;
     private final NoProjectInterceptor noProjectInterceptor;
+    private final DisplayModeInterceptor displayModeInterceptor;
 
-    public MvcConfig(AgenticApiAccessInterceptor agenticApiAccessInterceptor, NoProjectInterceptor noProjectInterceptor)
+    public MvcConfig(AgenticApiAccessInterceptor agenticApiAccessInterceptor, NoProjectInterceptor noProjectInterceptor, DisplayModeInterceptor displayModeInterceptor)
     {
         this.agenticApiAccessInterceptor = agenticApiAccessInterceptor;
         this.noProjectInterceptor = noProjectInterceptor;
+        this.displayModeInterceptor = displayModeInterceptor;
     }
 
     /** The web app manifest (static/images/site.webmanifest) with its proper type - Tomcat does not know the extension. */
@@ -47,6 +49,10 @@ public class MvcConfig implements WebMvcConfigurer
     public void addInterceptors(InterceptorRegistry registry)
     {
         registry.addInterceptor(agenticApiAccessInterceptor).addPathPatterns("/agentic/api/**");
+        // Bright/dark mode from the cookie into the session, for every page a browser renders.
+        registry.addInterceptor(displayModeInterceptor)
+                .addPathPatterns("/**")
+                .excludePathPatterns("/images/**", "/styles/**", "/script/**", "/vendor/**", "/agentic/api/**", "/api/**");
         // Everything a browser user reaches, except what works without a project: the page itself,
         // login/logout, the display-mode toggle, static files, the public publication viewer and
         // both APIs (agents and API clients are not users).
