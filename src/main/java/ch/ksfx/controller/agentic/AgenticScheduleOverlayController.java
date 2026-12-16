@@ -19,8 +19,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import ch.ksfx.services.agentic.CronDescription;
+
 import javax.validation.Valid;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
+import java.util.List;
 
 /**
  * Overlay (AJAX-fragment) counterpart of {@link AgentScheduleController} - same underlying
@@ -49,12 +55,16 @@ public class AgenticScheduleOverlayController
         this.schedulerService = schedulerService;
     }
 
+    /**
+     * scope=agent (default): this agent's schedules; scope=project: those of every agent of its
+     * project, by next run. Everyone who can read the project sees them; changing stays OWNER-only.
+     */
     @GetMapping("/{agentId}/list")
-    public String list(@PathVariable Long agentId, Model model)
+    public String list(@PathVariable Long agentId, @RequestParam(value = "scope", defaultValue = "agent") String scope, Model model)
     {
-        userScope.requireManage(agentDAO.getAgentForId(agentId).getProject()); // schedules are agent configuration
+        userScope.requireRead(agentDAO.getAgentForId(agentId).getProject());
 
-        return renderList(agentId, model);
+        return renderList(agentId, scope, model);
     }
 
     @GetMapping("/{agentId}/edit")
@@ -62,7 +72,7 @@ public class AgenticScheduleOverlayController
     {
         userScope.requireManage(agentDAO.getAgentForId(agentId).getProject()); // schedules are agent configuration
 
-        AgentSchedule schedule = id != null ? agentScheduleDAO.getAgentScheduleForId(id) : new AgentSchedule();
+        AgentSchedule schedule = id != null ? requireOwnSchedule(agentId, id) : new AgentSchedule();
 
         model.addAttribute("agent", agentDAO.getAgentForId(agentId));
         model.addAttribute("agentSchedule", schedule);
@@ -73,9 +83,14 @@ public class AgenticScheduleOverlayController
     @PostMapping("/{agentId}/save")
     public String save(@PathVariable Long agentId,
                        @Valid @ModelAttribute("agentSchedule") AgentSchedule agentSchedule,
-                       BindingResult bindingResult, Model model) throws SchedulerException
+                       BindingResult bindingResult, @RequestParam(value = "scope", defaultValue = "agent") String scope,
+                       Model model) throws SchedulerException
     {
         userScope.requireManage(agentDAO.getAgentForId(agentId).getProject()); // schedules are agent configuration
+
+        if (agentSchedule.getId() != null) {
+            requireOwnSchedule(agentId, agentSchedule.getId());
+        }
 
         Agent agent = agentDAO.getAgentForId(agentId);
         agentSchedule.setAgent(agent);
@@ -103,23 +118,32 @@ public class AgenticScheduleOverlayController
             schedulerService.scheduleAgentSchedule(agentSchedule);
         }
 
-        return renderList(agentId, model);
+        return renderList(agentId, scope, model);
     }
 
     @PostMapping("/{agentId}/delete/{id}")
-    public String delete(@PathVariable Long agentId, @PathVariable Long id, Model model) throws SchedulerException
+    public String delete(@PathVariable Long agentId, @PathVariable Long id, @RequestParam(value = "scope", defaultValue = "agent") String scope,
+                         Model model) throws SchedulerException
     {
         userScope.requireManage(agentDAO.getAgentForId(agentId).getProject()); // schedules are agent configuration
 
+        AgentSchedule schedule = requireOwnSchedule(agentId, id);
         schedulerService.deleteJob("AgentSchedule" + id, "AgentSchedules");
+        agentScheduleDAO.deleteAgentSchedule(schedule);
 
-        AgentSchedule schedule = agentScheduleDAO.getAgentScheduleForId(id);
+        return renderList(agentId, scope, model);
+    }
 
-        if (schedule != null) {
-            agentScheduleDAO.deleteAgentSchedule(schedule);
+    /** The schedule, if it belongs to this agent - the path's agent decides whose rights are checked. */
+    private AgentSchedule requireOwnSchedule(Long agentId, Long scheduleId)
+    {
+        AgentSchedule schedule = agentScheduleDAO.getAgentScheduleForId(scheduleId);
+
+        if (schedule == null || schedule.getAgent() == null || !schedule.getAgent().getId().equals(agentId)) {
+            throw new IllegalArgumentException("No schedule " + scheduleId + " of agent " + agentId);
         }
 
-        return renderList(agentId, model);
+        return schedule;
     }
 
     private void validateCron(AgentSchedule agentSchedule, BindingResult bindingResult)
@@ -137,12 +161,60 @@ public class AgenticScheduleOverlayController
         }
     }
 
-    private String renderList(Long agentId, Model model)
+    private String renderList(Long agentId, String scope, Model model)
     {
-        model.addAttribute("agent", agentDAO.getAgentForId(agentId));
-        model.addAttribute("schedules", agentScheduleDAO.getSchedulesForAgent(agentId));
-        model.addAttribute("schedulerService", schedulerService);
+        Agent agent = agentDAO.getAgentForId(agentId);
+        boolean projectScope = "project".equals(scope) && agent.getProject() != null;
+        List<Agent> agents = projectScope ? agentDAO.getAgentsForProject(agent.getProject().getId()) : Collections.singletonList(agent);
+        List<ScheduleRow> rows = new ArrayList<>();
+
+        for (Agent owner : agents) {
+            for (AgentSchedule schedule : agentScheduleDAO.getSchedulesForAgent(owner.getId())) {
+                rows.add(new ScheduleRow(schedule, nextRun(schedule)));
+            }
+        }
+
+        // Project view: what runs next first, inactive ones last; agent view: by name as before.
+        if (projectScope) {
+            rows.sort(Comparator.comparing((ScheduleRow row) -> row.nextRun == null ? Long.MAX_VALUE : row.nextRun.getTime())
+                    .thenComparing(row -> row.schedule.getName()));
+        }
+
+        model.addAttribute("agent", agent);
+        model.addAttribute("rows", rows);
+        model.addAttribute("projectScope", projectScope);
+        model.addAttribute("canManage", userScope.canManage(userScope.currentUser(), agent.getProject()));
 
         return "agentic/schedule/agentic_schedule_overlay :: scheduleList";
+    }
+
+    private Date nextRun(AgentSchedule schedule)
+    {
+        if (!schedule.getCronScheduleEnabled()) {
+            return null;
+        }
+
+        try {
+            return schedulerService.getNextFireTime("AgentSchedule" + schedule.getId() + "Trigger");
+        } catch (Exception e) {
+            return null; // not scheduled (yet) - shown as "-"
+        }
+    }
+
+    /** A schedule with its next run and the cron in words, for the overlay's list. */
+    public static class ScheduleRow
+    {
+        private final AgentSchedule schedule;
+        private final Date nextRun;
+
+        ScheduleRow(AgentSchedule schedule, Date nextRun)
+        {
+            this.schedule = schedule;
+            this.nextRun = nextRun;
+        }
+
+        public AgentSchedule getSchedule() { return schedule; }
+        public Date getNextRun() { return nextRun; }
+        public String getRhythm() { return CronDescription.describe(schedule.getCronSchedule()); }
     }
 }

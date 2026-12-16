@@ -202,3 +202,89 @@
 .agentic-dark .agentic-schedule-lastrun {
     color: #9a9aa5;
 }
+
+/* Scope switch "This agent / Whole project" of the schedules and secrets overlays, and the secrets
+   overlay's own bits (it reuses the schedule overlay's shell and table). */
+.agentic-scope-switch {
+    display: inline-flex;
+    margin: 0 auto 0 16px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.agentic-scope-btn {
+    border: 0;
+    background: transparent;
+    padding: 3px 10px;
+    font-size: 0.85rem;
+    color: inherit;
+    cursor: pointer;
+}
+
+.agentic-scope-btn.active {
+    background: #3b6fc7;
+    color: #fff;
+}
+
+.agentic-secret-hint {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-bottom: 8px;
+}
+
+.agentic-secret-value {
+    white-space: nowrap;
+}
+
+.agentic-secret-masked {
+    font-family: monospace;
+    margin-right: 4px;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.agentic-secret-agents {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin: 2px 0 6px 22px;
+}
+
+.agentic-secret-agent, .agentic-secret-radio {
+    font-weight: normal;
+    margin: 0;
+}
+
+.agentic-schedule-form-agent {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-bottom: 6px;
+}
+
+.agentic-dark .agentic-scope-switch {
+    border-color: #4a5160;
+}
+
+/* The secrets list has more columns - wider panel, masked values and dates on one line. */
+#agenticSecretOverlay .agentic-schedule-panel,
+#agenticScheduleOverlay .agentic-schedule-panel {
+    width: 1000px;
+    max-width: 96vw;
+}
+
+#agenticSecretList td {
+    vertical-align: middle;
+}
+
+#agenticSecretList td:nth-last-child(-n+3) {
+    white-space: nowrap;
+}
+
+.agentic-secret-masked:not([data-shown]) {
+    white-space: nowrap;
+}
+
+.agentic-secret-value {
+    max-width: 260px;
+}

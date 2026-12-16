@@ -139,6 +139,9 @@ public class AgentTurnService
     @org.springframework.beans.factory.annotation.Autowired
     private MailService mailService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ProjectSecretService projectSecretService;
+
     public static final String SKIPPED_RESULT = "SKIPPED";
 
     private final AgenticConfigDAO agenticConfigDAO;
@@ -846,7 +849,16 @@ public class AgentTurnService
             // Some CLIs keep a resumed session's old instructions; their provider then hands the
             // changed ones over in front of this message (Codex - see CodexProvider).
             String messageForCli = promptFile.messagePrefix != null ? promptFile.messagePrefix + userMessage : userMessage;
-            ProcessBuilder processBuilder = new ProcessBuilder(buildCommand(provider, agent, config, access, messageForCli, promptFile.pathForCli, agentWorkspaceInContainer));
+            // The project secrets this agent has access to, as environment variables (name = variable).
+            // Read once, so the variables and the docker -e list below match.
+            Map<String, String> secrets = projectSecretService.environmentFor(agent);
+            ProcessBuilder processBuilder = new ProcessBuilder(buildCommand(provider, agent, config, access, messageForCli, promptFile.pathForCli, agentWorkspaceInContainer, secrets.keySet()));
+
+            // Set first, so the provider's variables and KSFX_AGENT_TOKEN below always win (secret
+            // names cannot collide with them anyway - ProjectSecretService.nameProblem). For Docker
+            // the docker client gets them and forwards them by name (`-e NAME`, see buildCommand):
+            // values never on a command line, where any process list would show them.
+            processBuilder.environment().putAll(secrets);
             processBuilder.directory(workspace.toFile());
             // Neither the userMessage (a -p argument) nor the system prompt (its own temp file, see
             // above) are ever piped in via stdin - but ProcessBuilder defaults stdin to an open PIPE
@@ -1434,7 +1446,8 @@ public class AgentTurnService
      * the process goes in as `-e` arguments, with the provider directory's container-side path (the
      * project's provider subtree is bind-mounted, see AgenticDockerService.buildRunCommand).
      */
-    private List<String> buildCommand(AgentCliProvider provider, Agent agent, AgenticConfig config, AgenticAccess access, String userMessage, String promptPathForCli, String agentWorkspaceInContainer)
+    private List<String> buildCommand(AgentCliProvider provider, Agent agent, AgenticConfig config, AgenticAccess access, String userMessage, String promptPathForCli, String agentWorkspaceInContainer,
+                                      java.util.Collection<String> secretNames)
     {
         Project project = agent.getProject();
         boolean useDocker = project != null && project.getDockerIsolationEnabled();
@@ -1459,6 +1472,12 @@ public class AgentTurnService
         for (Map.Entry<String, String> variable : environment.entrySet()) {
             command.add("-e");
             command.add(variable.getKey() + "=" + variable.getValue());
+        }
+
+        // Project secrets by name only - docker takes the value from its own environment (executeTurn).
+        for (String secretName : secretNames) {
+            command.add("-e");
+            command.add(secretName);
         }
 
         command.add(agenticDockerService.containerNameFor(project.getId()));
@@ -1633,6 +1652,10 @@ public class AgentTurnService
                 + "WICHTIG: Wenn dir ein Issue zugewiesen wird oder du eines bearbeitest, halte den Status aktuell "
                 + "(IN_PROGRESS beim Start, CLOSED wenn erledigt) und dokumentiere Ergebnisse als Kommentar statt "
                 + "die Beschreibung zu überschreiben.\n";
+
+        if (agent.getProject() != null) {
+            schedulingPrompt += projectSecretService.promptSection(agent, agentApiBaseUrl);
+        }
 
         // Only while mail actually works - an agent should not be told about a dead endpoint.
         if (mailService.isAvailable()) {

@@ -23,8 +23,21 @@
     var closeBtn = document.getElementById('agenticScheduleCloseBtn');
     var newBtn = document.getElementById('agenticScheduleNewBtn');
 
+    // "This agent" / "Whole project". The endpoint carries the open agent's id; a row of another
+    // agent (project view) is edited through that agent's endpoint (data-sched-agent).
+    var scope = 'agent';
+    var baseEndpoint = schedulesEndpoint.replace(/\/\d+$/, '/');
+    function endpointFor(agentId) {
+        return agentId ? baseEndpoint + agentId : schedulesEndpoint;
+    }
+    var formAgent = null;
+
     function swapBody(html) {
         body.innerHTML = html;
+        var list = document.getElementById('agenticScheduleList');
+        if (list) {
+            newBtn.hidden = list.dataset.canManage !== 'true';
+        }
     }
 
     function showError(message) {
@@ -40,7 +53,7 @@
     }
 
     function loadList() {
-        fetch(schedulesEndpoint + '/list', { headers: { 'X-Requested-With': 'fetch' } })
+        fetch(schedulesEndpoint + '/list?scope=' + scope, { headers: { 'X-Requested-With': 'fetch' } })
             .then(function (response) {
                 if (!response.ok) { return failWithBody(response); }
                 return response.text();
@@ -49,8 +62,9 @@
             .catch(function (error) { showError(error.message); });
     }
 
-    function loadForm(id) {
-        var url = schedulesEndpoint + '/edit' + (id ? '?id=' + encodeURIComponent(id) : '');
+    function loadForm(id, agentId) {
+        formAgent = agentId || null;
+        var url = endpointFor(formAgent) + '/edit' + (id ? '?id=' + encodeURIComponent(id) : '');
 
         fetch(url, { headers: { 'X-Requested-With': 'fetch' } })
             .then(function (response) {
@@ -72,7 +86,7 @@
         options.headers[csrfHeader] = csrfToken;
         options.body = new FormData(form);
 
-        fetch(schedulesEndpoint + '/save', options)
+        fetch(endpointFor(form.dataset.schedAgent) + '/save?scope=' + scope, options)
             .then(function (response) {
                 if (!response.ok) { return failWithBody(response); }
                 return response.text();
@@ -81,11 +95,11 @@
             .catch(function (error) { showError(error.message); });
     }
 
-    function deleteSchedule(id) {
+    function deleteSchedule(id, agentId) {
         var options = { method: 'POST', headers: {} };
         options.headers[csrfHeader] = csrfToken;
 
-        fetch(schedulesEndpoint + '/delete/' + encodeURIComponent(id), options)
+        fetch(endpointFor(agentId) + '/delete/' + encodeURIComponent(id) + '?scope=' + scope, options)
             .then(function (response) {
                 if (!response.ok) { return failWithBody(response); }
                 return response.text();
@@ -110,6 +124,14 @@
         }
     });
 
+    overlay.querySelectorAll('[data-sched-scope]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            scope = button.dataset.schedScope;
+            overlay.querySelectorAll('[data-sched-scope]').forEach(function (b) { b.classList.toggle('active', b === button); });
+            loadList();
+        });
+    });
+
     newBtn.addEventListener('click', function () {
         loadForm(null);
     });
@@ -121,7 +143,7 @@
         var editEl = event.target.closest('[data-sched-edit]');
 
         if (editEl) {
-            loadForm(editEl.dataset.schedEdit);
+            loadForm(editEl.dataset.schedEdit, editEl.dataset.schedAgent);
             return;
         }
 
@@ -134,7 +156,7 @@
                 return;
             }
 
-            deleteSchedule(deleteEl.dataset.schedDelete);
+            deleteSchedule(deleteEl.dataset.schedDelete, deleteEl.dataset.schedAgent);
             return;
         }
 

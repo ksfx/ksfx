@@ -89,6 +89,7 @@
             <span class="agentic-toolbar-actions">
                 <button type="button" id="agenticFilesBtn" class="agentic-toolbar-action" title="Browse workspace files"><i class="fa fa-folder-open-o"></i><span class="agentic-toolbar-label"> Files</span></button>
                 <button type="button" id="agenticScheduleBtn" class="agentic-toolbar-action" title="Schedules"><i class="fa fa-clock-o"></i><span class="agentic-toolbar-label"> Schedules</span></button>
+                <button type="button" id="agenticSecretBtn" class="agentic-toolbar-action" title="Secrets" th:if="${agent.project != null}"><i class="fa fa-lock"></i><span class="agentic-toolbar-label"> Secrets</span></button>
             </span>
         </div>
 
@@ -190,6 +191,7 @@
     <!-- Inside .agentic-layout so the .agentic-dark descendant selectors reach the overlay too. -->
     <div th:replace="agentic/agent/agentic_file_browser :: browserOverlay"></div>
     <div th:replace="agentic/schedule/agentic_schedule_overlay :: scheduleOverlay"></div>
+    <th:block th:if="${agent.project != null}"><div th:replace="agentic/secret/agentic_secret_overlay :: secretOverlay"></div></th:block>
     <div th:replace="agentic/search/agentic_search_overlay :: searchOverlay"></div>
 </div>
 
@@ -198,6 +200,7 @@
 <script th:src="@{/script/ksfx-markdown-editor.js}"></script>
 <script th:src="@{/script/agentic-file-browser.js}"></script>
 <script th:src="@{/script/agentic-schedule.js}"></script>
+<script th:src="@{/script/agentic-secret.js}"></script>
 <script th:src="@{/script/agentic-search.js}"></script>
 <!-- One agent in the sidebar - used for the agents without a unit and inside every unit group. -->
 <th:block th:if="false">
