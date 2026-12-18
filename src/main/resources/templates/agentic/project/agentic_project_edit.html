@@ -82,6 +82,22 @@
             <a th:href="@{/agentic/projects/}" id="cancel" name="cancel" class="btn btn-danger">Cancel</a>
         </form>
 </div>
+ <div class="list-group-item" th:if="${project.id != null}">
+        <label>Logo</label>
+        <div class="ksfx-logo-edit">
+            <th:block th:replace="~{layout :: project-badge(${project}, 'lg')}"></th:block>
+            <div>
+                <form th:if="${@projectContextService.canManage()}" th:action="@{/agentic/projects/{id}/logo(id=${project.id})}" method="post" enctype="multipart/form-data" class="ksfx-logo-upload">
+                    <input type="file" name="logo" accept="image/png,image/jpeg,image/gif,image/webp" required />
+                    <button type="submit" class="btn btn-secondary btn-sm"><i class="fa fa-upload"></i> Upload</button>
+                </form>
+                <form th:if="${@projectContextService.canManage() and project.hasLogo}" th:action="@{/agentic/projects/{id}/logo/delete(id=${project.id})}" method="post" style="margin-top:0.4rem">
+                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fa fa-trash"></i> Remove logo</button>
+                </form>
+                <small class="form-text text-muted">Shown instead of the initial in the project switcher and on the project pages. PNG, JPEG, GIF or WebP up to 1 MB - scaled down to at most 256 &times; 256 pixels.</small>
+            </div>
+        </div>
+</div>
 </div>
 </div>
 

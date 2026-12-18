@@ -46,6 +46,9 @@ public class Project
     private DockerContainerStatus dockerContainerStatus = DockerContainerStatus.NOT_CREATED;
     private Date dockerContainerLastCheckedAt;
 
+    // Set when a logo is uploaded, NULL without one (image in ProjectLogo / project_logo).
+    private Date logoUpdatedAt;
+
     public Long getId()
     {
         return id;
@@ -175,5 +178,26 @@ public class Project
     public void setDashboardContent(String dashboardContent)
     {
         this.dashboardContent = dashboardContent;
+    }
+
+    public Date getLogoUpdatedAt()
+    {
+        return logoUpdatedAt;
+    }
+
+    public void setLogoUpdatedAt(Date logoUpdatedAt)
+    {
+        this.logoUpdatedAt = logoUpdatedAt;
+    }
+
+    public boolean getHasLogo()
+    {
+        return logoUpdatedAt != null;
+    }
+
+    /** Versioned URL of the logo (cacheable for good - a new upload changes the version). */
+    public String getLogoUrl()
+    {
+        return logoUpdatedAt == null ? null : "/agentic/projects/" + id + "/logo?v=" + logoUpdatedAt.getTime();
     }
 }

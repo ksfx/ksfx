@@ -17,6 +17,7 @@
 <message th:replace="~{layout :: message}"/>
 
 <div class="container">
+    <h4 class="ksfx-project-heading"><th:block th:replace="~{layout :: project-badge(${project}, 'lg')}"></th:block> <span th:text="${project.name}"></span></h4>
     <p class="text-muted">The accounts of <strong th:text="${project.name}"></strong> and what they were used for - nothing is inherited: what this page shows is exactly what this project's agents run on. Without an enabled access, the project's agents cannot run.</p>
 
     <div class="alert alert-danger" th:if="${accessError}" th:text="${accessError}">Error</div>

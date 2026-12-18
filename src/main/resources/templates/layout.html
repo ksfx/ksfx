@@ -97,12 +97,12 @@
                          not a folder, and the badge makes projects tellable apart at a glance - in
                          the crumb and, stacked, in the list. -->
                     <a href="#" id="projectSwitcher" class="ksfx-project-crumb-toggle dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Current project - click to switch">
-                        <span class="ksfx-project-badge" th:text="${#strings.toUpperCase(#strings.substring(currentProject.name, 0, 1))}">P</span> <span th:text="${currentProject.name}">Project</span>
+                        <th:block th:replace="~{layout :: project-badge(${currentProject}, '')}"></th:block> <span th:text="${currentProject.name}">Project</span>
                     </a>
                     <div class="dropdown-menu" aria-labelledby="projectSwitcher">
                         <a th:each="p : ${allProjects}" class="dropdown-item" th:classappend="${p.id == currentProject.id} ? ' active' : ''"
                            th:href="@{/projects/switch/{id}(id=${p.id})}">
-                            <span class="ksfx-project-badge" th:text="${#strings.toUpperCase(#strings.substring(p.name, 0, 1))}">P</span> <span th:text="${p.name}"></span>
+                            <th:block th:replace="~{layout :: project-badge(${p}, '')}"></th:block> <span th:text="${p.name}"></span>
                         </a>
                         <div class="dropdown-divider"></div>
                         <a class="dropdown-item" th:href="@{/agentic/projects/}"><i class="fa fa-cog"></i> Manage projects</a>
@@ -410,5 +410,10 @@
             </div>
         </th:block>
         </message>
-    </body>
+    <!-- Project badge: the uploaded logo, or the initial without one (decided 2026-12-18).
+     size: '' (navbar size) or 'lg' (project pages). -->
+<th:block th:fragment="project-badge(p, size)">
+    <img th:if="${p.hasLogo}" class="ksfx-project-badge ksfx-project-badge--logo" th:classappend="${size == 'lg'} ? ' ksfx-project-badge--lg' : ''" th:src="@{${p.logoUrl}}" th:alt="${p.name}" /><span th:unless="${p.hasLogo}" class="ksfx-project-badge" th:classappend="${size == 'lg'} ? ' ksfx-project-badge--lg' : ''" th:text="${#strings.toUpperCase(#strings.substring(p.name, 0, 1))}">P</span>
+</th:block>
+</body>
 </html>

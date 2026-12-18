@@ -200,6 +200,44 @@ th[data-grid-property="observationTime"]
     margin-right: 2px;
 }
 
+/* Logo instead of the initial: a light tile behind it, so dark logos stay visible in dark mode. */
+.ksfx-project-badge--logo {
+    background: #fff;
+    object-fit: contain;
+    padding: 1px;
+    box-shadow: 0 0 0 1px rgba(11, 33, 66, 0.15);
+}
+
+.ksfx-project-badge--lg {
+    width: 64px;
+    height: 64px;
+    line-height: 64px;
+    border-radius: 10px;
+    font-size: 30px;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+.ksfx-project-badge--lg.ksfx-project-badge--logo {
+    padding: 3px;
+}
+
+.ksfx-logo-edit {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.ksfx-logo-upload {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ksfx-project-heading {
+    margin-bottom: 0.8rem;
+}
+
 .ksfx-project-crumb .dropdown-item.active .ksfx-project-badge,
 .ksfx-project-crumb .dropdown-item:active .ksfx-project-badge {
     background: #fff;

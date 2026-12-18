@@ -1,5 +1,12 @@
 package ch.ksfx.controller.agentic;
 
+import ch.ksfx.model.ProjectLogo;
+import ch.ksfx.services.project.ProjectLogoService;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
+import java.util.concurrent.TimeUnit;
 import java.util.List;
 import ch.ksfx.model.user.User;
 import org.springframework.data.domain.PageImpl;
@@ -41,6 +48,9 @@ public class ProjectController
     private final AgentWorkspaceService agentWorkspaceService;
     private final AgenticDockerService agenticDockerService;
     private final ProjectDeletionService projectDeletionService;
+
+    @Autowired
+    private ProjectLogoService projectLogoService;
 
     public ProjectController(ProjectDAO projectDAO,
                                      AgentDAO agentDAO,
@@ -117,6 +127,7 @@ public class ProjectController
             project.setCreatedAt(previous.getCreatedAt());
             project.setDefaultProject(previous.getDefaultProject()); // not a form field - never lose the default flag
             project.setDashboardContent(previous.getDashboardContent()); // edited on its own page (Dashboard Manager)
+            project.setLogoUpdatedAt(previous.getLogoUpdatedAt()); // uploaded with its own form
         } else {
             project.setCreatedAt(new Date());
         }
@@ -139,6 +150,58 @@ public class ProjectController
         }
 
         return "redirect:/agentic/projects/edit/" + project.getId();
+    }
+
+    /** The project's logo for every member - versioned URL (Project.getLogoUrl), so cached for good. */
+    @GetMapping("/{id}/logo")
+    public ResponseEntity<byte[]> logo(@PathVariable(value = "id") Long id)
+    {
+        Project project = projectDAO.getProjectForId(id);
+
+        if (project == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        userScope.requireRead(project);
+        ProjectLogo logo = projectLogoService.getLogo(id);
+
+        if (logo == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.IMAGE_PNG)
+                .cacheControl(CacheControl.maxAge(365, TimeUnit.DAYS).cachePrivate().immutable())
+                .header("X-Content-Type-Options", "nosniff")
+                .body(logo.getImageData());
+    }
+
+    @PostMapping("/{id}/logo")
+    public String uploadLogo(@PathVariable(value = "id") Long id, @RequestParam(value = "logo", required = false) MultipartFile file, RedirectAttributes redirectAttributes)
+    {
+        Project project = projectDAO.getProjectForId(id);
+        userScope.requireManage(project);
+
+        try {
+            projectLogoService.saveLogo(project, file == null ? null : file.getBytes());
+            redirectAttributes.addFlashAttribute("resultMessage", "Logo saved.");
+        } catch (IllegalArgumentException | IOException e) {
+            redirectAttributes.addFlashAttribute("resultMessage", e instanceof IOException ? "The upload failed." : e.getMessage());
+            redirectAttributes.addFlashAttribute("resultError", true);
+        }
+
+        return "redirect:/agentic/projects/edit/" + id;
+    }
+
+    @PostMapping("/{id}/logo/delete")
+    public String deleteLogo(@PathVariable(value = "id") Long id, RedirectAttributes redirectAttributes)
+    {
+        Project project = projectDAO.getProjectForId(id);
+        userScope.requireManage(project);
+        projectLogoService.deleteLogo(project);
+        redirectAttributes.addFlashAttribute("resultMessage", "Logo removed.");
+
+        return "redirect:/agentic/projects/edit/" + id;
     }
 
     /**

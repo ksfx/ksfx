@@ -27,7 +27,7 @@
     <tbody>
     <tr th:each="project : ${projectsPage.content}">
         <td th:text="${project.id}"></td>
-        <td><span th:text="${project.name}"></span> <span th:if="${project.defaultProject}" class="badge badge-secondary" title="Holds everything created without an explicit project; cannot be deleted">default</span></td>
+        <td><th:block th:replace="~{layout :: project-badge(${project}, '')}"></th:block> <span th:text="${project.name}"></span> <span th:if="${project.defaultProject}" class="badge badge-secondary" title="Holds everything created without an explicit project; cannot be deleted">default</span></td>
         <td th:text="${project.description}"></td>
         <td><a th:href="@{/agentic/projects/edit/{id}(id=${project.id})}" class="fa fa-pencil" alt="Edit" title="Edit"></a></td>
         <td><a th:if="${isInstanceAdmin and !project.defaultProject}" th:href="@{/agentic/projects/delete/{id}(id=${project.id})}" class="fa fa-trash-o" alt="Delete" title="Delete"></a></td>

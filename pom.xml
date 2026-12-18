@@ -307,6 +307,11 @@
 			<artifactId>commons-text</artifactId>
 			<version>1.15.0</version>
 		</dependency>
+		<dependency><!-- WebP decoding for project logos (javax.imageio plugin; the JDK reads PNG/JPEG/GIF/BMP only) -->
+			<groupId>com.twelvemonkeys.imageio</groupId>
+			<artifactId>imageio-webp</artifactId>
+			<version>3.15.3</version>
+		</dependency>
 		<dependency>
 			<groupId>org.apache.pdfbox</groupId>
 			<artifactId>pdfbox</artifactId>
