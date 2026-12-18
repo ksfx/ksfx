@@ -41,7 +41,7 @@
     </th:block>
     <!--  -->
     <link rel="stylesheet" th:href="@{/styles/main.css}" />
-        <!-- <meta th:include="this :: head" th:remove="tag"/> -->
+        <!-- <meta th:include="~{this :: head}" th:remove="tag"/> -->
     
         <title th:unless="${pageHeaderTitle != null}">KSFX - Data Analysis Platform</title>
         <title th:if="${pageHeaderTitle != null}" th:inline="text">[[${pageHeaderTitle}]]</title>
@@ -63,7 +63,7 @@
                  marked as production shows its name, in the configured colour - the name is free text. -->
             <div th:unless="${isProductionInstance}" th:style="'background-color:' + ${instanceBannerColor} + ';color:#fff;text-align:center;padding:6px;font-weight:bold;letter-spacing:0.5px;'"
                  th:text="${#strings.isEmpty(instanceName)} ? 'UNNAMED INSTANCE' : ${instanceName}">TEST INSTANCE</div>
-            <nav th:replace="layout :: bumble2" />
+            <nav th:replace="~{layout :: bumble2}" />
 
             <!--
             <a th:href="@{/}">Home</a>
@@ -81,7 +81,7 @@
         </header>
 
         <!-- Project switcher as the ROOT of every breadcrumb (every page's <ol class="breadcrumb">
-             starts with <li th:replace="layout :: project-crumb">): the breadcrumb is the
+             starts with <li th:replace="~{layout :: project-crumb}">): the breadcrumb is the
              hierarchy and the project is its root, so "Alpha / Wiki / Page" reads as what it is -
              the one visible place for the current project (concept, section 3). Read at RENDER
              time via the bean, not from a @ModelAttribute: those are computed before the handler

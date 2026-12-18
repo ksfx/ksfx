@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity3">
-<head th:replace="layout :: site-head">
+<head th:replace="~{layout :: site-head}">
     <title>KSFX - Edit Note</title>
 </head>
 <body>
-<header th:replace="layout :: site-header"/>
+<header th:replace="~{layout :: site-header}"/>
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li th:replace="layout :: project-crumb"></li>
+        <li th:replace="~{layout :: project-crumb}"></li>
         <li class="breadcrumb-item"><a th:href="@{/admin/note/}">Notes</a></li>
         <li class="breadcrumb-item active">Edit Note<span th:if="${note != null}" th:inline="text">: [[${note.title}]]</span></li>
     </ol>
 </nav>
-<message th:replace="layout :: message"/>
+<message th:replace="~{layout :: message}"/>
 
 <div class="container">
     <div class="list-group">
@@ -71,7 +71,7 @@
                 </div>
                 <table class="table table-striped table-responsive-md">
                     <thead>
-                    <header th:replace="components/sortable_table_header :: tableheader(headers=${ {'id','filename','comment','delete'} },sortables=${ {'id'} },names=${ {'ID','Filename','Comment','Delete'} },page=${noteFilesPage},path='/admin/note/noteedit' + ${note.id})" />
+                    <header th:replace="~{components/sortable_table_header :: tableheader(headers=${ {'id','filename','comment','delete'} },sortables=${ {'id'} },names=${ {'ID','Filename','Comment','Delete'} },page=${noteFilesPage},path='/admin/note/noteedit' + ${note.id})}" />
                     </thead>
                     <tbody>
                     <tr th:each="note : ${noteFilesPage.content}">
@@ -280,7 +280,7 @@
     </div>
 </div>
 
-<footer th:replace="layout :: site-footer" />
+<footer th:replace="~{layout :: site-footer}" />
 
 <script>
       $('#content').summernote({

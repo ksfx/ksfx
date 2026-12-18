@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="layout :: site-head">
+<head th:replace="~{layout :: site-head}">
     <title th:text="${isNew} ? 'KSFX - Wiki - New page' : 'KSFX - Wiki - Edit ' + ${title}">KSFX - Wiki</title>
 </head>
 <body>
 <link rel="stylesheet" th:href="@{/styles/wiki.css}" />
-<header th:replace="layout :: site-header"/>
+<header th:replace="~{layout :: site-header}"/>
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li th:replace="layout :: project-crumb"></li>
+        <li th:replace="~{layout :: project-crumb}"></li>
         <li class="breadcrumb-item"><a th:href="@{/wiki/{wikiId}/(wikiId=${currentWiki.id})}" th:text="${currentWiki.name}">Wiki</a></li>
         <li class="breadcrumb-item active" th:text="${isNew} ? 'New page' : 'Edit'">Edit</li>
     </ol>
@@ -17,7 +17,7 @@
 <div th:if="${resultMessage}" th:classappend="${resultError} ? 'alert-danger' : 'alert-success'" class="alert" th:text="${resultMessage}"></div>
 
 <div class="wiki-layout" th:classappend="${ksfxdisplaymode == 'dark'} ? ' wiki-dark' : ''">
-    <div th:replace="wiki/wiki_tree :: sidebar"></div>
+    <div th:replace="~{wiki/wiki_tree :: sidebar}"></div>
 
     <div class="wiki-main">
         <form id="wikiEditForm" th:action="@{/wiki/{wikiId}/page/save(wikiId=${currentWiki.id})}" method="post" onsubmit="return false;">
@@ -118,7 +118,7 @@
     </div>
 </div>
 
-<footer th:replace="layout :: site-footer" />
+<footer th:replace="~{layout :: site-footer}" />
 <script th:src="@{/script/wiki.js}"></script>
 <script th:src="@{/script/wiki-collab.js}"></script>
 </body>

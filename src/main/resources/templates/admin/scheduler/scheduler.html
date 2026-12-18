@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity3">
-<head th:replace="layout :: site-head">
+<head th:replace="~{layout :: site-head}">
     <title>KSFX - Scheduler</title>
 </head>
 <body>
-<header th:replace="layout :: site-header"/>
+<header th:replace="~{layout :: site-header}"/>
 <nav aria-label="breadcrumb" style="border-radius: 0;">
     <ol class="breadcrumb" style="border-radius: 0;">
         <li class="breadcrumb-item active">Scheduler</li>
@@ -53,6 +53,6 @@
         </tr>
         </tbody>
     </table>
-<footer th:replace="layout :: site-footer" />
+<footer th:replace="~{layout :: site-footer}" />
 </body>
 </html>

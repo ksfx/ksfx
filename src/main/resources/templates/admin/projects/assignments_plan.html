@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity3">
-<head th:replace="layout :: site-head">
+<head th:replace="~{layout :: site-head}">
     <title>KSFX - Project Assignments - Preview</title>
 </head>
 <body>
-<header th:replace="layout :: site-header"/>
+<header th:replace="~{layout :: site-header}"/>
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li th:replace="layout :: project-crumb"></li>
+        <li th:replace="~{layout :: project-crumb}"></li>
         <li class="breadcrumb-item">Admin</li><!-- no admin overview page - the entries live in the Admin menu -->
         <li class="breadcrumb-item"><a th:href="@{/agentic/projects/}">Projects</a></li>
         <li class="breadcrumb-item"><a th:href="@{/admin/projects/assignments(type=${type})}">Assignments</a></li>
@@ -39,6 +39,6 @@
     <a th:href="@{/admin/projects/assignments(type=${type})}" class="btn btn-danger">Cancel</a>
 </form>
 
-<footer th:replace="layout :: site-footer" />
+<footer th:replace="~{layout :: site-footer}" />
 </body>
 </html>

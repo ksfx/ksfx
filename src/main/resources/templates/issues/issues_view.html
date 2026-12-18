@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="layout :: site-head">
+<head th:replace="~{layout :: site-head}">
     <title th:text="'KSFX - Issues - #' + ${issue.number} + ' ' + ${issue.title}">KSFX - Issues</title>
 </head>
 <body>
 <link rel="stylesheet" th:href="@{/styles/issues.css}" />
-<header th:replace="layout :: site-header"/>
+<header th:replace="~{layout :: site-header}"/>
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li th:replace="layout :: project-crumb"></li>
+        <li th:replace="~{layout :: project-crumb}"></li>
         <li class="breadcrumb-item"><a th:href="@{/issues/{trackerId}/(trackerId=${currentTracker.id})}" th:text="${currentTracker.name}">Tracker</a></li>
         <li class="breadcrumb-item active" th:text="'#' + ${issue.number}">#1</li>
     </ol>
@@ -17,7 +17,7 @@
 <div th:if="${resultMessage}" th:classappend="${resultError} ? 'alert-danger' : 'alert-success'" class="alert" th:text="${resultMessage}"></div>
 
 <div class="issues-layout" th:classappend="${ksfxdisplaymode == 'dark'} ? ' issues-dark' : ''">
-    <div th:replace="issues/issues_sidebar :: sidebar"></div>
+    <div th:replace="~{issues/issues_sidebar :: sidebar}"></div>
 
     <div class="issues-main">
         <div class="issues-view-header">
@@ -44,9 +44,9 @@
         </div>
 
         <div class="issues-view-meta">
-            <span th:replace="issues/issues_sidebar :: statusBadge(status=${issue.status})"></span>
-            <span th:replace="issues/issues_sidebar :: priorityBadge(priority=${issue.priority})"></span>
-            <span th:replace="issues/issues_sidebar :: labelChips(issueLabels=${issue.labels})"></span>
+            <span th:replace="~{issues/issues_sidebar :: statusBadge(status=${issue.status})}"></span>
+            <span th:replace="~{issues/issues_sidebar :: priorityBadge(priority=${issue.priority})}"></span>
+            <span th:replace="~{issues/issues_sidebar :: labelChips(issueLabels=${issue.labels})}"></span>
             <span th:if="${issue.assigneeAgent != null}" class="issues-assignee">assigned to agent <strong th:text="${issue.assigneeAgent.name}"></strong></span>
             <span th:if="${issue.assigneeUser != null}" class="issues-assignee">assigned to <strong th:text="${issue.assigneeUser.username}"></strong></span>
             <span th:if="${issue.assigneeAgent == null and issue.assigneeUser == null}" class="issues-assignee">unassigned</span>
@@ -129,7 +129,7 @@
     </div>
 </div>
 
-<footer th:replace="layout :: site-footer" />
+<footer th:replace="~{layout :: site-footer}" />
 <script th:src="@{/script/ksfx-markdown-editor.js}"></script>
 <script th:src="@{/script/issues.js}"></script>
 </body>

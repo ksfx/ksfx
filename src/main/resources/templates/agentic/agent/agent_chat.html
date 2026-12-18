@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity3">
-<head th:replace="layout :: site-head">
+<head th:replace="~{layout :: site-head}">
     <title th:text="'KSFX - Chat - ' + ${agent.name}">KSFX - Chat</title>
 </head>
 <body>
@@ -11,10 +11,10 @@
 <link rel="stylesheet" th:href="@{/styles/agentic-file-browser.css}" />
 <link rel="stylesheet" th:href="@{/styles/agentic-schedule.css}" />
 <link rel="stylesheet" th:href="@{/styles/agentic-search.css}" />
-<header th:replace="layout :: site-header"/>
+<header th:replace="~{layout :: site-header}"/>
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li th:replace="layout :: project-crumb"></li>
+        <li th:replace="~{layout :: project-crumb}"></li>
         <li class="breadcrumb-item"><a th:href="@{/agentic/}">Agentic</a></li>
         <li class="breadcrumb-item active" th:text="${agent.name}">Agent</li>
     </ol>
@@ -189,13 +189,13 @@
     </div>
 
     <!-- Inside .agentic-layout so the .agentic-dark descendant selectors reach the overlay too. -->
-    <div th:replace="agentic/agent/agentic_file_browser :: browserOverlay"></div>
-    <div th:replace="agentic/schedule/agentic_schedule_overlay :: scheduleOverlay"></div>
-    <th:block th:if="${agent.project != null}"><div th:replace="agentic/secret/agentic_secret_overlay :: secretOverlay"></div></th:block>
-    <div th:replace="agentic/search/agentic_search_overlay :: searchOverlay"></div>
+    <div th:replace="~{agentic/agent/agentic_file_browser :: browserOverlay}"></div>
+    <div th:replace="~{agentic/schedule/agentic_schedule_overlay :: scheduleOverlay}"></div>
+    <th:block th:if="${agent.project != null}"><div th:replace="~{agentic/secret/agentic_secret_overlay :: secretOverlay}"></div></th:block>
+    <div th:replace="~{agentic/search/agentic_search_overlay :: searchOverlay}"></div>
 </div>
 
-<footer th:replace="layout :: site-footer" />
+<footer th:replace="~{layout :: site-footer}" />
 <script th:src="@{/script/agentic-chat.js}"></script>
 <script th:src="@{/script/ksfx-markdown-editor.js}"></script>
 <script th:src="@{/script/agentic-file-browser.js}"></script>

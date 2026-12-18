@@ -1,18 +1,18 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity3">
-<head th:replace="layout :: site-head">
+<head th:replace="~{layout :: site-head}">
     <title>KSFX - Mail</title>
 </head>
 <body>
-<header th:replace="layout :: site-header"/>
+<header th:replace="~{layout :: site-header}"/>
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li th:replace="layout :: project-crumb"></li>
+        <li th:replace="~{layout :: project-crumb}"></li>
         <li class="breadcrumb-item">Admin</li>
         <li class="breadcrumb-item active">Mail</li>
     </ol>
 </nav>
-<message th:replace="layout :: message"/>
+<message th:replace="~{layout :: message}"/>
 
 <div class="container">
     <p class="text-muted">The platform's one mail account - used by agents (their <code>/agentic/api/mail</code> endpoint) and later by services like the issues and the wiki. Mails always go out with the address below as sender; an agent's name shows in the display name and in a footer.</p>
@@ -92,11 +92,11 @@
         <div class="list-group-item">
             <h5>Mail log <small class="text-muted">(latest 100)</small></h5>
             <p class="text-muted" th:if="${#lists.isEmpty(mails)}">No mails yet.</p>
-            <table th:replace="admin/mail/mail_log :: mailLog"></table>
+            <table th:replace="~{admin/mail/mail_log :: mailLog}"></table>
         </div>
     </div>
 </div>
 
-<footer th:replace="layout :: site-footer" />
+<footer th:replace="~{layout :: site-footer}" />
 </body>
 </html>

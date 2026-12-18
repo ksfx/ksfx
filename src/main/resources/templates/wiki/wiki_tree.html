@@ -122,7 +122,7 @@
     <aside class="wiki-sidebar"
            th:data-csrf-header="${_csrf.headerName}" th:data-csrf-token="${_csrf.token}"
            th:data-wiki-id="${currentWiki.id}">
-        <div th:replace="wiki/wiki_tree :: switcher"></div>
+        <div th:replace="~{wiki/wiki_tree :: switcher}"></div>
         <div class="wiki-sidebar-header">
             <span>Pages</span>
             <span class="wiki-sidebar-header-actions">
