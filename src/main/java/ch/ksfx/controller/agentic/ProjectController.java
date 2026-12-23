@@ -134,6 +134,14 @@ public class ProjectController
         } else {
             userScope.requireAdmin();
         }
+        // "Admin workspace" (its agents reach every workspace) and the isolation switch are the
+        // platform administrator's alone: a workspace owner saving the form keeps what is stored,
+        // whatever the request says.
+        if (previous != null && !userScope.isAdmin(userScope.currentUser())) {
+            project.setAdminProject(previous.getAdminProject());
+            project.setDockerIsolationEnabled(previous.getDockerIsolationEnabled());
+        }
+
         if (previous != null) {
             project.setDockerContainerName(previous.getDockerContainerName());
             project.setDockerContainerStatus(previous.getDockerContainerStatus());

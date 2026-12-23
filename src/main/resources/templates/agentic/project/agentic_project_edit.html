@@ -49,13 +49,14 @@
                 <textarea class="form-control" id="systemPrompt" th:field="*{systemPrompt}" style="height:200px"></textarea>
                 <small class="form-text text-muted"><span th:text="#{team.applied.to.every.agent.in.this}" th:remove="tag">Applied to every Agent in this project, between the platform boilerplate and that Agent's own System Prompt (see its edit page for the full, exact text actually sent). Optional - leave empty to add nothing at this level.</span></small>
             </div>
+            <p class="text-muted" th:unless="${isInstanceAdmin}"><i class="fa fa-lock"></i> <span th:text="#{ws.adminonly}">Only the platform administrator can change the next two settings.</span></p>
             <div class="form-group form-check">
-                <input type="checkbox" class="form-check-input" id="adminProject" th:field="*{adminProject}" />
+                <input type="checkbox" class="form-check-input" id="adminProject" th:field="*{adminProject}" th:disabled="${!isInstanceAdmin}" />
                 <label class="form-check-label" for="adminProject"><span th:text="#{team.admin.project}" th:remove="tag">Admin project</span></label>
                 <small class="form-text text-muted"><span th:text="#{team.agents.of.this.project.may.read}" th:remove="tag">Agents of this project may read and write the wikis and issue trackers of every project and message every agent. Agents of ordinary projects are confined to their own project.</span></small>
             </div>
             <div class="form-group form-check">
-                <input type="checkbox" class="form-check-input" id="dockerIsolationEnabled" th:field="*{dockerIsolationEnabled}" />
+                <input type="checkbox" class="form-check-input" id="dockerIsolationEnabled" th:field="*{dockerIsolationEnabled}" th:disabled="${!isInstanceAdmin}" />
                 <label class="form-check-label" for="dockerIsolationEnabled"><span th:text="#{team.enable.docker.isolation}" th:remove="tag">Enable Docker Isolation</span></label>
                 <small class="form-text text-muted"><span th:text="#{team.runs.this.project.s.agents.in}" th:remove="tag">Runs this project's agents in their own long-lived Docker container (plain Ubuntu; agents run unprivileged but have passwordless sudo, so they can still install whatever they need) instead of directly on the KSFX host. Optional - leave off to keep running agents on the host as before.</span></small>
                 <details class="agentic-auto-prompt-hint" th:if="${dockerSetupDescription}">
