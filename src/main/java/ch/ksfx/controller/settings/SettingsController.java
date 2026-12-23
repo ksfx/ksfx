@@ -288,19 +288,12 @@ public class SettingsController
         return "redirect:/settings/people";
     }
 
-    // ---- applications (the project's published ports) ----
+    // ---- applications: their own place now (ApplicationsController) ----
 
     @GetMapping("/applications")
-    public String applications(Model model)
+    public String applications()
     {
-        Project project = requireProject();
-        List<ProjectPortsService.PortLink> links = projectPortsService.currentProjectPortLinks();
-        model.addAttribute("project", project);
-        model.addAttribute("canManage", canManage(project));
-        model.addAttribute("applications", links);
-        model.addAttribute("listening", links.isEmpty() ? Map.of() : projectPortsService.knock(project));
-
-        return "settings/applications";
+        return "redirect:/applications";
     }
 
     private ProjectSecret requireSecret(Project project, Long id)

@@ -327,6 +327,7 @@
                             <span class="ksfx-sb-count" th:if="${sbProject != null}" th:with="n=${#lists.size(@processEngine.tasksFor(sbProject, @userScope.currentUser()))}" th:classappend="${n == 0} ? 'd-none'" th:text="${n}">2</span></a>
                         <a th:href="@{/agentic/}" th:classappend="${#strings.startsWith(ksfxRequestUri, '/agentic') and !#strings.contains(ksfxRequestUri, '/projects')} ? 'on'"><i class="fa fa-users"></i> <span th:text="#{nav.team}">Team</span></a>
                         <a th:href="@{/wiki/}" th:classappend="${#strings.contains(ksfxRequestUri, '/wiki')} ? 'on'"><i class="fa fa-book"></i> <span th:text="#{nav.knowledge}">Knowledge</span></a>
+                        <a th:if="${sbProject != null}" th:href="@{/applications}" th:classappend="${#strings.startsWith(ksfxRequestUri, '/applications')} ? 'on'"><i class="fa fa-rocket"></i> <span th:text="#{settings.applications}">Applications</span></a>
                         <a th:href="@{/planner/}" th:classappend="${#strings.contains(ksfxRequestUri, '/planner')} ? 'on'"><i class="fa fa-calendar-o"></i> <span th:text="#{nav.plan}">Plan</span></a>
                         <!-- The scheduled machinery (activities with their approvals, reports/publishing): kept
                              reachable in the simple level under its own heading until workflows cover it. -->

@@ -61,8 +61,8 @@
             </span>
             <i class="fa fa-angle-right ksfx-muted"></i>
         </a>
-        <!-- applications: only where the workspace has some -->
-        <a class="ksfx-set-card" th:if="${!#lists.isEmpty(applications) or project.dockerIsolationEnabled}" th:href="@{/settings/applications}">
+        <!-- applications: their own place in the navigation, linked here too -->
+        <a class="ksfx-set-card" th:href="@{/applications}">
             <span class="ksfx-kind"><i class="fa fa-rocket"></i></span>
             <span class="ksfx-grow">
                 <span class="ksfx-t" th:text="#{settings.applications}">Applications</span>

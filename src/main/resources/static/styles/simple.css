@@ -194,3 +194,17 @@ button.ksfx-btn { cursor: pointer; }
 
 .ksfx-inline-form select, .ksfx-form select { height: 32px; border: 1px solid #d0d5dd; border-radius: 7px; padding: 0 8px; font-size: 14px; background: #fff; }
 .ksfx-form select { height: 38px; }
+
+/* Applications: one card per named application */
+.ksfx-apps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.ksfx-app { padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.ksfx-app-head { display: flex; align-items: center; gap: 12px; }
+.ksfx-app-state::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #c2c8d0; margin-right: 6px; }
+.ksfx-app-state.on::before { background: var(--ks-ok); }
+.ksfx-app-desc { margin: 0; font-size: 14px; }
+.ksfx-app-meta { margin: 0; font-size: 13px; color: #667085; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.ksfx-app-actions { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 6px; }
+.ksfx-apps-empty { display: flex; gap: 14px; padding: 20px; align-items: flex-start; max-width: 640px; }
+.ksfx-apps-empty p { margin: 4px 0 12px; color: #475467; }
+/* the rocket in the breadcrumb is the classic way to the ports; the simple level has Applications */
+html.ksfx-simple .breadcrumb .ksfx-ports-crumb { display: none; }

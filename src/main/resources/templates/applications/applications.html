@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: site-head}"><title>KSFX - Applications</title></head>
+<body>
+<header th:replace="~{layout :: site-header}"/>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li th:replace="~{layout :: project-crumb}"></li>
+        <li class="breadcrumb-item active" th:text="#{settings.applications}">Applications</li>
+    </ol>
+</nav>
+<div th:if="${resultMessage}" th:classappend="${resultError} ? 'alert-danger' : 'alert-success'" class="alert" th:text="${resultMessage}"></div>
+<div class="ksfx-start ksfx-settings ksfx-apps">
+    <h1 th:text="#{settings.applications}">Applications</h1>
+    <p class="ksfx-start-lead" th:text="#{apps.lead}">What your team runs in this workspace - websites, tools, test versions.</p>
+
+    <!-- nothing named, nothing running: say what this place is for -->
+    <div class="ksfx-card ksfx-apps-empty" th:if="${#lists.isEmpty(cards) and #lists.isEmpty(unnamed) and editing == null}">
+        <span class="ksfx-kind"><i class="fa fa-rocket"></i></span>
+        <div>
+            <div class="ksfx-t" th:text="#{apps.empty.title}">Nothing here yet</div>
+            <p th:text="${project.dockerIsolationEnabled} ? #{apps.empty.text} : #{apps.unavailable}">Applications are things your team builds and runs for you.</p>
+            <a class="ksfx-btn ksfx-btn--primary" th:if="${project.dockerIsolationEnabled}" th:href="@{/agentic/}" th:text="#{apps.empty.team}">Go to the team</a>
+        </div>
+    </div>
+
+    <div class="ksfx-apps-grid" th:unless="${#lists.isEmpty(cards)}">
+        <div class="ksfx-card ksfx-app" th:each="c : ${cards}" th:id="|app${c.app.id}|">
+            <div class="ksfx-app-head">
+                <span class="ksfx-kind" th:classappend="${c.running} ? 'ksfx-kind--ok'"><i class="fa fa-rocket"></i></span>
+                <span class="ksfx-grow">
+                    <span class="ksfx-t" th:text="${c.app.name}">Our website</span>
+                    <span class="ksfx-s">
+                        <span class="ksfx-app-state" th:classappend="${c.running} ? 'on'" th:text="${c.link == null} ? #{apps.address.none} : (${c.running} ? #{apps.up} : #{apps.down})">running</span>
+                        <th:block th:unless="${#strings.isEmpty(c.app.version)}"> · <span th:text="|#{apps.f.version} ${c.app.version}|">Version 1.2</span></th:block>
+                    </span>
+                </span>
+            </div>
+            <p class="ksfx-app-desc" th:unless="${#strings.isEmpty(c.app.description)}" th:text="${c.app.description}">Where customers order bread.</p>
+            <p class="ksfx-app-meta">
+                <span th:if="${c.app.agent != null}"><i class="fa fa-user-o"></i> <span th:text="#{apps.care(${c.app.agent.name})}">looked after by Lena</span></span>
+                <span th:if="${c.link != null}"><i class="fa fa-link"></i> <a th:href="${c.link.url}" target="_blank" rel="noopener" th:text="${c.link.label}">p18140.example</a></span>
+            </p>
+            <div class="ksfx-app-actions">
+                <a class="ksfx-btn ksfx-btn--primary" th:if="${c.running}" th:href="${c.link.url}" target="_blank" rel="noopener" th:text="#{apps.open}">Open</a>
+                <a class="ksfx-btn" th:classappend="${!c.running} ? 'ksfx-btn--primary'" th:if="${c.app.agent != null}" th:href="@{/agentic/chat/{id}(id=${c.app.agent.id})}" th:text="#{apps.ask(${c.app.agent.name})}">Ask Lena</a>
+                <span class="ksfx-grow"></span>
+                <th:block th:if="${canWrite}">
+                    <a class="ksfx-btn ksfx-btn--icon" th:href="@{/applications(edit=${c.app.id})} + '#appForm'" th:title="#{apps.edit}" th:attr="aria-label=#{apps.edit}"><i class="fa fa-pencil"></i></a>
+                    <form method="post" th:action="@{/applications/{id}/delete(id=${c.app.id})}" class="ksfx-inline-form" th:attr="data-confirm=#{apps.remove.confirm}" onsubmit="return confirm(this.dataset.confirm);">
+                        <button type="submit" class="ksfx-btn ksfx-btn--icon" th:title="#{team.delete}" th:attr="aria-label=#{team.delete}"><i class="fa fa-trash-o"></i></button>
+                    </form>
+                </th:block>
+            </div>
+        </div>
+    </div>
+
+    <!-- something answers on an address nobody has named -->
+    <th:block th:unless="${#lists.isEmpty(unnamed)}">
+        <h2 class="ksfx-eyebrow ksfx-mt" th:text="#{apps.unnamed}">Running without a name</h2>
+        <div class="ksfx-card">
+            <div class="ksfx-row" th:each="l : ${unnamed}">
+                <span class="ksfx-kind ksfx-kind--ok"><i class="fa fa-question"></i></span>
+                <span class="ksfx-grow">
+                    <span class="ksfx-t"><a th:href="${l.url}" target="_blank" rel="noopener" th:text="${l.label}">p18140.example</a></span>
+                    <span class="ksfx-s" th:text="#{apps.unnamed.hint}">Something answers here, but nobody has said what it is.</span>
+                </span>
+                <a class="ksfx-btn" th:href="${l.url}" target="_blank" rel="noopener" th:text="#{apps.open}">Open</a>
+                <a class="ksfx-btn ksfx-btn--primary" th:if="${canWrite}" th:href="@{/applications(port=${l.containerPort})} + '#appForm'" th:text="#{apps.name.it}">Give it a name</a>
+            </div>
+        </div>
+    </th:block>
+
+    <th:block th:if="${canWrite}">
+    <h2 class="ksfx-eyebrow ksfx-mt" id="appForm" th:text="${editing != null and editing.id != null} ? #{apps.edit.title} : #{apps.add}">Add an application</h2>
+    <form method="post" th:action="@{/applications/save}" class="ksfx-card ksfx-form">
+        <input type="hidden" name="id" th:if="${editing != null and editing.id != null}" th:value="${editing.id}" />
+        <label for="appName" th:text="#{apps.f.name}">What is it called?</label>
+        <input type="text" id="appName" name="name" maxlength="128" required="required" th:value="${editing?.name}" th:placeholder="#{apps.f.name.ph}" />
+        <label for="appDesc" th:text="#{apps.f.desc}">What is it for?</label>
+        <input type="text" id="appDesc" name="description" maxlength="512" th:value="${editing?.description}" th:placeholder="#{apps.f.desc.ph}" />
+        <th:block th:unless="${#lists.isEmpty(agents)}">
+            <label for="appAgent" th:text="#{apps.f.agent}">Who looks after it?</label>
+            <select id="appAgent" name="agentId">
+                <option value="" th:text="#{apps.f.agent.none}">nobody yet</option>
+                <option th:each="a : ${agents}" th:value="${a.id}" th:text="${a.name}" th:selected="${editing?.agent != null and editing.agent.id == a.id}">Lena</option>
+            </select>
+        </th:block>
+        <th:block th:unless="${#lists.isEmpty(links)}">
+            <label for="appPort" th:text="#{apps.f.address}">Address</label>
+            <select id="appPort" name="containerPort">
+                <option value="" th:text="#{apps.f.address.none}">no address yet</option>
+                <option th:each="l : ${links}" th:value="${l.containerPort}" th:selected="${editing?.containerPort != null and editing.containerPort == l.containerPort}"
+                        th:text="${l.label} + (${listening[l.hostPort] == true} ? ' · ' + #{apps.up} : '')">p18140.example</option>
+            </select>
+            <small class="ksfx-muted" th:text="#{apps.f.address.hint}">The address under which it can be opened.</small>
+        </th:block>
+        <details class="ksfx-pro" th:open="${ksfxuilevel != 'simple' or !#strings.isEmpty(editing?.version)}">
+            <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span></summary>
+            <label for="appVersion" th:text="#{apps.f.version}">Version</label>
+            <input type="text" id="appVersion" name="version" maxlength="64" th:value="${editing?.version}" />
+        </details>
+        <div>
+            <button type="submit" class="ksfx-btn ksfx-btn--primary" th:text="#{team.save}">Save</button>
+            <a class="ksfx-btn" th:if="${editing != null}" th:href="@{/applications}" th:text="#{apps.cancel}">Cancel</a>
+        </div>
+    </form>
+    </th:block>
+
+    <!-- Every address the workspace has, running or not: for those who start things themselves. -->
+    <details class="ksfx-pro ksfx-mt" th:unless="${#lists.isEmpty(links)}" th:open="${ksfxuilevel != 'simple'}">
+        <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span> <small th:text="#{apps.pro.hint}">all addresses and ports</small></summary>
+        <div class="ksfx-card">
+            <div class="ksfx-row" th:each="a : ${links}" th:with="up=${listening[a.hostPort] == true}">
+                <span class="ksfx-dot" th:classappend="${up} ? 'ksfx-dot--done'"></span>
+                <span class="ksfx-grow"><a th:href="${a.url}" target="_blank" rel="noopener" th:text="${a.label}">host</a></span>
+                <span class="ksfx-muted" th:text="|port ${a.containerPort} → ${a.hostPort} · | + (${up} ? #{apps.up} : #{apps.down})">port</span>
+            </div>
+        </div>
+        <p class="ksfx-muted" th:if="${canManage}"><span th:text="#{apps.pro}">These are the published ports of the workspace's container.</span>
+            <a th:href="@{/agentic/projects/edit/{id}(id=${project.id})}" th:text="#{settings.pro.environment}">Work environment</a></p>
+    </details>
+</div>
+<footer th:replace="~{layout :: site-footer}" />
+</body>
+</html>
