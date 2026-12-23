@@ -9,7 +9,7 @@
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
         <li class="breadcrumb-item" th:text="${user.username}">User</li>
-        <li class="breadcrumb-item active">Profile</li>
+        <li class="breadcrumb-item active"><span th:text="#{user.profile}" th:remove="tag">Profile</span></li>
     </ol>
 </nav>
 <message th:replace="~{layout :: message}"/>
@@ -23,31 +23,31 @@
         <div class="list-group-item">
             <form id="profileForm" action="#" th:action="@{/user/profile}" method="post">
                 <div class="form-group">
-                    <label for="username">Login name</label>
+                    <label for="username"><span th:text="#{user.login.name}" th:remove="tag">Login name</span></label>
                     <input type="text" class="form-control" id="username" th:value="${user.username}" disabled="disabled" />
-                    <small class="form-text text-muted">The login name is managed by an administrator (User Management).</small>
+                    <small class="form-text text-muted"><span th:text="#{user.the.login.name.is.managed.by}" th:remove="tag">The login name is managed by an administrator (User Management).</span></small>
                 </div>
                 <div class="form-group">
-                    <label for="firstName">First name</label>
+                    <label for="firstName"><span th:text="#{user.first.name}" th:remove="tag">First name</span></label>
                     <input type="text" class="form-control" id="firstName" name="firstName" th:value="${user.firstName}" />
                 </div>
                 <div class="form-group">
-                    <label for="lastName">Last name</label>
+                    <label for="lastName"><span th:text="#{user.last.name}" th:remove="tag">Last name</span></label>
                     <input type="text" class="form-control" id="lastName" name="lastName" th:value="${user.lastName}" />
                 </div>
                 <div class="form-group">
-                    <label for="email">E-mail</label>
+                    <label for="email"><span th:text="#{user.e.mail}" th:remove="tag">E-mail</span></label>
                     <input type="email" class="form-control" id="email" name="email" th:value="${user.email}" />
                 </div>
 
-                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="submit" class="btn btn-primary"><span th:text="#{user.save}" th:remove="tag">Save</span></button>
             </form>
         </div>
         <div class="list-group-item">
-            <h6>Angemeldet bleiben</h6>
-            <p class="text-muted small">Wer sich mit "Angemeldet bleiben" einloggt, bleibt 30 Tage angemeldet, auch über Neustarts hinweg; jede Nutzung verlängert das. Hier meldest du dich auf allen Geräten ab, auch auf diesem. Noch offene Sitzungen anderer Geräte enden spätestens beim nächsten Neustart von KSFX oder nach einer Weile Inaktivität.</p>
-            <form th:action="@{/user/logout-everywhere}" method="post" onsubmit="return confirm('Auf allen Geräten abmelden?');">
-                <button type="submit" class="btn btn-outline-danger"><i class="fa fa-sign-out"></i> Auf allen Geräten abmelden</button>
+            <h6><span th:text="#{user.angemeldet.bleiben}" th:remove="tag">Angemeldet bleiben</span></h6>
+            <p class="text-muted small"><span th:text="#{user.wer.sich.mit.angemeldet.bleiben.einloggt}" th:remove="tag">Wer sich mit "Angemeldet bleiben" einloggt, bleibt 30 Tage angemeldet, auch über Neustarts hinweg; jede Nutzung verlängert das. Hier meldest du dich auf allen Geräten ab, auch auf diesem. Noch offene Sitzungen anderer Geräte enden spätestens beim nächsten Neustart von KSFX oder nach einer Weile Inaktivität.</span></p>
+            <form th:action="@{/user/logout-everywhere}" method="post" th:attr="data-confirm=#{user.auf.allen.ger.ten.abmelden}" onsubmit="return confirm(this.dataset.confirm + '?');">
+                <button type="submit" class="btn btn-outline-danger"><i class="fa fa-sign-out"></i> <span th:text="#{user.auf.allen.ger.ten.abmelden}" th:remove="tag">Auf allen Geräten abmelden</span></button>
             </form>
         </div>
     </div>

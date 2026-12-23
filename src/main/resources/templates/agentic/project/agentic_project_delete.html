@@ -8,9 +8,9 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/agentic/}">Agentic</a></li>
-        <li class="breadcrumb-item"><a th:href="@{/agentic/projects/}">Projects</a></li>
-        <li class="breadcrumb-item active">Delete <span th:text="${project.name}"></span></li>
+        <li class="breadcrumb-item"><a th:href="@{/agentic/}"><span th:text="#{team.agentic}" th:remove="tag">Agentic</span></a></li>
+        <li class="breadcrumb-item"><a th:href="@{/agentic/projects/}"><span th:text="#{team.projects}" th:remove="tag">Projects</span></a></li>
+        <li class="breadcrumb-item active"><span th:text="#{team.delete}" th:remove="tag">Delete</span> <span th:text="${project.name}"></span></li>
     </ol>
 </nav>
 
@@ -18,7 +18,7 @@
 
 <div class="container">
     <div class="alert alert-danger">
-        <strong>Deleting the project "<span th:text="${project.name}"></span>" deletes everything in it.</strong> This cannot be undone.
+        <strong><span th:text="#{team.deleting.the.project}" th:remove="tag">Deleting the project "</span><span th:text="${project.name}"></span><span th:text="#{team.deletes.everything.in.it}" th:remove="tag">" deletes everything in it.</span></strong> <span th:text="#{team.this.cannot.be.undone}" th:remove="tag">This cannot be undone.</span>
     </div>
 
     <table class="table table-sm">
@@ -29,11 +29,11 @@
 
     <form method="post" th:action="@{/agentic/projects/delete/{id}(id=${project.id})}">
         <div class="form-group">
-            <label for="confirmName">Type the project name to confirm</label>
+            <label for="confirmName"><span th:text="#{team.type.the.project.name.to.confirm}" th:remove="tag">Type the project name to confirm</span></label>
             <input type="text" class="form-control" id="confirmName" name="confirmName" autocomplete="off" th:placeholder="${project.name}" />
         </div>
-        <button type="submit" class="btn btn-danger">Delete project and all its content</button>
-        <a th:href="@{/agentic/projects/}" class="btn btn-secondary">Cancel</a>
+        <button type="submit" class="btn btn-danger"><span th:text="#{team.delete.project.and.all.its.content}" th:remove="tag">Delete project and all its content</span></button>
+        <a th:href="@{/agentic/projects/}" class="btn btn-secondary"><span th:text="#{team.cancel}" th:remove="tag">Cancel</span></a>
     </form>
 </div>
 

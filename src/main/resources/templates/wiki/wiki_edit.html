@@ -32,7 +32,7 @@
 
             <div class="wiki-edit-fields">
                 <div class="wiki-field">
-                    <label for="wikiEditTitle">Title</label>
+                    <label for="wikiEditTitle"><span th:text="#{wiki.title}" th:remove="tag">Title</span></label>
                     <input type="text" id="wikiEditTitle" name="title" th:value="${title}" required="required" autofocus="autofocus" />
                 </div>
                 <!-- Options are always scoped to the page's current folder (see
@@ -42,45 +42,45 @@
                      just gets caught by that same check on save, same as any other validation
                      error here. -->
                 <div class="wiki-field" th:if="${not #lists.isEmpty(parentPageOptions)}">
-                    <label for="wikiEditParentPage">Parent page</label>
+                    <label for="wikiEditParentPage"><span th:text="#{wiki.parent.page}" th:remove="tag">Parent page</span></label>
                     <select id="wikiEditParentPage" name="parentPageId">
-                        <option value="">(none - top level of this folder)</option>
+                        <option value=""><span th:text="#{wiki.none.top.level.of.this.folder}" th:remove="tag">(none - top level of this folder)</span></option>
                         <option th:each="p : ${parentPageOptions}" th:value="${p.id}" th:text="${p.title}"
                                 th:selected="${parentPageId != null and p.id == parentPageId}"></option>
                     </select>
                 </div>
             </div>
-            <p class="wiki-edit-hint" th:if="${isNew}">The page's filename is generated automatically from the title.</p>
+            <p class="wiki-edit-hint" th:if="${isNew}"><span th:text="#{wiki.the.page.s.filename.is.generated}" th:remove="tag">The page's filename is generated automatically from the title.</span></p>
 
             <!-- One editor for both: Milkdown (wiki-collab.js). Existing pages are edited live
                  together (WikiCollabService); a new page is written alone until its first save -
                  it gets a live session once it exists (a session hangs on the page id). -->
             <div th:if="${!isNew}" class="wiki-collab-bar" id="wikiCollabBar">
-                <span class="wiki-collab-status" id="wikiCollabStatus">connecting…</span>
+                <span class="wiki-collab-status" id="wikiCollabStatus"><span th:text="#{wiki.connecting}" th:remove="tag">connecting…</span></span>
                 <span class="wiki-collab-people" id="wikiCollabPeople"></span>
             </div>
             <div class="wiki-collab-toolbar" id="wikiCollabToolbar">
-                <button type="button" data-cmd="h1" title="Heading 1">H1</button>
-                <button type="button" data-cmd="h2" title="Heading 2">H2</button>
-                <button type="button" data-cmd="h3" title="Heading 3">H3</button>
-                <button type="button" data-cmd="paragraph" title="Normal text">¶</button>
+                <button type="button" data-cmd="h1" th:title="#{wiki.heading.1}">H1</button>
+                <button type="button" data-cmd="h2" th:title="#{wiki.heading.2}">H2</button>
+                <button type="button" data-cmd="h3" th:title="#{wiki.heading.3}">H3</button>
+                <button type="button" data-cmd="paragraph" th:title="#{wiki.normal.text}">¶</button>
                 <span class="sep"></span>
-                <button type="button" data-cmd="bold" title="Bold"><i class="fa fa-bold"></i></button>
-                <button type="button" data-cmd="italic" title="Italic"><i class="fa fa-italic"></i></button>
-                <button type="button" data-cmd="strike" title="Strikethrough"><i class="fa fa-strikethrough"></i></button>
-                <button type="button" data-cmd="code" title="Inline code"><i class="fa fa-code"></i></button>
-                <button type="button" data-cmd="link" title="Link"><i class="fa fa-link"></i></button>
+                <button type="button" data-cmd="bold" th:title="#{wiki.bold}"><i class="fa fa-bold"></i></button>
+                <button type="button" data-cmd="italic" th:title="#{wiki.italic}"><i class="fa fa-italic"></i></button>
+                <button type="button" data-cmd="strike" th:title="#{wiki.strikethrough}"><i class="fa fa-strikethrough"></i></button>
+                <button type="button" data-cmd="code" th:title="#{wiki.inline.code}"><i class="fa fa-code"></i></button>
+                <button type="button" data-cmd="link" th:title="#{wiki.link}"><i class="fa fa-link"></i></button>
                 <span class="sep"></span>
-                <button type="button" data-cmd="bullet" title="Bullet list"><i class="fa fa-list-ul"></i></button>
-                <button type="button" data-cmd="ordered" title="Numbered list"><i class="fa fa-list-ol"></i></button>
-                <button type="button" data-cmd="quote" title="Quote"><i class="fa fa-quote-left"></i></button>
-                <button type="button" data-cmd="codeblock" title="Code block"><i class="fa fa-file-code-o"></i></button>
-                <button type="button" data-cmd="table" title="Table"><i class="fa fa-table"></i></button>
-                <button type="button" data-cmd="image" title="Image (or simply paste / drop one into the text)"><i class="fa fa-picture-o"></i></button>
+                <button type="button" data-cmd="bullet" th:title="#{wiki.bullet.list}"><i class="fa fa-list-ul"></i></button>
+                <button type="button" data-cmd="ordered" th:title="#{wiki.numbered.list}"><i class="fa fa-list-ol"></i></button>
+                <button type="button" data-cmd="quote" th:title="#{wiki.quote}"><i class="fa fa-quote-left"></i></button>
+                <button type="button" data-cmd="codeblock" th:title="#{wiki.code.block}"><i class="fa fa-file-code-o"></i></button>
+                <button type="button" data-cmd="table" th:title="#{wiki.table}"><i class="fa fa-table"></i></button>
+                <button type="button" data-cmd="image" th:title="#{wiki.image.or.simply.paste.drop.one}"><i class="fa fa-picture-o"></i></button>
                 <input type="file" id="wikiCollabImageInput" accept="image/*" hidden="hidden" />
-                <button type="button" data-cmd="hr" title="Horizontal line">—</button>
+                <button type="button" data-cmd="hr" th:title="#{wiki.horizontal.line}">—</button>
                 <button type="button" id="wikiCollabSaveTop" class="wiki-collab-save"
-                        th:title="${isNew} ? 'Save (Ctrl+S)' : 'Save and close - Ctrl+S saves without leaving the editor'"><i class="fa fa-check"></i> Save</button>
+                        th:title="${isNew} ? 'Save (Ctrl+S)' : 'Save and close - Ctrl+S saves without leaving the editor'"><i class="fa fa-check"></i> <span th:text="#{wiki.save}" th:remove="tag">Save</span></button>
             </div>
             <div id="wikiCollabMount" class="wiki-collab-mount"
                  th:data-collab-js="@{/vendor/collab-editor/collab-editor.min.js}"
@@ -94,19 +94,19 @@
             <textarea id="wikiEditContent" name="content" hidden="hidden" th:text="${content}"></textarea>
 
             <div class="wiki-edit-actions">
-                <button type="button" id="wikiEditSaveBtn" class="wiki-btn wiki-btn-primary"><i class="fa fa-check"></i> Save</button>
-                <a th:if="${!isNew}" th:href="@{/wiki/{wikiId}/page/{pageId}(wikiId=${currentWiki.id},pageId=${pageId})}" class="wiki-btn">Cancel</a>
-                <a th:if="${isNew}" th:href="@{/wiki/{wikiId}/(wikiId=${currentWiki.id})}" class="wiki-btn">Cancel</a>
-                <span class="wiki-edit-shortcut" th:unless="${isNew}">Ctrl+S saves without leaving the editor</span>
+                <button type="button" id="wikiEditSaveBtn" class="wiki-btn wiki-btn-primary"><i class="fa fa-check"></i> <span th:text="#{wiki.save}" th:remove="tag">Save</span></button>
+                <a th:if="${!isNew}" th:href="@{/wiki/{wikiId}/page/{pageId}(wikiId=${currentWiki.id},pageId=${pageId})}" class="wiki-btn"><span th:text="#{wiki.cancel}" th:remove="tag">Cancel</span></a>
+                <a th:if="${isNew}" th:href="@{/wiki/{wikiId}/(wikiId=${currentWiki.id})}" class="wiki-btn"><span th:text="#{wiki.cancel}" th:remove="tag">Cancel</span></a>
+                <span class="wiki-edit-shortcut" th:unless="${isNew}"><span th:text="#{wiki.ctrl.s.saves.without.leaving.the}" th:remove="tag">Ctrl+S saves without leaving the editor</span></span>
 
                 <!-- Moving a page is rare - a quiet link that reveals the folder select on demand
                      (see wiki.js). The select is in the form (and submits its pre-selected current
                      folder) whether revealed or not, so an untouched save never moves anything. -->
                 <span class="wiki-move" th:if="${!isNew}">
-                    <a href="#" id="wikiMoveToggle">Move to another folder&#8230;</a>
+                    <a href="#" id="wikiMoveToggle"><span th:text="#{wiki.move.to.another.folder}" th:remove="tag">Move to another folder&#8230;</span></a>
                     <span id="wikiMoveField" hidden="hidden">
                         <select id="wikiEditFolder" name="folderId">
-                            <option value="">(top level)</option>
+                            <option value=""><span th:text="#{wiki.top.level}" th:remove="tag">(top level)</span></option>
                             <option th:each="f : ${folderOptions}" th:value="${f.id}"
                                     th:text="${#strings.repeat('-- ', f.depth)} + ${f.name}"
                                     th:selected="${folderId != null and f.id == folderId}"></option>

@@ -18,6 +18,12 @@ public class HomeController
 
     private GenericDataStoreDAO genericDataStoreDAO;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.services.project.UserScope userScope;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.dao.user.UserDAO userDAO;
+
     public HomeController(GenericDataStoreDAO genericDataStoreDAO)
     {
         this.genericDataStoreDAO = genericDataStoreDAO;
@@ -59,6 +65,7 @@ public class HomeController
     {
         boolean simple = !DisplayModeInterceptor.isSimple(request);
         DisplayModeInterceptor.writeUiLevelCookie(response, simple);
+        savePreference(request, simple ? DisplayModeInterceptor.SIMPLE : "pro", null);
 
         return simple ? "redirect:/start" : "redirect:/dashboard/";
     }
@@ -69,7 +76,32 @@ public class HomeController
     {
         new ch.ksfx.services.UiLocaleResolver().setLocale(request, response, java.util.Locale.forLanguageTag(language));
 
+        if (ch.ksfx.services.UiLocaleResolver.SUPPORTED.contains(language)) {
+            savePreference(request, null, language);
+        }
+
         return "redirect:" + backTarget(request);
+    }
+
+    /** Stores the choice with the signed-in account (and its session), so it follows the user to other devices. */
+    private void savePreference(HttpServletRequest request, String uiLevel, String uiLanguage)
+    {
+        ch.ksfx.model.user.User user = request.getUserPrincipal() == null ? null : userScope.currentUser();
+
+        if (user == null) {
+            return;
+        }
+
+        if (uiLevel != null) {
+            user.setUiLevel(uiLevel);
+        }
+
+        if (uiLanguage != null) {
+            user.setUiLanguage(uiLanguage);
+        }
+
+        userDAO.save(user);
+        DisplayModeInterceptor.rememberInSession(request, uiLevel, uiLanguage);
     }
 
     private String backTarget(HttpServletRequest request)

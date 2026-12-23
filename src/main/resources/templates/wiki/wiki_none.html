@@ -9,7 +9,7 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item active">Wiki</li>
+        <li class="breadcrumb-item active"><span th:text="#{wiki.wiki}" th:remove="tag">Wiki</span></li>
     </ol>
 </nav>
 
@@ -17,10 +17,10 @@
 
 <div th:classappend="${ksfxdisplaymode == 'dark'} ? ' wiki-dark' : ''">
     <div class="wiki-empty">
-        <p>There are no wikis yet.</p>
+        <p><span th:text="#{wiki.there.are.no.wikis.yet}" th:remove="tag">There are no wikis yet.</span></p>
         <form th:if="${@projectContextService.canManage()}" th:action="@{/wiki/create}" method="post" class="wiki-create-first-form">
-            <input type="text" name="name" placeholder="e.g. Project Phoenix" required="required" class="wiki-create-first-input" />
-            <button type="submit" class="wiki-btn wiki-btn-primary">Create wiki</button>
+            <input type="text" name="name" th:placeholder="#{wiki.e.g.project.phoenix}" required="required" class="wiki-create-first-input" />
+            <button type="submit" class="wiki-btn wiki-btn-primary"><span th:text="#{wiki.create.wiki}" th:remove="tag">Create wiki</span></button>
         </form>
     </div>
 </div>

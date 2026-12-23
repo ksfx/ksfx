@@ -8,7 +8,7 @@
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
             <li th:replace="~{layout :: project-crumb}"></li>
-            <li class="breadcrumb-item active">Dashboard</li>
+            <li class="breadcrumb-item active"><span th:text="#{user.dashboard}" th:remove="tag">Dashboard</span></li>
         </ol>
     </nav>
 
@@ -19,7 +19,7 @@
          asked which agent what, and what came of it. Each card opens that agent's chat; two columns
          on large screens. Plain server rendering, no script: reload the dashboard for a fresh state. -->
     <div class="container ksfx-recent-tasks" th:if="${!#lists.isEmpty(recentTasks)}">
-        <h5><i class="fa fa-comments-o"></i> Recent tasks</h5>
+        <h5><i class="fa fa-comments-o"></i> <span th:text="#{user.recent.tasks}" th:remove="tag">Recent tasks</span></h5>
         <div class="ksfx-task-feed">
             <a class="ksfx-task" th:each="t : ${recentTasks}" th:href="@{/agentic/chat/{id}(id=${t.agentId})}" th:classappend="|ksfx-task--${t.status}|">
                 <span class="ksfx-task-badge" th:style="|background:${t.agentColor}|" th:text="${t.agentInitial}">K</span>
@@ -49,13 +49,13 @@
          th:with="portLinks=${@projectPortsService.currentProjectPortLinks()}, running=${project.dockerContainerStatus != null and project.dockerContainerStatus.name() == 'RUNNING'}"
          th:data-status-url="@{/agentic/projects/{id}/ports/status(id=${project.id})}">
         <h5>
-            <i class="fa fa-rocket"></i> Services
+            <i class="fa fa-rocket"></i> <span th:text="#{user.services}" th:remove="tag">Services</span>
             <small class="text-muted">
                 <span class="ksfx-port-dot" th:classappend="${running} ? 'ksfx-port-dot-green' : 'ksfx-port-dot-grey'"></span><span th:text="|Container ${project.dockerContainerStatus}|">Container RUNNING</span>
             </small>
         </h5>
         <table class="table table-sm ksfx-services-table">
-            <thead><tr><th style="width:30px"></th><th>Container port</th><th>Link</th></tr></thead>
+            <thead><tr><th style="width:30px"></th><th><span th:text="#{user.container.port}" th:remove="tag">Container port</span></th><th><span th:text="#{user.link}" th:remove="tag">Link</span></th></tr></thead>
             <tbody>
                 <tr th:each="l : ${portLinks}" th:data-host-port="${l.hostPort}">
                     <td><span class="ksfx-port-dot ksfx-port-dot-unknown" data-port-dot=""></span></td>
@@ -64,7 +64,7 @@
                 </tr>
             </tbody>
         </table>
-        <small class="text-muted">Green = a process listens on that port inside the container. Grey = nothing runs there right now.</small>
+        <small class="text-muted"><span th:text="#{user.green.a.process.listens.on.that}" th:remove="tag">Green = a process listens on that port inside the container. Grey = nothing runs there right now.</span></small>
         <script>
             document.addEventListener('DOMContentLoaded', function () {
                 var block = document.querySelector('.ksfx-project-services');

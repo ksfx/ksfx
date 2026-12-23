@@ -129,6 +129,10 @@ public class UserManagementController
         boolean isNew = id == null;
         User user = isNew ? new User() : userDAO.getUser(id);
 
+        if (isNew) {
+            user.setUiLevel(ch.ksfx.services.DisplayModeInterceptor.SIMPLE); // decision E5: new accounts start in the simple UI
+        }
+
         if (user == null) {
             return "redirect:/admin/usermanagement/";
         }

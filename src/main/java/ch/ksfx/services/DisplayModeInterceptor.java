@@ -42,6 +42,7 @@ public class DisplayModeInterceptor implements HandlerInterceptor
         String mode = cookieMode(request);
         request.setAttribute(NAME, mode);
         request.setAttribute(REQUEST_URI, request.getRequestURI());
+        applyAccountPreferences(request);
         request.setAttribute(UI_LEVEL, isSimple(request) ? SIMPLE : "pro");
         HttpSession session = request.getSession(mode != null);
 
@@ -77,8 +78,69 @@ public class DisplayModeInterceptor implements HandlerInterceptor
         return null;
     }
 
+    /** Request attributes with the signed-in account's choices; they win over the cookies. */
+    public static final String ACCOUNT_UI_LEVEL = "ksfx.account.uiLevel";
+    public static final String ACCOUNT_UI_LANGUAGE = "ksfx.account.uiLanguage";
+    private static final String SESSION_PREFERENCES = "ksfx.account.uiPreferences";
+
+    @org.springframework.beans.factory.annotation.Autowired
+    @org.springframework.context.annotation.Lazy
+    private ch.ksfx.services.project.UserScope userScope;
+
+    /**
+     * For a signed-in user the account decides (ksfxuser.ui_level / ui_language), read once per
+     * session and kept there; the cookies only serve pages without a login and accounts that never
+     * chose. {@link #rememberInSession} keeps the session copy current when the user switches.
+     */
+    private void applyAccountPreferences(HttpServletRequest request)
+    {
+        HttpSession session = request.getSession(false);
+
+        if (session == null || request.getUserPrincipal() == null) {
+            return;
+        }
+
+        String[] preferences = (String[]) session.getAttribute(SESSION_PREFERENCES);
+
+        if (preferences == null) {
+            ch.ksfx.model.user.User user = userScope.currentUser();
+            preferences = new String[] {user == null ? null : user.getUiLevel(), user == null ? null : user.getUiLanguage()};
+            session.setAttribute(SESSION_PREFERENCES, preferences);
+        }
+
+        if (preferences[0] != null) {
+            request.setAttribute(ACCOUNT_UI_LEVEL, preferences[0]);
+        }
+
+        if (preferences[1] != null) {
+            request.setAttribute(ACCOUNT_UI_LANGUAGE, preferences[1]);
+        }
+    }
+
+    /** After the user switched level or language: update the session copy (null = leave as it is). */
+    public static void rememberInSession(HttpServletRequest request, String uiLevel, String uiLanguage)
+    {
+        HttpSession session = request.getSession(false);
+
+        if (session == null) {
+            return;
+        }
+
+        String[] preferences = (String[]) session.getAttribute(SESSION_PREFERENCES);
+        preferences = preferences == null ? new String[2] : preferences.clone();
+        preferences[0] = uiLevel != null ? uiLevel : preferences[0];
+        preferences[1] = uiLanguage != null ? uiLanguage : preferences[1];
+        session.setAttribute(SESSION_PREFERENCES, preferences);
+    }
+
     public static boolean isSimple(HttpServletRequest request)
     {
+        Object account = request.getAttribute(ACCOUNT_UI_LEVEL);
+
+        if (account != null) {
+            return SIMPLE.equals(account);
+        }
+
         Cookie cookie = WebUtils.getCookie(request, UI_LEVEL);
         return cookie != null && SIMPLE.equals(cookie.getValue());
     }

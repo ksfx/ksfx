@@ -8,14 +8,14 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/agentic/}">Agentic</a></li>
-        <li class="breadcrumb-item"><a th:href="@{/agentic/projects/{id}/settings/(id=${project.id})}">Agentic Settings</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/agentic/}"><span th:text="#{team.agentic}" th:remove="tag">Agentic</span></a></li>
+        <li class="breadcrumb-item"><a th:href="@{/agentic/projects/{id}/settings/(id=${project.id})}"><span th:text="#{team.agentic.settings}" th:remove="tag">Agentic Settings</span></a></li>
         <li class="breadcrumb-item active" th:text="${access.id != null} ? ${access.name} : 'New access'">Access</li>
     </ol>
 </nav>
 
 <div class="container">
-    <div class="alert alert-info" th:if="${returnTo == 'newAgent'}">Step 1 of 2: the account the agents of <strong th:text="${project.name}"></strong> run on. After saving you are back on the new-agent form, with this access preselected.</div>
+    <div class="alert alert-info" th:if="${returnTo == 'newAgent'}"><span th:text="#{team.step.1.of.2.the.account}" th:remove="tag">Step 1 of 2: the account the agents of</span> <strong th:text="${project.name}"></strong> <span th:text="#{team.run.on.after.saving.you.are}" th:remove="tag">run on. After saving you are back on the new-agent form, with this access preselected.</span></div>
     <div class="alert alert-success" th:if="${message}" th:text="${message}"></div>
 
     <!-- ChatGPT login of a Codex access (auth mode OAUTH) - CodexLoginService runs
@@ -24,24 +24,24 @@
          th:data-base="@{/agentic/projects/{p}/accesses/{a}(p=${project.id},a=${access.id})}"
          th:data-csrf-header="${_csrf.headerName}" th:data-csrf-token="${_csrf.token}">
         <div class="card-body">
-            <h5 class="card-title">ChatGPT login</h5>
-            <p th:if="${chatGptSignedInAs != null}">Signed in as <strong th:text="${chatGptSignedInAs}">name@example.com</strong>. All agents on this access use this ChatGPT plan.</p>
-            <p th:if="${chatGptSignedInAs == null}" class="text-danger">Not signed in yet - the agents on this access cannot run until someone signs in.</p>
+            <h5 class="card-title"><span th:text="#{team.chatgpt.login}" th:remove="tag">ChatGPT login</span></h5>
+            <p th:if="${chatGptSignedInAs != null}"><span th:text="#{team.signed.in.as}" th:remove="tag">Signed in as</span> <strong th:text="${chatGptSignedInAs}">name@example.com</strong><span th:text="#{team.all.agents.on.this.access.use}" th:remove="tag">. All agents on this access use this ChatGPT plan.</span></p>
+            <p th:if="${chatGptSignedInAs == null}" class="text-danger"><span th:text="#{team.not.signed.in.yet.the.agents}" th:remove="tag">Not signed in yet - the agents on this access cannot run until someone signs in.</span></p>
             <div id="chatGptLoginSteps" hidden>
                 <ol>
-                    <li>Open <a id="chatGptLoginUrl" href="#" target="_blank" rel="noopener"></a> and sign in to the ChatGPT account the agents should use.</li>
-                    <li>Enter this one-time code there: <code id="chatGptLoginCode" style="font-size: 1.3em;"></code> (valid for 15 minutes).</li>
+                    <li><span th:text="#{team.open}" th:remove="tag">Open</span> <a id="chatGptLoginUrl" href="#" target="_blank" rel="noopener"></a> <span th:text="#{team.and.sign.in.to.the.chatgpt}" th:remove="tag">and sign in to the ChatGPT account the agents should use.</span></li>
+                    <li><span th:text="#{team.enter.this.one.time.code.there}" th:remove="tag">Enter this one-time code there:</span> <code id="chatGptLoginCode" style="font-size: 1.3em;"></code> <span th:text="#{team.valid.for.15.minutes}" th:remove="tag">(valid for 15 minutes).</span></li>
                 </ol>
-                <p class="text-muted" id="chatGptLoginWaiting">Waiting for the sign-in at OpenAI…</p>
+                <p class="text-muted" id="chatGptLoginWaiting"><span th:text="#{team.waiting.for.the.sign.in.at}" th:remove="tag">Waiting for the sign-in at OpenAI…</span></p>
             </div>
             <div class="alert alert-danger" id="chatGptLoginError" hidden></div>
             <button type="button" class="btn btn-primary" id="chatGptLoginStart" th:text="${chatGptSignedInAs != null} ? 'Sign in again' : 'Sign in with ChatGPT'">Sign in with ChatGPT</button>
-            <button type="button" class="btn btn-secondary" id="chatGptLoginCancel" hidden>Cancel</button>
+            <button type="button" class="btn btn-secondary" id="chatGptLoginCancel" hidden><span th:text="#{team.cancel}" th:remove="tag">Cancel</span></button>
             <form th:if="${chatGptSignedInAs != null}" th:action="@{/agentic/projects/{p}/accesses/{a}/chatgpt-logout(p=${project.id},a=${access.id})}" method="post" class="d-inline"
                   onsubmit="return confirm('Sign this access out of ChatGPT? Its agents stop until someone signs in again.');">
-                <button type="submit" class="btn btn-outline-danger">Sign out</button>
+                <button type="submit" class="btn btn-outline-danger"><span th:text="#{team.sign.out}" th:remove="tag">Sign out</span></button>
             </form>
-            <small class="form-text text-muted">The login belongs to this access and is kept next to its agents' state (Docker projects: inside the project's mount). Codex refreshes it on its own; it is separate from any `codex login` on your own computer.</small>
+            <small class="form-text text-muted"><span th:text="#{team.the.login.belongs.to.this.access}" th:remove="tag">The login belongs to this access and is kept next to its agents' state (Docker projects: inside the project's mount). Codex refreshes it on its own; it is separate from any `codex login` on your own computer.</span></small>
         </div>
         <script>
             (function () {
@@ -108,13 +108,13 @@
         </script>
     </div>
 
-    <p class="text-muted">An access is one account the agents of <strong th:text="${project.name}"></strong> can run on. Each agent picks one on its edit page - there is no default.</p>
+    <p class="text-muted"><span th:text="#{team.an.access.is.one.account.the}" th:remove="tag">An access is one account the agents of</span> <strong th:text="${project.name}"></strong> <span th:text="#{team.can.run.on.each.agent.picks}" th:remove="tag">can run on. Each agent picks one on its edit page - there is no default.</span></p>
 
     <form th:action="@{/agentic/projects/{id}/accesses/save(id=${project.id})}" method="post">
         <input type="hidden" name="id" th:value="${access.id}" th:if="${access.id != null}" />
         <input type="hidden" name="returnTo" th:value="${returnTo}" th:if="${returnTo != null}" />
         <div class="form-group">
-            <label for="name">Name</label>
+            <label for="name"><span th:text="#{team.name}" th:remove="tag">Name</span></label>
             <input type="text" class="form-control" id="name" name="name" th:value="${access.name}" th:classappend="${nameError} ? 'is-invalid' : ''"
                    placeholder="e.g. Company API key, Kejo's Max subscription" maxlength="128" required="required" />
             <div class="invalid-feedback" th:if="${nameError}" th:text="${nameError}"></div>
@@ -122,65 +122,65 @@
         <!-- Provider (AgenticProvider): which agent CLI this account runs its agents on. Providers
              KSFX cannot run yet are shown, but disabled. The auth modes below follow the choice. -->
         <div class="form-group">
-            <label for="provider">Provider</label>
+            <label for="provider"><span th:text="#{team.provider}" th:remove="tag">Provider</span></label>
             <select class="form-control" id="provider" name="provider" th:classappend="${providerError} ? 'is-invalid' : ''">
                 <option th:each="p : ${providers}" th:value="${p.name()}" th:text="${p.available} ? ${p.label} : |${p.label} (not available yet)|"
                         th:disabled="${!p.available and access.provider != p}" th:selected="${access.provider == p}"
                         th:attr="data-auth-modes=${#strings.listJoin(p.authModes, ',')},data-model-hint=${p.modelHint},data-permission-hint=${p.permissionModeHint}">Claude Code</option>
             </select>
             <div class="invalid-feedback" th:if="${providerError}" th:text="${providerError}"></div>
-            <small class="form-text text-muted">The CLI the agents on this access run on. An agent that switches to an access of another provider starts a new conversation with it - its chat history in KSFX stays.</small>
+            <small class="form-text text-muted"><span th:text="#{team.the.cli.the.agents.on.this}" th:remove="tag">The CLI the agents on this access run on. An agent that switches to an access of another provider starts a new conversation with it - its chat history in KSFX stays.</span></small>
         </div>
         <div class="form-group">
-            <label>Auth Mode</label>
+            <label><span th:text="#{team.auth.mode}" th:remove="tag">Auth Mode</span></label>
             <div class="form-check" data-auth-mode="API_KEY">
                 <input class="form-check-input" type="radio" name="authMode" value="API_KEY" id="authModeApiKey" th:checked="${access.authMode == null or access.authMode.name() == 'API_KEY'}" />
                 <label class="form-check-label" for="authModeApiKey" data-label-claude="API Key (Anthropic Console, pay per token)" data-label-codex="API Key (OpenAI Platform, pay per token)" data-label-gemini="API Key (Google AI Studio)" th:text="${access.provider.name() == 'CODEX'} ? 'API Key (OpenAI Platform, pay per token)' : (${access.provider.name() == 'GEMINI'} ? 'API Key (Google AI Studio)' : 'API Key (Anthropic Console, pay per token)')">API Key (Anthropic Console, pay per token)</label>
             </div>
             <div class="form-check" data-auth-mode="SETUP_TOKEN">
                 <input class="form-check-input" type="radio" name="authMode" value="SETUP_TOKEN" id="authModeSetupToken" th:checked="${access.authMode != null and access.authMode.name() == 'SETUP_TOKEN'}" />
-                <label class="form-check-label" for="authModeSetupToken" data-label-claude="Setup Token (output of `claude setup-token`, subscription-based)" data-label-gemini="Google login (your Gemini plan - paste the credentials of a `gemini` login)">Setup Token (output of `claude setup-token`, subscription-based)</label>
+                <label class="form-check-label" for="authModeSetupToken" data-label-claude="Setup Token (output of `claude setup-token`, subscription-based)" data-label-gemini="Google login (your Gemini plan - paste the credentials of a `gemini` login)"><span th:text="#{team.setup.token.output.of.claude.setup}" th:remove="tag">Setup Token (output of `claude setup-token`, subscription-based)</span></label>
             </div>
             <div class="form-check" data-auth-mode="OAUTH">
                 <input class="form-check-input" type="radio" name="authMode" value="OAUTH" id="authModeOauth" th:checked="${access.authMode != null and access.authMode.name() == 'OAUTH'}" />
-                <label class="form-check-label" for="authModeOauth" data-label-claude="OAuth (host login)" data-label-codex="ChatGPT login (your ChatGPT plan - you sign in on this page after saving)">OAuth (host login)</label>
+                <label class="form-check-label" for="authModeOauth" data-label-claude="OAuth (host login)" data-label-codex="ChatGPT login (your ChatGPT plan - you sign in on this page after saving)"><span th:text="#{team.oauth.host.login}" th:remove="tag">OAuth (host login)</span></label>
             </div>
             <small class="form-text text-muted" id="authModeHelp"
                    data-label-claude="OAuth uses the credentials of the host's one interactive `claude login` - every OAuth access, in every project, is that same account. A key or setup token is genuinely this access's own."
                    data-label-codex="API key: pay per token (platform.openai.com). ChatGPT login: the agents run on a ChatGPT plan (Plus, Pro, Business...) - after saving you sign in once with a one-time code; all agents of this access share that login."
-                   data-label-gemini="API key: from aistudio.google.com. Google login: run `gemini` once on any computer, choose Login with Google, then paste the whole content of ~/.gemini/oauth_creds.json into the field below.">OAuth uses the credentials of the host's one interactive `claude login` - every OAuth access, in every project, is that same account. A key or setup token is genuinely this access's own.</small>
+                   data-label-gemini="API key: from aistudio.google.com. Google login: run `gemini` once on any computer, choose Login with Google, then paste the whole content of ~/.gemini/oauth_creds.json into the field below."><span th:text="#{team.oauth.uses.the.credentials.of.the}" th:remove="tag">OAuth uses the credentials of the host's one interactive `claude login` - every OAuth access, in every project, is that same account. A key or setup token is genuinely this access's own.</span></small>
         </div>
         <div class="form-group" id="apiKeyGroup">
-            <label for="apiKey" data-label-claude="API Key / Setup Token" data-label-codex="API Key" data-label-gemini="API Key / Google login">API Key / Setup Token</label>
+            <label for="apiKey" data-label-claude="API Key / Setup Token" data-label-codex="API Key" data-label-gemini="API Key / Google login"><span th:text="#{team.api.key.setup.token}" th:remove="tag">API Key / Setup Token</span></label>
             <input type="text" class="form-control" id="apiKey" name="apiKey" th:value="${access.apiKey}" autocomplete="off"
-                   placeholder="Anthropic API Key or claude setup-token output - not needed for OAuth"
+                   th:placeholder="#{team.anthropic.api.key.or.claude.setup}"
                    data-label-claude="Anthropic API Key or claude setup-token output - not needed for OAuth"
                    data-label-codex="OpenAI API key (sk-...) - not needed for the ChatGPT login"
                    data-label-gemini="Gemini API key, or for the Google login the content of ~/.gemini/oauth_creds.json" />
         </div>
-        <h6 class="ksfx-access-form-section">Defaults for the agents on this access</h6>
+        <h6 class="ksfx-access-form-section"><span th:text="#{team.defaults.for.the.agents.on.this}" th:remove="tag">Defaults for the agents on this access</span></h6>
         <!-- Model and permission mode: dropdowns per provider (agentic-model-select.js); the text
              input is what is submitted - shown for "Other model..." or when the list is unavailable. -->
         <div class="form-group">
-            <label for="defaultModelSelect">Default Model</label>
+            <label for="defaultModelSelect"><span th:text="#{team.default.model}" th:remove="tag">Default Model</span></label>
             <select class="form-control" id="defaultModelSelect" hidden="hidden" th:data-options-url="@{/agentic/projects/{id}/accesses/options(id=${project.id})}"></select>
             <input type="text" class="form-control" id="defaultModel" name="defaultModel" th:value="${access.defaultModel}" th:placeholder="${access.provider.modelHint}" />
-            <small class="form-text text-muted">Used by every agent on this access that has no own model set.</small>
+            <small class="form-text text-muted"><span th:text="#{team.used.by.every.agent.on.this}" th:remove="tag">Used by every agent on this access that has no own model set.</span></small>
         </div>
         <div class="form-group">
-            <label for="defaultPermissionMode">Default Permission Mode</label>
+            <label for="defaultPermissionMode"><span th:text="#{team.default.permission.mode}" th:remove="tag">Default Permission Mode</span></label>
             <select class="form-control" id="defaultPermissionMode" name="defaultPermissionMode">
                 <option th:each="mode : ${T(ch.ksfx.model.AgenticProvider).PERMISSION_MODES}" th:value="${mode}" th:text="${access.provider.permissionModeLabel(mode)}"
                         th:selected="${mode == (access.defaultPermissionMode != null ? access.defaultPermissionMode : 'default')}">default</option>
                 <option th:if="${access.defaultPermissionMode != null and !T(ch.ksfx.model.AgenticProvider).isPermissionMode(access.defaultPermissionMode)}"
                         th:value="${access.defaultPermissionMode}" th:text="|${access.defaultPermissionMode} (not a KSFX mode - choose another)|" selected="selected">x</option>
             </select>
-            <small class="form-text text-muted">Used by every agent on this access that has no own permission mode set.</small>
+            <small class="form-text text-muted"><span th:text="#{team.used.by.every.agent.on.this.2}" th:remove="tag">Used by every agent on this access that has no own permission mode set.</span></small>
         </div>
         <div class="form-group form-check">
             <input type="checkbox" class="form-check-input" id="enabled" name="enabled" value="true" th:checked="${access.enabled}" />
-            <label class="form-check-label" for="enabled">Enabled - agents on this access may run</label>
-            <small class="form-text text-muted">Switch an account off (blocked, over budget) and exactly its agents stop, with a clear message in their chat.</small>
+            <label class="form-check-label" for="enabled"><span th:text="#{team.enabled.agents.on.this.access.may}" th:remove="tag">Enabled - agents on this access may run</span></label>
+            <small class="form-text text-muted"><span th:text="#{team.switch.an.account.off.blocked.over}" th:remove="tag">Switch an account off (blocked, over budget) and exactly its agents stop, with a clear message in their chat.</span></small>
         </div>
         <script th:src="@{/script/agentic-model-select.js}"></script>
         <script>
@@ -232,8 +232,8 @@
                 apply();
             })();
         </script>
-        <button type="submit" class="btn btn-primary" th:text="${returnTo == 'newAgent'} ? 'Save & create the first agent' : 'Save'">Save</button>
-        <a th:href="${returnTo == 'newAgent'} ? @{/agentic/edit} : @{/agentic/projects/{id}/settings/(id=${project.id})}" class="btn btn-danger">Cancel</a>
+        <button type="submit" class="btn btn-primary" th:text="${returnTo == 'newAgent'} ? #{team.save.create.first.agent} : #{team.save}">Save</button>
+        <a th:href="${returnTo == 'newAgent'} ? @{/agentic/edit} : @{/agentic/projects/{id}/settings/(id=${project.id})}" class="btn btn-danger"><span th:text="#{team.cancel}" th:remove="tag">Cancel</span></a>
     </form>
 </div>
 

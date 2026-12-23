@@ -47,6 +47,10 @@ public class User implements UserDetails
     private String password;
     private String email;
     private boolean enabled;
+    /** UI level: "simple", "pro" or null (not chosen = pro). See DisplayModeInterceptor. */
+    private String uiLevel;
+    /** UI language code ("en", "de") or null (not chosen = English). See UiLocaleResolver. */
+    private String uiLanguage;
     @ManyToMany
     @JoinTable(name = "user_ksfxroles", joinColumns = @JoinColumn(name = "user"), inverseJoinColumns = @JoinColumn(name = "ksfxroles"))
     private Set<Role> roles = new HashSet<Role>();
@@ -100,6 +104,14 @@ public class User implements UserDetails
     {
         this.lastName = lastName;
     }
+
+    public String getUiLevel() { return uiLevel; }
+
+    public void setUiLevel(String uiLevel) { this.uiLevel = uiLevel; }
+
+    public String getUiLanguage() { return uiLanguage; }
+
+    public void setUiLanguage(String uiLanguage) { this.uiLanguage = uiLanguage; }
 
     public String getEmail()
     {

@@ -25,6 +25,12 @@ public class UiLocaleResolver implements LocaleResolver
     @Override
     public Locale resolveLocale(HttpServletRequest request)
     {
+        Object account = request.getAttribute(DisplayModeInterceptor.ACCOUNT_UI_LANGUAGE);
+
+        if (account != null && SUPPORTED.contains(account)) {
+            return Locale.forLanguageTag((String) account);
+        }
+
         Cookie cookie = WebUtils.getCookie(request, COOKIE);
         return cookie != null && SUPPORTED.contains(cookie.getValue()) ? Locale.forLanguageTag(cookie.getValue()) : Locale.ENGLISH;
     }

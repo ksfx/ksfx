@@ -75,4 +75,5 @@
     <include file="20261223090000_issue_schedule.sql" relativeToChangelogFile="true"/>
     <include file="20261223150000_planner_plan.sql" relativeToChangelogFile="true"/>
     <include file="20261223170000_processes.sql" relativeToChangelogFile="true"/>
+    <include file="20261223190000_user_ui_preferences.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>

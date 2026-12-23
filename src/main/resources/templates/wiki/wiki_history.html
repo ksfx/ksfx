@@ -11,7 +11,7 @@
         <li th:replace="~{layout :: project-crumb}"></li>
         <li class="breadcrumb-item"><a th:href="@{/wiki/{wikiId}/(wikiId=${currentWiki.id})}" th:text="${currentWiki.name}">Wiki</a></li>
         <li class="breadcrumb-item"><a th:href="@{/wiki/{wikiId}/page/{pageId}(wikiId=${currentWiki.id},pageId=${page.id})}" th:text="${page.title}">Page</a></li>
-        <li class="breadcrumb-item active">History</li>
+        <li class="breadcrumb-item active"><span th:text="#{wiki.history}" th:remove="tag">History</span></li>
     </ol>
 </nav>
 
@@ -26,20 +26,20 @@
         <ul class="wiki-history-list">
             <li th:each="v, iter : ${versions}" class="wiki-history-item">
                 <div class="wiki-history-item-meta">
-                    <span th:if="${iter.first}" class="wiki-history-current-badge">Current</span>
-                    <span th:if="${v.editedByAgent != null}">Agent <strong th:text="${v.editedByAgent.name}"></strong></span>
+                    <span th:if="${iter.first}" class="wiki-history-current-badge"><span th:text="#{wiki.current}" th:remove="tag">Current</span></span>
+                    <span th:if="${v.editedByAgent != null}"><span th:text="#{wiki.agent}" th:remove="tag">Agent</span> <strong th:text="${v.editedByAgent.name}"></strong></span>
                     <span th:if="${v.editedByUser != null}"><strong th:text="${v.editedByUser.username}"></strong></span>
-                    <span th:if="${v.editedByAgent == null and v.editedByUser == null}">Unknown</span>
+                    <span th:if="${v.editedByAgent == null and v.editedByUser == null}"><span th:text="#{wiki.unknown}" th:remove="tag">Unknown</span></span>
                     <span th:text="${#dates.format(v.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
                 </div>
                 <details class="wiki-history-preview">
-                    <summary>Preview</summary>
+                    <summary><span th:text="#{wiki.preview}" th:remove="tag">Preview</span></summary>
                     <pre th:text="${v.content}"></pre>
                 </details>
                 <form th:if="${@projectContextService.canWrite()}" th:unless="${iter.first}" th:action="@{/wiki/{wikiId}/page/{pageId}/restore(wikiId=${currentWiki.id},pageId=${page.id})}" method="post" class="wiki-inline-form"
                       onsubmit="return confirm('Restore this version? This adds a new version on top of the current one.');">
                     <input type="hidden" name="versionId" th:value="${v.id}" />
-                    <button type="submit" class="wiki-btn"><i class="fa fa-undo"></i> Restore</button>
+                    <button type="submit" class="wiki-btn"><i class="fa fa-undo"></i> <span th:text="#{wiki.restore}" th:remove="tag">Restore</span></button>
                 </form>
             </li>
         </ul>

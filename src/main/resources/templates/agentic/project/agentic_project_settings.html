@@ -8,17 +8,17 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/agentic/}">Agentic</a></li>
-        <li class="breadcrumb-item"><a th:href="@{/agentic/projects/}">Projects</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/agentic/}"><span th:text="#{team.agentic}" th:remove="tag">Agentic</span></a></li>
+        <li class="breadcrumb-item"><a th:href="@{/agentic/projects/}"><span th:text="#{team.projects}" th:remove="tag">Projects</span></a></li>
         <li class="breadcrumb-item"><a th:href="@{/agentic/projects/edit/{id}(id=${project.id})}" th:text="${project.name}">Project</a></li>
-        <li class="breadcrumb-item active">Agentic Settings</li>
+        <li class="breadcrumb-item active"><span th:text="#{team.agentic.settings}" th:remove="tag">Agentic Settings</span></li>
     </ol>
 </nav>
 <message th:replace="~{layout :: message}"/>
 
 <div class="container">
     <h4 class="ksfx-project-heading"><th:block th:replace="~{layout :: project-badge(${project}, 'lg')}"></th:block> <span th:text="${project.name}"></span></h4>
-    <p class="text-muted">The accounts of <strong th:text="${project.name}"></strong> and what they were used for - nothing is inherited: what this page shows is exactly what this project's agents run on. Without an enabled access, the project's agents cannot run.</p>
+    <p class="text-muted"><span th:text="#{team.the.accounts.of}" th:remove="tag">The accounts of</span> <strong th:text="${project.name}"></strong> <span th:text="#{team.and.what.they.were.used.for}" th:remove="tag">and what they were used for - nothing is inherited: what this page shows is exactly what this project's agents run on. Without an enabled access, the project's agents cannot run.</span></p>
 
     <div class="alert alert-danger" th:if="${accessError}" th:text="${accessError}">Error</div>
 
@@ -26,40 +26,40 @@
          rate-limit status of its last turn, tokens spent on it, and the agents running on it. -->
     <div class="ksfx-accesses">
         <div class="ksfx-accesses-head">
-            <h5><i class="fa fa-key"></i> Accesses</h5>
-            <a class="btn btn-sm btn-outline-primary" th:href="@{/agentic/projects/{id}/accesses/new(id=${project.id})}"><i class="fa fa-plus"></i> Add access</a>
+            <h5><i class="fa fa-key"></i> <span th:text="#{team.accesses}" th:remove="tag">Accesses</span></h5>
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/agentic/projects/{id}/accesses/new(id=${project.id})}"><i class="fa fa-plus"></i> <span th:text="#{team.add.access}" th:remove="tag">Add access</span></a>
         </div>
-        <p class="text-muted" th:if="${#lists.isEmpty(accessCards)}">No access yet - the project's agents cannot run until one is added.</p>
+        <p class="text-muted" th:if="${#lists.isEmpty(accessCards)}"><span th:text="#{team.no.access.yet.the.project.s}" th:remove="tag">No access yet - the project's agents cannot run until one is added.</span></p>
         <div class="ksfx-access-card" th:each="c : ${accessCards}" th:classappend="|ksfx-access--${c.access.statusKey}| + (${c.access.enabled} ? '' : ' ksfx-access--disabled')">
             <div class="ksfx-access-top">
                 <span class="ksfx-access-name" th:text="${c.access.name}">Standard</span>
                 <span class="ksfx-access-meta"><span class="ksfx-access-provider" th:text="${c.access.provider.label}">Claude Code</span> &middot; <span th:text="${c.access.authModeLabel}">API key</span> &middot; <code th:text="${c.access.maskedKey}">sk-ant-…abcd</code></span>
-                <span class="ksfx-access-off" th:unless="${c.access.enabled}">disabled</span>
+                <span class="ksfx-access-off" th:unless="${c.access.enabled}"><span th:text="#{team.disabled}" th:remove="tag">disabled</span></span>
                 <span class="ksfx-access-status" th:title="${c.access.claudeRateLimitUsingOverage == true} ? 'Currently using overage capacity' : ''">
-                    <span class="ksfx-access-status-dot"></span><span th:text="${c.statusLabel}">OK</span><th:block th:if="${c.access.claudeRateLimitUsingOverage == true}"> &middot; overage</th:block>
+                    <span class="ksfx-access-status-dot"></span><span th:text="${c.statusLabel}">OK</span><th:block th:if="${c.access.claudeRateLimitUsingOverage == true}"> <span th:text="#{team.middot.overage}" th:remove="tag">&middot; overage</span></th:block>
                 </span>
             </div>
             <div class="ksfx-access-defaults">
                 <span><i class="fa fa-microchip"></i> <span th:text="${#strings.isEmpty(c.access.defaultModel)} ? 'provider default model' : ${c.access.defaultModel}">opus</span></span>
                 <span><i class="fa fa-shield"></i> <span th:text="${#strings.isEmpty(c.access.defaultPermissionMode)} ? 'default' : ${c.access.defaultPermissionMode}">default</span></span>
-                <span class="text-muted">defaults for its agents</span>
+                <span class="text-muted"><span th:text="#{team.defaults.for.its.agents}" th:remove="tag">defaults for its agents</span></span>
             </div>
             <div class="ksfx-access-figures">
-                <span><strong th:text="${#numbers.formatInteger(c.usage.tokensToday, 1, 'COMMA')}">0</strong> tokens today <span class="text-muted" th:text="|(${c.usage.turnsToday} turns)|"></span></span>
-                <span><strong th:text="${#numbers.formatInteger(c.usage.tokensAllTime, 1, 'COMMA')}">0</strong> all-time <span class="text-muted" th:text="|(${c.usage.turnsAllTime} turns)|"></span></span>
+                <span><strong th:text="${#numbers.formatInteger(c.usage.tokensToday, 1, 'COMMA')}">0</strong> <span th:text="#{team.tokens.today}" th:remove="tag">tokens today</span> <span class="text-muted" th:text="|(${c.usage.turnsToday} turns)|"></span></span>
+                <span><strong th:text="${#numbers.formatInteger(c.usage.tokensAllTime, 1, 'COMMA')}">0</strong> <span th:text="#{team.all.time}" th:remove="tag">all-time</span> <span class="text-muted" th:text="|(${c.usage.turnsAllTime} turns)|"></span></span>
                 <span class="text-muted" th:if="${c.snapshotAge != null}">
-                    <th:block th:if="${c.limitLabel != null}" th:text="|${c.limitLabel} · |"></th:block>status <span th:text="${c.snapshotAge}"></span>, updated on every turn
+                    <th:block th:if="${c.limitLabel != null}" th:text="|${c.limitLabel} · |"></th:block><span th:text="#{team.status}" th:remove="tag">status</span> <span th:text="${c.snapshotAge}"></span><span th:text="#{team.updated.on.every.turn}" th:remove="tag">, updated on every turn</span>
                 </span>
             </div>
             <div class="ksfx-access-bottom">
                 <span class="ksfx-access-agents">
-                    <span class="text-muted" th:if="${#lists.isEmpty(c.agents)}">no agent runs on it</span>
+                    <span class="text-muted" th:if="${#lists.isEmpty(c.agents)}"><span th:text="#{team.no.agent.runs.on.it}" th:remove="tag">no agent runs on it</span></span>
                     <a th:each="a : ${c.agents}" class="ksfx-access-agent" th:href="@{/agentic/chat/{id}(id=${a.id})}" th:title="${a.name}">
                         <span class="ksfx-access-agent-badge" th:text="${#strings.toUpperCase(#strings.substring(a.name, 0, 1))}">K</span><span th:text="${a.name}">Agent</span>
                     </a>
                 </span>
                 <span class="ksfx-access-actions">
-                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/agentic/projects/{p}/accesses/{a}/edit(p=${project.id},a=${c.access.id})}"><i class="fa fa-pencil"></i> Edit</a>
+                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/agentic/projects/{p}/accesses/{a}/edit(p=${project.id},a=${c.access.id})}"><i class="fa fa-pencil"></i> <span th:text="#{team.edit}" th:remove="tag">Edit</span></a>
                     <form method="post" th:action="@{/agentic/projects/{p}/accesses/{a}/delete(p=${project.id},a=${c.access.id})}"
                           onsubmit="return confirm('Delete this access?');">
                         <button type="submit" class="btn btn-sm btn-outline-danger" th:disabled="${!#lists.isEmpty(c.agents)}"
@@ -68,61 +68,61 @@
                 </span>
             </div>
         </div>
-        <small class="text-muted">Each agent names its access on its edit page - there is no default, and an access agents still run on cannot be deleted. An agent's own model / permission mode wins over the access defaults. OAuth uses the host's one <code>claude login</code> - every OAuth access is that same account. The status shows what the last turn on that access reported - it is not live.</small>
+        <small class="text-muted"><span th:text="#{team.each.agent.names.its.access.on}" th:remove="tag">Each agent names its access on its edit page - there is no default, and an access agents still run on cannot be deleted. An agent's own model / permission mode wins over the access defaults. OAuth uses the host's one</span> <code><span th:text="#{team.claude.login}" th:remove="tag">claude login</span></code> <span th:text="#{team.every.oauth.access.is.that.same}" th:remove="tag">- every OAuth access is that same account. The status shows what the last turn on that access reported - it is not live.</span></small>
     </div>
 
     <!-- Units (AgentUnitController): optional groups of the project's agents, shown as collapsible
          groups in the agent sidebar in this order. Agents pick their unit on their edit page. -->
     <div class="ksfx-units" id="units">
         <div class="ksfx-accesses-head">
-            <h5><i class="fa fa-folder-o"></i> Units</h5>
+            <h5><i class="fa fa-folder-o"></i> <span th:text="#{team.units}" th:remove="tag">Units</span></h5>
         </div>
         <div class="alert alert-danger" th:if="${unitError}" th:text="${unitError}">Error</div>
-        <p class="text-muted" th:if="${#lists.isEmpty(units)}">No units yet - all agents are listed side by side. Add one here or right on an agent's edit page.</p>
+        <p class="text-muted" th:if="${#lists.isEmpty(units)}"><span th:text="#{team.no.units.yet.all.agents.are}" th:remove="tag">No units yet - all agents are listed side by side. Add one here or right on an agent's edit page.</span></p>
         <div class="ksfx-unit-row" th:each="u, st : ${units}">
             <form method="post" class="ksfx-unit-rename" th:action="@{/agentic/projects/{p}/units/{u}/rename(p=${project.id},u=${u.id})}">
                 <input type="text" class="form-control form-control-sm" name="name" th:value="${u.name}" maxlength="128" required="required" aria-label="Unit name" />
-                <button type="submit" class="btn btn-sm btn-outline-secondary" title="Rename"><i class="fa fa-check"></i></button>
+                <button type="submit" class="btn btn-sm btn-outline-secondary" th:title="#{team.rename}"><i class="fa fa-check"></i></button>
             </form>
             <span class="ksfx-unit-count text-muted" th:with="n=${unitAgentCounts.get(u.id)}" th:text="${n == null ? 'no agents' : (n == 1 ? '1 agent' : n + ' agents')}">2 agents</span>
             <span class="ksfx-unit-actions">
                 <form method="post" th:action="@{/agentic/projects/{p}/units/{u}/move(p=${project.id},u=${u.id})}">
                     <input type="hidden" name="direction" value="up" />
-                    <button type="submit" class="btn btn-sm btn-outline-secondary" th:disabled="${st.first}" title="Move up"><i class="fa fa-arrow-up"></i></button>
+                    <button type="submit" class="btn btn-sm btn-outline-secondary" th:disabled="${st.first}" th:title="#{team.move.up}"><i class="fa fa-arrow-up"></i></button>
                 </form>
                 <form method="post" th:action="@{/agentic/projects/{p}/units/{u}/move(p=${project.id},u=${u.id})}">
                     <input type="hidden" name="direction" value="down" />
-                    <button type="submit" class="btn btn-sm btn-outline-secondary" th:disabled="${st.last}" title="Move down"><i class="fa fa-arrow-down"></i></button>
+                    <button type="submit" class="btn btn-sm btn-outline-secondary" th:disabled="${st.last}" th:title="#{team.move.down}"><i class="fa fa-arrow-down"></i></button>
                 </form>
                 <form method="post" th:action="@{/agentic/projects/{p}/units/{u}/delete(p=${project.id},u=${u.id})}"
                       onsubmit="return confirm('Delete this unit? Its agents stay - they are just listed without a unit.');">
-                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete unit"><i class="fa fa-trash-o"></i></button>
+                    <button type="submit" class="btn btn-sm btn-outline-danger" th:title="#{team.delete.unit}"><i class="fa fa-trash-o"></i></button>
                 </form>
             </span>
         </div>
         <form method="post" class="ksfx-unit-add" th:action="@{/agentic/projects/{p}/units/add(p=${project.id})}">
-            <input type="text" class="form-control form-control-sm" name="name" placeholder="New unit, e.g. Marketing" maxlength="128" required="required" aria-label="New unit" />
-            <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fa fa-plus"></i> Add unit</button>
+            <input type="text" class="form-control form-control-sm" name="name" th:placeholder="#{team.new.unit.e.g.marketing}" maxlength="128" required="required" aria-label="New unit" />
+            <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fa fa-plus"></i> <span th:text="#{team.add.unit}" th:remove="tag">Add unit</span></button>
         </form>
-        <small class="text-muted">Units group the agents in the agent sidebar - agents without a unit are listed on top, each unit below as a group you can collapse. Deleting a unit never deletes its agents.</small>
+        <small class="text-muted"><span th:text="#{team.units.group.the.agents.in.the}" th:remove="tag">Units group the agents in the agent sidebar - agents without a unit are listed on top, each unit below as a group you can collapse. Deleting a unit never deletes its agents.</span></small>
     </div>
 
     <div class="list-group">
         <div class="list-group-item" th:unless="${#lists.isEmpty(mails)}">
-            <h5>Mails <small class="text-muted">(sent by this project's agents, latest 30)</small></h5>
+            <h5><span th:text="#{team.mails}" th:remove="tag">Mails</span> <small class="text-muted"><span th:text="#{team.sent.by.this.project.s.agents}" th:remove="tag">(sent by this project's agents, latest 30)</span></small></h5>
             <table th:replace="~{admin/mail/mail_log :: mailLog}"></table>
         </div>
 
         <div class="list-group-item" th:if="${totalTurns} > 0">
-            <h5>Usage Statistics (All-Time)</h5>
+            <h5><span th:text="#{team.usage.statistics.all.time}" th:remove="tag">Usage Statistics (All-Time)</span></h5>
             <p>
-                <strong th:text="${totalTurns}"></strong> turns,
-                <strong th:text="${totalInputTokens} + ' / ' + ${totalOutputTokens}"></strong> input/output tokens
-                (of which cache write: <span th:text="${totalCacheCreationTokens}"></span> / cache read: <span th:text="${totalCacheReadTokens}"></span>)
+                <strong th:text="${totalTurns}"></strong> <span th:text="#{team.turns}" th:remove="tag">turns,</span>
+                <strong th:text="${totalInputTokens} + ' / ' + ${totalOutputTokens}"></strong> <span th:text="#{team.input.output.tokens.of.which.cache}" th:remove="tag">input/output tokens
+                (of which cache write:</span> <span th:text="${totalCacheCreationTokens}"></span> <span th:text="#{team.cache.read}" th:remove="tag">/ cache read:</span> <span th:text="${totalCacheReadTokens}"></span>)
             </p>
-            <small class="form-text text-muted" style="margin-top:-8px;margin-bottom:8px">Cache write/read are both part of the input side (Anthropic prompt caching) - writing to or reading from a cached prompt prefix - not a separate token category from Input, and unrelated to Output, which is never cached.</small>
+            <small class="form-text text-muted" style="margin-top:-8px;margin-bottom:8px"><span th:text="#{team.cache.write.read.are.both.part}" th:remove="tag">Cache write/read are both part of the input side (Anthropic prompt caching) - writing to or reading from a cached prompt prefix - not a separate token category from Input, and unrelated to Output, which is never cached.</span></small>
             <table class="table table-sm" th:if="${usageByAgent.size()} > 1">
-                <thead><tr><th>Agent</th><th>Turns</th><th>Input</th><th>Output</th><th>Cache Write</th><th>Cache Read</th></tr></thead>
+                <thead><tr><th><span th:text="#{team.agent}" th:remove="tag">Agent</span></th><th><span th:text="#{team.turns.2}" th:remove="tag">Turns</span></th><th><span th:text="#{team.input}" th:remove="tag">Input</span></th><th><span th:text="#{team.output}" th:remove="tag">Output</span></th><th><span th:text="#{team.cache.write}" th:remove="tag">Cache Write</span></th><th><span th:text="#{team.cache.read.2}" th:remove="tag">Cache Read</span></th></tr></thead>
                 <tbody>
                 <tr th:each="u : ${usageByAgent}">
                     <td th:text="${u.agentName}"></td>
@@ -137,22 +137,22 @@
         </div>
 
         <div class="list-group-item">
-            <h5>Usage Statistics (By Day)</h5>
+            <h5><span th:text="#{team.usage.statistics.by.day}" th:remove="tag">Usage Statistics (By Day)</span></h5>
             <form action="#" th:action="@{/agentic/projects/{id}/settings/(id=${project.id})}" method="get" class="form-inline">
-                <label for="statsDate" style="margin-right:8px">Day:</label>
+                <label for="statsDate" style="margin-right:8px"><span th:text="#{team.day}" th:remove="tag">Day:</span></label>
                 <input type="date" id="statsDate" name="statsDate" class="form-control form-control-sm"
                        th:value="${statsDate}" onchange="this.form.submit()" style="margin-right:8px" />
-                <button type="submit" class="btn btn-outline-secondary btn-sm">Show</button>
+                <button type="submit" class="btn btn-outline-secondary btn-sm"><span th:text="#{team.show}" th:remove="tag">Show</span></button>
             </form>
-            <p th:if="${totalTurnsForDay} == 0" class="text-muted" style="margin-top:10px">No turns on this day.</p>
+            <p th:if="${totalTurnsForDay} == 0" class="text-muted" style="margin-top:10px"><span th:text="#{team.no.turns.on.this.day}" th:remove="tag">No turns on this day.</span></p>
             <div th:if="${totalTurnsForDay} > 0" style="margin-top:10px">
                 <p>
-                    <strong th:text="${totalTurnsForDay}"></strong> turns,
-                    <strong th:text="${totalInputTokensForDay} + ' / ' + ${totalOutputTokensForDay}"></strong> input/output tokens
-                    (of which cache write: <span th:text="${totalCacheCreationTokensForDay}"></span> / cache read: <span th:text="${totalCacheReadTokensForDay}"></span>)
+                    <strong th:text="${totalTurnsForDay}"></strong> <span th:text="#{team.turns}" th:remove="tag">turns,</span>
+                    <strong th:text="${totalInputTokensForDay} + ' / ' + ${totalOutputTokensForDay}"></strong> <span th:text="#{team.input.output.tokens.of.which.cache}" th:remove="tag">input/output tokens
+                    (of which cache write:</span> <span th:text="${totalCacheCreationTokensForDay}"></span> <span th:text="#{team.cache.read}" th:remove="tag">/ cache read:</span> <span th:text="${totalCacheReadTokensForDay}"></span>)
                 </p>
                 <table class="table table-sm">
-                    <thead><tr><th>Agent</th><th>Turns</th><th>Input</th><th>Output</th><th>Cache Write</th><th>Cache Read</th></tr></thead>
+                    <thead><tr><th><span th:text="#{team.agent}" th:remove="tag">Agent</span></th><th><span th:text="#{team.turns.2}" th:remove="tag">Turns</span></th><th><span th:text="#{team.input}" th:remove="tag">Input</span></th><th><span th:text="#{team.output}" th:remove="tag">Output</span></th><th><span th:text="#{team.cache.write}" th:remove="tag">Cache Write</span></th><th><span th:text="#{team.cache.read.2}" th:remove="tag">Cache Read</span></th></tr></thead>
                     <tbody>
                     <tr th:each="u : ${usageByAgentForDay}">
                         <td th:text="${u.agentName}"></td>

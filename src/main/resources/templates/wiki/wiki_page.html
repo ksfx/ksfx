@@ -33,23 +33,23 @@
                 <!-- Copies a ready-to-paste, id-based markdown link (survives renames/moves) -
                      handy for linking from OUTSIDE this wiki too (issues, chat). Within wiki pages,
                      [[Title]] wikilinks are usually the nicer choice - see wiki.js. -->
-                <button type="button" id="wikiCopyLinkBtn" class="wiki-copylink-btn" title="Copy markdown link to this page" aria-label="Copy link"
+                <button type="button" id="wikiCopyLinkBtn" class="wiki-copylink-btn" th:title="#{wiki.copy.markdown.link.to.this.page}" aria-label="Copy link"
                         th:data-markdown-link="'[' + ${page.title} + '](/wiki/' + ${currentWiki.id} + '/page/' + ${page.id} + ')'"><i class="fa fa-link"></i></button>
             </h1>
             <span class="wiki-page-actions">
                 <!-- Opens the standalone print view (WikiController#printPage) in a new tab -
                      target="_blank" is all that's needed, no JS. That view auto-triggers the print
                      dialog itself once its content has rendered. -->
-                <a th:href="@{/wiki/{wikiId}/page/{pageId}/print(wikiId=${currentWiki.id},pageId=${page.id})}" target="_blank" class="wiki-btn"><i class="fa fa-print"></i> Print</a>
-                <a th:if="${@projectContextService.canWrite()}" th:href="@{/wiki/{wikiId}/page/{pageId}/edit(wikiId=${currentWiki.id},pageId=${page.id})}" class="wiki-btn"><i class="fa fa-pencil"></i> Edit</a>
-                <a th:href="@{/wiki/{wikiId}/page/{pageId}/history(wikiId=${currentWiki.id},pageId=${page.id})}" class="wiki-btn"><i class="fa fa-history"></i> History</a>
+                <a th:href="@{/wiki/{wikiId}/page/{pageId}/print(wikiId=${currentWiki.id},pageId=${page.id})}" target="_blank" class="wiki-btn"><i class="fa fa-print"></i> <span th:text="#{wiki.print}" th:remove="tag">Print</span></a>
+                <a th:if="${@projectContextService.canWrite()}" th:href="@{/wiki/{wikiId}/page/{pageId}/edit(wikiId=${currentWiki.id},pageId=${page.id})}" class="wiki-btn"><i class="fa fa-pencil"></i> <span th:text="#{wiki.edit}" th:remove="tag">Edit</span></a>
+                <a th:href="@{/wiki/{wikiId}/page/{pageId}/history(wikiId=${currentWiki.id},pageId=${page.id})}" class="wiki-btn"><i class="fa fa-history"></i> <span th:text="#{wiki.history}" th:remove="tag">History</span></a>
                 <!-- parent_page_id is ON DELETE CASCADE (same as folder deletes already cascade to
                      everything underneath) - deleting a page takes its WHOLE subtree (children,
                      grandchildren, ...) with it, so the confirm() says so with the real recursive
                      count whenever there's actually something to lose. -->
                 <form th:if="${@projectContextService.canWrite()}" th:action="@{/wiki/{wikiId}/page/{pageId}/delete(wikiId=${currentWiki.id},pageId=${page.id})}" method="post" class="wiki-inline-form"
                       th:attr="onsubmit=${descendantCount == 0} ? 'return confirm(\'Delete this page and its whole history?\');' : 'return confirm(\'Delete this page, its whole history, AND all ' + ${descendantCount} + ' of its subpages (and theirs)? This cannot be undone.\');'">
-                    <button type="submit" class="wiki-btn wiki-btn-danger"><i class="fa fa-trash-o"></i> Delete</button>
+                    <button type="submit" class="wiki-btn wiki-btn-danger"><i class="fa fa-trash-o"></i> <span th:text="#{wiki.delete}" th:remove="tag">Delete</span></button>
                 </form>
             </span>
         </div>
@@ -57,11 +57,11 @@
         <div class="wiki-live-banner" th:if="${!#lists.isEmpty(liveEditors)}">
             <span class="wiki-live-dot"></span>
             <span th:text="|${#strings.listJoin(liveEditors, ', ')} ${liveEditors.size() == 1 ? 'is' : 'are'} editing this page right now|">Kejo is editing</span>
-            <a th:if="${@projectContextService.canWrite()}" th:href="@{/wiki/{wikiId}/page/{pageId}/edit(wikiId=${currentWiki.id},pageId=${page.id})}">join</a>
+            <a th:if="${@projectContextService.canWrite()}" th:href="@{/wiki/{wikiId}/page/{pageId}/edit(wikiId=${currentWiki.id},pageId=${page.id})}"><span th:text="#{wiki.join}" th:remove="tag">join</span></a>
         </div>
         <div class="wiki-page-meta">
-            <span th:if="${version != null and version.editedByAgent != null}">Last edited by agent <strong th:text="${version.editedByAgent.name}"></strong></span>
-            <span th:if="${version != null and version.editedByUser != null}">Last edited by <strong th:text="${version.editedByUser.username}"></strong></span>
+            <span th:if="${version != null and version.editedByAgent != null}"><span th:text="#{wiki.last.edited.by.agent}" th:remove="tag">Last edited by agent</span> <strong th:text="${version.editedByAgent.name}"></strong></span>
+            <span th:if="${version != null and version.editedByUser != null}"><span th:text="#{wiki.last.edited.by}" th:remove="tag">Last edited by</span> <strong th:text="${version.editedByUser.username}"></strong></span>
             <span th:if="${version != null}" th:text="' on ' + ${#dates.format(version.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
         </div>
 
@@ -76,8 +76,8 @@
              WikiController#newPage), so creating one is a single click from here. -->
         <div class="wiki-subpages" th:if="${not #lists.isEmpty(childPages)}">
             <div class="wiki-subpages-header">
-                <span class="wiki-subpages-title"><i class="fa fa-sitemap"></i> Subpages</span>
-                <a th:if="${@projectContextService.canWrite()}" th:href="@{/wiki/{wikiId}/page/new(wikiId=${currentWiki.id},parentPageId=${page.id})}" class="wiki-btn"><i class="fa fa-plus"></i> New subpage</a>
+                <span class="wiki-subpages-title"><i class="fa fa-sitemap"></i> <span th:text="#{wiki.subpages}" th:remove="tag">Subpages</span></span>
+                <a th:if="${@projectContextService.canWrite()}" th:href="@{/wiki/{wikiId}/page/new(wikiId=${currentWiki.id},parentPageId=${page.id})}" class="wiki-btn"><i class="fa fa-plus"></i> <span th:text="#{wiki.new.subpage}" th:remove="tag">New subpage</span></a>
             </div>
             <ul class="wiki-subpages-list">
                 <li th:each="child : ${childPages}">
@@ -88,18 +88,18 @@
 
         <div class="wiki-attachments">
             <div class="wiki-attachments-header">
-                <span class="wiki-attachments-title"><i class="fa fa-paperclip"></i> Attachments</span>
+                <span class="wiki-attachments-title"><i class="fa fa-paperclip"></i> <span th:text="#{wiki.attachments}" th:remove="tag">Attachments</span></span>
                 <!-- No separate upload button: picking files IS the upload (wiki.js submits this
                      form on the input's change event), one click less for the common case. -->
                 <form th:if="${@projectContextService.canWrite()}" th:action="@{/wiki/{wikiId}/page/{pageId}/attachment/upload(wikiId=${currentWiki.id},pageId=${page.id})}"
                       method="post" enctype="multipart/form-data" class="wiki-inline-form">
                     <label class="wiki-btn wiki-attachments-upload-label">
-                        <i class="fa fa-upload"></i> Upload
+                        <i class="fa fa-upload"></i> <span th:text="#{wiki.upload}" th:remove="tag">Upload</span>
                         <input type="file" id="wikiAttachmentInput" name="files" multiple="multiple" hidden="hidden" />
                     </label>
                 </form>
             </div>
-            <p class="wiki-attachments-empty" th:if="${#lists.isEmpty(attachments)}">No attachments.</p>
+            <p class="wiki-attachments-empty" th:if="${#lists.isEmpty(attachments)}"><span th:text="#{wiki.no.attachments}" th:remove="tag">No attachments.</span></p>
             <ul class="wiki-attachments-list" th:unless="${#lists.isEmpty(attachments)}">
                 <li th:each="a : ${attachments}" class="wiki-attachment-item">
                     <a th:href="@{/wiki/assets/{id}(id=${a.id})}" class="wiki-attachment-link" target="_blank">
@@ -117,7 +117,7 @@
                          quotes would break inline-generated JS. -->
                     <form th:if="${@projectContextService.canWrite()}" th:action="@{/wiki/{wikiId}/page/{pageId}/attachment/{assetId}/delete(wikiId=${currentWiki.id},pageId=${page.id},assetId=${a.id})}"
                           method="post" class="wiki-inline-form wiki-attachment-delete-form" th:data-filename="${a.fileName}">
-                        <button type="submit" class="wiki-attachment-delete" title="Delete" aria-label="Delete"><i class="fa fa-trash-o"></i></button>
+                        <button type="submit" class="wiki-attachment-delete" th:title="#{wiki.delete}" aria-label="Delete"><i class="fa fa-trash-o"></i></button>
                     </form>
                 </li>
             </ul>

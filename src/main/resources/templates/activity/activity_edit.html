@@ -88,7 +88,7 @@
             <button th:if="${@projectContextService.canWrite()}" type="submit" name="run" value="true" class="btn btn-success" th:title="#{activity.save.and.start.the.activity.right}"><i class="fa fa-play"></i> <span th:text="#{activity.save.amp.run}" th:remove="tag">Save &amp; Run</span></button>
             <a th:href="@{/activity/}" id="cancel" name="cancel" class="btn btn-danger"><span th:text="#{activity.cancel}" th:remove="tag">Cancel</span></a>
             <!--  <div class="box-foot form-foot">
-                <button type="submit">Save</button>
+                <button type="submit" th:text="#{activity.save}">Save</button>
                 <t:pagelink page="activity/activityIndex" class="button button-cancel">Cancel</t:pagelink>
             </div> -->
         </form>

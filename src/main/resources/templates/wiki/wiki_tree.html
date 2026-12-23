@@ -29,16 +29,16 @@
         th:data-tree-node="'folder-' + ${folder.folderId}">
         <div class="wiki-tree-folder-row">
             <span class="wiki-tree-folder-main">
-                <button type="button" class="wiki-tree-toggle" data-tree-toggle="" title="Expand/collapse" aria-label="Expand/collapse"
+                <button type="button" class="wiki-tree-toggle" data-tree-toggle="" th:title="#{wiki.expand.collapse}" aria-label="Expand/collapse"
                         th:if="${not (#lists.isEmpty(folder.folders) and #lists.isEmpty(folder.pages))}"><i class="fa fa-chevron-down"></i></button>
                 <span class="wiki-tree-toggle-spacer" th:if="${#lists.isEmpty(folder.folders) and #lists.isEmpty(folder.pages)}"></span>
                 <span class="wiki-tree-folder-label"><i class="fa fa-folder-o"></i> <span th:text="${folder.name}"></span></span>
             </span>
             <span class="wiki-tree-folder-actions">
-                <button th:if="${@projectContextService.canWrite()}" type="button" th:data-folder-newpage="${folder.folderId}" title="New page here" aria-label="New page here"><i class="fa fa-file-o"></i></button>
-                <button th:if="${@projectContextService.canWrite()}" type="button" th:data-folder-newfolder="${folder.folderId}" title="New subfolder" aria-label="New subfolder"><i class="fa fa-folder-o"></i></button>
-                <button th:if="${@projectContextService.canWrite()}" type="button" th:data-folder-rename="${folder.folderId}" th:data-folder-rename-name="${folder.name}" title="Rename" aria-label="Rename"><i class="fa fa-pencil"></i></button>
-                <button th:if="${@projectContextService.canWrite()}" type="button" th:data-folder-delete="${folder.folderId}" th:data-folder-delete-name="${folder.name}" title="Delete" aria-label="Delete"><i class="fa fa-trash-o"></i></button>
+                <button th:if="${@projectContextService.canWrite()}" type="button" th:data-folder-newpage="${folder.folderId}" th:title="#{wiki.new.page.here}" aria-label="New page here"><i class="fa fa-file-o"></i></button>
+                <button th:if="${@projectContextService.canWrite()}" type="button" th:data-folder-newfolder="${folder.folderId}" th:title="#{wiki.new.subfolder}" aria-label="New subfolder"><i class="fa fa-folder-o"></i></button>
+                <button th:if="${@projectContextService.canWrite()}" type="button" th:data-folder-rename="${folder.folderId}" th:data-folder-rename-name="${folder.name}" th:title="#{wiki.rename}" aria-label="Rename"><i class="fa fa-pencil"></i></button>
+                <button th:if="${@projectContextService.canWrite()}" type="button" th:data-folder-delete="${folder.folderId}" th:data-folder-delete-name="${folder.name}" th:title="#{wiki.delete}" aria-label="Delete"><i class="fa fa-trash-o"></i></button>
             </span>
         </div>
         <div th:replace="~{wiki/wiki_tree :: treeChildren(node=${folder})}"></div>
@@ -61,7 +61,7 @@
 <li th:fragment="pageNode(pn)" class="wiki-tree-item wiki-tree-item--page" th:data-tree-node="'page-' + ${pn.page.id}">
     <div class="wiki-tree-page-row">
         <span class="wiki-tree-page-main">
-            <button type="button" class="wiki-tree-toggle" data-tree-toggle="" title="Expand/collapse" aria-label="Expand/collapse"
+            <button type="button" class="wiki-tree-toggle" data-tree-toggle="" th:title="#{wiki.expand.collapse}" aria-label="Expand/collapse"
                     th:if="${not #lists.isEmpty(pn.children)}"><i class="fa fa-chevron-down"></i></button>
             <span class="wiki-tree-toggle-spacer" th:if="${#lists.isEmpty(pn.children)}"></span>
             <a th:href="@{/wiki/{wikiId}/page/{pageId}(wikiId=${currentWiki.id},pageId=${pn.page.id})}" class="wiki-tree-page-link"
@@ -71,7 +71,7 @@
             </a>
         </span>
         <span class="wiki-tree-page-actions">
-            <button th:if="${@projectContextService.canWrite()}" type="button" th:data-page-newsubpage="${pn.page.id}" title="New subpage" aria-label="New subpage"><i class="fa fa-file-o"></i></button>
+            <button th:if="${@projectContextService.canWrite()}" type="button" th:data-page-newsubpage="${pn.page.id}" th:title="#{wiki.new.subpage}" aria-label="New subpage"><i class="fa fa-file-o"></i></button>
         </span>
     </div>
     <ul class="wiki-tree-list" th:if="${not #lists.isEmpty(pn.children)}">
@@ -89,15 +89,15 @@
      th:action form) instead of needing to fabricate a CSRF token from scratch in JS for a
      dynamically-built one - see wiki.js. -->
 <div th:fragment="switcher" class="wiki-switcher">
-    <select id="wikiSwitcherSelect" class="wiki-switcher-select" title="Switch wiki">
+    <select id="wikiSwitcherSelect" class="wiki-switcher-select" th:title="#{wiki.switch.wiki}">
         <option th:each="w : ${allWikis}" th:value="${w.id}" th:text="${w.name}"
                 th:selected="${currentWiki != null and w.id == currentWiki.id}"></option>
     </select>
-    <button th:if="${@projectContextService.canManage()}" type="button" id="wikiSwitcherNewBtn" class="wiki-switcher-new-btn" title="New wiki" aria-label="New wiki"><i class="fa fa-plus"></i></button>
+    <button th:if="${@projectContextService.canManage()}" type="button" id="wikiSwitcherNewBtn" class="wiki-switcher-new-btn" th:title="#{wiki.new.wiki}" aria-label="New wiki"><i class="fa fa-plus"></i></button>
     <!-- Deletes the whole CURRENT wiki - rare and maximally destructive, so wiki.js guards it with
          a confirm() plus typing the wiki's name (a plain confirm is too easy to click through for
          "everything in this wiki is gone"). -->
-    <button th:if="${@projectContextService.canManage()}" type="button" id="wikiDeleteBtn" class="wiki-switcher-new-btn wiki-switcher-delete-btn" title="Delete this wiki" aria-label="Delete this wiki"
+    <button th:if="${@projectContextService.canManage()}" type="button" id="wikiDeleteBtn" class="wiki-switcher-new-btn wiki-switcher-delete-btn" th:title="#{wiki.delete.this.wiki}" aria-label="Delete this wiki"
             th:data-wiki-name="${currentWiki.name}"><i class="fa fa-trash-o"></i></button>
     <form id="wikiCreateForm" th:action="@{/wiki/create}" method="post" hidden="hidden">
         <input type="hidden" id="wikiCreateNameInput" name="name" />
@@ -118,16 +118,16 @@
      above the page content once .wiki-layout stacks) opens it, backdrop tap or Escape closes it. -->
 <th:block th:fragment="sidebar">
     <div class="wiki-backdrop" id="wikiBackdrop"></div>
-    <button type="button" class="wiki-sidebar-toggle" id="wikiSidebarToggle" title="Wiki navigation" aria-label="Toggle wiki navigation"><i class="fa fa-bars"></i> <span th:text="${currentWiki.name}"></span></button>
+    <button type="button" class="wiki-sidebar-toggle" id="wikiSidebarToggle" th:title="#{wiki.wiki.navigation}" aria-label="Toggle wiki navigation"><i class="fa fa-bars"></i> <span th:text="${currentWiki.name}"></span></button>
     <aside class="wiki-sidebar"
            th:data-csrf-header="${_csrf.headerName}" th:data-csrf-token="${_csrf.token}"
            th:data-wiki-id="${currentWiki.id}">
         <div th:replace="~{wiki/wiki_tree :: switcher}"></div>
         <div class="wiki-sidebar-header">
-            <span>Pages</span>
+            <span><span th:text="#{wiki.pages}" th:remove="tag">Pages</span></span>
             <span class="wiki-sidebar-header-actions">
-                <button th:if="${@projectContextService.canWrite()}" type="button" data-folder-newpage="" title="New page" aria-label="New page"><i class="fa fa-file-o"></i></button>
-                <button th:if="${@projectContextService.canWrite()}" type="button" data-folder-newfolder="" title="New folder" aria-label="New folder"><i class="fa fa-folder-o"></i></button>
+                <button th:if="${@projectContextService.canWrite()}" type="button" data-folder-newpage="" th:title="#{wiki.new.page}" aria-label="New page"><i class="fa fa-file-o"></i></button>
+                <button th:if="${@projectContextService.canWrite()}" type="button" data-folder-newfolder="" th:title="#{wiki.new.folder}" aria-label="New folder"><i class="fa fa-folder-o"></i></button>
             </span>
         </div>
         <!-- th:insert (not th:replace) - keeps this wrapping div (and its padding) instead of being
