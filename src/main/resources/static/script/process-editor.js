@@ -86,7 +86,7 @@
                 h('span', { 'class': 'process-step-no', text: (i + 1) + '.' }),
                 h('span', { 'class': 'process-kind' + (approval ? ' process-kind--approval' : ''), text: approval ? 'Approval' : 'Task' }),
                 labelled('Name', name),
-                labelled(approval ? 'Approved by role' : 'Responsible role', select(roleOptions, s.roleId == null ? '' : s.roleId, function (v) { s.roleId = v === '' ? null : parseInt(v, 10); })),
+                labelled(approval ? 'Approved by role' : 'Responsible role', select(roleOptions, s.roleId == null ? '' : s.roleId, function (v) { s.roleId = v === '' ? null : parseInt(v, 10); renderSteps(); })),
                 labelled('Days', duration),
                 h('label', { 'class': 'process-check', title: 'Runs at the same time as the step above' }, [parallel, document.createTextNode(' parallel')]),
                 moveButtons(steps, i, renderSteps)
@@ -95,7 +95,7 @@
 
             if (approval) {
                 var fourEyes = h('input', { type: 'checkbox', checked: s.fourEyes !== false });
-                fourEyes.addEventListener('change', function () { s.fourEyes = fourEyes.checked; });
+                fourEyes.addEventListener('change', function () { s.fourEyes = fourEyes.checked; renderSteps(); });
                 var agents = h('input', { type: 'checkbox', checked: s.agentsMayApprove });
                 agents.addEventListener('change', function () { s.agentsMayApprove = agents.checked; });
                 var earlier = [['', 'closest earlier task']];
@@ -106,6 +106,13 @@
                     h('label', { 'class': 'process-check', title: 'Agents holding the role may approve too - otherwise only humans' }, [agents, document.createTextNode(' agents may approve')]),
                     labelled('Rejected → back to', select(earlier, s.rejectToPosition == null ? '' : s.rejectToPosition, function (v) { s.rejectToPosition = v === '' ? null : parseInt(v, 10); }))
                 ]));
+            }
+
+            // Four eyes needs a second person: whoever starts the case may not approve it. With a
+            // single person in the role the case would wait for nobody (seen in the UX walkthrough).
+            var role = roles.filter(function (r) { return String(r.id) === String(s.roleId); })[0];
+            if (approval && s.fourEyes !== false && role && role.humans < 2) {
+                row.appendChild(h('div', { 'class': 'process-row process-row--sub process-warning', text: 'Only ' + (role.humans === 1 ? 'one person holds' : 'agents hold') + ' the role "' + role.name + '". With the four-eyes principle on, a case started by that person waits for nobody - add a second person to the role or switch four eyes off.' }));
             }
 
             row.appendChild(h('div', { 'class': 'process-row process-row--sub' }, [instructions]));

@@ -9,13 +9,13 @@
     <th:block th:replace="~{process/process_parts :: tabs}"></th:block>
 
     <form th:if="${@projectContextService.canManage()}" class="process-inline-form" method="post" th:action="@{/processes/templates/create}">
-        <input type="text" name="name" placeholder="Name of a new process, e.g. Invoice approval" required="required" maxlength="255" />
-        <button type="submit" class="process-btn process-btn-primary"><i class="fa fa-plus"></i> New process</button>
+        <input type="text" name="name" th:placeholder="#{process.new.ph}" required="required" maxlength="255" />
+        <button type="submit" class="process-btn process-btn-primary"><i class="fa fa-plus"></i> <span th:text="#{process.new}">New process</span></button>
     </form>
     <p class="process-hint" th:if="${@projectContextService.canManage() and #lists.isEmpty(trackers)}">This project has no issue tracker yet - the steps of a case become issues, so create a tracker under Issues first.</p>
     <p class="process-hint" th:if="${@projectContextService.canManage() and #lists.isEmpty(roles)}">Tip: define <a th:href="@{/processes/roles}">roles</a> first (who is responsible for what) - steps are assigned to roles, not to people.</p>
 
-    <div class="process-empty" th:if="${#lists.isEmpty(templates)}"><p>No processes defined yet.</p></div>
+    <div class="process-empty" th:if="${#lists.isEmpty(templates)}"><p th:text="#{process.none}">No processes defined yet.</p></div>
 
     <ul class="process-list" th:unless="${#lists.isEmpty(templates)}">
         <li th:each="t : ${templates}" class="process-list-item">
@@ -29,9 +29,9 @@
                         <span class="process-chain-sep" th:unless="${it.first}" th:text="${s.parallel} ? '‖' : '→'"></span>
                         <span class="process-chain-step" th:classappend="${s.stepType.name() == 'APPROVAL'} ? ' process-chain-step--approval' : ''" th:text="${s.name}"></span>
                     </th:block>
-                    <span class="process-muted" th:if="${#lists.isEmpty(templateSteps[t.id])}">no steps yet</span>
+                    <span class="process-muted" th:if="${#lists.isEmpty(templateSteps[t.id])}" th:text="#{process.nosteps}">no steps yet</span>
                 </span>
-                <a th:if="${@projectContextService.canWrite() and !#lists.isEmpty(templateSteps[t.id])}" class="process-btn" th:href="@{/processes/start/{id}(id=${t.id})}"><i class="fa fa-play"></i> Start</a>
+                <a th:if="${@projectContextService.canWrite() and !#lists.isEmpty(templateSteps[t.id])}" class="process-btn" th:href="@{/processes/start/{id}(id=${t.id})}"><i class="fa fa-play"></i> <span th:text="#{process.startshort}">Start</span></a>
             </div>
         </li>
     </ul>

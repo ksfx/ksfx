@@ -52,6 +52,16 @@ public class ProjectController
     @Autowired
     private ProjectLogoService projectLogoService;
 
+    // First-day setup of a new project (UX redesign, wiki "UX Redesign: Betrieb einrichten").
+    @Autowired
+    private ch.ksfx.dao.ProjectMembershipDAO projectMembershipDAO;
+    @Autowired
+    private ch.ksfx.dao.IssueTrackerDAO issueTrackerDAO;
+    @Autowired
+    private ch.ksfx.dao.WikiDAO wikiDAO;
+    @Autowired
+    private ch.ksfx.services.project.ProjectContextService projectContextService;
+
     public ProjectController(ProjectDAO projectDAO,
                                      AgentDAO agentDAO,
                                      AgenticConfigDAO agenticConfigDAO,
@@ -103,7 +113,8 @@ public class ProjectController
     }
 
     @PostMapping({"/edit", "/edit/{id}"})
-    public String submit(@PathVariable(value = "id", required = false) Long id, @Valid @ModelAttribute Project project, BindingResult bindingResult, Model model)
+    public String submit(@PathVariable(value = "id", required = false) Long id, @Valid @ModelAttribute Project project, BindingResult bindingResult, Model model,
+                         jakarta.servlet.http.HttpServletRequest request, RedirectAttributes redirectAttributes)
     {
         if (bindingResult.hasErrors()) {
             addDockerSetupDescription(project, model);
@@ -149,7 +160,50 @@ public class ProjectController
             }
         }
 
+        if (previous == null) {
+            setUpNewProject(project, request);
+            redirectAttributes.addFlashAttribute("resultMessage", "Project \"" + project.getName() + "\" created. You are its owner, and it has a tracker \"Aufgaben\" and a wiki \"Wissen\" to start with.");
+
+            if (ch.ksfx.services.DisplayModeInterceptor.isSimple(request)) {
+                return "redirect:/start";
+            }
+        }
+
         return "redirect:/agentic/projects/edit/" + project.getId();
+    }
+
+    /**
+     * A new project used to start empty and invisible: no member (so its creator could not hold a
+     * process role or be assigned anything), no tracker, no wiki, and the session stayed in the old
+     * project. Now the creator becomes its owner, it gets one tracker and one wiki, and the session
+     * switches into it.
+     */
+    private void setUpNewProject(Project project, jakarta.servlet.http.HttpServletRequest request)
+    {
+        User creator = userScope.currentUser();
+
+        if (creator != null && projectMembershipDAO.getMembership(creator.getId(), project.getId()) == null) {
+            ch.ksfx.model.ProjectMembership membership = new ch.ksfx.model.ProjectMembership();
+            membership.setUser(creator);
+            membership.setProject(project);
+            membership.setLevel(ch.ksfx.model.ProjectMembershipLevel.OWNER);
+            membership.setCreatedAt(new Date());
+            projectMembershipDAO.saveOrUpdateMembership(membership);
+        }
+
+        ch.ksfx.model.issues.IssueTracker tracker = new ch.ksfx.model.issues.IssueTracker();
+        tracker.setProject(project);
+        tracker.setName("Aufgaben");
+        tracker.setCreatedAt(new Date());
+        issueTrackerDAO.saveOrUpdateIssueTracker(tracker);
+
+        ch.ksfx.model.wiki.Wiki wiki = new ch.ksfx.model.wiki.Wiki();
+        wiki.setProject(project);
+        wiki.setName("Wissen");
+        wiki.setCreatedAt(new Date());
+        wikiDAO.saveOrUpdateWiki(wiki);
+
+        projectContextService.set(request.getSession(), project);
     }
 
     /** The project's logo for every member - versioned URL (Project.getLogoUrl), so cached for good. */

@@ -211,3 +211,5 @@
     .process-step-row--parallel { margin-left: 10px; }
     .process-inline-form input[type=text] { min-width: 0; }
 }
+
+.process-warning { color: #935f00; background: #fff3d1; border-radius: 6px; padding: 6px 10px; font-size: 13px; }

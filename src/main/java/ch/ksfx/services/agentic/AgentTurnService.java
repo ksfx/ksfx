@@ -996,7 +996,8 @@ public class AgentTurnService
             errorMessage.setCreatedAt(new Date());
             agentMessageDAO.saveAgentMessage(errorMessage);
 
-            turnError = "Error: " + e.getMessage() + StacktraceUtil.getStackTrace(e);
+            // The stack trace is in the system log (logMessage above) - it does not belong in the chat.
+            turnError = "Error: " + e.getMessage();
             return turnError;
         } finally {
             if (process != null && process.isAlive()) {

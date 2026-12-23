@@ -9,7 +9,7 @@
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
             <li th:replace="~{layout :: project-crumb}"></li>
-            <li class="breadcrumb-item"><a th:href="@{/processes/}">Processes</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/processes/}" th:text="#{process.root}">Processes</a></li>
             <li class="breadcrumb-item active" th:text="${title}">Page</li>
         </ol>
     </nav>
@@ -19,14 +19,14 @@
 <!-- Tabs of the Processes area, first thing inside the content container. -->
 <th:block th:fragment="tabs">
     <nav class="process-tabs">
-        <a th:href="@{/processes/tasks}" th:classappend="${tab == 'tasks'} ? 'active'"><i class="fa fa-inbox"></i> My tasks
+        <a th:href="@{/processes/tasks}" th:classappend="${tab == 'tasks'} ? 'active'"><i class="fa fa-inbox"></i> <span th:text="#{process.tab.tasks}">My tasks</span>
             <span class="process-count" th:if="${taskCount > 0}" th:text="${taskCount}"></span></a>
-        <a th:href="@{/processes/cases}" th:classappend="${tab == 'cases'} ? 'active'"><i class="fa fa-folder-open-o"></i> Cases</a>
-        <a th:href="@{/processes/templates}" th:classappend="${tab == 'templates'} ? 'active'"><i class="fa fa-sitemap"></i> Processes</a>
-        <a th:href="@{/processes/roles}" th:classappend="${tab == 'roles'} ? 'active'"><i class="fa fa-users"></i> Roles</a>
+        <a th:href="@{/processes/cases}" th:classappend="${tab == 'cases'} ? 'active'"><i class="fa fa-folder-open-o"></i> <span th:text="#{process.tab.cases}">Cases</span></a>
+        <a th:href="@{/processes/templates}" th:classappend="${tab == 'templates'} ? 'active'"><i class="fa fa-sitemap"></i> <span th:text="#{process.tab.templates}">Processes</span></a>
+        <a th:href="@{/processes/roles}" th:classappend="${tab == 'roles'} ? 'active'"><i class="fa fa-users"></i> <span th:text="#{process.tab.roles}">Roles</span></a>
         <span class="process-tabs-spacer"></span>
-        <div class="dropdown" th:if="${@projectContextService.canWrite() and !#lists.isEmpty(templates)}">
-            <button class="process-btn process-btn-primary dropdown-toggle" type="button" data-toggle="dropdown" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa fa-play"></i> Start case</button>
+        <div class="dropdown" th:if="${@projectContextService.canWrite() and !#lists.isEmpty(templates) and !#strings.contains(ksfxRequestUri, '/processes/start/')}">
+            <button class="process-btn process-btn-primary dropdown-toggle" type="button" data-toggle="dropdown" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa fa-play"></i> <span th:text="#{process.start}">Start case</span></button>
             <div class="dropdown-menu dropdown-menu-right dropdown-menu-end">
                 <a class="dropdown-item" th:each="t : ${templates}" th:href="@{/processes/start/{id}(id=${t.id})}" th:text="${t.name}"></a>
             </div>
@@ -35,10 +35,10 @@
 </th:block>
 
 <span th:fragment="stepStatus(step)" class="process-step-status" th:classappend="' process-step-status--' + ${#strings.toLowerCase(step.status.name())}"
-      th:text="${step.status.name() == 'ACTIVE'} ? (${step.stepType.name() == 'APPROVAL'} ? 'Waiting for approval' : 'In progress') : ${#strings.capitalize(#strings.toLowerCase(step.status.name()))}"></span>
+      th:text="${step.status.name() == 'ACTIVE'} ? (${step.stepType.name() == 'APPROVAL'} ? #{process.status.active.approval} : #{process.status.active.task}) : #{${'process.status.' + #strings.toLowerCase(step.status.name())}}"></span>
 
 <span th:fragment="caseStatus(c)" class="process-case-status" th:classappend="' process-case-status--' + ${#strings.toLowerCase(c.status.name())}"
-      th:text="${#strings.capitalize(#strings.toLowerCase(c.status.name()))}"></span>
+      th:text="#{${'process.case.' + #strings.toLowerCase(c.status.name())}}"></span>
 
 <!-- One dot per step: done / active / pending / cancelled. -->
 <span th:fragment="progress(steps)" class="process-progress">

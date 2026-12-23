@@ -98,3 +98,4 @@ a.ksfx-row--link:hover { background: #fafbfc; text-decoration: none; color: var(
     .ksfx-start { padding: 18px 14px 24px; }
     .ksfx-start-grid { grid-template-columns: 1fr; }
 }
+.ksfx-kind--stuck { background: #fdebe9; color: var(--ks-err); }

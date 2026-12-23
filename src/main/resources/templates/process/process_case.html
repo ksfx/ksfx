@@ -13,9 +13,9 @@
             <h2 th:text="${processCase.title}">Case</h2>
             <div class="process-muted">
                 <span th:text="${processCase.templateName}"></span> ·
-                started <span th:text="${#dates.format(processCase.startedAt, 'dd.MM.yyyy HH:mm')}"></span>
-                by <span th:text="${processCase.startedByUser != null} ? ${processCase.startedByUser.username} : (${processCase.startedByAgent != null} ? ${processCase.startedByAgent.name} + ' (agent)' : '?')"></span>
-                <th:block th:if="${processCase.completedAt != null}"> · ended <span th:text="${#dates.format(processCase.completedAt, 'dd.MM.yyyy HH:mm')}"></span></th:block>
+                <span th:text="#{process.started}">started</span> <span th:text="${#dates.format(processCase.startedAt, 'dd.MM.yyyy HH:mm')}"></span>
+                <span th:text="#{process.by}">by</span> <span th:text="${processCase.startedByUser != null} ? ${processCase.startedByUser.username} : (${processCase.startedByAgent != null} ? ${processCase.startedByAgent.name} : '?')"></span>
+                <th:block th:if="${processCase.completedAt != null}"> · <span th:text="#{process.ended}">ended</span> <span th:text="${#dates.format(processCase.completedAt, 'dd.MM.yyyy HH:mm')}"></span></th:block>
             </div>
         </div>
         <span th:replace="~{process/process_parts :: caseStatus(c=${processCase})}"></span>
@@ -34,57 +34,57 @@
                 <div class="process-step-title">
                     <span th:text="${s.position} + '. ' + ${s.name}"></span>
                     <span class="process-kind" th:if="${s.stepType.name() == 'APPROVAL'}" th:classappend="' process-kind--approval'"
-                          th:text="'Approval' + (${s.approvalsRequired == 'ALL'} ? ' (all)' : '') + (${s.fourEyes} ? ' · 4 eyes' : '') + (${s.agentsMayApprove} ? ' · agents may approve' : '')"></span>
+                          th:text="#{process.kind.approval} + (${s.approvalsRequired == 'ALL'} ? ' (' + #{process.all} + ')' : '') + (${s.fourEyes} ? ' · ' + #{process.foureyes} : '') + (${s.agentsMayApprove} ? ' · ' + #{process.agentsmay} : '')"></span>
                     <span th:replace="~{process/process_parts :: stepStatus(step=${s})}"></span>
-                    <span class="process-muted" th:if="${s.round > 1}" th:text="'round ' + ${s.round}"></span>
+                    <span class="process-muted" th:if="${s.round > 1}" th:text="#{process.round} + ' ' + ${s.round}"></span>
                 </div>
                 <div class="process-step-meta process-muted">
                     <span th:if="${s.roleName != null}"><i class="fa fa-users"></i> <span th:text="${s.roleName}"></span></span>
                     <span th:if="${s.issue != null and s.issue.assigneeAgent != null}"><i class="fa fa-android"></i> <span th:text="${s.issue.assigneeAgent.name}"></span></span>
                     <span th:if="${s.issue != null and s.issue.assigneeUser != null and s.stepType.name() == 'TASK'}"><i class="fa fa-user-o"></i> <span th:text="${s.issue.assigneeUser.username}"></span></span>
                     <span th:if="${s.stepType.name() == 'APPROVAL' and s.status.name() == 'ACTIVE'}"><i class="fa fa-user-o"></i>
-                        <span th:text="${approvers[s.id] == ''} ? 'nobody can approve - check the role' : 'can approve: ' + ${approvers[s.id]}"></span></span>
+                        <span th:text="${approvers[s.id] == ''} ? #{process.nobody} : #{process.canapprove} + ' ' + ${approvers[s.id]}"></span></span>
                     <span th:if="${s.issue != null and s.issue.dueDate != null and s.status.name() != 'DONE'}" th:classappend="${s.issue.overdue} ? ' process-overdue' : ''"
-                          th:text="'due ' + ${#temporals.format(s.issue.dueDate, 'dd.MM.yyyy')}"></span>
+                          th:text="#{process.due} + ' ' + ${#temporals.format(s.issue.dueDate, 'dd.MM.yyyy')}"></span>
                     <span th:if="${s.completedAt != null and s.status.name() == 'DONE'}"
-                          th:text="'done ' + ${#dates.format(s.completedAt, 'dd.MM.yyyy HH:mm')} + (${s.completedByUser != null} ? ' by ' + ${s.completedByUser.username} : (${s.completedByAgent != null} ? ' by ' + ${s.completedByAgent.name} : ''))"></span>
+                          th:text="#{process.done} + ' ' + ${#dates.format(s.completedAt, 'dd.MM.yyyy HH:mm')} + (${s.completedByUser != null} ? ' ' + #{process.by} + ' ' + ${s.completedByUser.username} : (${s.completedByAgent != null} ? ' ' + #{process.by} + ' ' + ${s.completedByAgent.name} : ''))"></span>
                     <a th:if="${s.issue != null}" th:href="@{/issues/{t}/issue/{n}(t=${s.issue.issueTracker.id},n=${s.issue.number})}"
                        th:text="${s.issue.issueTracker.name} + ' #' + ${s.issue.number}"></a>
-                    <span th:if="${s.issue == null}">issue deleted</span>
+                    <span th:if="${s.issue == null}" th:text="#{process.issuedeleted}">issue deleted</span>
                 </div>
 
                 <ul class="process-approvals" th:if="${approvals[s.id] != null and !#lists.isEmpty(approvals[s.id])}">
                     <li th:each="a : ${approvals[s.id]}" th:classappend="${a.decision == 'APPROVED'} ? 'process-approved' : 'process-rejected'">
                         <i class="fa" th:classappend="${a.decision == 'APPROVED'} ? 'fa-thumbs-o-up' : 'fa-thumbs-o-down'"></i> <i class="fa fa-android" th:if="${a.agent != null}"></i>
                         <strong th:text="${a.userName}"></strong>
-                        <span th:text="${a.decision == 'APPROVED'} ? 'approved' : 'rejected'"></span>
-                        <span class="process-muted" th:text="${#dates.format(a.createdAt, 'dd.MM.yyyy HH:mm')} + (${a.round > 1} ? ' · round ' + ${a.round} : '')"></span>
+                        <span th:text="${a.decision == 'APPROVED'} ? #{process.approved} : #{process.rejected}"></span>
+                        <span class="process-muted" th:text="${#dates.format(a.createdAt, 'dd.MM.yyyy HH:mm')} + (${a.round > 1} ? ' · ' + #{process.round} + ' ' + ${a.round} : '')"></span>
                         <span th:if="${a.comment != null}" th:text="'- ' + ${a.comment}"></span>
                     </li>
                 </ul>
 
                 <form th:if="${canDecide[s.id]}" class="process-decide" method="post" th:action="@{/processes/case/{c}/step/{s}/decide(c=${processCase.id},s=${s.id})}">
-                    <input type="text" name="comment" placeholder="Comment (required when rejecting)" maxlength="2000" />
-                    <button type="submit" name="decision" value="approve" class="process-btn process-btn-approve"><i class="fa fa-check"></i> Approve</button>
-                    <button type="submit" name="decision" value="reject" class="process-btn process-btn-reject"><i class="fa fa-times"></i> Reject</button>
+                    <input type="text" name="comment" th:placeholder="#{process.comment}" maxlength="2000" />
+                    <button type="submit" name="decision" value="approve" class="process-btn process-btn-approve"><i class="fa fa-check"></i> <span th:text="#{process.approve}">Approve</span></button>
+                    <button type="submit" name="decision" value="reject" class="process-btn process-btn-reject"><i class="fa fa-times"></i> <span th:text="#{process.reject}">Reject</span></button>
                 </form>
                 <div th:if="${whyNot[s.id] != null and s.status.name() == 'ACTIVE'}" class="process-hint" th:text="${whyNot[s.id]}"></div>
 
                 <form th:if="${s.stepType.name() == 'TASK' and s.status.name() == 'ACTIVE' and processCase.status.name() == 'RUNNING' and @projectContextService.canWrite()}"
                       class="process-inline" method="post" th:action="@{/processes/case/{c}/step/{s}/done(c=${processCase.id},s=${s.id})}">
-                    <button type="submit" class="process-btn" onclick="return confirm('Mark this step as done? Its issue gets closed.');"><i class="fa fa-check"></i> Mark done</button>
+                    <button type="submit" class="process-btn" th:attr="data-confirm=#{process.markdone.confirm}" onclick="return confirm(this.dataset.confirm);"><i class="fa fa-check"></i> <span th:text="#{process.markdone}">Mark done</span></button>
                 </form>
             </div>
         </li>
     </ol>
 
     <form th:if="${canCancel}" class="process-cancel" method="post" th:action="@{/processes/case/{c}/cancel(c=${processCase.id})}"
-          onsubmit="var r = prompt('Cancel this case? Open step issues get closed.\n\nReason (optional):'); if (r === null) return false; this.reason.value = r; return true;">
+          th:attr="data-prompt=#{process.cancel.prompt}" onsubmit="var r = prompt(this.dataset.prompt); if (r === null) return false; this.reason.value = r; return true;">
         <input type="hidden" name="reason" />
-        <button type="submit" class="process-btn process-btn-danger-text"><i class="fa fa-ban"></i> Cancel case</button>
+        <button type="submit" class="process-btn process-btn-danger-text"><i class="fa fa-ban"></i> <span th:text="#{process.cancel}">Cancel case</span></button>
     </form>
 
-    <h3 class="process-section">Protocol</h3>
+    <h3 class="process-section" th:text="#{process.protocol}">Protocol</h3>
     <ul class="process-protocol">
         <li th:each="e : ${events}" th:classappend="' process-event--' + ${#strings.toLowerCase(e.eventType)}">
             <span class="process-muted process-protocol-time" th:text="${#dates.format(e.createdAt, 'dd.MM.yyyy HH:mm:ss')}"></span>

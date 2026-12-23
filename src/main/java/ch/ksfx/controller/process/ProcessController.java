@@ -231,6 +231,18 @@ public class ProcessController
         }
 
         List<IssueTracker> trackers = trackersOf(project);
+
+        if (trackers.isEmpty()) {
+            // Steps become issues, so a process needs a tracker - create one instead of sending the
+            // user away to Issues first (the editor could not even be saved without one).
+            IssueTracker tracker = new IssueTracker();
+            tracker.setProject(project);
+            tracker.setName("Aufgaben");
+            tracker.setCreatedAt(new java.util.Date());
+            issueTrackerDAO.saveOrUpdateIssueTracker(tracker);
+            trackers = List.of(tracker);
+        }
+
         User me = userScope.currentUser();
         ProcessTemplate template = processService.createTemplate(project, name, trackers.isEmpty() ? null : trackers.get(0), me == null ? null : me.getUsername());
         return "redirect:/processes/templates/" + template.getId();
@@ -248,7 +260,7 @@ public class ProcessController
         Object draftFields = model.asMap().get("draftFieldsJson");
         Object draftSteps = model.asMap().get("draftStepsJson");
         model.addAttribute("editorJson", editorJson(draftFields != null ? (String) draftFields : template.getFields() == null ? "[]" : template.getFields(),
-                draftSteps != null ? (String) draftSteps : processService.stepsJson(template), processService.rolesOf(template.getProject())));
+                draftSteps != null ? (String) draftSteps : processService.stepsJson(template), processService.rolesOf(template.getProject()), humansPerRole(template.getProject())));
         model.addAttribute("steps", processService.stepsOf(template));
         model.addAttribute("fields", processService.fieldsOf(template));
         return "process/process_template";
@@ -466,8 +478,16 @@ public class ProcessController
         return trackers;
     }
 
+    /** How many people (not agents) hold each role - the editor warns when four eyes cannot work. */
+    private Map<Long, Long> humansPerRole(Project project)
+    {
+        Map<Long, Long> humans = new HashMap<>();
+        processService.rolesOf(project).forEach(r -> humans.put(r.getId(), processService.membersOf(r).stream().filter(m -> m.getUser() != null).count()));
+        return humans;
+    }
+
     /** {"fields":[..],"steps":[..],"roles":[{id,name}]} for process-editor.js, safe inside a script element. */
-    private static String editorJson(String fieldsJson, String stepsJson, List<ProcessRole> roles)
+    private static String editorJson(String fieldsJson, String stepsJson, List<ProcessRole> roles, Map<Long, Long> humans)
     {
         com.fasterxml.jackson.databind.ObjectMapper json = new com.fasterxml.jackson.databind.ObjectMapper();
         Map<String, Object> data = new LinkedHashMap<>();
@@ -485,7 +505,7 @@ public class ProcessController
         }
 
         List<Map<String, Object>> roleList = new ArrayList<>();
-        roles.forEach(r -> roleList.add(Map.of("id", r.getId(), "name", r.getName())));
+        roles.forEach(r -> roleList.add(Map.of("id", r.getId(), "name", r.getName(), "humans", humans.getOrDefault(r.getId(), 0L))));
         data.put("roles", roleList);
 
         try {

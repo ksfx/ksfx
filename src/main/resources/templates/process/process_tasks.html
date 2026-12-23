@@ -10,22 +10,22 @@
 
     <div class="process-empty" th:if="${#lists.isEmpty(tasks)}">
         <i class="fa fa-check-circle-o"></i>
-        <p>Nothing waiting for you right now.</p>
-        <a th:href="@{/processes/cases}">See all running cases</a>
+        <p th:text="#{process.tasks.empty}">Nothing waiting for you right now.</p>
+        <a th:href="@{/processes/cases}" th:text="#{process.tasks.all}">See all running cases</a>
     </div>
 
     <ul class="process-list" th:unless="${#lists.isEmpty(tasks)}">
         <li th:each="s : ${tasks}" class="process-list-item">
             <div class="process-list-main">
                 <span class="process-kind" th:classappend="${s.stepType.name() == 'APPROVAL'} ? ' process-kind--approval' : ''"
-                      th:text="${s.stepType.name() == 'APPROVAL'} ? 'Approve' : 'Task'"></span>
+                      th:text="${s.stepType.name() == 'APPROVAL'} ? #{process.kind.approve} : #{process.kind.task}"></span>
                 <a th:href="@{/processes/case/{id}(id=${s.processCase.id})}" class="process-list-title" th:text="${s.name}"></a>
                 <span class="process-muted" th:text="${s.processCase.title} + ' · ' + ${s.processCase.templateName}"></span>
             </div>
             <div class="process-list-meta">
                 <span th:if="${s.issue != null and s.issue.dueDate != null}" th:classappend="${s.issue.overdue} ? ' process-overdue' : ''"
-                      th:text="'due ' + ${#temporals.format(s.issue.dueDate, 'dd.MM.yyyy')}"></span>
-                <span class="process-muted" th:text="'since ' + ${#dates.format(s.activatedAt, 'dd.MM.yyyy HH:mm')}"></span>
+                      th:text="#{process.due} + ' ' + ${#temporals.format(s.issue.dueDate, 'dd.MM.yyyy')}"></span>
+                <span class="process-muted" th:text="#{process.since} + ' ' + ${#dates.format(s.activatedAt, 'dd.MM.yyyy HH:mm')}"></span>
                 <a th:if="${s.issue != null}" class="process-muted" th:href="@{/issues/{t}/issue/{n}(t=${s.issue.issueTracker.id},n=${s.issue.number})}"
                    th:text="${s.issue.issueTracker.name} + ' #' + ${s.issue.number}"></a>
             </div>

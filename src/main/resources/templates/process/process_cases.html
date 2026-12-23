@@ -9,15 +9,15 @@
     <th:block th:replace="~{process/process_parts :: tabs}"></th:block>
 
     <div class="process-filter">
-        <a th:href="@{/processes/cases(filter='running')}" th:classappend="${filter == 'running'} ? 'active'">Running <span class="process-count" th:text="${runningCount}"></span></a>
-        <a th:href="@{/processes/cases(filter='done')}" th:classappend="${filter == 'done'} ? 'active'">Completed</a>
-        <a th:href="@{/processes/cases(filter='cancelled')}" th:classappend="${filter == 'cancelled'} ? 'active'">Cancelled</a>
-        <a th:href="@{/processes/cases(filter='all')}" th:classappend="${filter == 'all'} ? 'active'">All</a>
+        <a th:href="@{/processes/cases(filter='running')}" th:classappend="${filter == 'running'} ? 'active'"><span th:text="#{process.filter.running}">Running</span> <span class="process-count" th:text="${runningCount}"></span></a>
+        <a th:href="@{/processes/cases(filter='done')}" th:classappend="${filter == 'done'} ? 'active'" th:text="#{process.filter.done}">Completed</a>
+        <a th:href="@{/processes/cases(filter='cancelled')}" th:classappend="${filter == 'cancelled'} ? 'active'" th:text="#{process.filter.cancelled}">Cancelled</a>
+        <a th:href="@{/processes/cases(filter='all')}" th:classappend="${filter == 'all'} ? 'active'" th:text="#{process.filter.all}">All</a>
     </div>
 
     <div class="process-empty" th:if="${#lists.isEmpty(cases)}">
-        <p th:if="${#lists.isEmpty(templates)}">No processes defined yet. <a th:if="${@projectContextService.canManage()}" th:href="@{/processes/templates}">Define the first one</a></p>
-        <p th:unless="${#lists.isEmpty(templates)}">No cases here.</p>
+        <p th:if="${#lists.isEmpty(templates)}"><span th:text="#{process.cases.none}">No processes defined yet.</span> <a th:if="${@projectContextService.canManage()}" th:href="@{/processes/templates}" th:text="#{process.cases.first}">Define the first one</a></p>
+        <p th:unless="${#lists.isEmpty(templates)}" th:text="#{process.cases.empty}">No cases here.</p>
     </div>
 
     <ul class="process-list" th:unless="${#lists.isEmpty(cases)}">
@@ -35,10 +35,10 @@
                         <span th:text="${s.name}"></span>
                         <span class="process-muted" th:if="${s.issue != null and (s.issue.assigneeUser != null or s.issue.assigneeAgent != null)}"
                               th:text="'· ' + (${s.issue.assigneeAgent != null} ? ${s.issue.assigneeAgent.name} : ${s.issue.assigneeUser.username})"></span>
-                        <span class="process-overdue" th:if="${s.issue != null and s.issue.overdue}">overdue</span>
+                        <span class="process-overdue" th:if="${s.issue != null and s.issue.overdue}" th:text="#{process.overdue}">overdue</span>
                     </span>
                 </th:block>
-                <span class="process-muted" th:text="'started ' + ${#dates.format(c.startedAt, 'dd.MM.yyyy')}"></span>
+                <span class="process-muted" th:text="#{process.started} + ' ' + ${#dates.format(c.startedAt, 'dd.MM.yyyy')}"></span>
             </div>
         </li>
     </ul>

@@ -12,9 +12,9 @@
         <form method="post" th:action="@{/processes/start/{id}(id=${template.id})}" class="process-form">
             <h2 th:text="${template.name}"></h2>
             <p class="process-muted" th:if="${template.description != null}" th:text="${template.description}"></p>
-            <label class="process-field">Title of the case <span class="process-required">*</span>
+            <label class="process-field"><span th:text="#{process.start.title}">Title of the case</span> <span class="process-required">*</span>
                 <input type="text" name="title" required="required" maxlength="255" autofocus="autofocus"
-                       th:value="${formValues != null} ? ${formValues['title']} : ''" placeholder="e.g. Invoice Müller GmbH, 4,200" />
+                       th:value="${formValues != null} ? ${formValues['title']} : ''" th:placeholder="#{process.start.title.ph}" />
             </label>
             <label class="process-field" th:each="f : ${fields}">
                 <span th:text="${f.label}"></span> <span class="process-required" th:if="${f.required}">*</span>
@@ -23,19 +23,19 @@
                 <input th:unless="${f.type == 'longtext'}" th:type="${f.type == 'date'} ? 'date' : 'text'" th:name="'field_' + ${f.key}" th:required="${f.required}"
                        th:attr="inputmode=${f.type == 'number'} ? 'decimal' : null" th:value="${formValues != null} ? ${formValues['field_' + f.key]} : ''" />
             </label>
-            <button type="submit" class="process-btn process-btn-primary"><i class="fa fa-play"></i> Start case</button>
+            <button type="submit" class="process-btn process-btn-primary"><i class="fa fa-play"></i> <span th:text="#{process.start}">Start case</span></button>
         </form>
 
         <div class="process-preview">
-            <h3 class="process-section">Steps</h3>
+            <h3 class="process-section" th:text="#{process.steps}">Steps</h3>
             <ol class="process-preview-steps">
                 <li th:each="s : ${steps}" th:classappend="${s.parallel} ? 'process-parallel' : ''">
                     <span th:text="${s.name}"></span>
-                    <span class="process-kind process-kind--approval" th:if="${s.stepType.name() == 'APPROVAL'}">Approval</span>
-                    <span class="process-muted" th:text="(${s.role != null} ? ${s.role.name} + ' · ' : '') + ${s.durationDays} + 'd' + (${s.parallel} ? ' · parallel' : '')"></span>
+                    <span class="process-kind process-kind--approval" th:if="${s.stepType.name() == 'APPROVAL'}" th:text="#{process.kind.approval}">Approval</span>
+                    <span class="process-muted" th:text="(${s.role != null} ? ${s.role.name} + ' · ' : '') + ${s.durationDays} + ' ' + #{process.days} + (${s.parallel} ? ' · ' + #{process.parallel} : '')"></span>
                 </li>
             </ol>
-            <p class="process-hint">The steps become issues in <strong th:text="${template.tracker != null} ? ${template.tracker.name} : '?'"></strong> and show up in the Planner.</p>
+            <p class="process-hint"><span th:text="#{process.start.hint1}">The steps become issues in</span> <strong th:text="${template.tracker != null} ? ${template.tracker.name} : '?'"></strong> <span th:text="#{process.start.hint2}">and show up in the Planner.</span></p>
         </div>
     </div>
 </div>

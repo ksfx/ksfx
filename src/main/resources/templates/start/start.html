@@ -6,16 +6,25 @@
 <div class="ksfx-start">
     <h1>Hallo <span th:text="${userName}">Anna</span></h1>
     <p class="ksfx-start-lead">
-        <th:block th:if="${#lists.isEmpty(waiting)}">Gerade wartet nichts auf dich.</th:block>
+        <th:block th:if="${#lists.isEmpty(waiting) and #lists.isEmpty(stuck)}">Gerade wartet nichts auf dich.</th:block>
+        <th:block th:if="${!#lists.isEmpty(stuck)}"><strong th:text="${#lists.size(stuck)}">1</strong> <span th:text="${#lists.size(stuck) == 1} ? 'Schritt hängt.' : 'Schritte hängen.'"></span></th:block>
         <th:block th:unless="${#lists.isEmpty(waiting)}"><strong th:text="${#lists.size(waiting)}">2</strong> <span th:text="${#lists.size(waiting) == 1} ? 'Sache wartet' : 'Sachen warten'"></span> auf dich.</th:block>
         <th:block th:if="${!#lists.isEmpty(runningCases)}"><span th:text="${#lists.size(runningCases)}">1</span> <span th:text="${#lists.size(runningCases) == 1} ? 'Vorgang läuft.' : 'Vorgänge laufen.'"></span></th:block>
     </p>
 
     <div class="ksfx-start-grid">
         <div>
-            <p class="ksfx-eyebrow">Wartet auf dich <span class="ksfx-count" th:if="${!#lists.isEmpty(waiting)}" th:text="${#lists.size(waiting)}">2</span></p>
+            <p class="ksfx-eyebrow">Wartet auf dich <span class="ksfx-count" th:if="${#lists.size(waiting) + #lists.size(stuck) > 0}" th:text="${#lists.size(waiting) + #lists.size(stuck)}">2</span></p>
             <div class="ksfx-card">
-                <div class="ksfx-row ksfx-row--empty" th:if="${#lists.isEmpty(waiting)}"><i class="fa fa-check-circle-o"></i> Alles erledigt. Wenn dein Team eine Entscheidung braucht, steht sie hier.</div>
+                <div class="ksfx-row" th:each="x : ${stuck}">
+                    <span class="ksfx-kind ksfx-kind--stuck"><i class="fa fa-exclamation"></i></span>
+                    <div class="ksfx-grow">
+                        <div class="ksfx-t">Hängt: <span th:text="${x.step.name}">Angebot schreiben</span></div>
+                        <div class="ksfx-s"><span th:text="${x.step.processCase.title}">Hochzeitstorte</span> · <span th:text="${x.reason}">Lena konnte den Schritt nicht erledigen.</span></div>
+                    </div>
+                    <a class="ksfx-btn ksfx-btn--primary" th:href="@{/processes/case/{id}(id=${x.step.processCase.id})}">Ansehen</a>
+                </div>
+                <div class="ksfx-row ksfx-row--empty" th:if="${#lists.isEmpty(waiting) and #lists.isEmpty(stuck)}"><i class="fa fa-check-circle-o"></i> Alles erledigt. Wenn dein Team eine Entscheidung braucht, steht sie hier.</div>
                 <div class="ksfx-row" th:each="s : ${waiting}">
                     <span class="ksfx-kind" th:classappend="${s.stepType.name() == 'APPROVAL'} ? ' ksfx-kind--approval' : ''"><i class="fa" th:classappend="${s.stepType.name() == 'APPROVAL'} ? 'fa-gavel' : 'fa-circle-o'"></i></span>
                     <div class="ksfx-grow">

@@ -1,6 +1,11 @@
 package ch.ksfx.controller.start;
 
 import ch.ksfx.dao.AgentDAO;
+import ch.ksfx.dao.AgentMessageDAO;
+import ch.ksfx.model.AgentMessage;
+import ch.ksfx.model.AgentMessageRole;
+import ch.ksfx.model.process.ProcessStepStatus;
+import ch.ksfx.model.process.ProcessStepType;
 import ch.ksfx.model.Project;
 import ch.ksfx.model.process.ProcessCase;
 import ch.ksfx.model.process.ProcessCaseStatus;
@@ -14,6 +19,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -31,15 +37,20 @@ public class StartController
     private final ProcessEngine processEngine;
     private final RecentTasksService recentTasksService;
     private final AgentDAO agentDAO;
+    private final AgentMessageDAO agentMessageDAO;
+
+    /** A step that cannot move on by itself, and why (shown under "Wartet auf dich"). */
+    public record Stuck(ProcessCaseStep step, String reason) {}
 
     public StartController(ProjectContextService projectContextService, UserScope userScope, ProcessEngine processEngine,
-                           RecentTasksService recentTasksService, AgentDAO agentDAO)
+                           RecentTasksService recentTasksService, AgentDAO agentDAO, AgentMessageDAO agentMessageDAO)
     {
         this.projectContextService = projectContextService;
         this.userScope = userScope;
         this.processEngine = processEngine;
         this.recentTasksService = recentTasksService;
         this.agentDAO = agentDAO;
+        this.agentMessageDAO = agentMessageDAO;
     }
 
     @GetMapping({"/start", "/start/"})
@@ -56,6 +67,33 @@ public class StartController
         Map<Long, List<ProcessCaseStep>> steps = new HashMap<>();
         running.forEach(c -> steps.put(c.getId(), processEngine.stepsOf(c)));
 
+        // Stuck steps: nobody is told when an agent fails at its step or when an approval has no
+        // eligible approver (UX findings P1/P2) - so the start page says it.
+        List<Stuck> stuck = new ArrayList<>();
+
+        for (List<ProcessCaseStep> caseSteps : steps.values()) {
+            for (ProcessCaseStep step : caseSteps) {
+                if (step.getStatus() != ProcessStepStatus.ACTIVE) {
+                    continue;
+                }
+
+                if (step.getStepType() == ProcessStepType.APPROVAL) {
+                    if (processEngine.eligibleApprovers(step).isEmpty()) {
+                        stuck.add(new Stuck(step, "Niemand kann freigeben. Die Zuständigkeit braucht eine weitere Person."));
+                    }
+                } else if (step.getIssue() != null && step.getIssue().getAssigneeAgent() != null) {
+                    AgentMessage last = agentMessageDAO.getLastMessageForAgent(step.getIssue().getAssigneeAgent().getId());
+
+                    if (last != null && last.getRole() == AgentMessageRole.SYSTEM && last.getContent() != null && last.getContent().startsWith("Error")) {
+                        stuck.add(new Stuck(step, step.getIssue().getAssigneeAgent().getName() + " konnte den Schritt nicht erledigen."));
+                    }
+                } else if (step.getIssue() != null && step.getIssue().getAssigneeUser() == null) {
+                    stuck.add(new Stuck(step, "Niemand ist zuständig."));
+                }
+            }
+        }
+
+        model.addAttribute("stuck", stuck);
         model.addAttribute("project", project);
         model.addAttribute("userName", user != null ? user.getUsername() : "");
         model.addAttribute("waiting", processEngine.tasksFor(project, user));
