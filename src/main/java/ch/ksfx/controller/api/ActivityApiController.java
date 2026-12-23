@@ -5,7 +5,6 @@ import ch.ksfx.dao.ProjectDAO;
 import ch.ksfx.dao.activity.ActivityDAO;
 import ch.ksfx.dao.activity.ActivityInstanceDAO;
 import ch.ksfx.model.activity.Activity;
-import ch.ksfx.model.activity.ActivityApprovalStrategy;
 import ch.ksfx.model.activity.ActivityCategory;
 import ch.ksfx.model.activity.ActivityExecution;
 import ch.ksfx.model.activity.ActivityInstance;
@@ -171,15 +170,6 @@ public class ActivityApiController
             activity.setActivityCategory(category);
         }
 
-        if (body.activityApprovalStrategyId != null) {
-            ActivityApprovalStrategy strategy = activityDAO.getActivityApprovalStrategyForId(body.activityApprovalStrategyId);
-
-            if (strategy == null) {
-                return ResponseEntity.badRequest().body(errorBody("No activity approval strategy with id " + body.activityApprovalStrategyId));
-            }
-
-            activity.setActivityApprovalStrategy(strategy);
-        }
 
         if (activityGitRepositoryService.isActive(activity.getProject()) && activity.getGroovyCode() != null) {
             try {
@@ -242,15 +232,6 @@ public class ActivityApiController
             activity.setActivityCategory(category);
         }
 
-        if (body.activityApprovalStrategyId != null) {
-            ActivityApprovalStrategy strategy = activityDAO.getActivityApprovalStrategyForId(body.activityApprovalStrategyId);
-
-            if (strategy == null) {
-                return ResponseEntity.badRequest().body(errorBody("No activity approval strategy with id " + body.activityApprovalStrategyId));
-            }
-
-            activity.setActivityApprovalStrategy(strategy);
-        }
 
         // requiredActivities/triggerActivities are deliberately never touched here - activity was
         // loaded from the DB above, not built fresh, so anything not explicitly reassigned above or
@@ -341,12 +322,7 @@ public class ActivityApiController
         activityInstanceDAO.saveOrUpdateActivityInstance(activityInstance);
         activityInstanceRunner.runActivity(activityInstance);
 
-        // Mirrors ActivityInstanceRunner.runActivity's own gate exactly, purely to report it back -
-        // runActivity silently no-ops rather than throwing/returning a result when approval is
-        // required and missing, so without this the caller would get a 202 with no way to tell
-        // whether the job actually started or is just sitting there waiting for manual approval.
-        ActivityApprovalStrategy strategy = activity.getActivityApprovalStrategy();
-        boolean started = activityInstance.getApproved() || strategy == null || "none".equalsIgnoreCase(strategy.getName());
+        boolean started = true; // no approval gate any more: a run that was accepted has started
 
         return ResponseEntity.accepted().body(ActivityRunResponseDto.from(activityInstance, started));
     }
@@ -547,6 +523,7 @@ public class ActivityApiController
         public boolean cronScheduleEnabled;
         public String groovyCode;
         public Long activityCategoryId;
+        /** Accepted for old clients and ignored: activities have no approval gate any more. */
         public Long activityApprovalStrategyId;
         /** Create only: the project to create in (default: the client's bound project, else the default project). Ignored on update - projects change in Admin > Projects > Assignments. */
         public Long projectId;
@@ -569,8 +546,6 @@ public class ActivityApiController
         public boolean cronScheduleEnabled;
         public Long activityCategoryId;
         public String activityCategoryName;
-        public Long activityApprovalStrategyId;
-        public String activityApprovalStrategyName;
         public String gitPath;
         @JsonInclude(JsonInclude.Include.NON_NULL)
         public String groovyCode;
@@ -591,10 +566,6 @@ public class ActivityApiController
                 dto.activityCategoryName = activity.getActivityCategory().getName();
             }
 
-            if (activity.getActivityApprovalStrategy() != null) {
-                dto.activityApprovalStrategyId = activity.getActivityApprovalStrategy().getId();
-                dto.activityApprovalStrategyName = activity.getActivityApprovalStrategy().getName();
-            }
 
             return dto;
         }

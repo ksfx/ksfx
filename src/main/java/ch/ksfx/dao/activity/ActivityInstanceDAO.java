@@ -35,7 +35,6 @@ public interface ActivityInstanceDAO
     public void saveOrUpdateActivityInstancePersistentData(ActivityInstancePersistentData activityInstancePersistentData);
     public void saveOrUpdateActivityInstanceParameter(ActivityInstanceParameter activityInstanceParameter);
     public List<ActivityInstance> getAllActivityInstances();
-    public List<ActivityInstance> getActivityInstancesWithApprovalRequired();
     public List<ActivityInstance> getActivityInstancesForActivity(Activity activity);
     public Page<ActivityInstance> getActivityInstancesForPageableAndActivity(Pageable pageable, Activity activity, boolean filterUnApproved);
     /**
@@ -47,8 +46,6 @@ public interface ActivityInstanceDAO
      */
     public Page<ActivityInstance> getActivityInstancesForFilter(Pageable pageable, Long projectId, Long activityId, Date startedAfter, Date startedBefore,
                                                                  Boolean finished, Collection<Long> idIn, Collection<Long> idNotIn);
-    /** The approval queue of one project (phase 3). */
-    public Page<ActivityInstance> getUnapprovedActivityInstancesForPageableAndProject(Pageable pageable, Long projectId);
     public ActivityInstance getActivityInstanceForId(Long activityInstanceId);
     public ActivityInstanceParameter getActivityInstanceParameterForId(Long activityInstanceParameterId);
     public void deleteActivityInstance(ActivityInstance activityInstance);

@@ -328,11 +328,10 @@
                             <span class="ksfx-sb-count" th:if="${sbProject != null}" th:with="n=${#lists.size(@processEngine.tasksFor(sbProject, @userScope.currentUser()))}" th:classappend="${n == 0} ? 'd-none'" th:text="${n}">2</span></a>
                         <a th:href="@{/wiki/}" th:classappend="${#strings.contains(ksfxRequestUri, '/wiki')} ? 'on'"><i class="fa fa-book"></i> <span th:text="#{nav.knowledge}">Knowledge</span></a>
                         <a th:href="@{/planner/}" th:classappend="${#strings.contains(ksfxRequestUri, '/planner')} ? 'on'"><i class="fa fa-calendar-o"></i> <span th:text="#{nav.plan}">Plan</span></a>
-                        <!-- The scheduled machinery (activities with their approvals, reports/publishing): kept
+                        <!-- The scheduled machinery (activities, reports/publishing): kept
                              reachable in the simple level under its own heading until workflows cover it. -->
                         <div class="ksfx-sb-heading" th:text="#{nav.automation}">Automation</div>
-                        <a th:href="@{/activity/}" th:classappend="${#strings.contains(ksfxRequestUri, '/activity') and !#strings.contains(ksfxRequestUri, '/activity/approval')} ? 'on'"><i class="fa fa-cogs"></i> <span th:text="#{nav.activities}">Activities</span></a>
-                        <a th:href="@{/activity/approval/}" th:classappend="${#strings.contains(ksfxRequestUri, '/activity/approval')} ? 'on'"><i class="fa fa-thumbs-o-up"></i> <span th:text="#{nav.approvals}">Approvals</span></a>
+                        <a th:href="@{/activity/}" th:classappend="${#strings.contains(ksfxRequestUri, '/activity')} ? 'on'"><i class="fa fa-cogs"></i> <span th:text="#{nav.activities}">Activities</span></a>
                         <a th:href="@{/publishing/}" th:classappend="${#strings.contains(ksfxRequestUri, '/publishing')} ? 'on'"><i class="fa fa-file-text-o"></i> <span th:text="#{nav.reports}">Reports</span></a>
                     </nav>
                     <div class="ksfx-sb-bottom">
@@ -396,7 +395,6 @@
                             <a class="nav-link dropdown-toggle" href="#" id="dropdown01" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Activities</a>
                             <div class="dropdown-menu" aria-labelledby="dropdown01">
                                 <a class="dropdown-item" th:href="@{/activity/}">Activities</a>
-                                <a class="dropdown-item" th:href="@{/activity/approval/}">Activities Waiting for Approval</a>
                             </div>
                         </li>
                         <li th:class="${#strings.contains(ksfxRequestUri, 'publishing')} ? 'nav-item dropdown active' : 'nav-item dropdown'">

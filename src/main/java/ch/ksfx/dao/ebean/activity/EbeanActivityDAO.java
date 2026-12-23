@@ -182,12 +182,6 @@ public class EbeanActivityDAO implements ActivityDAO
     }
 
     @Override
-    public ActivityApprovalStrategy getActivityApprovalStrategyForId(Long activityApprovalStrategyId)
-    {
-        return DB.find(ActivityApprovalStrategy.class, activityApprovalStrategyId);
-    }
-
-    @Override
     public void saveOrUpdateActivityCategory(ActivityCategory activityCategory)
     {
         if (activityCategory.getId() != null) {
@@ -215,9 +209,4 @@ public class EbeanActivityDAO implements ActivityDAO
         DB.delete(activityCategory);
     }
 
-    @Override
-    public List<ActivityApprovalStrategy> getAllActivityApprovalStrategies()
-    {
-        return DB.find(ActivityApprovalStrategy.class).findList();
-    }
 }

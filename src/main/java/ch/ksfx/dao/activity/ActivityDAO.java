@@ -44,8 +44,6 @@ public interface ActivityDAO
     public Activity getActivityForId(Long activityId);
     public void deleteActivity(Activity activity);
     public List<Activity> getScheduledActivities();
-    public List<ActivityApprovalStrategy> getAllActivityApprovalStrategies();
-    public ActivityApprovalStrategy getActivityApprovalStrategyForId(Long activityApprovalStrategyId);
     public ActivityCategory getActivityCategoryForId(Long activityCategoryId);
     public List<ActivityCategory> getAllActivityCategories();
     public void deleteActivityCategory(ActivityCategory activityCategory);

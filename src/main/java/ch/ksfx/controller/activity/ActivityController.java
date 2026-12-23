@@ -151,8 +151,6 @@ public class ActivityController
 
             activity.setGroovyCode(activityDemo);
         }
-
-        model.addAttribute("allActivityApprovalStrategies", activityDAO.getAllActivityApprovalStrategies());
         model.addAttribute("allActivityCategories", activityDAO.getAllActivityCategoriesForProject(projectContextService.current().getId()));
         model.addAttribute("activity", activity);
 
@@ -166,7 +164,6 @@ public class ActivityController
         activityValidate(activity, bindingResult);
 
         if (bindingResult.hasErrors()) {
-            model.addAttribute("allActivityApprovalStrategies", activityDAO.getAllActivityApprovalStrategies());
             model.addAttribute("allActivityCategories", activityDAO.getAllActivityCategoriesForProject(projectContextService.current().getId()));
 
             return "activity/activity_edit";
@@ -210,8 +207,6 @@ public class ActivityController
                 }
             } catch (Exception e) {
                 bindingResult.rejectValue("groovyCode", "activity.groovyCode", "Konnte nicht ins Git-Repository schreiben: " + e.getMessage() + StacktraceUtil.getStackTrace(e));
-
-                model.addAttribute("allActivityApprovalStrategies", activityDAO.getAllActivityApprovalStrategies());
                 model.addAttribute("allActivityCategories", activityDAO.getAllActivityCategoriesForProject(projectContextService.current().getId()));
 
                 return "activity/activity_edit";
@@ -222,8 +217,6 @@ public class ActivityController
 
         // "Save & Run" on the edit page: runs exactly what was just saved (a plain run link would
         // run the stored code and silently ignore unsaved edits), then shows its instances.
-        // Reloaded: the form-bound activity carries its approval strategy as a bare id without a
-        // name, which ActivityInstanceRunner would read as "approval required" and never start.
         if (run) {
             startInstance(activityDAO.getActivityForId(activity.getId()));
 

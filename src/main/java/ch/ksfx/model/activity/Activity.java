@@ -57,9 +57,6 @@ public class Activity
     private List<RequiredActivity> requiredActivities;
     @OneToMany(mappedBy = "activity")
     private List<TriggerActivity> triggerActivities;
-    @ManyToOne
-    @JoinColumn(name = "activity_approval_strategy")
-    private ActivityApprovalStrategy activityApprovalStrategy;
 
     public Long getId()
     {
@@ -159,16 +156,6 @@ public class Activity
     public void setTriggerActivities(List<TriggerActivity> triggerActivities)
     {
         this.triggerActivities = triggerActivities;
-    }
-
-    public ActivityApprovalStrategy getActivityApprovalStrategy()
-    {
-        return this.activityApprovalStrategy;
-    }
-
-    public void setActivityApprovalStrategy(ActivityApprovalStrategy activityApprovalStrategy)
-    {
-        this.activityApprovalStrategy = activityApprovalStrategy;
     }
 
     public Project getProject()

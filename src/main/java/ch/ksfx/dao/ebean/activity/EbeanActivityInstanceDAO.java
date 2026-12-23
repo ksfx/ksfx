@@ -129,22 +129,6 @@ public class EbeanActivityInstanceDAO implements ActivityInstanceDAO
     }
 
     @Override
-    public Page<ActivityInstance> getUnapprovedActivityInstancesForPageableAndProject(Pageable pageable, Long projectId)
-    {
-        ExpressionList<ActivityInstance> expressionList = DB.find(ActivityInstance.class).where().eq("approved", false);
-
-        if (projectId != null) {
-            expressionList.eq("activity.project.id", projectId);
-        }
-
-        expressionList.setFirstRow(new Long(pageable.getOffset()).intValue());
-        expressionList.setMaxRows(pageable.getPageSize());
-        expressionList.orderBy().desc("id");
-
-        return new PageImpl<ActivityInstance>(expressionList.findList(), pageable, expressionList.findCount());
-    }
-
-    @Override
     public Page<ActivityInstance> getActivityInstancesForFilter(Pageable pageable, Long projectId, Long activityId, Date startedAfter, Date startedBefore,
                                                                  Boolean finished, Collection<Long> idIn, Collection<Long> idNotIn)
     {
@@ -190,11 +174,6 @@ public class EbeanActivityInstanceDAO implements ActivityInstanceDAO
         expressionList.orderBy().desc("id");
 
         return new PageImpl<ActivityInstance>(expressionList.findList(), pageable, expressionList.findCount());
-    }
-
-    public List<ActivityInstance> getActivityInstancesWithApprovalRequired()
-    {
-        return DB.find(ActivityInstance.class).where().eq("approved", false).orderBy().asc("id").findList();
     }
 
     @Override

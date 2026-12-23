@@ -48,22 +48,6 @@
                 <div class="text-danger" th:if="${#fields.hasErrors('groovyCode')}" th:errors="*{groovyCode}"><span th:text="#{activity.groovy.code.not.valid}" th:remove="tag">Groovy code not valid</span></div>
                 <textarea class="form-control" id="groovyCode" th:field="*{groovyCode}" style="height:600px" />
             </div>
-            <div class="form-group">
-                <label for="approvalStrategy"><span th:text="#{activity.approval.strategy}" th:remove="tag">Approval Strategy</span></label>
-                <select class="form-control" id="approvalStrategy" th:field="*{activityApprovalStrategy.id}">
-                    <option th:each="activityApprovalStrategy : ${allActivityApprovalStrategies}"
-                            th:value="${activityApprovalStrategy.id}"
-                            th:text="${activityApprovalStrategy.name}">
-                        Activity Approval Strategy
-                    </option>
-                </select>
-            </div>
-            <!--
-            <div class="form-group">
-                <t:label for="name">Requires Approval</t:label>
-                <t:checkbox t:id="requiresApproval" t:value="activity.requiresApproval" />
-            </div>
-            -->
             <!--
             <t:if test="activity.id">
                 <p><b>Required Activities</b></p>
