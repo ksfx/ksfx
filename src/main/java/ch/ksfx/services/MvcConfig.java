@@ -51,13 +51,13 @@ public class MvcConfig implements WebMvcConfigurer
         // Bright/dark mode from the cookie into the session, for every page a browser renders.
         registry.addInterceptor(displayModeInterceptor)
                 .addPathPatterns("/**")
-                .excludePathPatterns("/images/**", "/styles/**", "/script/**", "/vendor/**", "/agentic/api/**", "/api/**");
+                .excludePathPatterns("/sw.js", "/offline.html", "/images/**", "/styles/**", "/script/**", "/vendor/**", "/agentic/api/**", "/api/**");
         // Everything a browser user reaches, except what works without a project: the page itself,
         // login/logout, the display-mode toggle, static files, the public publication viewer and
         // both APIs (agents and API clients are not users).
         registry.addInterceptor(noProjectInterceptor)
                 .addPathPatterns("/**")
-                .excludePathPatterns("/noproject", "/user/**", "/ports/ask", "/login", "/logout", "/toggledisplaymode", "/images/**", "/styles/**", "/script/**", "/vendor/**",
+                .excludePathPatterns("/noproject", "/user/**", "/ports/ask", "/login", "/logout", "/toggledisplaymode", "/sw.js", "/offline.html", "/images/**", "/styles/**", "/script/**", "/vendor/**",
                         "/publishing/publicationviewer/**", "/agentic/api/**", "/api/**", "/error");
     }
 

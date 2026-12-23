@@ -806,3 +806,9 @@ th[data-grid-property="observationTime"]
 .ksfx-first-access .btn {
     white-space: nowrap;
 }
+
+/* iPhone/iPad hint "Add to Home Screen" (ksfx-app.js) */
+.ksfx-install-hint {
+    margin: 0.5rem 1rem;
+    font-size: 0.9rem;
+}

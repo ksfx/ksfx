@@ -10,7 +10,8 @@
 <div class="container" style="margin-top:40px;max-width:520px">
     <div th:if="${param.logout}" class="alert alert-info">Du bist abgemeldet.</div>
     <div th:if="${param.error}" class="alert alert-danger">Benutzername oder Passwort falsch.</div>
-    <p class="text-muted">Bitte oben rechts anmelden.</p>
+    <!-- On phones the form is unfolded right above (layout site-footer script), so no hint there. -->
+    <p class="text-muted d-none d-sm-block">Bitte oben rechts anmelden.</p>
 </div>
 <footer th:replace="~{layout :: site-footer}" />
 </body>
