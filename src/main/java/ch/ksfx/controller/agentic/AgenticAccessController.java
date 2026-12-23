@@ -214,11 +214,16 @@ public class AgenticAccessController
                        @RequestParam(value = "defaultModel", required = false) String defaultModel,
                        @RequestParam(value = "defaultPermissionMode", required = false) String defaultPermissionMode,
                        @RequestParam(value = "enabled", defaultValue = "false") boolean enabled,
+                       @RequestParam(value = "ksfxProvided", defaultValue = "false") boolean ksfxProvided,
                        @RequestParam(value = "returnTo", required = false) String returnTo,
                        Model model, RedirectAttributes redirectAttributes)
     {
         Project project = requireProject(projectId);
         AgenticAccess access = accessId != null ? requireAccess(project, accessId) : new AgenticAccess();
+        // Offering an access as "KSFX AI" is the platform administrator's act, and only in an admin
+        // workspace (whose owners may see its key anyway). Anybody else saving keeps what is stored.
+        boolean mayOffer = userScope.isAdmin(userScope.currentUser()) && project.getAdminProject();
+        boolean offer = mayOffer ? ksfxProvided : access.isKsfxProvided();
 
         access.setName(name != null ? name.trim() : "");
         access.setProvider(provider);
@@ -227,8 +232,10 @@ public class AgenticAccessController
         access.setDefaultModel(defaultModel == null || defaultModel.trim().isEmpty() ? null : defaultModel.trim());
         access.setDefaultPermissionMode(defaultPermissionMode == null || defaultPermissionMode.trim().isEmpty() ? "default" : defaultPermissionMode.trim());
         access.setEnabled(enabled);
+        access.setKsfxProvided(offer);
 
         String error = access.getName().isEmpty() ? "Please give the access a name, e.g. \"Company API key\"."
+                : offer && authMode != AgenticAuthMode.API_KEY ? "KSFX AI needs an access with an API key - a personal subscription login cannot be shared and has no price per use."
                 : !provider.isAvailable() ? provider.getLabel() + " is not available yet - KSFX cannot run agents on it so far."
                 : !provider.supports(authMode) ? provider.getLabel() + " accesses support " + authModesText(provider) + " only."
                 : !AgenticProvider.isPermissionMode(access.getDefaultPermissionMode()) ? "Unknown permission mode '" + access.getDefaultPermissionMode() + "' - choose one of the list."

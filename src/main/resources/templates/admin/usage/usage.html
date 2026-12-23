@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: site-head}"><title>KSFX - Usage</title></head>
+<body>
+<header th:replace="~{layout :: site-header}"/>
+<th:block th:replace="~{components/platform :: head('platform.usage', null, null, null, null)}"></th:block>
+<div class="ksfx-start ksfx-settings ksfx-usage">
+    <form method="get" th:action="@{/admin/usage}" class="ksfx-usage-bar">
+        <label for="usageMonth" th:text="#{usage.month}">Month</label>
+        <select id="usageMonth" name="month" class="form-control" onchange="this.form.submit()">
+            <option th:each="m : ${months}" th:value="${m}" th:text="${m}" th:selected="${m == month}">2026-12</option>
+        </select>
+        <a class="ksfx-btn" th:href="@{/admin/usage/export(month=${month})}"><i class="fa fa-download"></i>&nbsp; <span th:text="#{usage.export}">Export</span></a>
+    </form>
+
+    <div class="ksfx-apps-empty" th:if="${total['turns'] == 0}">
+        <p th:text="#{usage.none}">No AI teammate has worked in this month yet.</p>
+    </div>
+
+    <th:block th:if="${total['turns'] > 0}">
+        <div class="ksfx-usage-tiles">
+            <div class="ksfx-card ksfx-usage-tile"><span class="ksfx-s" th:text="#{usage.turns}">Turns</span><span class="ksfx-usage-n" th:text="${#numbers.formatInteger(total['turns'], 1, 'DEFAULT')}">0</span></div>
+            <div class="ksfx-card ksfx-usage-tile"><span class="ksfx-s" th:text="#{usage.tokens}">Tokens</span><span class="ksfx-usage-n" th:text="${#numbers.formatInteger(total['total_tokens'], 1, 'DEFAULT')}">0</span></div>
+            <div class="ksfx-card ksfx-usage-tile"><span class="ksfx-s" th:text="#{usage.units}">KSFX AI units</span><span class="ksfx-usage-n" th:text="${#numbers.formatDecimal(total['units'], 1, 'DEFAULT', 2, 'DEFAULT')}">0</span></div>
+            <div class="ksfx-card ksfx-usage-tile"><span class="ksfx-s" th:text="#{usage.workspaces}">Workspaces</span><span class="ksfx-usage-n" th:text="${#lists.size(byProject)}">0</span></div>
+        </div>
+
+        <h2 class="ksfx-eyebrow ksfx-mt" th:text="#{usage.by.account}">By paying account</h2>
+        <table class="table table-striped table-responsive-md ksfx-usage-table" id="usageByAccount">
+            <thead><tr>
+                <th th:text="#{ai.account}">Account</th>
+                <th class="text-right" th:text="#{usage.workspaces}">Workspaces</th>
+                <th class="text-right" th:text="#{usage.turns}">Turns</th>
+                <th class="text-right" th:text="#{usage.total}">Tokens in total</th>
+                <th class="text-right" th:text="#{usage.units}">KSFX AI units</th>
+            </tr></thead>
+            <tbody>
+            <tr th:each="r : ${byAccount}">
+                <td th:text="${r['billing_user_name'] != null ? r['billing_user_name'] : #messages.msg('usage.noaccount')}">Account</td>
+                <td class="text-right" th:text="${r['workspaces']}">0</td>
+                <td class="text-right" th:text="${#numbers.formatInteger(r['turns'], 1, 'DEFAULT')}">0</td>
+                <td class="text-right" th:text="${#numbers.formatInteger(r['total_tokens'], 1, 'DEFAULT')}">0</td>
+                <td class="text-right"><strong th:text="${#numbers.formatDecimal(r['units'], 1, 'DEFAULT', 2, 'DEFAULT')}">0</strong></td>
+            </tr>
+            </tbody>
+        </table>
+
+        <h2 class="ksfx-eyebrow ksfx-mt" th:text="#{usage.by.workspace}">By workspace</h2>
+        <table class="table table-striped table-responsive-md ksfx-usage-table" id="usageByProject">
+            <thead><tr>
+                <th th:text="#{usage.workspace}">Workspace</th>
+                <th class="text-right" th:text="#{usage.turns}">Turns</th>
+                <th class="text-right" th:text="#{usage.failed}">Did not work</th>
+                <th class="text-right" th:text="#{usage.input}">Read</th>
+                <th class="text-right" th:text="#{usage.output}">Written</th>
+                <th class="text-right" th:text="#{usage.cached}">From memory</th>
+                <th class="text-right" th:text="#{usage.total}">Tokens in total</th>
+                <th class="text-right" th:text="#{usage.units}">KSFX AI units</th>
+            </tr></thead>
+            <tbody>
+            <tr th:each="r : ${byProject}">
+                <td th:text="${r['project_name'] != null ? r['project_name'] : '-'}">Workspace</td>
+                <td class="text-right" th:text="${#numbers.formatInteger(r['turns'], 1, 'DEFAULT')}">0</td>
+                <td class="text-right" th:text="${#numbers.formatInteger(r['failed_turns'], 1, 'DEFAULT')}">0</td>
+                <td class="text-right" th:text="${#numbers.formatInteger(r['input_tokens'], 1, 'DEFAULT')}">0</td>
+                <td class="text-right" th:text="${#numbers.formatInteger(r['output_tokens'], 1, 'DEFAULT')}">0</td>
+                <td class="text-right" th:text="${#numbers.formatInteger(r['cache_creation_tokens'] + r['cache_read_tokens'], 1, 'DEFAULT')}">0</td>
+                <td class="text-right"><strong th:text="${#numbers.formatInteger(r['total_tokens'], 1, 'DEFAULT')}">0</strong></td>
+                <td class="text-right" th:text="${#numbers.formatDecimal(r['units'], 1, 'DEFAULT', 2, 'DEFAULT')}">0</td>
+            </tr>
+            </tbody>
+        </table>
+
+        <details class="ksfx-pro" th:open="${ksfxuilevel != 'simple'}">
+            <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span> <small th:text="#{usage.pro.hint}">per access and model</small></summary>
+            <table class="table table-striped table-responsive-md ksfx-usage-table" id="usageByModel">
+                <thead><tr>
+                    <th th:text="#{usage.workspace}">Workspace</th>
+                    <th th:text="#{usage.access}">Access</th>
+                    <th th:text="#{usage.model}">Model</th>
+                    <th class="text-right" th:text="#{usage.turns}">Turns</th>
+                    <th class="text-right" th:text="#{usage.input}">Read</th>
+                    <th class="text-right" th:text="#{usage.output}">Written</th>
+                    <th class="text-right" th:text="#{usage.cache.write}">Memory written</th>
+                    <th class="text-right" th:text="#{usage.cache.read}">Memory read</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="r : ${byModel}">
+                    <td th:text="${r['project_name'] != null ? r['project_name'] : '-'}">Workspace</td>
+                    <td th:text="${r['access_name'] != null ? r['access_name'] : '-'}">Access</td>
+                    <td th:text="${r['model'] != null ? r['model'] : '-'}">Model</td>
+                    <td class="text-right" th:text="${#numbers.formatInteger(r['turns'], 1, 'DEFAULT')}">0</td>
+                    <td class="text-right" th:text="${#numbers.formatInteger(r['input_tokens'], 1, 'DEFAULT')}">0</td>
+                    <td class="text-right" th:text="${#numbers.formatInteger(r['output_tokens'], 1, 'DEFAULT')}">0</td>
+                    <td class="text-right" th:text="${#numbers.formatInteger(r['cache_creation_tokens'], 1, 'DEFAULT')}">0</td>
+                    <td class="text-right" th:text="${#numbers.formatInteger(r['cache_read_tokens'], 1, 'DEFAULT')}">0</td>
+                </tr>
+                </tbody>
+            </table>
+        </details>
+    </th:block>
+</div>
+<footer th:replace="~{layout :: site-footer}"/>
+</body>
+</html>

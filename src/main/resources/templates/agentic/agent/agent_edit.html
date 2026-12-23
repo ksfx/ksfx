@@ -55,7 +55,7 @@
                     <option th:each="x : ${accesses}" th:value="${x.id}"
                             th:attr="data-provider=${x.provider.name()},data-auth-mode=${x.authMode.name()},data-default-model=${x.defaultModel},data-default-permission=${x.defaultPermissionMode}"
                             th:selected="${(agent.agenticAccess != null and agent.agenticAccess.id == x.id) or (agent.agenticAccess == null and #lists.size(accesses) == 1)}"
-                            th:text="|${x.name} · ${x.provider.label} · ${T(ch.ksfx.services.agentic.AgenticAccessService).statusLabel(x)}|">Access</option>
+                            th:text="|${x.ksfxProvided ? 'KSFX · ' : ''}${x.name} · ${x.provider.label} · ${T(ch.ksfx.services.agentic.AgenticAccessService).statusLabel(x)}|">Access</option>
                 </select>
                 <div class="invalid-feedback" th:if="${accessError}" th:text="${accessError}"></div>
                 <small class="form-text text-muted" th:if="${#lists.isEmpty(accesses)}"><span th:text="#{team.this.project.has.no.access.yet}" th:remove="tag">This project has no access yet.</span>

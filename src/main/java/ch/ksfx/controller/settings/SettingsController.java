@@ -69,6 +69,9 @@ public class SettingsController
         this.serverTexts = serverTexts;
     }
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.services.agentic.AiBillingService aiBillingService;
+
     @GetMapping({"", "/"})
     public String index(Model model)
     {
@@ -78,6 +81,8 @@ public class SettingsController
         model.addAttribute("members", projectMembershipDAO.getMembershipsForProject(project.getId()));
         model.addAttribute("agents", agentDAO.getAgentsForProject(project.getId()));
         model.addAttribute("accessCards", agenticAccessService.cardsFor(project));
+        ch.ksfx.services.agentic.AiBillingService.Budget aiBudget = aiBillingService.budgetFor(project);
+        model.addAttribute("aiBudget", aiBudget != null && aiBudget.isEntitled() ? aiBudget : null); // the AI KSFX provides, when this workspace may use it
         model.addAttribute("secretCount", projectSecretDAO.getSecretsForProject(project.getId()).size());
         model.addAttribute("applications", projectPortsService.currentProjectPortLinks());
 

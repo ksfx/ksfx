@@ -18,6 +18,9 @@ import java.util.List;
 @Service("agenticAccessService")
 public class AgenticAccessService
 {
+    @org.springframework.beans.factory.annotation.Autowired
+    private AiBillingService aiBillingService;
+
     private final AgenticAccessDAO agenticAccessDAO;
     private final AgentDAO agentDAO;
     private final AgenticUsageStatsService usageStatsService;
@@ -37,12 +40,29 @@ public class AgenticAccessService
 
         AgenticAccess own = agent.getAgenticAccess();
 
-        return own != null && own.getProject() != null && own.getProject().getId().equals(agent.getProject().getId()) ? own : null;
+        // Its own workspace's access, or one KSFX provides (whether the workspace may use that one
+        // right now - entitled account, quota left - is AiBillingService.refusal's business).
+        return own != null && own.getProject() != null && (own.isKsfxProvided() || own.getProject().getId().equals(agent.getProject().getId())) ? own : null;
     }
 
     public List<AgenticAccess> accessesFor(Project project)
     {
-        return project != null && project.getId() != null ? agenticAccessDAO.getAccessesForProject(project.getId()) : new ArrayList<>();
+        if (project == null || project.getId() == null) {
+            return new ArrayList<>();
+        }
+
+        List<AgenticAccess> accesses = new ArrayList<>(agenticAccessDAO.getAccessesForProject(project.getId()));
+
+        // What KSFX provides, for the workspaces of entitled accounts only.
+        if (aiBillingService.offered(project)) {
+            for (AgenticAccess ksfx : agenticAccessDAO.getKsfxAccesses()) {
+                if (ksfx.getEnabled() && accesses.stream().noneMatch(x -> x.getId().equals(ksfx.getId()))) {
+                    accesses.add(ksfx);
+                }
+            }
+        }
+
+        return accesses;
     }
 
     /** The agents that currently run on {@code access}. */

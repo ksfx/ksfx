@@ -123,6 +123,12 @@ public class AgentTurnService
     private AgentApiAuth agentApiAuth;
 
     @org.springframework.beans.factory.annotation.Autowired
+    private AiUsageService aiUsageService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private AiBillingService aiBillingService;
+
+    @org.springframework.beans.factory.annotation.Autowired
     private AgentMessageQueueDAO agentMessageQueueDAO;
 
     /**
@@ -679,6 +685,13 @@ public class AgentTurnService
             return "API key/token missing for the access '" + access.getName() + "' (" + access.getAuthModeLabel() + "). Set one on the project's Agentic Settings page or switch it to OAuth.";
         }
 
+        // An access KSFX provides: only for an entitled account with quota left - otherwise the agent stops here.
+        String billingRefusal = aiBillingService.refusal(agent, access);
+
+        if (billingRefusal != null) {
+            return billingRefusal;
+        }
+
         AgentCliProvider provider = agentCliProviders.providerFor(access);
 
         if (provider == null) {
@@ -813,6 +826,7 @@ public class AgentTurnService
         AgentCliProvider provider = null;
         String turnError = null;
         String turnToken = null; // this turn's key for /agentic/api/** - see AgentApiAuth
+        boolean turnAnswered = false; // an assistant message was saved - anything else counts as failed in the usage journal
 
         Project project = agent.getProject();
         boolean useDocker = project != null && project.getDockerIsolationEnabled();
@@ -966,6 +980,7 @@ public class AgentTurnService
             assistantMessage.setDurationMs(turnUsage.durationMs);
             assistantMessage.setCreatedAt(new Date());
             agentMessageDAO.saveAgentMessage(assistantMessage);
+            turnAnswered = true;
 
             if (answerOut != null) {
                 answerOut[0] = assistantMessage;
@@ -1006,6 +1021,12 @@ public class AgentTurnService
             return turnError;
         } finally {
             agentApiAuth.turnEnded(turnToken);
+
+            // The usage journal: every turn that got as far as the CLI, also one that failed after using tokens.
+            if (turnAnswered || turnUsage.inputTokens != null || turnUsage.outputTokens != null) {
+                aiUsageService.record(agent, access, turnUsage.model, turnUsage.inputTokens, turnUsage.outputTokens,
+                        turnUsage.cacheCreationInputTokens, turnUsage.cacheReadInputTokens, turnUsage.durationMs, !turnAnswered);
+            }
 
             if (process != null && process.isAlive()) {
                 process.destroyForcibly();

@@ -52,6 +52,15 @@
             </span>
             <i class="fa fa-angle-right ksfx-muted"></i>
         </a>
+        <!-- the AI KSFX provides: what is left of this month's quota (shared by all workspaces of the paying account) -->
+        <div class="ksfx-set-card ksfx-ai-budget" th:if="${aiBudget != null}" id="aiBudget">
+            <span class="ksfx-kind" th:classappend="${aiBudget.exhausted} ? 'ksfx-kind--stuck' : 'ksfx-kind--ok'"><i class="fa fa-tachometer"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="#{ai.budget}">KSFX AI this month</span>
+                <span class="ksfx-s" th:text="${aiBudget.exhausted} ? #{ai.budget.empty} : #{ai.budget.line(${#numbers.formatDecimal(aiBudget.used, 1, 'DEFAULT', 2, 'DEFAULT')}, ${#numbers.formatDecimal(aiBudget.available, 1, 'DEFAULT', 2, 'DEFAULT')})}">Used 12 of 100 units</span>
+                <span class="ksfx-ai-bar"><span th:style="|width:${aiBudget.percent}%|" th:classappend="${aiBudget.percent >= 100} ? 'ksfx-ai-bar--full' : (${aiBudget.percent >= 80} ? 'ksfx-ai-bar--warn' : '')"></span></span>
+            </span>
+        </div>
         <!-- credentials -->
         <a class="ksfx-set-card" th:href="@{/settings/credentials}">
             <span class="ksfx-kind"><i class="fa fa-lock"></i></span>

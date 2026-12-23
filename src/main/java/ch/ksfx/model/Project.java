@@ -49,6 +49,20 @@ public class Project
     // Set when a logo is uploaded, NULL without one (image in ProjectLogo / project_logo).
     private Date logoUpdatedAt;
 
+    // The account this workspace is billed to (ksfxuser.id) - see AiBillingService. Several
+    // workspaces of one account share its AI budget. Only the platform administrator sets it.
+    private Long billingUserId;
+
+    public Long getBillingUserId()
+    {
+        return billingUserId;
+    }
+
+    public void setBillingUserId(Long billingUserId)
+    {
+        this.billingUserId = billingUserId;
+    }
+
     public Long getId()
     {
         return id;

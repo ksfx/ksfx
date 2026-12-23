@@ -110,10 +110,23 @@ public class ProjectController
         }
 
         model.addAttribute("project", project);
+        model.addAttribute("billingUsers", billingUsers());
         addDockerSetupDescription(project, model);
 
         return "agentic/project/agentic_project_edit";
     }
+
+    /** The accounts a workspace can be billed to - the administrator's choice, so only an administrator gets the list. */
+    private java.util.List<User> billingUsers()
+    {
+        return userScope.isAdmin(userScope.currentUser()) ? billingUserDAO.getAllUsers() : new java.util.ArrayList<>();
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.dao.user.UserDAO billingUserDAO;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.services.agentic.AiBillingService aiBillingService;
 
     @PostMapping({"/edit", "/edit/{id}"})
     public String submit(@PathVariable(value = "id", required = false) Long id, @Valid @ModelAttribute Project project, BindingResult bindingResult, Model model,
@@ -140,6 +153,7 @@ public class ProjectController
         if (previous != null && !userScope.isAdmin(userScope.currentUser())) {
             project.setAdminProject(previous.getAdminProject());
             project.setDockerIsolationEnabled(previous.getDockerIsolationEnabled());
+            project.setBillingUserId(previous.getBillingUserId()); // who pays is the administrator's to say, too
         }
 
         if (previous != null) {

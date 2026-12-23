@@ -209,7 +209,8 @@ public class AgentController
         // Every agent names its access - there is no default (Kejo, 2026-11-17). Only an access of
         // the agent's own project counts; without one the form comes back with a clear message.
         AgenticAccess chosenAccess = agenticAccessId != null ? agenticAccessDAO.getAgenticAccessForId(agenticAccessId) : null;
-        boolean accessValid = chosenAccess != null && agent.getProject() != null && chosenAccess.getProject().getId().equals(agent.getProject().getId());
+        boolean accessValid = chosenAccess != null && agent.getProject() != null
+                && agenticAccessService.accessesFor(agent.getProject()).stream().anyMatch(x -> x.getId().equals(chosenAccess.getId())); // own ones, plus KSFX's for an entitled account
 
         // The form offers the KSFX permission modes only; anything else would run silently as "default".
         boolean permissionValid = agent.getPermissionMode() == null || agent.getPermissionMode().trim().isEmpty()

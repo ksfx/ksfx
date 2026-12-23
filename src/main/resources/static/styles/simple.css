@@ -305,3 +305,23 @@ html.ksfx-simple .planner-sidebar, html.ksfx-simple .planner-switcher { overflow
 .ksfx-login-foot { margin: 18px 0 0; font-size: 13px; color: #667085; }
 .ksfx-login-lang { margin: 8px 0 0; font-size: 13px; }
 .ksfx-login-public { margin-top: 8px; }
+
+/* Platform > Usage */
+.ksfx-usage-bar { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }
+.ksfx-usage-bar label { margin: 0; color: #475467; }
+.ksfx-usage-bar select { width: auto; }
+.ksfx-usage-tiles { display: flex; gap: 12px; flex-wrap: wrap; }
+.ksfx-usage-tile { display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; min-width: 170px; }
+.ksfx-usage-n { font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ksfx-usage-table td, .ksfx-usage-table th { font-variant-numeric: tabular-nums; }
+
+/* Platform > KSFX AI */
+.ksfx-ai-inline { display: flex; gap: 8px; align-items: center; margin: 0; }
+.ksfx-ai-inline input[type=number] { width: 120px; }
+.ksfx-ai-price { display: grid; grid-template-columns: 1.2fr 1.6fr repeat(4, 1fr) auto; gap: 8px; align-items: center; margin: 0; }
+.ksfx-ai-price-actions { display: flex; gap: 6px; }
+@media (max-width: 767px) { .ksfx-ai-price { grid-template-columns: 1fr 1fr; } .ksfx-ai-inline { flex-wrap: wrap; } }
+.ksfx-ai-bar { display: block; height: 6px; border-radius: 3px; background: #eaecf0; margin-top: 6px; overflow: hidden; max-width: 320px; }
+.ksfx-ai-bar > span { display: block; height: 100%; background: #12b76a; }
+.ksfx-ai-bar > span.ksfx-ai-bar--warn { background: #f79009; }
+.ksfx-ai-bar > span.ksfx-ai-bar--full { background: #d92d20; }

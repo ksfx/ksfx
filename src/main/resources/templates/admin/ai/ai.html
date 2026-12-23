@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: site-head}"><title>KSFX - KSFX AI</title></head>
+<body>
+<header th:replace="~{layout :: site-header}"/>
+<th:block th:replace="~{components/platform :: head('platform.ai', null, null, null, null)}"></th:block>
+<div class="ksfx-start ksfx-settings ksfx-ai">
+    <div th:if="${resultMessage}" th:classappend="${resultError} ? 'alert-danger' : 'alert-success'" class="alert" th:text="${resultMessage}"></div>
+
+    <h2 class="ksfx-eyebrow" th:text="#{ai.accesses}">Accesses KSFX provides</h2>
+    <p class="ksfx-s" th:text="#{ai.accesses.sub}">How to add one.</p>
+    <div class="ksfx-apps-empty" th:if="${#lists.isEmpty(ksfxAccesses)}"><p th:text="#{ai.accesses.none}">None yet.</p></div>
+    <div class="ksfx-card" th:unless="${#lists.isEmpty(ksfxAccesses)}" id="ksfxAccesses">
+        <a class="ksfx-row" th:each="x : ${ksfxAccesses}" th:href="@{/agentic/projects/{p}/accesses/{a}/edit(p=${x.project.id},a=${x.id})}">
+            <span class="ksfx-kind" th:classappend="${x.enabled} ? 'ksfx-kind--ok'"><i class="fa fa-key"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="${x.name}">Access</span>
+                <span class="ksfx-s"><span th:text="${x.provider.label}">Provider</span> · <span th:text="${x.project.name}">Workspace</span><span th:unless="${x.enabled}"> · <span th:text="#{ai.access.off}">switched off</span></span></span>
+            </span>
+            <i class="fa fa-angle-right ksfx-muted"></i>
+        </a>
+    </div>
+
+    <h2 class="ksfx-eyebrow ksfx-mt" id="accounts"><span th:text="#{ai.accounts}">Accounts</span> · <span th:text="${month}">2026-12</span></h2>
+    <p class="ksfx-s" th:text="#{ai.accounts.sub}">Who may use it.</p>
+    <table class="table table-responsive-md ksfx-usage-table" id="aiAccounts">
+        <thead><tr>
+            <th th:text="#{ai.account}">Account</th>
+            <th th:text="#{ai.workspaces}">Billed workspaces</th>
+            <th th:text="#{ai.entitled}">May use KSFX AI</th>
+            <th th:text="#{ai.quota}">Units per month</th>
+            <th class="text-right" th:text="#{ai.toppedup}">Topped up</th>
+            <th class="text-right" th:text="#{ai.used}">Used</th>
+            <th class="text-right" th:text="#{ai.left}">Left</th>
+            <th th:text="#{ai.topup}">Top up</th>
+        </tr></thead>
+        <tbody>
+        <tr th:each="b : ${budgets}" th:attr="data-user=${b.userName}">
+            <td><strong th:text="${b.userName}">account</strong></td>
+            <td><span th:if="${#lists.isEmpty(b.workspaces)}" class="ksfx-muted">-</span><span th:text="${#strings.listJoin(b.workspaces, ', ')}">Workspaces</span></td>
+            <td colspan="2">
+                <form method="post" th:action="@{/admin/ai/account}" class="ksfx-ai-inline">
+                    <input type="hidden" name="userId" th:value="${b.userId}" />
+                    <input type="checkbox" name="entitled" value="true" th:checked="${b.entitled}" th:attr="aria-label=#{ai.entitled}" />
+                    <input type="number" class="form-control" name="monthlyQuota" min="0" step="0.01" th:value="${#numbers.formatDecimal(b.quota, 1, 'NONE', 2, 'POINT')}" th:attr="aria-label=#{ai.quota}" />
+                    <button type="submit" class="ksfx-btn" th:text="#{common.save}">Save</button>
+                </form>
+            </td>
+            <td class="text-right" th:text="${#numbers.formatDecimal(b.toppedUp, 1, 'DEFAULT', 2, 'DEFAULT')}">0</td>
+            <td class="text-right" th:text="${#numbers.formatDecimal(b.used, 1, 'DEFAULT', 2, 'DEFAULT')}">0</td>
+            <td class="text-right"><strong th:classappend="${b.entitled and b.exhausted} ? 'text-danger'" th:text="${#numbers.formatDecimal(b.remaining, 1, 'DEFAULT', 2, 'DEFAULT')}">0</strong></td>
+            <td>
+                <form method="post" th:action="@{/admin/ai/topup}" class="ksfx-ai-inline">
+                    <input type="hidden" name="userId" th:value="${b.userId}" />
+                    <input type="number" class="form-control" name="units" min="0.01" step="0.01" th:attr="aria-label=#{ai.topup},placeholder=#{ai.units}" />
+                    <button type="submit" class="ksfx-btn"><i class="fa fa-plus"></i></button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2 class="ksfx-eyebrow ksfx-mt" id="prices" th:text="#{ai.prices}">Prices</h2>
+    <p class="ksfx-s" th:text="#{ai.prices.sub}">Units per million tokens.</p>
+    <div class="alert alert-warning" th:if="${#lists.isEmpty(prices)}" th:text="#{ai.prices.none}">Without a price, usage costs nothing.</div>
+    <table class="table table-responsive-md ksfx-usage-table" id="aiPrices">
+        <thead><tr>
+            <th th:text="#{ai.price.provider}">Provider</th>
+            <th th:text="#{ai.price.model}">Model starts with</th>
+            <th th:text="#{usage.input}">Read</th>
+            <th th:text="#{usage.output}">Written</th>
+            <th th:text="#{usage.cache.write}">Memory written</th>
+            <th th:text="#{usage.cache.read}">Memory read</th>
+            <th></th>
+        </tr></thead>
+        <tbody>
+        <tr th:each="p : ${prices}">
+            <td colspan="7">
+                <form method="post" th:action="@{/admin/ai/price}" class="ksfx-ai-price">
+                    <input type="hidden" name="id" th:value="${p['id']}" />
+                    <select class="form-control" name="provider" th:attr="aria-label=#{ai.price.provider}">
+                        <option value="" th:text="#{ai.price.any}" th:selected="${p['provider'] == null}">Every provider</option>
+                        <option th:each="v : ${T(ch.ksfx.model.AgenticProvider).values()}" th:value="${v.name()}" th:text="${v.label}" th:selected="${p['provider'] == v.name()}">Provider</option>
+                    </select>
+                    <input type="text" class="form-control" name="modelPrefix" th:value="${p['model_prefix']}" th:attr="aria-label=#{ai.price.model},placeholder=#{ai.price.allmodels}" />
+                    <input type="number" class="form-control" name="input" min="0" step="0.0001" th:value="${p['input_per_million']}" th:attr="aria-label=#{usage.input}" />
+                    <input type="number" class="form-control" name="output" min="0" step="0.0001" th:value="${p['output_per_million']}" th:attr="aria-label=#{usage.output}" />
+                    <input type="number" class="form-control" name="cacheWrite" min="0" step="0.0001" th:value="${p['cache_write_per_million']}" th:attr="aria-label=#{usage.cache.write}" />
+                    <input type="number" class="form-control" name="cacheRead" min="0" step="0.0001" th:value="${p['cache_read_per_million']}" th:attr="aria-label=#{usage.cache.read}" />
+                    <span class="ksfx-ai-price-actions">
+                        <button type="submit" class="ksfx-btn" th:text="#{common.save}">Save</button>
+                        <button type="submit" class="ksfx-btn ksfx-btn--icon" th:formaction="@{/admin/ai/price/delete}" th:title="#{common.delete}"><i class="fa fa-trash-o"></i></button>
+                    </span>
+                </form>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="7">
+                <form method="post" th:action="@{/admin/ai/price}" class="ksfx-ai-price" id="aiPriceNew">
+                    <select class="form-control" name="provider" th:attr="aria-label=#{ai.price.provider}">
+                        <option value="" th:text="#{ai.price.any}">Every provider</option>
+                        <option th:each="v : ${T(ch.ksfx.model.AgenticProvider).values()}" th:value="${v.name()}" th:text="${v.label}">Provider</option>
+                    </select>
+                    <input type="text" class="form-control" name="modelPrefix" th:attr="aria-label=#{ai.price.model},placeholder=#{ai.price.model.example}" />
+                    <input type="number" class="form-control" name="input" min="0" step="0.0001" th:attr="aria-label=#{usage.input}" />
+                    <input type="number" class="form-control" name="output" min="0" step="0.0001" th:attr="aria-label=#{usage.output}" />
+                    <input type="number" class="form-control" name="cacheWrite" min="0" step="0.0001" th:attr="aria-label=#{usage.cache.write}" />
+                    <input type="number" class="form-control" name="cacheRead" min="0" step="0.0001" th:attr="aria-label=#{usage.cache.read}" />
+                    <span class="ksfx-ai-price-actions"><button type="submit" class="ksfx-btn ksfx-btn--primary"><i class="fa fa-plus"></i>&nbsp; <span th:text="#{ai.price.add}">Add price</span></button></span>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+<footer th:replace="~{layout :: site-footer}" />
+</body>
+</html>

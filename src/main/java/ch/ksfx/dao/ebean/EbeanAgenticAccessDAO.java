@@ -25,6 +25,14 @@ public class EbeanAgenticAccessDAO implements AgenticAccessDAO
     }
 
     @Override
+    public List<AgenticAccess> getKsfxAccesses()
+    {
+        return DB.find(AgenticAccess.class).fetch("project").where().eq("ksfxProvided", true)
+                .orderBy("name asc")
+                .findList();
+    }
+
+    @Override
     public List<AgenticAccess> getAllAccesses()
     {
         return DB.find(AgenticAccess.class).fetch("project")

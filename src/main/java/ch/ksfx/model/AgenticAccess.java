@@ -69,6 +69,23 @@ public class AgenticAccess
     @Column(name = "enabled")
     private boolean enabled = true;
 
+    /**
+     * An access KSFX itself provides and bills (see AiBillingService): offered to the workspaces
+     * of entitled accounts, never editable or readable there. Set by the platform administrator.
+     */
+    @Column(name = "ksfx_provided")
+    private boolean ksfxProvided = false;
+
+    public boolean isKsfxProvided()
+    {
+        return ksfxProvided;
+    }
+
+    public void setKsfxProvided(boolean ksfxProvided)
+    {
+        this.ksfxProvided = ksfxProvided;
+    }
+
     @Column(name = "claude_rate_limit_status")
     private String claudeRateLimitStatus;
 

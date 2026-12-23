@@ -49,7 +49,15 @@
                 <textarea class="form-control" id="systemPrompt" th:field="*{systemPrompt}" style="height:200px"></textarea>
                 <small class="form-text text-muted"><span th:text="#{team.applied.to.every.agent.in.this}" th:remove="tag">Applied to every Agent in this project, between the platform boilerplate and that Agent's own System Prompt (see its edit page for the full, exact text actually sent). Optional - leave empty to add nothing at this level.</span></small>
             </div>
-            <p class="text-muted" th:unless="${isInstanceAdmin}"><i class="fa fa-lock"></i> <span th:text="#{ws.adminonly}">Only the platform administrator can change the next two settings.</span></p>
+            <p class="text-muted" th:unless="${isInstanceAdmin}"><i class="fa fa-lock"></i> <span th:text="#{ws.adminonly}">Only the platform administrator can change the next settings.</span></p>
+            <div class="form-group" th:if="${isInstanceAdmin}">
+                <label for="billingUserId" th:text="#{ws.billing}">Billed to</label>
+                <select class="form-control" id="billingUserId" th:field="*{billingUserId}">
+                    <option value="" th:text="#{ws.billing.none}">Nobody - this workspace uses its own AI accounts only</option>
+                    <option th:each="u : ${billingUsers}" th:value="${u.id}" th:text="${u.username}">account</option>
+                </select>
+                <small class="form-text text-muted" th:text="#{ws.billing.hint}">The account that pays for the AI KSFX provides.</small>
+            </div>
             <div class="form-group form-check">
                 <input type="checkbox" class="form-check-input" id="adminProject" th:field="*{adminProject}" th:disabled="${!isInstanceAdmin}" />
                 <label class="form-check-label" for="adminProject"><span th:text="#{team.admin.project}" th:remove="tag">Admin project</span></label>

@@ -142,6 +142,11 @@
             <label class="form-check-label" for="enabled"><span th:text="#{team.enabled.agents.on.this.access.may}" th:remove="tag">Enabled - agents on this access may run</span></label>
             <small class="form-text text-muted"><span th:text="#{team.switch.an.account.off.blocked.over}" th:remove="tag">Switch an account off (blocked, over budget) and exactly its agents stop, with a clear message in their chat.</span></small>
         </div>
+        <div class="form-group form-check" th:if="${isInstanceAdmin and project.adminProject}">
+            <input type="checkbox" class="form-check-input" id="ksfxProvided" name="ksfxProvided" value="true" th:checked="${access.ksfxProvided}" />
+            <label class="form-check-label" for="ksfxProvided" th:text="#{ai.access.offer}">Offer as KSFX AI</label>
+            <small class="form-text text-muted" th:text="#{ai.access.offer.hint}">Entitled accounts can use it in their workspaces.</small>
+        </div>
         <!-- One form for everybody: provider, sign-in method and defaults sit one level down (open in the classic UI). -->
         <details class="ksfx-pro" th:open="${ksfxuilevel != 'simple' or access.provider.name() != 'CLAUDE' or access.authMode.name() != 'API_KEY'}">
             <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span> <small th:text="#{accounts.form.pro.hint}">provider, sign-in method, model and permissions</small></summary>
