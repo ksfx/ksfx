@@ -53,6 +53,16 @@ public class HomeController
         return "redirect:" + backTarget(request);
     }
 
+    /** Switches between the simple UI (left sidebar, start page) and the classic one. */
+    @RequestMapping("/toggleuilevel")
+    public String toggleUiLevel(HttpServletRequest request, HttpServletResponse response)
+    {
+        boolean simple = !DisplayModeInterceptor.isSimple(request);
+        DisplayModeInterceptor.writeUiLevelCookie(response, simple);
+
+        return simple ? "redirect:/start" : "redirect:/dashboard/";
+    }
+
     private String backTarget(HttpServletRequest request)
     {
         String referer = request.getHeader("Referer");

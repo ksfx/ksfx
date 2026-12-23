@@ -1,0 +1,100 @@
+/*
+ * Simple UI level (UX redesign, cookie ksfxuilevel=simple, see DisplayModeInterceptor): a left
+ * sidebar instead of the top bar, calmer surfaces, and the start page. Loaded only in simple mode,
+ * after main.css. Everything is scoped to html.ksfx-simple (set by the sidebar in layout.html) or to
+ * ksfx-* classes that only the simple templates use, so the classic UI is untouched.
+ */
+:root {
+    --ks-bg: #f6f7f9; --ks-sf: #fff; --ks-line: #e4e7ec; --ks-line2: #eef0f3;
+    --ks-tx: #101828; --ks-tx2: #475467; --ks-tx3: #8a94a6;
+    --ks-navy: #0e2c58; --ks-blue: #2e77d0; --ks-blue2: #2360ad; --ks-bluesoft: #eef5fd;
+    --ks-ok: #157f4b; --ks-okbg: #e7f5ed; --ks-warn: #935f00; --ks-warnbg: #fff3d1; --ks-err: #b42318;
+    --ks-sb: 236px;
+}
+
+html.ksfx-simple body { padding-left: var(--ks-sb); background: var(--ks-bg); color: var(--ks-tx); }
+html.ksfx-simple .ksfx-topbar { display: none; }
+
+/* ---- sidebar ---- */
+.ksfx-sb { position: fixed; top: 0; left: 0; bottom: 0; width: var(--ks-sb); z-index: 1030; background: var(--ks-sf);
+    border-right: 1px solid var(--ks-line); display: flex; flex-direction: column; padding: 16px 12px 12px; overflow-y: auto; }
+.ksfx-sb-logo img { height: 44px; margin: 0 6px 14px; display: block; }
+.ksfx-sb-org { margin-bottom: 14px; }
+.ksfx-sb-org-toggle { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--ks-line); border-radius: 8px;
+    color: var(--ks-tx); font-weight: 600; font-size: 14px; }
+.ksfx-sb-org-toggle:hover { text-decoration: none; color: var(--ks-tx); background: var(--ks-bg); }
+.ksfx-sb-org-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ksfx-sb-org-toggle .fa { color: var(--ks-tx3); }
+.ksfx-sb-org .dropdown-menu { width: 100%; }
+.ksfx-sb-nav a { display: flex; align-items: center; gap: 11px; padding: 8px 10px; border-radius: 7px; color: var(--ks-tx2);
+    font-weight: 500; font-size: 14.5px; margin-bottom: 2px; }
+.ksfx-sb-nav a .fa { width: 18px; text-align: center; font-size: 16px; }
+.ksfx-sb-nav a:hover { background: var(--ks-bg); color: var(--ks-tx); text-decoration: none; }
+.ksfx-sb-nav a.on { background: var(--ks-bluesoft); color: var(--ks-blue2); font-weight: 600; }
+.ksfx-sb-count { margin-left: auto; background: var(--ks-navy); color: #fff; font-size: 11.5px; font-weight: 600; border-radius: 10px; padding: 0 7px; line-height: 18px; }
+.ksfx-sb-bottom { margin-top: auto; }
+.ksfx-sb-bottom .ksfx-sb-nav { border-top: 1px solid var(--ks-line2); padding-top: 10px; }
+.ksfx-sb-me > a { display: flex; align-items: center; gap: 10px; padding: 10px 8px 2px; color: var(--ks-tx); font-weight: 500; }
+.ksfx-sb-me > a:hover { text-decoration: none; }
+
+/* ---- calmer surfaces on the existing pages ---- */
+html.ksfx-simple .breadcrumb { background: transparent; border-bottom: 1px solid var(--ks-line); border-radius: 0; margin-bottom: 20px; padding: 12px 28px; }
+html.ksfx-simple .btn { border-radius: 7px; font-weight: 500; }
+html.ksfx-simple .btn-primary { background: var(--ks-blue); border-color: var(--ks-blue); }
+html.ksfx-simple .btn-primary:hover { background: var(--ks-blue2); border-color: var(--ks-blue2); }
+html.ksfx-simple .form-control { border-radius: 8px; border-color: #d0d5dd; }
+html.ksfx-simple .card, html.ksfx-simple .list-group-item { border-color: var(--ks-line); }
+html.ksfx-simple .card { border-radius: 10px; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+html.ksfx-simple .table thead th { border-top: 0; font-size: 12.5px; color: var(--ks-tx3); font-weight: 600; }
+
+/* ---- start page ---- */
+.ksfx-start { max-width: 1180px; padding: 28px 36px 40px; }
+.ksfx-start h1 { font-size: 24px; font-weight: 650; letter-spacing: -.2px; margin: 0; }
+.ksfx-start-lead { color: var(--ks-tx2); margin: 4px 0 24px; font-size: 15px; }
+.ksfx-start-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; align-items: start; }
+.ksfx-start-grid > div { min-width: 0; }
+.ksfx-fail { color: var(--ks-err); }
+.ksfx-eyebrow { font-size: 12px; font-weight: 600; color: var(--ks-tx3); letter-spacing: .4px; text-transform: uppercase; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+.ksfx-mt { margin-top: 24px; }
+.ksfx-count { background: var(--ks-warnbg); color: var(--ks-warn); border-radius: 10px; padding: 0 8px; font-size: 12px; line-height: 20px; }
+.ksfx-card { background: var(--ks-sf); border: 1px solid var(--ks-line); border-radius: 10px; box-shadow: 0 1px 2px rgba(16,24,40,.06); overflow: hidden; }
+.ksfx-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--ks-line2); color: var(--ks-tx); }
+.ksfx-row:first-child { border-top: 0; }
+a.ksfx-row--link:hover { background: #fafbfc; text-decoration: none; color: var(--ks-tx); }
+.ksfx-row--empty { color: var(--ks-tx2); font-size: 14px; }
+.ksfx-row--empty .fa { color: var(--ks-ok); }
+.ksfx-grow { flex: 1; min-width: 0; }
+.ksfx-t { font-weight: 550; }
+.ksfx-s { color: var(--ks-tx2); font-size: 13px; }
+.ksfx-clip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ksfx-muted { color: var(--ks-tx3); font-size: 13px; }
+.ksfx-nowrap { white-space: nowrap; }
+.ksfx-overdue { color: var(--ks-err); font-weight: 600; }
+.ksfx-kind { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--ks-bluesoft); color: var(--ks-blue2); flex: none; }
+.ksfx-kind--approval { background: var(--ks-warnbg); color: var(--ks-warn); }
+.ksfx-av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 13px; flex: none; background: #dfe6f1; color: var(--ks-navy); }
+.ksfx-av[style] { color: #fff; }
+.ksfx-btn { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 7px; font-weight: 550; font-size: 13.5px;
+    border: 1px solid #d0d5dd; background: #fff; color: var(--ks-tx); white-space: nowrap; }
+.ksfx-btn--primary { background: var(--ks-blue); border-color: var(--ks-blue); color: #fff; }
+.ksfx-btn--primary:hover { background: var(--ks-blue2); color: #fff; text-decoration: none; }
+.ksfx-dots { display: inline-flex; gap: 4px; }
+.ksfx-dot { width: 9px; height: 9px; border-radius: 50%; background: #d7dce4; }
+.ksfx-dot--done { background: var(--ks-ok); }
+.ksfx-dot--active { background: var(--ks-blue); box-shadow: 0 0 0 3px var(--ks-bluesoft); }
+.ksfx-dot--cancelled { background: #f1b8b2; }
+
+/* ---- phone: the sidebar becomes a bottom tab bar ---- */
+@media (max-width: 767.98px) {
+    html.ksfx-simple body { padding-left: 0; padding-bottom: 64px; }
+    .ksfx-sb { top: auto; right: 0; width: auto; height: 60px; flex-direction: row; padding: 4px 6px; border-right: 0; border-top: 1px solid var(--ks-line); overflow: visible; }
+    .ksfx-sb-logo, .ksfx-sb-org, .ksfx-sb-bottom .ksfx-sb-nav a:first-child { display: none; }
+    .ksfx-sb-nav { display: flex; flex: 1; }
+    .ksfx-sb-nav a { flex: 1; flex-direction: column; gap: 2px; font-size: 10.5px; padding: 6px 2px; margin: 0; position: relative; white-space: nowrap; }
+    .ksfx-sb-count { position: absolute; top: 2px; left: 56%; margin: 0; }
+    .ksfx-sb-bottom { margin: 0; display: flex; }
+    .ksfx-sb-bottom .ksfx-sb-nav { border: 0; padding: 0; }
+    .ksfx-sb-me { display: none; }
+    .ksfx-start { padding: 18px 14px 24px; }
+    .ksfx-start-grid { grid-template-columns: 1fr; }
+}

@@ -50,9 +50,11 @@
     </th:block>
     <!--  -->
     <link rel="stylesheet" th:href="@{/styles/main.css}" />
+    <!-- Simple UI level (UX redesign): left sidebar + calmer surfaces, see DisplayModeInterceptor.UI_LEVEL. -->
+    <link th:if="${ksfxuilevel == 'simple'}" rel="stylesheet" th:href="@{/styles/simple.css}" />
         <!-- <meta th:include="~{this :: head}" th:remove="tag"/> -->
     
-        <title th:unless="${pageHeaderTitle != null}">KSFX - Data Analysis Platform</title>
+        <title th:unless="${pageHeaderTitle != null}">KSFX</title>
         <title th:if="${pageHeaderTitle != null}" th:inline="text">[[${pageHeaderTitle}]]</title>
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-9RPQWM1YK8"></script>
@@ -295,7 +297,54 @@
         </footer>
 
         <navigation th:fragment="bumble2" th:remove="tag">
-            <nav class="navbar navbar-expand-sm navbar-light bg-light">
+            <!-- Simple UI level: the left sidebar replaces the top bar for signed-in users. Same pages
+                 behind it, plain-language names in front (wiki: UX Redesign: Zielbild und Navigation).
+                 The class on <html> lets simple.css make room for the bar on every page without
+                 touching the page templates. -->
+            <th:block th:if="${ksfxuilevel == 'simple'}" sec:authorize="isAuthenticated()">
+                <script>document.documentElement.classList.add('ksfx-simple');</script>
+                <aside class="ksfx-sb" th:with="sbProject=${@projectContextService.current()}">
+                    <a th:href="@{/start}" class="ksfx-sb-logo"><img th:src="@{/images/ksfx-logo-header.svg}" alt="KSFX" /></a>
+                    <div class="dropdown ksfx-sb-org" th:if="${sbProject != null}">
+                        <a href="#" class="ksfx-sb-org-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="Betrieb wechseln">
+                            <th:block th:replace="~{layout :: project-badge(${sbProject}, '')}"></th:block>
+                            <span class="ksfx-sb-org-name" th:text="${sbProject.name}">Betrieb</span>
+                            <i class="fa fa-sort"></i>
+                        </a>
+                        <div class="dropdown-menu">
+                            <a th:each="p : ${allProjects}" class="dropdown-item" th:classappend="${p.id == sbProject.id} ? ' active' : ''" th:href="@{/projects/switch/{id}(id=${p.id},returnTo='/start')}">
+                                <th:block th:replace="~{layout :: project-badge(${p}, '')}"></th:block> <span th:text="${p.name}"></span>
+                            </a>
+                        </div>
+                    </div>
+                    <nav class="ksfx-sb-nav">
+                        <a th:href="@{/start}" th:classappend="${#strings.startsWith(ksfxRequestUri, '/start')} ? 'on'"><i class="fa fa-home"></i> Start</a>
+                        <a th:href="@{/issues/}" th:classappend="${#strings.contains(ksfxRequestUri, '/issues')} ? 'on'"><i class="fa fa-check-circle-o"></i> Aufgaben</a>
+                        <a th:href="@{/processes/}" th:classappend="${#strings.contains(ksfxRequestUri, '/processes')} ? 'on'"><i class="fa fa-repeat"></i> Abläufe
+                            <span class="ksfx-sb-count" th:if="${sbProject != null}" th:with="n=${#lists.size(@processEngine.tasksFor(sbProject, @userScope.currentUser()))}" th:classappend="${n == 0} ? 'd-none'" th:text="${n}">2</span></a>
+                        <a th:href="@{/agentic/}" th:classappend="${#strings.startsWith(ksfxRequestUri, '/agentic') and !#strings.contains(ksfxRequestUri, '/projects')} ? 'on'"><i class="fa fa-users"></i> Team</a>
+                        <a th:href="@{/wiki/}" th:classappend="${#strings.contains(ksfxRequestUri, '/wiki')} ? 'on'"><i class="fa fa-book"></i> Wissen</a>
+                        <a th:href="@{/planner/}" th:classappend="${#strings.contains(ksfxRequestUri, '/planner')} ? 'on'"><i class="fa fa-calendar-o"></i> Plan</a>
+                    </nav>
+                    <div class="ksfx-sb-bottom">
+                        <nav class="ksfx-sb-nav">
+                            <a th:if="${sbProject != null}" th:href="@{/agentic/projects/edit/{id}(id=${sbProject.id})}" th:classappend="${#strings.contains(ksfxRequestUri, '/agentic/projects')} ? 'on'"><i class="fa fa-cog"></i> Einstellungen</a>
+                            <a th:href="@{/toggleuilevel}" title="Zur bisherigen Oberfläche mit allen Menüs"><i class="fa fa-sliders"></i> Für Profis</a>
+                        </nav>
+                        <div class="dropdown dropup ksfx-sb-me">
+                            <a href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span class="ksfx-user-badge"><i class="fa fa-user"></i></span> <span th:text="${#authentication?.name}">Anna</span></a>
+                            <div class="dropdown-menu">
+                                <a class="dropdown-item" th:href="@{/user/profile}"><i class="fa fa-id-card-o"></i> Profil</a>
+                                <a class="dropdown-item" th:href="@{/user/changepassword}"><i class="fa fa-key"></i> Passwort ändern</a>
+                                <a class="dropdown-item" th:href="@{/toggledisplaymode}"><i class="fa fa-adjust"></i> Hell / Dunkel</a>
+                                <div class="dropdown-divider"></div>
+                                <form th:action="@{/logout}" method="post" style="margin:0"><button type="submit" class="dropdown-item"><i class="fa fa-sign-out"></i> Abmelden</button></form>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </th:block>
+            <nav class="navbar navbar-expand-sm navbar-light bg-light ksfx-topbar">
                 <!-- One logo for both display modes - the badge mark carries its own navy
                      background (see the SVG), so the old light/dark PNG switching (and its
                      invalid nested <a> markup) is gone. -->
@@ -331,24 +380,21 @@
                             <a class="nav-link" th:href="@{/processes/}">Processes</a>
                         </li>
                         <li th:class="${#strings.contains(ksfxRequestUri, 'activity')} ? 'nav-item dropdown active' : 'nav-item dropdown'">
-                            <a class="nav-link dropdown-toggle" href="http://example.com" id="dropdown01" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Activities</a>
+                            <a class="nav-link dropdown-toggle" href="#" id="dropdown01" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Activities</a>
                             <div class="dropdown-menu" aria-labelledby="dropdown01">
                                 <a class="dropdown-item" th:href="@{/activity/}">Activities</a>
                                 <a class="dropdown-item" th:href="@{/activity/approval/}">Activities Waiting for Approval</a>
-                                <a class="dropdown-item" href="#">Activity Categories</a>
                             </div>
                         </li>
                         <li th:class="${#strings.contains(ksfxRequestUri, 'publishing')} ? 'nav-item dropdown active' : 'nav-item dropdown'">
-                            <a class="nav-link dropdown-toggle" href="http://example.com" id="dropdown02" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Reports</a>
+                            <a class="nav-link dropdown-toggle" href="#" id="dropdown02" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Reports</a>
                             <div class="dropdown-menu" aria-labelledby="dropdown02">
                                 <a class="dropdown-item" th:href="@{/publishing/}">Reports</a>
-                                <a class="dropdown-item" href="#">Report Categories</a>
                             </div>
                         </li>
                         <li sec:authorize="hasAuthority('ADMIN')" th:class="${#strings.contains(ksfxRequestUri, 'admin') or #strings.contains(ksfxRequestUri, 'dataexplorer') or #strings.contains(ksfxRequestUri, 'informationretrieval')} ? 'nav-item dropdown active' : 'nav-item dropdown'">
-                            <a class="nav-link dropdown-toggle" href="http://example.com" id="dropdown04" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Admin</a>
+                            <a class="nav-link dropdown-toggle" href="#" id="dropdown04" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Admin</a>
                             <div class="dropdown-menu" aria-labelledby="dropdown04">
-                                <a class="dropdown-item" href="#">Admin</a>
                                 <a class="dropdown-item" th:href="@{/admin/timeseries/}">Time Series</a>
                                 <a class="dropdown-item" th:href="@{/admin/category/}">Data Structure</a>
                                 <a class="dropdown-item" th:href="@{/admin/genericdatastore/}">Generic Data Store</a>
@@ -412,6 +458,7 @@
                             <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
                                 <a class="dropdown-item" th:href="@{/user/profile}"><i class="fa fa-id-card-o"></i> Profile</a>
                                 <a class="dropdown-item" th:href="@{/user/changepassword}"><i class="fa fa-key"></i> Change Password</a>
+                                <a class="dropdown-item" th:href="@{/toggleuilevel}"><i class="fa fa-magic"></i> Einfache Ansicht</a>
                                 <!-- Only where the browser offers installing (ksfx-app.js, beforeinstallprompt). -->
                                 <a class="dropdown-item ksfx-install-app d-none" href="#"><i class="fa fa-download"></i> Install app</a>
                                 <div class="dropdown-divider"></div>

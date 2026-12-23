@@ -26,6 +26,13 @@ public class DisplayModeInterceptor implements HandlerInterceptor
     public static final String DARK = "dark";
     public static final String BRIGHT = "bright";
     public static final String REQUEST_URI = "ksfxRequestUri";
+    /**
+     * UI level (UX redesign, decision E5): "simple" shows the left sidebar with the plain-language
+     * menu, anything else the classic top bar. Lives in a cookie like the display mode; a per-account
+     * default (simple for new accounts) is the next step and needs a user column.
+     */
+    public static final String UI_LEVEL = "ksfxuilevel";
+    public static final String SIMPLE = "simple";
     /** One month: 30*24*60*60. */
     public static final int MAX_AGE = 2592000;
 
@@ -35,6 +42,7 @@ public class DisplayModeInterceptor implements HandlerInterceptor
         String mode = cookieMode(request);
         request.setAttribute(NAME, mode);
         request.setAttribute(REQUEST_URI, request.getRequestURI());
+        request.setAttribute(UI_LEVEL, isSimple(request) ? SIMPLE : "pro");
         HttpSession session = request.getSession(mode != null);
 
         if (session == null) {
@@ -67,6 +75,20 @@ public class DisplayModeInterceptor implements HandlerInterceptor
         }
 
         return null;
+    }
+
+    public static boolean isSimple(HttpServletRequest request)
+    {
+        Cookie cookie = WebUtils.getCookie(request, UI_LEVEL);
+        return cookie != null && SIMPLE.equals(cookie.getValue());
+    }
+
+    public static void writeUiLevelCookie(HttpServletResponse response, boolean simple)
+    {
+        Cookie cookie = new Cookie(UI_LEVEL, simple ? SIMPLE : "pro");
+        cookie.setPath("/");
+        cookie.setMaxAge(MAX_AGE * 12);
+        response.addCookie(cookie);
     }
 
     public static void writeCookie(HttpServletResponse response, String mode)
