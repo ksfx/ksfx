@@ -72,7 +72,7 @@
         <header th:fragment="site-header" th:remove="tag">
             <!-- Instance banner (GlobalModelAttributesControllerAdvice): every instance that is not
                  marked as production shows its name, in the configured colour - the name is free text. -->
-            <div th:unless="${isProductionInstance}" th:style="'background-color:' + ${instanceBannerColor} + ';color:#fff;text-align:center;padding:6px;font-weight:bold;letter-spacing:0.5px;'"
+            <div th:unless="${isProductionInstance}" class="ksfx-instance-banner" th:style="'background-color:' + ${instanceBannerColor} + ';color:#fff;text-align:center;padding:6px;font-weight:bold;letter-spacing:0.5px;'"
                  th:text="${#strings.isEmpty(instanceName)} ? 'UNNAMED INSTANCE' : ${instanceName}">TEST INSTANCE</div>
             <nav th:replace="~{layout :: bumble2}" />
             <!-- Shown by ksfx-app.js in iPhone/iPad Safari only, until dismissed (Safari has no install prompt). -->
@@ -305,6 +305,9 @@
                 <script>document.documentElement.classList.add('ksfx-simple');</script>
                 <aside class="ksfx-sb" th:with="sbProject=${@projectContextService.current()}">
                     <a th:href="@{/start}" class="ksfx-sb-logo"><img th:src="@{/images/ksfx-logo-header.svg}" alt="KSFX" /></a>
+                    <!-- Which instance this is (test, branch ...): in the sidebar instead of a bar across every page. -->
+                    <div th:unless="${isProductionInstance}" class="ksfx-sb-env" th:style="'background-color:' + ${instanceBannerColor}" th:title="${instanceName}"
+                         th:text="${#strings.isEmpty(instanceName)} ? 'UNNAMED INSTANCE' : ${instanceName}">TEST</div>
                     <div class="dropdown ksfx-sb-org" th:if="${sbProject != null}">
                         <a href="#" class="ksfx-sb-org-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:title="#{nav.switchorg}">
                             <th:block th:replace="~{layout :: project-badge(${sbProject}, '')}"></th:block>
