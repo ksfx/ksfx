@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: site-head}"><title>KSFX - Platform</title></head>
+<body>
+<header th:replace="~{layout :: site-header}"/>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item active" th:text="#{nav.platform}">Platform</li>
+    </ol>
+</nav>
+<div class="ksfx-start ksfx-settings">
+    <h1 th:text="#{nav.platform}">Platform</h1>
+    <p class="ksfx-start-lead" th:text="#{platform.lead}">For whoever runs this KSFX installation. This applies to all workspaces.</p>
+
+    <h2 class="ksfx-eyebrow ksfx-mt" th:text="#{platform.g.people}">Group</h2>
+    <div class="ksfx-set-grid">
+        <a class="ksfx-set-card" th:href="@{/admin/usermanagement/}">
+            <span class="ksfx-kind"><i class="fa fa-user-o"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="#{platform.usermanagement}">Title</span>
+                <span class="ksfx-s" th:text="#{platform.usermanagement.sub}">What it is</span>
+            </span>
+            <i class="fa fa-angle-right ksfx-muted"></i>
+        </a>
+        <a class="ksfx-set-card" th:href="@{/agentic/projects/}">
+            <span class="ksfx-kind"><i class="fa fa-building-o"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="#{platform.workspaces}">Title</span>
+                <span class="ksfx-s" th:text="#{platform.workspaces.sub}">What it is</span>
+            </span>
+            <i class="fa fa-angle-right ksfx-muted"></i>
+        </a>
+        <a class="ksfx-set-card" th:href="@{/apiclients/}">
+            <span class="ksfx-kind"><i class="fa fa-plug"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="#{platform.apiclients}">Title</span>
+                <span class="ksfx-s" th:text="#{platform.apiclients.sub}">What it is</span>
+            </span>
+            <i class="fa fa-angle-right ksfx-muted"></i>
+        </a>
+    </div>
+
+    <h2 class="ksfx-eyebrow ksfx-mt" th:text="#{platform.g.ai}">Group</h2>
+    <div class="ksfx-set-grid">
+        <a class="ksfx-set-card" th:href="@{/admin/agentic/}">
+            <span class="ksfx-kind"><i class="fa fa-magic"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="#{platform.agentic}">Title</span>
+                <span class="ksfx-s" th:text="#{platform.agentic.sub}">What it is</span>
+            </span>
+            <i class="fa fa-angle-right ksfx-muted"></i>
+        </a>
+    </div>
+
+    <h2 class="ksfx-eyebrow ksfx-mt" th:text="#{platform.g.ops}">Group</h2>
+    <div class="ksfx-set-grid">
+        <a class="ksfx-set-card" th:href="@{/admin/mail/}">
+            <span class="ksfx-kind"><i class="fa fa-envelope-o"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="#{platform.mail}">Title</span>
+                <span class="ksfx-s" th:text="#{platform.mail.sub}">What it is</span>
+            </span>
+            <i class="fa fa-angle-right ksfx-muted"></i>
+        </a>
+        <a class="ksfx-set-card" th:href="@{/admin/scheduler/}">
+            <span class="ksfx-kind"><i class="fa fa-clock-o"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="#{platform.scheduler}">Title</span>
+                <span class="ksfx-s" th:text="#{platform.scheduler.sub}">What it is</span>
+            </span>
+            <i class="fa fa-angle-right ksfx-muted"></i>
+        </a>
+        <a class="ksfx-set-card" th:href="@{/admin/systemlog/}">
+            <span class="ksfx-kind"><i class="fa fa-list-alt"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="#{platform.systemlog}">Title</span>
+                <span class="ksfx-s" th:text="#{platform.systemlog.sub}">What it is</span>
+            </span>
+            <i class="fa fa-angle-right ksfx-muted"></i>
+        </a>
+    </div>
+
+    <h2 class="ksfx-eyebrow ksfx-mt" th:text="#{platform.g.content}">Group</h2>
+    <div class="ksfx-set-grid">
+        <a class="ksfx-set-card" th:href="@{/admin/homepagemanager/}">
+            <span class="ksfx-kind"><i class="fa fa-home"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="#{platform.homepage}">Title</span>
+                <span class="ksfx-s" th:text="#{platform.homepage.sub}">What it is</span>
+            </span>
+            <i class="fa fa-angle-right ksfx-muted"></i>
+        </a>
+        <a class="ksfx-set-card" th:href="@{/admin/dashboardmanager/}">
+            <span class="ksfx-kind"><i class="fa fa-th-large"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="#{platform.dashboard}">Title</span>
+                <span class="ksfx-s" th:text="#{platform.dashboard.sub}">What it is</span>
+            </span>
+            <i class="fa fa-angle-right ksfx-muted"></i>
+        </a>
+        <a class="ksfx-set-card" th:href="@{/admin/note/}">
+            <span class="ksfx-kind"><i class="fa fa-sticky-note-o"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="#{platform.notes}">Title</span>
+                <span class="ksfx-s" th:text="#{platform.notes.sub}">What it is</span>
+            </span>
+            <i class="fa fa-angle-right ksfx-muted"></i>
+        </a>
+        <a class="ksfx-set-card" th:href="@{/admin/genericdatastore/}">
+            <span class="ksfx-kind"><i class="fa fa-database"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="#{platform.datastore}">Title</span>
+                <span class="ksfx-s" th:text="#{platform.datastore.sub}">What it is</span>
+            </span>
+            <i class="fa fa-angle-right ksfx-muted"></i>
+        </a>
+    </div>
+</div>
+<footer th:replace="~{layout :: site-footer}" />
+</body>
+</html>
