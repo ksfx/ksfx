@@ -70,5 +70,16 @@
       th:classappend="' issues-priority-badge--' + ${#strings.toLowerCase(priority.name())}"
       th:text="${#strings.capitalize(#strings.toLowerCase(priority.name()))}"></span>
 
+<!-- Planner dates of an issue (KSFX issue #23): start - due, milestone diamond, estimate; overdue open issues in red. -->
+<span th:fragment="scheduleInfo(issue)" th:if="${issue.scheduled or issue.estimateDays != null}" class="issues-schedule"
+      th:classappend="${issue.overdue} ? ' issues-schedule--overdue' : ''"
+      th:title="${issue.overdue} ? 'Overdue' : 'Planned'">
+    <i class="fa" th:classappend="${issue.milestone} ? 'fa-diamond' : 'fa-calendar-o'"></i>
+    <th:block th:if="${issue.startDate != null and issue.dueDate != null}" th:text="${#temporals.format(issue.startDate, 'dd.MM.yyyy')} + ' - ' + ${#temporals.format(issue.dueDate, 'dd.MM.yyyy')}"></th:block>
+    <th:block th:if="${issue.startDate == null and issue.dueDate != null}" th:text="(${issue.milestone} ? '' : 'due ') + ${#temporals.format(issue.dueDate, 'dd.MM.yyyy')}"></th:block>
+    <th:block th:if="${issue.startDate != null and issue.dueDate == null}" th:text="'from ' + ${#temporals.format(issue.startDate, 'dd.MM.yyyy')}"></th:block>
+    <th:block th:if="${issue.estimateDays != null}" th:text="(${issue.scheduled} ? ' · ' : '') + ${issue.estimateDays} + ' d'"></th:block>
+</span>
+
 </body>
 </html>

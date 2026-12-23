@@ -570,7 +570,10 @@ body:has(> .issues-layout) {
 }
 
 .issues-field input[type="text"],
-.issues-field select {
+.issues-field input[type="date"],
+.issues-field input[type="number"],
+.issues-field select,
+.issues-dependency-add select {
     width: 100%;
     border: 1px solid #d5d5de;
     border-radius: 6px;
@@ -690,7 +693,10 @@ body:has(> .issues-layout) {
 .issues-dark .issues-switcher-btn,
 .issues-dark .issues-btn,
 .issues-dark .issues-field input[type="text"],
+.issues-dark .issues-field input[type="date"],
+.issues-dark .issues-field input[type="number"],
 .issues-dark .issues-field select,
+.issues-dark .issues-dependency-add select,
 .issues-dark .issues-label-name-input,
 .issues-dark .issues-create-first-input {
     background: #2b2b33;
@@ -822,4 +828,83 @@ body:has(> .issues-layout) {
 
 .issues-dark .ksfx-md-toolbar {
     background: #30343a;
+}
+
+/* --- Planner: dates and dependencies (KSFX issue #23) --- */
+.issues-schedule {
+    color: #888;
+}
+
+.issues-schedule--overdue {
+    color: #d9534f;
+    font-weight: 600;
+}
+
+.issues-edit-schedule .issues-field-check label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 1.6rem;
+    font-weight: normal;
+}
+
+.issues-edit-schedule .issues-field-check small {
+    color: #888;
+}
+
+.issues-dependencies {
+    margin: 12px 0 18px;
+    padding: 10px 12px;
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    border-radius: 6px;
+    font-size: 0.9rem;
+}
+
+.issues-dependencies-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.issues-dependencies-row + .issues-dependencies-row {
+    margin-top: 8px;
+}
+
+.issues-dependencies-title {
+    font-weight: 600;
+    min-width: 100px;
+}
+
+.issues-dependencies-none {
+    color: #888;
+}
+
+.issues-dependency-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: rgba(128, 128, 128, 0.12);
+}
+
+.issues-dependency-done a {
+    text-decoration: line-through;
+    opacity: 0.7;
+}
+
+.issues-dependency-remove {
+    border: 0;
+    background: none;
+    color: #888;
+    padding: 0 2px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.issues-dependency-add select {
+    width: auto;
+    max-width: 260px;
+    padding: 4px 8px;
 }

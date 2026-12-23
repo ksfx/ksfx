@@ -15,6 +15,7 @@ import ch.ksfx.model.Agent;
 import ch.ksfx.model.issues.*;
 import ch.ksfx.model.user.User;
 import ch.ksfx.services.issues.IssueService;
+import ch.ksfx.services.issues.IssuePlanningService;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpHeaders;
@@ -59,6 +60,9 @@ public class AgentIssueApiController
     private final IssueAssetDAO issueAssetDAO;
     private final IssueService issueService;
     private final UserDAO userDAO;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private IssuePlanningService issuePlanningService;
 
     public AgentIssueApiController(AgentDAO agentDAO, IssueTrackerDAO issueTrackerDAO, IssueDAO issueDAO,
                                     IssueCommentDAO issueCommentDAO, IssueAssetDAO issueAssetDAO,
@@ -258,13 +262,24 @@ public class AgentIssueApiController
         issue.setCreatedAt(new Date());
         issue.setCreatedByAgent(agent);
 
-        String error = applyFields(issue, tracker, body, true);
+        List<Issue> predecessors = new ArrayList<>();
+        String error = resolvePredecessors(body, tracker, predecessors);
+
+        if (error == null) {
+            error = applyFields(issue, tracker, body, true);
+        }
 
         if (error != null) {
             return ResponseEntity.badRequest().body(errorBody(error));
         }
 
         issueService.saveNewIssue(issue);
+        String dependencyError = body.dependsOn == null ? null : issuePlanningService.replaceDependencies(issue, predecessors);
+
+        if (dependencyError != null) {
+            // the issue exists now - say so, so the agent does not create it twice
+            return ResponseEntity.badRequest().body(errorBody("Issue #" + issue.getNumber() + " was created, but its dependencies were not set: " + dependencyError));
+        }
 
         return ResponseEntity.ok(toDto(issue, false));
     }
@@ -294,7 +309,16 @@ public class AgentIssueApiController
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorBody("No issue with that number in this tracker."));
         }
 
-        String error = applyFields(issue, issue.getIssueTracker(), body, false);
+        List<Issue> predecessors = new ArrayList<>();
+        String error = resolvePredecessors(body, issue.getIssueTracker(), predecessors);
+
+        if (error == null) {
+            error = applyFields(issue, issue.getIssueTracker(), body, false);
+        }
+
+        if (error == null && body.dependsOn != null) {
+            error = issuePlanningService.replaceDependencies(issue, predecessors); // all or nothing, before the issue is saved
+        }
 
         if (error != null) {
             return ResponseEntity.badRequest().body(errorBody(error));
@@ -479,6 +503,13 @@ public class AgentIssueApiController
             issue.setLabels(issueService.resolveOrCreateLabelsByNames(tracker, body.labels));
         }
 
+        String scheduleError = issuePlanningService.applySchedule(issue, body.startDate, body.dueDate, body.estimateDays == null ? null : String.valueOf(body.estimateDays), body.milestone);
+
+        if (scheduleError != null) {
+            return scheduleError;
+        }
+
+
         if (body.assignee != null) {
             String currentAssignee = issue.getAssigneeUser() != null ? "user:" + issue.getAssigneeUser().getId()
                     : issue.getAssigneeAgent() != null ? "agent:" + issue.getAssigneeAgent().getId() : "";
@@ -516,6 +547,26 @@ public class AgentIssueApiController
         return null;
     }
 
+    /** Resolves body.dependsOn into {@code out}; returns an error message or null. */
+    private String resolvePredecessors(IssueDto body, IssueTracker tracker, List<Issue> out)
+    {
+        if (body.dependsOn == null) {
+            return null;
+        }
+
+        for (String reference : body.dependsOn) {
+            Issue predecessor = issuePlanningService.resolveReference(reference, tracker);
+
+            if (predecessor == null) {
+                return "Unknown issue in dependsOn: \"" + reference + "\" - use \"12\" (same tracker) or \"trackerId:12\" (same project)";
+            }
+
+            out.add(predecessor);
+        }
+
+        return null;
+    }
+
     private Issue findIssue(Long trackerId, Long issueNumber)
     {
         return issueDAO.getIssueForTrackerAndNumber(trackerId, issueNumber);
@@ -542,6 +593,22 @@ public class AgentIssueApiController
             for (IssueLabel label : issue.getLabels()) {
                 dto.labels.add(label.getName());
             }
+        }
+
+        dto.startDate = issue.getStartDate() != null ? issue.getStartDate().toString() : null;
+        dto.dueDate = issue.getDueDate() != null ? issue.getDueDate().toString() : null;
+        dto.estimateDays = issue.getEstimateDays();
+        dto.milestone = issue.getMilestone() ? Boolean.TRUE : null;
+        dto.overdue = issue.isOverdue() ? Boolean.TRUE : null;
+
+        if (issue.getId() != null) {
+            List<String> dependsOn = new ArrayList<>();
+
+            for (ch.ksfx.model.issues.IssueDependency dependency : issuePlanningService.predecessorsOf(issue)) {
+                dependsOn.add(IssuePlanningService.referenceOf(dependency.getPredecessor(), issue.getIssueTracker()));
+            }
+
+            dto.dependsOn = dependsOn.isEmpty() ? null : dependsOn;
         }
 
         if (issue.getAssigneeUser() != null) {
@@ -635,6 +702,13 @@ public class AgentIssueApiController
         public String createdBy;
         public Date createdAt;
         public Date updatedAt;
+        // Planner: dates as YYYY-MM-DD ("" clears on update), estimateDays a number of days ("" clears); dependsOn = issue references "12" (same tracker) or "5:12" (tracker 5), replaces all.
+        public String startDate;
+        public String dueDate;
+        public Object estimateDays;
+        public Boolean milestone;
+        public List<String> dependsOn;
+        public Boolean overdue;
         public List<CommentDto> comments;
         public List<AttachmentDto> attachments;
     }

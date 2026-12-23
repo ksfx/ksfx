@@ -39,6 +39,7 @@
                     <span th:replace="~{issues/issues_sidebar :: priorityBadge(priority=${i.priority})}"></span>
                     <span th:if="${i.assigneeAgent != null}" class="issues-assignee"><i class="fa fa-android"></i> <span th:text="${i.assigneeAgent.name}"></span></span>
                     <span th:if="${i.assigneeUser != null}" class="issues-assignee"><i class="fa fa-user-o"></i> <span th:text="${i.assigneeUser.username}"></span></span>
+                    <span th:replace="~{issues/issues_sidebar :: scheduleInfo(issue=${i})}"></span>
                     <span th:if="${commentCounts[i.id] != null and commentCounts[i.id] > 0}" class="issues-comment-count"><i class="fa fa-comment-o"></i> <span th:text="${commentCounts[i.id]}"></span></span>
                     <span class="issues-updated" th:text="${#dates.format(i.updatedAt, 'yyyy-MM-dd HH:mm')}"></span>
                 </div>

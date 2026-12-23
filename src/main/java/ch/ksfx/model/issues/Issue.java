@@ -4,6 +4,7 @@ import ch.ksfx.model.Agent;
 import ch.ksfx.model.user.User;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 
@@ -66,6 +67,12 @@ public class Issue
     private Agent createdByAgent;
     private Date createdAt;
     private Date updatedAt;
+
+    // Planner (KSFX issue #23): day precision; a milestone has only dueDate. See IssuePlanningService.
+    private LocalDate startDate;
+    private LocalDate dueDate;
+    private Integer estimateDays;
+    private boolean milestone;
 
     public Long getId()
     {
@@ -205,5 +212,26 @@ public class Issue
     public void setUpdatedAt(Date updatedAt)
     {
         this.updatedAt = updatedAt;
+    }
+
+    public LocalDate getStartDate() { return startDate; }
+    public void setStartDate(LocalDate startDate) { this.startDate = startDate; }
+    public LocalDate getDueDate() { return dueDate; }
+    public void setDueDate(LocalDate dueDate) { this.dueDate = dueDate; }
+    public Integer getEstimateDays() { return estimateDays; }
+    public void setEstimateDays(Integer estimateDays) { this.estimateDays = estimateDays; }
+    public boolean getMilestone() { return milestone; }
+    public void setMilestone(boolean milestone) { this.milestone = milestone; }
+
+    /** Has a date the planner can place it on. */
+    public boolean isScheduled()
+    {
+        return dueDate != null || startDate != null;
+    }
+
+    /** Open (not closed) and past its due date. */
+    public boolean isOverdue()
+    {
+        return dueDate != null && status != IssueStatus.CLOSED && dueDate.isBefore(LocalDate.now());
     }
 }

@@ -50,6 +50,7 @@
             <span th:if="${issue.assigneeAgent != null}" class="issues-assignee">assigned to agent <strong th:text="${issue.assigneeAgent.name}"></strong></span>
             <span th:if="${issue.assigneeUser != null}" class="issues-assignee">assigned to <strong th:text="${issue.assigneeUser.username}"></strong></span>
             <span th:if="${issue.assigneeAgent == null and issue.assigneeUser == null}" class="issues-assignee">unassigned</span>
+            <span th:replace="~{issues/issues_sidebar :: scheduleInfo(issue=${issue})}"></span>
         </div>
         <div class="issues-view-byline">
             <span th:if="${issue.createdByAgent != null}">Opened by agent <strong th:text="${issue.createdByAgent.name}"></strong></span>
@@ -61,6 +62,37 @@
         <div class="issues-md-viewer issues-description"
              th:data-toastui-js="@{/vendor/toastui-editor/toastui-editor.min.js}"
              th:data-toastui-css="@{/vendor/toastui-editor/toastui-editor.css}"></div>
+
+        <!-- Planner dependencies: this issue starts after its predecessors end. -->
+        <div class="issues-dependencies" th:if="${!#lists.isEmpty(predecessors) or !#lists.isEmpty(successors) or @projectContextService.canWrite()}">
+            <div class="issues-dependencies-row">
+                <span class="issues-dependencies-title"><i class="fa fa-level-up"></i> Depends on</span>
+                <span th:if="${#lists.isEmpty(predecessors)}" class="issues-dependencies-none">nothing</span>
+                <span th:each="d : ${predecessors}" class="issues-dependency-chip" th:classappend="${d.predecessor.status.name() == 'CLOSED'} ? ' issues-dependency-done' : ''">
+                    <a th:href="@{/issues/{t}/issue/{n}(t=${d.predecessor.issueTracker.id},n=${d.predecessor.number})}"
+                       th:text="${d.predecessor.issueTracker.id != currentTracker.id ? d.predecessor.issueTracker.name + ' ' : ''} + '#' + ${d.predecessor.number} + ' ' + ${d.predecessor.title}"></a>
+                    <form th:if="${@projectContextService.canWrite()}" th:action="@{/issues/{t}/issue/{n}/dependency/{p}/remove(t=${currentTracker.id},n=${issue.number},p=${d.predecessor.id})}" method="post" class="issues-inline-form">
+                        <button type="submit" class="issues-dependency-remove" title="Remove dependency">&times;</button>
+                    </form>
+                </span>
+                <form th:if="${@projectContextService.canWrite() and !#maps.isEmpty(dependencyCandidates)}" th:action="@{/issues/{t}/issue/{n}/dependency/add(t=${currentTracker.id},n=${issue.number})}" method="post" class="issues-inline-form issues-dependency-add">
+                    <select name="predecessorId" required="required">
+                        <option value="">Add: depends on ...</option>
+                        <optgroup th:each="entry : ${dependencyCandidates}" th:label="${entry.key.name}">
+                            <option th:each="c : ${entry.value}" th:value="${c.id}" th:text="'#' + ${c.number} + ' ' + ${c.title}"></option>
+                        </optgroup>
+                    </select>
+                    <button type="submit" class="issues-btn"><i class="fa fa-plus"></i></button>
+                </form>
+            </div>
+            <div class="issues-dependencies-row" th:unless="${#lists.isEmpty(successors)}">
+                <span class="issues-dependencies-title"><i class="fa fa-level-down"></i> Blocks</span>
+                <span th:each="d : ${successors}" class="issues-dependency-chip" th:classappend="${d.successor.status.name() == 'CLOSED'} ? ' issues-dependency-done' : ''">
+                    <a th:href="@{/issues/{t}/issue/{n}(t=${d.successor.issueTracker.id},n=${d.successor.number})}"
+                       th:text="${d.successor.issueTracker.id != currentTracker.id ? d.successor.issueTracker.name + ' ' : ''} + '#' + ${d.successor.number} + ' ' + ${d.successor.title}"></a>
+                </span>
+            </div>
+        </div>
 
         <div class="issues-attachments">
             <div class="issues-attachments-header">

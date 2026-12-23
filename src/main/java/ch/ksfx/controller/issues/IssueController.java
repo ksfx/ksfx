@@ -51,6 +51,9 @@ public class IssueController
     private IssueAssigneeService issueAssigneeService;
 
     @Autowired
+    private ch.ksfx.services.issues.IssuePlanningService issuePlanningService;
+
+    @Autowired
     private UserScope userScope;
 
     private final IssueTrackerDAO issueTrackerDAO;
@@ -170,8 +173,44 @@ public class IssueController
         model.addAttribute("issue", issue);
         model.addAttribute("comments", issueCommentDAO.getCommentsForIssue(issue.getId()));
         model.addAttribute("attachments", issueAssetDAO.getAssetsForIssue(issue.getId()));
+        model.addAttribute("predecessors", issuePlanningService.predecessorsOf(issue));
+        model.addAttribute("successors", issuePlanningService.successorsOf(issue));
+        model.addAttribute("dependencyCandidates", issuePlanningService.dependencyCandidates(issue));
 
         return "issues/issues_view";
+    }
+
+    /** "This issue depends on #N" - predecessorId is the internal id from the select on the view page. */
+    @PostMapping("/{trackerId}/issue/{issueNumber}/dependency/add")
+    public String addDependency(@PathVariable Long trackerId, @PathVariable Long issueNumber, @RequestParam(required = false) Long predecessorId,
+                                RedirectAttributes redirectAttributes)
+    {
+        Issue issue = requireIssue(trackerId, issueNumber);
+        Issue predecessor = predecessorId == null ? null : issueDAO.getIssueForId(predecessorId);
+        String error = issuePlanningService.addDependency(issue, predecessor);
+
+        if (error != null) {
+            redirectAttributes.addFlashAttribute("resultError", true);
+            redirectAttributes.addFlashAttribute("resultMessage", error);
+        } else {
+            issueService.touchAndSave(issue);
+        }
+
+        return "redirect:/issues/" + trackerId + "/issue/" + issueNumber;
+    }
+
+    @PostMapping("/{trackerId}/issue/{issueNumber}/dependency/{predecessorId}/remove")
+    public String removeDependency(@PathVariable Long trackerId, @PathVariable Long issueNumber, @PathVariable Long predecessorId)
+    {
+        Issue issue = requireIssue(trackerId, issueNumber);
+        Issue predecessor = issueDAO.getIssueForId(predecessorId);
+
+        if (predecessor != null) {
+            issuePlanningService.removeDependency(issue, predecessor);
+            issueService.touchAndSave(issue);
+        }
+
+        return "redirect:/issues/" + trackerId + "/issue/" + issueNumber;
     }
 
     @GetMapping("/{trackerId}/issue/new")
@@ -206,6 +245,10 @@ public class IssueController
                              @RequestParam(defaultValue = "OPEN") IssueStatus status,
                              @RequestParam(defaultValue = "") String assignee,
                              @RequestParam(required = false, name = "labelIds") List<Long> labelIds,
+                             @RequestParam(defaultValue = "") String startDate,
+                             @RequestParam(defaultValue = "") String dueDate,
+                             @RequestParam(defaultValue = "") String estimateDays,
+                             @RequestParam(defaultValue = "false") boolean milestone,
                              RedirectAttributes redirectAttributes)
     {
         IssueTracker tracker = requireTracker(trackerId);
@@ -246,6 +289,15 @@ public class IssueController
         }
 
         applyAssignee(issue, assignee);
+
+        // The form always sends all schedule fields, so empty means "cleared".
+        String scheduleError = issuePlanningService.applySchedule(issue, startDate, dueDate, estimateDays, milestone);
+
+        if (scheduleError != null) {
+            redirectAttributes.addFlashAttribute("resultError", true);
+            redirectAttributes.addFlashAttribute("resultMessage", scheduleError);
+            return isNew ? "redirect:/issues/" + trackerId + "/issue/new" : "redirect:/issues/" + trackerId + "/issue/" + issueNumber + "/edit";
+        }
 
         if (isNew) {
             issueService.saveNewIssue(issue);
