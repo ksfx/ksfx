@@ -145,13 +145,9 @@
                 <a th:attr="data-href=@{/agentic/edit/{id}/reset-session(id=${agent.id})}" data-toggle="modal" data-target="#standard-confirm" class="btn btn-outline-secondary btn-sm"><span th:text="#{team.reset.session}" th:remove="tag">Reset Session</span></a>
                 <small class="form-text text-muted"><span th:text="#{team.clears.the.cli.s.memory.of}" th:remove="tag">Clears the CLI's memory of this conversation. Chat history is kept; the next message starts a completely new conversation.</span></small>
             </div>
-            <div class="form-group" th:if="${agent.apiToken}">
-                <label><span th:text="#{team.api.token}" th:remove="tag">API Token</span></label>
-                <!-- Masked: the token is a password. "Show" reveals it for copying. -->
-                <p class="form-control-plaintext ksfx-secret-value"><code id="apiTokenValue" th:data-value="${agent.apiToken}" th:text="|••••••••${#strings.substring(agent.apiToken, #strings.length(agent.apiToken) - 4)}|">••••</code>
-                    <button type="button" class="btn btn-outline-secondary btn-sm" th:data-show="#{common.show}" th:data-hide="#{common.hide}" th:text="#{common.show}"
-                            onclick="var c=document.getElementById('apiTokenValue'); if (!c.dataset.masked) { c.dataset.masked=c.textContent; } var shown=c.textContent===c.dataset.value; c.textContent=shown?c.dataset.masked:c.dataset.value; this.textContent=shown?this.dataset.show:this.dataset.hide;">Show</button></p>
-                <small class="form-text text-muted"><span th:text="#{team.used.by.the.agent.itself.for}" th:remove="tag">Used by the agent itself for /agentic/api/schedule calls (as the environment variable $KSFX_AGENT_TOKEN, not in the plaintext prompt). No rotation in this version.</span></small>
+            <div class="form-group" th:if="${agent.id}">
+                <label th:text="#{team.agentkey}">Access to KSFX</label>
+                <small class="form-text text-muted" th:text="#{team.agentkey.info}">The agent gets a fresh key for every turn.</small>
             </div>
             </details>
 

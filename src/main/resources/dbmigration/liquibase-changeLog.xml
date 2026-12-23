@@ -78,4 +78,5 @@
     <include file="20261223190000_user_ui_preferences.sql" relativeToChangelogFile="true"/>
     <include file="20261223210000_project_application.sql" relativeToChangelogFile="true"/>
     <include file="20261223230000_activity_instance_failed.sql" relativeToChangelogFile="true"/>
+    <include file="20261224090000_agent_turn_token.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>

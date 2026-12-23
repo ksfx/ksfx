@@ -89,23 +89,13 @@ public class AgentMessageApiController
         return ResponseEntity.ok(response);
     }
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.services.agentic.AgentApiAuth agentApiAuth;
+
+    /** Which agent is calling - decided in one place for all agent APIs, see AgentApiAuth. */
     private Agent authenticate(HttpServletRequest request)
     {
-        String header = request.getHeader("Authorization");
-
-        if (header == null || !header.startsWith("Bearer ")) {
-            return null;
-        }
-
-        String token = header.substring("Bearer ".length()).trim();
-
-        if (token.isEmpty()) {
-            return null;
-        }
-
-        Agent agent = agentDAO.getAgentForApiToken(token);
-
-        return agent != null && agent.getEnabled() ? agent : null;
+        return agentApiAuth.authenticate(request);
     }
 
     private ResponseEntity<?> unauthorized()

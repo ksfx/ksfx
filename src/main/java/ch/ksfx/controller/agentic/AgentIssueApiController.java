@@ -639,28 +639,13 @@ public class AgentIssueApiController
         return tracker != null && AgentScope.canAccess(agent, tracker.getProject());
     }
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.services.agentic.AgentApiAuth agentApiAuth;
+
+    /** Which agent is calling - decided in one place for all agent APIs, see AgentApiAuth. */
     private Agent authenticate(HttpServletRequest request)
     {
-        String header = request.getHeader("Authorization");
-
-        if (header == null || !header.startsWith("Bearer ")) {
-            return null;
-        }
-
-        String token = header.substring("Bearer ".length()).trim();
-
-        if (token.isEmpty()) {
-            return null;
-        }
-
-        Agent agent = agentDAO.getAgentForApiToken(token);
-
-        if (agent != null && agent.getEnabled()) {
-            request.setAttribute(ch.ksfx.services.process.ProcessEngine.AGENT_ACTOR_ATTRIBUTE, agent.getId()); // who closed a process step
-            return agent;
-        }
-
-        return null;
+        return agentApiAuth.authenticate(request);
     }
 
     private boolean isBlank(String value)

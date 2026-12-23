@@ -249,7 +249,6 @@ public class AgentController
 
         if (isNew) {
             agent.setCreatedAt(new Date());
-            agent.setApiToken(java.util.UUID.randomUUID().toString().replace("-", ""));
         }
 
         agentDAO.saveOrUpdateAgent(agent);

@@ -13,7 +13,6 @@ public interface AgentDAO
     public List<Agent> getAllAgents();
     public Page<Agent> getAgentsForPageable(Pageable pageable);
     public Agent getAgentForId(Long agentId);
-    public Agent getAgentForApiToken(String apiToken);
     public List<Agent> getAgentsForProject(Long projectId);
     public List<Agent> getAgentsWithoutProject();
 }

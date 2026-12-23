@@ -120,6 +120,9 @@ public class AgentTurnService
     private UserDAO userDAO;
 
     @org.springframework.beans.factory.annotation.Autowired
+    private AgentApiAuth agentApiAuth;
+
+    @org.springframework.beans.factory.annotation.Autowired
     private AgentMessageQueueDAO agentMessageQueueDAO;
 
     /**
@@ -809,6 +812,7 @@ public class AgentTurnService
         Path systemPromptFile = null;
         AgentCliProvider provider = null;
         String turnError = null;
+        String turnToken = null; // this turn's key for /agentic/api/** - see AgentApiAuth
 
         Project project = agent.getProject();
         boolean useDocker = project != null && project.getDockerIsolationEnabled();
@@ -852,7 +856,8 @@ public class AgentTurnService
             // The project secrets this agent has access to, as environment variables (name = variable).
             // Read once, so the variables and the docker -e list below match.
             Map<String, String> secrets = projectSecretService.environmentFor(agent);
-            ProcessBuilder processBuilder = new ProcessBuilder(buildCommand(provider, agent, config, access, messageForCli, promptFile.pathForCli, agentWorkspaceInContainer, secrets.keySet()));
+            turnToken = agentApiAuth.issueForTurn(agent);
+            ProcessBuilder processBuilder = new ProcessBuilder(buildCommand(provider, agent, config, access, messageForCli, promptFile.pathForCli, agentWorkspaceInContainer, secrets.keySet(), turnToken));
 
             // Set first, so the provider's variables and KSFX_AGENT_TOKEN below always win (secret
             // names cannot collide with them anyway - ProjectSecretService.nameProblem). For Docker
@@ -885,7 +890,7 @@ public class AgentTurnService
                 // the CLI's output, AgentMessage.toolActivity, the chat UI, or the CLI's own on-disk
                 // transcript - see buildAppendedSystemPrompt, which tells the agent to reference
                 // $KSFX_AGENT_TOKEN rather than write the value itself.
-                processBuilder.environment().put("KSFX_AGENT_TOKEN", agent.getApiToken());
+                processBuilder.environment().put("KSFX_AGENT_TOKEN", turnToken);
             }
             // useDocker: the same values are passed as `-e` args to `docker exec` in buildCommand
             // instead - `docker exec` doesn't forward this (host) process's env to the container
@@ -1000,6 +1005,8 @@ public class AgentTurnService
             turnError = "Error: " + e.getMessage();
             return turnError;
         } finally {
+            agentApiAuth.turnEnded(turnToken);
+
             if (process != null && process.isAlive()) {
                 process.destroyForcibly();
 
@@ -1448,7 +1455,7 @@ public class AgentTurnService
      * project's provider subtree is bind-mounted, see AgenticDockerService.buildRunCommand).
      */
     private List<String> buildCommand(AgentCliProvider provider, Agent agent, AgenticConfig config, AgenticAccess access, String userMessage, String promptPathForCli, String agentWorkspaceInContainer,
-                                      java.util.Collection<String> secretNames)
+                                      java.util.Collection<String> secretNames, String agentToken)
     {
         Project project = agent.getProject();
         boolean useDocker = project != null && project.getDockerIsolationEnabled();
@@ -1468,7 +1475,7 @@ public class AgentTurnService
         command.add(agentWorkspaceInContainer);
 
         Map<String, String> environment = new java.util.LinkedHashMap<>(provider.environment(access, agentWorkspaceService.containerProviderDir(agent)));
-        environment.put("KSFX_AGENT_TOKEN", agent.getApiToken());
+        environment.put("KSFX_AGENT_TOKEN", agentToken);
 
         for (Map.Entry<String, String> variable : environment.entrySet()) {
             command.add("-e");
@@ -1497,11 +1504,6 @@ public class AgentTurnService
      */
     private String buildAppendedSystemPrompt(Agent agent)
     {
-        if (isBlank(agent.getApiToken())) {
-            agent.setApiToken(java.util.UUID.randomUUID().toString().replace("-", ""));
-            agentDAO.saveOrUpdateAgent(agent);
-        }
-
         return buildAutoAppendedSystemPrompt(agent);
     }
 

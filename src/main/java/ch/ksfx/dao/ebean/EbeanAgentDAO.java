@@ -81,12 +81,6 @@ public class EbeanAgentDAO implements AgentDAO
     }
 
     @Override
-    public Agent getAgentForApiToken(String apiToken)
-    {
-        return DB.find(Agent.class).where().eq("apiToken", apiToken).findOne();
-    }
-
-    @Override
     public List<Agent> getAgentsForProject(Long projectId)
     {
         return DB.find(Agent.class).where().eq("project.id", projectId).orderBy().asc("name").findList();

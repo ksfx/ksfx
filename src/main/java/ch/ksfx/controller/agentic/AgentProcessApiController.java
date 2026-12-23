@@ -233,23 +233,13 @@ public class AgentProcessApiController
         return dto;
     }
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.services.agentic.AgentApiAuth agentApiAuth;
+
+    /** Which agent is calling - decided in one place for all agent APIs, see AgentApiAuth. */
     private Agent authenticate(HttpServletRequest request)
     {
-        String header = request.getHeader("Authorization");
-
-        if (header == null || !header.startsWith("Bearer ") || header.substring(7).trim().isEmpty()) {
-            return null;
-        }
-
-        Agent agent = agentDAO.getAgentForApiToken(header.substring(7).trim());
-
-        if (agent == null || !agent.getEnabled()) {
-            return null;
-        }
-
-        request.setAttribute(ProcessEngine.AGENT_ACTOR_ATTRIBUTE, agent.getId());
-
-        return agent;
+        return agentApiAuth.authenticate(request);
     }
 
     private static ResponseEntity<?> error(HttpStatus status, String message)
