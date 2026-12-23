@@ -43,6 +43,38 @@
         return s;
     }
 
+    // Simple level: "who does it" is a person or an AI teammate, picked directly. Behind it sits the
+    // role that holds exactly that one member (created when saving, if there is none); roles with
+    // several members appear as groups.
+    var people = data.people || [], teammates = data.teammates || [];
+    var soloRole = {};
+    roles.forEach(function (r) { if ((r.members || []).length === 1 && soloRole[r.members[0]] == null) soloRole[r.members[0]] = r.id; });
+
+    function whoSelect(s) {
+        var sel = h('select');
+        var current = s.roleId != null ? 'role:' + s.roleId : (s.assignee || '');
+        function group(label, entries) {
+            if (!entries.length) return;
+            var g = h('optgroup', { label: label });
+            entries.forEach(function (e) { g.appendChild(h('option', { value: e[0], text: e[1], selected: e[0] === current })); });
+            sel.appendChild(g);
+        }
+        function direct(list) { return list.map(function (c) { return [soloRole[c.key] != null ? 'role:' + soloRole[c.key] : c.key, c.name]; }); }
+        var shown = {};
+        Object.keys(soloRole).forEach(function (k) { if (people.concat(teammates).some(function (c) { return c.key === k; })) shown[soloRole[k]] = true; });
+        sel.appendChild(h('option', { value: '', text: T('- choose -') }));
+        group(T('People'), direct(people));
+        group(T('AI teammates'), direct(teammates));
+        group(T('Groups'), roles.filter(function (r) { return !shown[r.id]; }).map(function (r) { return ['role:' + r.id, r.name]; }));
+        sel.addEventListener('change', function () {
+            var v = sel.value;
+            s.roleId = v.indexOf('role:') === 0 ? parseInt(v.substring(5), 10) : null;
+            s.assignee = v !== '' && s.roleId == null ? v : null;
+            renderSteps();
+        });
+        return sel;
+    }
+
     function labelled(text, control) { return h('label', { 'class': 'process-field process-field--inline' }, [h('span', { text: text }), control]); }
 
     function moveButtons(list, i, render) {
@@ -75,7 +107,7 @@
     function renderSteps() {
         stepsEl.innerHTML = '';
         if (!steps.length) stepsEl.appendChild(h('p', { 'class': 'process-muted', text: simple ? T('No steps yet. Add the first one below: what has to be done, and who does it.') : T('No steps yet - add a task or an approval.') }));
-        var roleOptions = [['', simple ? T('- choose -') : T('- no role -')]].concat(roles.map(function (r) { return [r.id, r.name]; }));
+        var roleOptions = [['', T('- no role -')]].concat(roles.map(function (r) { return [r.id, r.name]; }));
         steps.forEach(function (s, i) {
             var approval = s.type === 'APPROVAL';
             var name = h('input', { type: 'text', value: s.name || '', placeholder: approval ? T('e.g. Approve payment') : T('e.g. Check invoice'), maxlength: 255 });
@@ -91,7 +123,7 @@
             var adv = !simple || opened.has(s);
             var more = h('button', { type: 'button', 'class': 'process-icon-btn' + (adv ? ' process-icon-btn--on' : ''), title: T('More options') }, [h('i', { 'class': 'fa fa-sliders' })]);
             more.addEventListener('click', function () { if (opened.has(s)) opened.delete(s); else opened.add(s); renderSteps(); });
-            var roleSelect = select(roleOptions, s.roleId == null ? '' : s.roleId, function (v) { s.roleId = v === '' ? null : parseInt(v, 10); renderSteps(); });
+            var roleSelect = simple ? whoSelect(s) : select(roleOptions, s.roleId == null ? '' : s.roleId, function (v) { s.roleId = v === '' ? null : parseInt(v, 10); renderSteps(); });
             var top = h('div', { 'class': 'process-row' }, [
                 h('span', { 'class': 'process-step-no', text: (i + 1) + '.' }),
                 h('span', { 'class': 'process-kind' + (approval ? ' process-kind--approval' : ''), text: approval ? (simple ? T('Needs a yes') : T('Approval')) : (simple ? T('Step') : T('Task')) }),
@@ -122,6 +154,8 @@
             // Four eyes needs a second person: whoever starts the case may not approve it. With a
             // single person in the role the case would wait for nobody (seen in the UX walkthrough).
             var role = roles.filter(function (r) { return String(r.id) === String(s.roleId); })[0];
+            // a person or teammate picked directly, whose role is only created when saving
+            if (!role && s.assignee) role = { humans: s.assignee.indexOf('user:') === 0 ? 1 : 0 };
             if (approval && s.fourEyes !== false && role && role.humans < 2) {
                 row.appendChild(h('div', { 'class': 'process-row process-row--sub process-warning', text: role.humans === 1
                     ? (simple ? T('Only one person is named here. If that person starts the case, nobody is left to say yes - name a second person under "Who does what", or allow it under "More options".') : T('Only one person holds this role. With the four-eyes principle on, a case started by that person waits for nobody - add a second person to the role or switch four eyes off.'))

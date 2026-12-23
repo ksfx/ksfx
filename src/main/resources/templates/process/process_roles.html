@@ -5,26 +5,26 @@
 <link rel="stylesheet" th:href="@{/styles/process.css}" />
 <header th:replace="~{layout :: site-header}"/>
 <th:block th:replace="~{process/process_parts :: crumb(title='Roles')}"></th:block>
-<div class="container process-page" th:classappend="${ksfxdisplaymode == 'dark'} ? ' process-dark' : ''" th:with="canManage=${@projectContextService.canManage()}">
+<div class="container process-page" th:classappend="${ksfxdisplaymode == 'dark'} ? ' process-dark' : ''" th:with="canManage=${@projectContextService.canManage()}, simple=${ksfxuilevel == 'simple'}">
     <th:block th:replace="~{process/process_parts :: tabs}"></th:block>
 
-    <p class="process-hint" th:text="#{roles.hint}">Who is responsible for what.</p>
+    <p class="process-hint" th:text="${simple} ? #{roles.hint.simple} : #{roles.hint}">Who is responsible for what.</p>
 
     <form th:if="${canManage}" class="process-inline-form" method="post" th:action="@{/processes/roles/create}">
-        <input type="text" name="name" th:placeholder="#{roles.new.ph}" required="required" maxlength="255" />
-        <input type="text" name="description" th:placeholder="#{roles.desc.ph}" maxlength="1000" />
-        <button type="submit" class="process-btn process-btn-primary"><i class="fa fa-plus"></i> <span th:text="#{roles.new}">New role</span></button>
+        <input type="text" name="name" th:placeholder="${simple} ? #{roles.new.ph.simple} : #{roles.new.ph}" required="required" maxlength="255" />
+        <input type="text" name="description" class="ksfx-pro-only" th:placeholder="#{roles.desc.ph}" maxlength="1000" />
+        <button type="submit" class="process-btn process-btn-primary"><i class="fa fa-plus"></i> <span th:text="${simple} ? #{roles.new.simple} : #{roles.new}">New role</span></button>
     </form>
 
-    <div class="process-empty" th:if="${#lists.isEmpty(roles)}"><p th:text="#{roles.none}">No roles yet.</p></div>
+    <div class="process-empty" th:if="${#lists.isEmpty(roles)}"><p th:text="${simple} ? #{roles.none.simple} : #{roles.none}">No roles yet.</p></div>
 
     <div class="process-roles">
         <section th:each="r : ${roles}" class="process-role">
             <div class="process-role-head">
                 <form th:if="${canManage}" method="post" th:action="@{/processes/roles/{id}/save(id=${r.id})}" class="process-role-edit">
                     <input type="text" name="name" th:value="${r.name}" required="required" maxlength="255" class="process-role-name" />
-                    <input type="text" name="description" th:value="${r.description}" placeholder="Description" maxlength="1000" />
-                    <button type="submit" class="process-icon-btn" title="Save role"><i class="fa fa-floppy-o"></i></button>
+                    <input type="text" name="description" class="ksfx-pro-only" th:value="${r.description}" th:placeholder="#{ed.description}" maxlength="1000" />
+                    <button type="submit" class="process-icon-btn" th:title="#{team.save}"><i class="fa fa-floppy-o"></i></button>
                 </form>
                 <th:block th:unless="${canManage}">
                     <h3 th:text="${r.name}"></h3>
@@ -32,24 +32,26 @@
                 </th:block>
                 <form th:if="${canManage}" method="post" th:action="@{/processes/roles/{id}/delete(id=${r.id})}" th:attr="data-confirm=#{roles.delete.confirm}"
                       onsubmit="return confirm(this.dataset.confirm);">
-                    <button type="submit" class="process-icon-btn process-icon-btn--danger" title="Delete role"><i class="fa fa-trash-o"></i></button>
+                    <button type="submit" class="process-icon-btn process-icon-btn--danger" th:title="#{team.delete}"><i class="fa fa-trash-o"></i></button>
                 </form>
             </div>
 
+            <p class="process-muted process-role-used" th:if="${simple and roleUse[r.id] != null}"><span th:text="#{roles.used}">Used in</span> <th:block th:each="t, it : ${roleUse[r.id]}"><a th:href="@{/processes/templates/{id}(id=${t.id})}" th:text="${t.name}">Invoice</a><th:block th:unless="${it.last}">, </th:block></th:block></p>
             <ul class="process-members">
-                <li th:if="${#lists.isEmpty(roleMembers[r.id])}" class="process-muted" th:text="#{roles.nobody}">Nobody holds this role yet.</li>
+                <li th:if="${#lists.isEmpty(roleMembers[r.id])}" class="process-muted" th:text="${simple} ? #{roles.nobody.simple} : #{roles.nobody}">Nobody holds this role yet.</li>
                 <li th:each="m, it : ${roleMembers[r.id]}" th:classappend="${m.absent} ? 'process-member--absent' : ''">
                     <span class="process-member-no" th:text="${it.count} + '.'"></span>
                     <i class="fa" th:classappend="${m.agent != null} ? 'fa-android' : 'fa-user-o'"></i>
                     <span th:text="${m.agent != null} ? ${m.agent.name} : ${m.user.username}"></span>
-                    <span class="process-tag process-tag--absent" th:if="${m.absent}" th:text="#{roles.absent}">absent</span>
-                    <span class="process-tag" th:if="${m.agent != null}" th:text="#{roles.agent}">agent</span>
+                    <span class="process-tag process-tag--absent" th:if="${m.absent}" th:text="${simple} ? #{roles.absent.simple} : #{roles.absent}">absent</span>
+                    <span class="process-tag" th:if="${m.agent != null}" th:text="${simple} ? #{roles.agent.simple} : #{roles.agent}">agent</span>
+                    <span class="process-muted" th:if="${simple and !it.first and !m.absent}" th:text="#{roles.standin}">stands in</span>
                     <th:block th:if="${canManage}">
                         <form method="post" th:action="@{/processes/roles/member/{id}/update(id=${m.id})}" class="process-inline">
-                            <button type="submit" name="change" value="absent" class="process-link-btn" th:text="${m.absent} ? #{roles.back} : #{roles.absent}"></button>
-                            <button type="submit" name="change" value="up" class="process-link-btn" title="Earlier in line" th:disabled="${it.first}"><i class="fa fa-arrow-up"></i></button>
-                            <button type="submit" name="change" value="down" class="process-link-btn" title="Later in line" th:disabled="${it.last}"><i class="fa fa-arrow-down"></i></button>
-                            <button type="submit" name="change" value="remove" class="process-link-btn process-link-btn--danger" title="Remove"><i class="fa fa-times"></i></button>
+                            <button type="submit" name="change" value="absent" class="process-link-btn" th:text="${m.absent} ? (${simple} ? #{roles.back.simple} : #{roles.back}) : (${simple} ? #{roles.absent.set} : #{roles.absent})"></button>
+                            <button type="submit" name="change" value="up" class="process-link-btn" th:title="#{roles.up}" th:disabled="${it.first}"><i class="fa fa-arrow-up"></i></button>
+                            <button type="submit" name="change" value="down" class="process-link-btn" th:title="#{roles.down}" th:disabled="${it.last}"><i class="fa fa-arrow-down"></i></button>
+                            <button type="submit" name="change" value="remove" class="process-link-btn process-link-btn--danger" th:title="#{roles.remove}"><i class="fa fa-times"></i></button>
                         </form>
                     </th:block>
                 </li>
@@ -57,9 +59,9 @@
 
             <form th:if="${canManage}" method="post" th:action="@{/processes/roles/{id}/member/add(id=${r.id})}" class="process-inline-form process-inline-form--small">
                 <select name="member" required="required">
-                    <option value="" th:text="#{roles.add.ph}">Add person or agent…</option>
+                    <option value="" th:text="${simple} ? (${#lists.isEmpty(roleMembers[r.id])} ? #{roles.add.ph.simple} : #{roles.add.standin}) : #{roles.add.ph}">Add person or agent…</option>
                     <optgroup th:label="#{roles.people}"><option th:each="u : ${userCandidates}" th:value="'user:' + ${u.id}" th:text="${u.username}"></option></optgroup>
-                    <optgroup th:label="#{roles.agents}"><option th:each="a : ${agentCandidates}" th:value="'agent:' + ${a.id}" th:text="${a.name}"></option></optgroup>
+                    <optgroup th:label="${simple} ? #{roles.agents.simple} : #{roles.agents}"><option th:each="a : ${agentCandidates}" th:value="'agent:' + ${a.id}" th:text="${a.name}"></option></optgroup>
                 </select>
                 <button type="submit" class="process-btn" th:text="#{roles.add}">Add</button>
             </form>

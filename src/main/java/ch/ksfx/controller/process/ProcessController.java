@@ -273,7 +273,8 @@ public class ProcessController
         Object draftFields = model.asMap().get("draftFieldsJson");
         Object draftSteps = model.asMap().get("draftStepsJson");
         model.addAttribute("editorJson", editorJson(draftFields != null ? (String) draftFields : template.getFields() == null ? "[]" : template.getFields(),
-                draftSteps != null ? (String) draftSteps : processService.stepsJson(template), processService.rolesOf(template.getProject()), humansPerRole(template.getProject())));
+                draftSteps != null ? (String) draftSteps : processService.stepsJson(template), processService.rolesOf(template.getProject()), humansPerRole(template.getProject()),
+                membersPerRole(template.getProject()), candidates(template.getProject())));
         model.addAttribute("steps", processService.stepsOf(template));
         model.addAttribute("fields", processService.fieldsOf(template));
         return "process/process_template";
@@ -287,6 +288,7 @@ public class ProcessController
         ProcessTemplate template = requireTemplate(templateId);
         userScope.requireManage(template.getProject());
         IssueTracker tracker = trackerId == null ? null : issueTrackerDAO.getIssueTrackerForId(trackerId);
+        stepsJson = resolveDirectAssignees(template.getProject(), stepsJson);
         String error = processService.saveTemplate(template, name, description, tracker, fieldsJson, stepsJson);
 
         if (error != null) {
@@ -321,6 +323,19 @@ public class ProcessController
         Map<Long, List<ProcessRoleMember>> members = new HashMap<>();
         roles.forEach(r -> members.put(r.getId(), processService.membersOf(r)));
         model.addAttribute("roleMembers", members);
+        // which workflows name each role - so nobody removes a name a workflow still counts on
+        Map<Long, List<ProcessTemplate>> roleUse = new HashMap<>();
+        for (ProcessTemplate template : processService.templatesOf(project)) {
+            processService.stepsOf(template).forEach(step -> {
+                if (step.getRole() != null) {
+                    List<ProcessTemplate> list = roleUse.computeIfAbsent(step.getRole().getId(), k -> new ArrayList<>());
+                    if (!list.contains(template)) {
+                        list.add(template);
+                    }
+                }
+            });
+        }
+        model.addAttribute("roleUse", roleUse);
         // readers only read: roles hold people who may write in the project (approving and doing tasks are writes)
         model.addAttribute("userCandidates", issueAssigneeService.userCandidates(project).stream().filter(u -> userScope.canWrite(u, project)).toList());
         model.addAttribute("agentCandidates", issueAssigneeService.agentCandidates(project, userScope.currentUser()));
@@ -500,7 +515,120 @@ public class ProcessController
     }
 
     /** {"fields":[..],"steps":[..],"roles":[{id,name}]} for process-editor.js, safe inside a script element. */
-    private static String editorJson(String fieldsJson, String stepsJson, List<ProcessRole> roles, Map<Long, Long> humans)
+    /** "user:5" / "agent:9" per role, in line order - the editor shows a role held by one person as that person. */
+    private Map<Long, List<String>> membersPerRole(Project project)
+    {
+        Map<Long, List<String>> result = new HashMap<>();
+
+        for (ProcessRole role : processService.rolesOf(project)) {
+            List<String> keys = new ArrayList<>();
+            processService.membersOf(role).forEach(m -> keys.add(m.getAgent() != null ? "agent:" + m.getAgent().getId() : "user:" + m.getUser().getId()));
+            result.put(role.getId(), keys);
+        }
+
+        return result;
+    }
+
+    /** Who a step can be given to directly: people who may write in the project, and its AI teammates. */
+    private Map<String, Object> candidates(Project project)
+    {
+        List<Map<String, Object>> people = new ArrayList<>();
+        List<Map<String, Object>> teammates = new ArrayList<>();
+        issueAssigneeService.userCandidates(project).stream().filter(u -> userScope.canWrite(u, project))
+                .forEach(u -> people.add(Map.of("key", "user:" + u.getId(), "name", u.getUsername())));
+        issueAssigneeService.agentCandidates(project, userScope.currentUser())
+                .forEach(a -> teammates.add(Map.of("key", "agent:" + a.getId(), "name", a.getName())));
+
+        return Map.of("people", people, "teammates", teammates);
+    }
+
+    /**
+     * Steps may name a person or teammate directly ("assignee":"user:5") instead of a role. The
+     * engine works with roles, so each such step gets the role that holds exactly this one member -
+     * an existing one, or a new one named after them. Returns the steps with roleId filled in.
+     */
+    private String resolveDirectAssignees(Project project, String stepsJson)
+    {
+        com.fasterxml.jackson.databind.ObjectMapper json = new com.fasterxml.jackson.databind.ObjectMapper();
+
+        try {
+            com.fasterxml.jackson.databind.JsonNode tree = json.readTree(stepsJson);
+
+            if (tree == null || !tree.isArray()) {
+                return stepsJson;
+            }
+
+            for (com.fasterxml.jackson.databind.JsonNode node : tree) {
+                if (!(node instanceof com.fasterxml.jackson.databind.node.ObjectNode step)) {
+                    continue;
+                }
+
+                com.fasterxml.jackson.databind.JsonNode assignee = step.remove("assignee");
+
+                if (assignee == null || !assignee.isTextual() || assignee.asText().isBlank() || (step.hasNonNull("roleId"))) {
+                    continue;
+                }
+
+                ProcessRole role = soloRoleFor(project, assignee.asText());
+
+                if (role != null) {
+                    step.put("roleId", role.getId());
+                }
+            }
+
+            return json.writeValueAsString(tree);
+        } catch (Exception e) {
+            return stepsJson; // unreadable: ProcessService.saveTemplate says so
+        }
+    }
+
+    private ProcessRole soloRoleFor(Project project, String key)
+    {
+        if (!issueAssigneeService.isAllowed(project, key, userScope.currentUser())) {
+            return null;
+        }
+
+        User user = key.startsWith("user:") ? userDAO.getUser(Long.valueOf(key.substring(5))) : null;
+        Agent agent = key.startsWith("agent:") ? agentDAO.getAgentForId(Long.valueOf(key.substring(6))) : null;
+
+        if ((user == null && agent == null) || (user != null && !userScope.canWrite(user, project))) {
+            return null;
+        }
+
+        Map<Long, List<String>> members = membersPerRole(project);
+        List<ProcessRole> roles = processService.rolesOf(project);
+
+        for (ProcessRole role : roles) {
+            if (members.get(role.getId()).equals(List.of(key))) {
+                return role;
+            }
+        }
+
+        String base = agent != null ? agent.getName() : user.getUsername();
+        String name = base;
+
+        for (int n = 2; ; n++) {
+            String candidate = name;
+
+            if (roles.stream().noneMatch(r -> r.getName().equalsIgnoreCase(candidate))) {
+                break;
+            }
+
+            name = base + " (" + n + ")";
+        }
+
+        ProcessRole role = new ProcessRole();
+        role.setProject(project);
+
+        if (processService.saveRole(role, name, null) != null || processService.addMember(role, user, agent) != null) {
+            return null;
+        }
+
+        return role;
+    }
+
+    private static String editorJson(String fieldsJson, String stepsJson, List<ProcessRole> roles, Map<Long, Long> humans,
+                                     Map<Long, List<String>> members, Map<String, Object> candidates)
     {
         com.fasterxml.jackson.databind.ObjectMapper json = new com.fasterxml.jackson.databind.ObjectMapper();
         Map<String, Object> data = new LinkedHashMap<>();
@@ -518,8 +646,10 @@ public class ProcessController
         }
 
         List<Map<String, Object>> roleList = new ArrayList<>();
-        roles.forEach(r -> roleList.add(Map.of("id", r.getId(), "name", r.getName(), "humans", humans.getOrDefault(r.getId(), 0L))));
+        roles.forEach(r -> roleList.add(Map.of("id", r.getId(), "name", r.getName(), "humans", humans.getOrDefault(r.getId(), 0L),
+                "members", members.getOrDefault(r.getId(), List.of()))));
         data.put("roles", roleList);
+        data.putAll(candidates);
 
         try {
             return json.writeValueAsString(data).replace("<", "\\u003c");

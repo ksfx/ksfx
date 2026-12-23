@@ -37,7 +37,6 @@
 
         <h3 class="process-section"><span th:text="#{process.steps}">Steps</span> <span class="process-hint" th:text="${ksfxuilevel == 'simple'} ? #{ed.steps.hint.simple} : #{ed.steps.hint}">hint</span></h3>
         <div id="processSteps" class="process-rows"></div>
-        <p class="process-hint" th:if="${ksfxuilevel == 'simple' and #lists.isEmpty(roles)}"><span th:text="#{ed.noroles}">Nobody is named yet.</span> <a th:href="@{/processes/roles}" th:text="#{process.tab.roles.simple}">Who does what</a></p>
         <div class="process-btn-row">
             <button type="button" class="process-btn" id="processAddTask"><i class="fa fa-plus"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{ed.addtask.simple} : #{ed.addtask}">Task</span></button>
             <button type="button" class="process-btn" id="processAddApproval"><i class="fa" th:classappend="${ksfxuilevel == 'simple'} ? 'fa-thumbs-o-up' : 'fa-gavel'"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{ed.addapproval.simple} : #{ed.addapproval}">Approval</span></button>
