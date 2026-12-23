@@ -26,10 +26,13 @@ public class IssueService
     private final IssueDAO issueDAO;
     private final IssueLabelDAO issueLabelDAO;
 
-    public IssueService(IssueDAO issueDAO, IssueLabelDAO issueLabelDAO)
+    private final org.springframework.context.ApplicationEventPublisher eventPublisher;
+
+    public IssueService(IssueDAO issueDAO, IssueLabelDAO issueLabelDAO, org.springframework.context.ApplicationEventPublisher eventPublisher)
     {
         this.issueDAO = issueDAO;
         this.issueLabelDAO = issueLabelDAO;
+        this.eventPublisher = eventPublisher;
     }
 
     /** Touches updatedAt and saves - every mutation (field edit, status change, new comment) goes through this. */
@@ -37,6 +40,7 @@ public class IssueService
     {
         issue.setUpdatedAt(new Date());
         issueDAO.saveOrUpdateIssue(issue);
+        eventPublisher.publishEvent(new IssueSavedEvent(issue)); // e.g. a closed process step moves its case on (ProcessEngine)
     }
 
     /**

@@ -5,6 +5,7 @@
 </head>
 <body>
 <link rel="stylesheet" th:href="@{/styles/issues.css}" />
+<link th:if="${processStep != null}" rel="stylesheet" th:href="@{/styles/process.css}" />
 <header th:replace="~{layout :: site-header}"/>
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
@@ -24,7 +25,7 @@
             <h1 class="issues-view-title"><span th:text="${issue.title}"></span> <span class="issues-view-number" th:text="'#' + ${issue.number}"></span></h1>
             <span class="issues-view-actions">
                 <a th:if="${@projectContextService.canWrite()}" th:href="@{/issues/{trackerId}/issue/{issueNumber}/edit(trackerId=${currentTracker.id},issueNumber=${issue.number})}" class="issues-btn"><i class="fa fa-pencil"></i> Edit</a>
-                <form th:if="${(issue.status.name() != 'CLOSED') and @projectContextService.canWrite()}" th:action="@{/issues/{trackerId}/issue/{issueNumber}/status(trackerId=${currentTracker.id},issueNumber=${issue.number})}" method="post" class="issues-inline-form">
+                <form th:if="${(issue.status.name() != 'CLOSED') and @projectContextService.canWrite() and (processStep == null or processStep.stepType.name() != 'APPROVAL')}" th:action="@{/issues/{trackerId}/issue/{issueNumber}/status(trackerId=${currentTracker.id},issueNumber=${issue.number})}" method="post" class="issues-inline-form">
                     <input type="hidden" name="status" value="CLOSED" />
                     <button type="submit" class="issues-btn"><i class="fa fa-check"></i> Close</button>
                 </form>
@@ -56,6 +57,21 @@
             <span th:if="${issue.createdByAgent != null}">Opened by agent <strong th:text="${issue.createdByAgent.name}"></strong></span>
             <span th:if="${issue.createdByUser != null}">Opened by <strong th:text="${issue.createdByUser.username}"></strong></span>
             <span th:text="' on ' + ${#dates.format(issue.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
+        </div>
+
+        <!-- This issue is a step of a process case (ProcessEngine): link to the case, decide approvals right here. -->
+        <div th:if="${processStep != null}" class="process-issue-banner" th:with="c=${processStep.processCase}">
+            <i class="fa fa-sitemap"></i>
+            <span>Step <strong th:text="${processStep.position}"></strong> of the case
+                <a th:href="@{/processes/case/{id}(id=${c.id})}" th:text="${c.title}"></a>
+                <span class="process-muted" th:text="'(' + ${c.templateName} + ')'"></span></span>
+            <span th:replace="~{process/process_parts :: stepStatus(step=${processStep})}"></span>
+            <form th:if="${processCanDecide}" method="post" th:action="@{/processes/case/{c}/step/{s}/decide(c=${c.id},s=${processStep.id})}">
+                <input type="hidden" name="back" th:value="'/issues/' + ${currentTracker.id} + '/issue/' + ${issue.number}" />
+                <input type="text" name="comment" placeholder="Comment (required when rejecting)" maxlength="2000" />
+                <button type="submit" name="decision" value="approve" class="process-btn process-btn-approve"><i class="fa fa-check"></i> Approve</button>
+                <button type="submit" name="decision" value="reject" class="process-btn process-btn-reject"><i class="fa fa-times"></i> Reject</button>
+            </form>
         </div>
 
         <textarea class="issues-md-source" hidden="hidden" th:text="${issue.description}"></textarea>

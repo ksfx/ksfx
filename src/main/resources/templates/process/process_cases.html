@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: site-head}"><title>KSFX - Cases</title></head>
+<body>
+<link rel="stylesheet" th:href="@{/styles/process.css}" />
+<header th:replace="~{layout :: site-header}"/>
+<th:block th:replace="~{process/process_parts :: crumb(title='Cases')}"></th:block>
+<div class="container process-page" th:classappend="${ksfxdisplaymode == 'dark'} ? ' process-dark' : ''">
+    <th:block th:replace="~{process/process_parts :: tabs}"></th:block>
+
+    <div class="process-filter">
+        <a th:href="@{/processes/cases(filter='running')}" th:classappend="${filter == 'running'} ? 'active'">Running <span class="process-count" th:text="${runningCount}"></span></a>
+        <a th:href="@{/processes/cases(filter='done')}" th:classappend="${filter == 'done'} ? 'active'">Completed</a>
+        <a th:href="@{/processes/cases(filter='cancelled')}" th:classappend="${filter == 'cancelled'} ? 'active'">Cancelled</a>
+        <a th:href="@{/processes/cases(filter='all')}" th:classappend="${filter == 'all'} ? 'active'">All</a>
+    </div>
+
+    <div class="process-empty" th:if="${#lists.isEmpty(cases)}">
+        <p th:if="${#lists.isEmpty(templates)}">No processes defined yet. <a th:if="${@projectContextService.canManage()}" th:href="@{/processes/templates}">Define the first one</a></p>
+        <p th:unless="${#lists.isEmpty(templates)}">No cases here.</p>
+    </div>
+
+    <ul class="process-list" th:unless="${#lists.isEmpty(cases)}">
+        <li th:each="c : ${cases}" class="process-list-item" th:with="steps=${caseSteps[c.id]}">
+            <div class="process-list-main">
+                <a th:href="@{/processes/case/{id}(id=${c.id})}" class="process-list-title" th:text="${c.title}"></a>
+                <span class="process-muted" th:text="${c.templateName}"></span>
+                <span th:replace="~{process/process_parts :: caseStatus(c=${c})}"></span>
+            </div>
+            <div class="process-list-meta">
+                <span th:replace="~{process/process_parts :: progress(steps=${steps})}"></span>
+                <th:block th:each="s : ${steps}" th:if="${s.status.name() == 'ACTIVE'}">
+                    <span class="process-current">
+                        <i class="fa" th:classappend="${s.stepType.name() == 'APPROVAL'} ? 'fa-gavel' : 'fa-circle-o-notch'"></i>
+                        <span th:text="${s.name}"></span>
+                        <span class="process-muted" th:if="${s.issue != null and (s.issue.assigneeUser != null or s.issue.assigneeAgent != null)}"
+                              th:text="'· ' + (${s.issue.assigneeAgent != null} ? ${s.issue.assigneeAgent.name} : ${s.issue.assigneeUser.username})"></span>
+                        <span class="process-overdue" th:if="${s.issue != null and s.issue.overdue}">overdue</span>
+                    </span>
+                </th:block>
+                <span class="process-muted" th:text="'started ' + ${#dates.format(c.startedAt, 'dd.MM.yyyy')}"></span>
+            </div>
+        </li>
+    </ul>
+</div>
+<footer th:replace="~{layout :: site-footer}" />
+</body>
+</html>

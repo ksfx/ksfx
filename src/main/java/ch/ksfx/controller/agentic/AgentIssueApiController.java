@@ -655,7 +655,12 @@ public class AgentIssueApiController
 
         Agent agent = agentDAO.getAgentForApiToken(token);
 
-        return agent != null && agent.getEnabled() ? agent : null;
+        if (agent != null && agent.getEnabled()) {
+            request.setAttribute(ch.ksfx.services.process.ProcessEngine.AGENT_ACTOR_ATTRIBUTE, agent.getId()); // who closed a process step
+            return agent;
+        }
+
+        return null;
     }
 
     private boolean isBlank(String value)

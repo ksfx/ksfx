@@ -56,6 +56,9 @@ public class IssueController
     @Autowired
     private UserScope userScope;
 
+    @Autowired
+    private ch.ksfx.services.process.ProcessEngine processEngine;
+
     private final IssueTrackerDAO issueTrackerDAO;
     private final ProjectContextService projectContextService;
     private final ProjectDAO projectDAO;
@@ -176,6 +179,9 @@ public class IssueController
         model.addAttribute("predecessors", issuePlanningService.predecessorsOf(issue));
         model.addAttribute("successors", issuePlanningService.successorsOf(issue));
         model.addAttribute("dependencyCandidates", issuePlanningService.dependencyCandidates(issue));
+        ch.ksfx.model.process.ProcessCaseStep processStep = processEngine.stepForIssue(issue);
+        model.addAttribute("processStep", processStep);
+        model.addAttribute("processCanDecide", processStep != null && processEngine.canDecide(processStep, userScope.currentUser()));
 
         return "issues/issues_view";
     }

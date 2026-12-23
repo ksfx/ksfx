@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: site-head}"><title th:text="'KSFX - Start ' + ${template.name}">KSFX - Start case</title></head>
+<body>
+<link rel="stylesheet" th:href="@{/styles/process.css}" />
+<header th:replace="~{layout :: site-header}"/>
+<th:block th:replace="~{process/process_parts :: crumb(title='Start: ' + ${template.name})}"></th:block>
+<div class="container process-page" th:classappend="${ksfxdisplaymode == 'dark'} ? ' process-dark' : ''">
+    <th:block th:replace="~{process/process_parts :: tabs}"></th:block>
+
+    <div class="process-two-col">
+        <form method="post" th:action="@{/processes/start/{id}(id=${template.id})}" class="process-form">
+            <h2 th:text="${template.name}"></h2>
+            <p class="process-muted" th:if="${template.description != null}" th:text="${template.description}"></p>
+            <label class="process-field">Title of the case <span class="process-required">*</span>
+                <input type="text" name="title" required="required" maxlength="255" autofocus="autofocus"
+                       th:value="${formValues != null} ? ${formValues['title']} : ''" placeholder="e.g. Invoice Müller GmbH, 4,200" />
+            </label>
+            <label class="process-field" th:each="f : ${fields}">
+                <span th:text="${f.label}"></span> <span class="process-required" th:if="${f.required}">*</span>
+                <textarea th:if="${f.type == 'longtext'}" th:name="'field_' + ${f.key}" rows="4" th:required="${f.required}"
+                          th:text="${formValues != null} ? ${formValues['field_' + f.key]} : ''"></textarea>
+                <input th:unless="${f.type == 'longtext'}" th:type="${f.type == 'date'} ? 'date' : 'text'" th:name="'field_' + ${f.key}" th:required="${f.required}"
+                       th:attr="inputmode=${f.type == 'number'} ? 'decimal' : null" th:value="${formValues != null} ? ${formValues['field_' + f.key]} : ''" />
+            </label>
+            <button type="submit" class="process-btn process-btn-primary"><i class="fa fa-play"></i> Start case</button>
+        </form>
+
+        <div class="process-preview">
+            <h3 class="process-section">Steps</h3>
+            <ol class="process-preview-steps">
+                <li th:each="s : ${steps}" th:classappend="${s.parallel} ? 'process-parallel' : ''">
+                    <span th:text="${s.name}"></span>
+                    <span class="process-kind process-kind--approval" th:if="${s.stepType.name() == 'APPROVAL'}">Approval</span>
+                    <span class="process-muted" th:text="(${s.role != null} ? ${s.role.name} + ' · ' : '') + ${s.durationDays} + 'd' + (${s.parallel} ? ' · parallel' : '')"></span>
+                </li>
+            </ol>
+            <p class="process-hint">The steps become issues in <strong th:text="${template.tracker != null} ? ${template.tracker.name} : '?'"></strong> and show up in the Planner.</p>
+        </div>
+    </div>
+</div>
+<footer th:replace="~{layout :: site-footer}" />
+</body>
+</html>

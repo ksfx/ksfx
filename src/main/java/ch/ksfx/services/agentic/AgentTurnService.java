@@ -1654,7 +1654,14 @@ public class AgentTurnService
                 + "-d '{\"title\":\"Login schlägt fehl\",\"description\":\"## Details\\n...\",\"priority\":\"HIGH\",\"labels\":[\"bug\"]}'\n"
                 + "WICHTIG: Wenn dir ein Issue zugewiesen wird oder du eines bearbeitest, halte den Status aktuell "
                 + "(IN_PROGRESS beim Start, CLOSED wenn erledigt) und dokumentiere Ergebnisse als Kommentar statt "
-                + "die Beschreibung zu überschreiben.\n";
+                + "die Beschreibung zu überschreiben.\n"
+                + "Prozesse (Abläufe mit Schritten und Freigaben): GET " + agentApiBaseUrl + "/agentic/api/processes -> Prozesse "
+                + "(id, Felder, Schritte) und laufende Vorgänge; POST /agentic/api/processes/{processId}/start, JSON-Body: "
+                + "{\"title\":\"...\",\"fields\":{\"<key>\":\"...\"}} startet einen Vorgang; GET /agentic/api/processes/case/{caseId} -> Stand "
+                + "und Protokoll. Jeder Schritt ist ein normales Issue: Ist ein Schritt dir zugewiesen, wirst du automatisch gestartet - "
+                + "erledige ihn und setze sein Issue auf CLOSED, dann geht der Vorgang weiter. Freigaben: nur wo der Prozess Agenten "
+                + "erlaubt und du die Rolle hast, per POST /agentic/api/processes/case/{caseId}/step/{stepId}/decide mit "
+                + "{\"decision\":\"approve\"} oder {\"decision\":\"reject\",\"comment\":\"Begründung\"}.\n";
 
         if (agent.getProject() != null) {
             schedulingPrompt += projectSecretService.promptSection(agent, agentApiBaseUrl);

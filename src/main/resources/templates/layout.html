@@ -327,6 +327,9 @@
                         <li th:class="${#strings.contains(ksfxRequestUri, 'planner')} ? 'nav-item active' : 'nav-item'">
                             <a class="nav-link" th:href="@{/planner/}">Planner</a>
                         </li>
+                        <li th:class="${#strings.contains(ksfxRequestUri, 'processes')} ? 'nav-item active' : 'nav-item'">
+                            <a class="nav-link" th:href="@{/processes/}">Processes</a>
+                        </li>
                         <li th:class="${#strings.contains(ksfxRequestUri, 'activity')} ? 'nav-item dropdown active' : 'nav-item dropdown'">
                             <a class="nav-link dropdown-toggle" href="http://example.com" id="dropdown01" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Activities</a>
                             <div class="dropdown-menu" aria-labelledby="dropdown01">

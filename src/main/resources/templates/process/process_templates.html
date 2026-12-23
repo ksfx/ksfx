@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: site-head}"><title>KSFX - Processes</title></head>
+<body>
+<link rel="stylesheet" th:href="@{/styles/process.css}" />
+<header th:replace="~{layout :: site-header}"/>
+<th:block th:replace="~{process/process_parts :: crumb(title='Processes')}"></th:block>
+<div class="container process-page" th:classappend="${ksfxdisplaymode == 'dark'} ? ' process-dark' : ''">
+    <th:block th:replace="~{process/process_parts :: tabs}"></th:block>
+
+    <form th:if="${@projectContextService.canManage()}" class="process-inline-form" method="post" th:action="@{/processes/templates/create}">
+        <input type="text" name="name" placeholder="Name of a new process, e.g. Invoice approval" required="required" maxlength="255" />
+        <button type="submit" class="process-btn process-btn-primary"><i class="fa fa-plus"></i> New process</button>
+    </form>
+    <p class="process-hint" th:if="${@projectContextService.canManage() and #lists.isEmpty(trackers)}">This project has no issue tracker yet - the steps of a case become issues, so create a tracker under Issues first.</p>
+    <p class="process-hint" th:if="${@projectContextService.canManage() and #lists.isEmpty(roles)}">Tip: define <a th:href="@{/processes/roles}">roles</a> first (who is responsible for what) - steps are assigned to roles, not to people.</p>
+
+    <div class="process-empty" th:if="${#lists.isEmpty(templates)}"><p>No processes defined yet.</p></div>
+
+    <ul class="process-list" th:unless="${#lists.isEmpty(templates)}">
+        <li th:each="t : ${templates}" class="process-list-item">
+            <div class="process-list-main">
+                <a th:href="@{/processes/templates/{id}(id=${t.id})}" class="process-list-title" th:text="${t.name}"></a>
+                <span class="process-muted" th:if="${t.description != null}" th:text="${t.description}"></span>
+            </div>
+            <div class="process-list-meta">
+                <span class="process-chain">
+                    <th:block th:each="s, it : ${templateSteps[t.id]}">
+                        <span class="process-chain-sep" th:unless="${it.first}" th:text="${s.parallel} ? '‖' : '→'"></span>
+                        <span class="process-chain-step" th:classappend="${s.stepType.name() == 'APPROVAL'} ? ' process-chain-step--approval' : ''" th:text="${s.name}"></span>
+                    </th:block>
+                    <span class="process-muted" th:if="${#lists.isEmpty(templateSteps[t.id])}">no steps yet</span>
+                </span>
+                <a th:if="${@projectContextService.canWrite() and !#lists.isEmpty(templateSteps[t.id])}" class="process-btn" th:href="@{/processes/start/{id}(id=${t.id})}"><i class="fa fa-play"></i> Start</a>
+            </div>
+        </li>
+    </ul>
+</div>
+<footer th:replace="~{layout :: site-footer}" />
+</body>
+</html>
