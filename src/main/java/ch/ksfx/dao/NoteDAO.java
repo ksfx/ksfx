@@ -19,11 +19,8 @@ package ch.ksfx.dao;
 
 import ch.ksfx.model.logger.LogMessage;
 import ch.ksfx.model.publishing.PublishingConfiguration;
-import ch.ksfx.model.TimeSeries;
 import ch.ksfx.model.activity.Activity;
 import ch.ksfx.model.note.*;
-import ch.ksfx.model.spidering.ResourceLoaderPluginConfiguration;
-import ch.ksfx.model.spidering.SpideringConfiguration;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -36,7 +33,7 @@ public interface NoteDAO
 	public List<Note> getAllNotes();
 	public List<Note> getNotesForNoteCategory(NoteCategory noteCategory);
 	public Page<Note> getNotesForPageableAndNoteCategory(Pageable pageable, NoteCategory noteCategory);
-	public List<Note> searchNotes(String title, NoteCategory noteCategory, TimeSeries timeSeries, Activity activity, PublishingConfiguration publishingConfiguration, SpideringConfiguration spideringConfiguration, ResourceLoaderPluginConfiguration resourceLoaderPluginConfiguration, boolean searchMainNotes);
+	public List<Note> searchNotes(String title, NoteCategory noteCategory, Activity activity, PublishingConfiguration publishingConfiguration, boolean searchMainNotes);
 	public Note getNoteForId(Long noteId);
 	public void deleteNote(Note note);
 	public void saveOrUpdateNoteCategory(NoteCategory noteCategory);
@@ -48,25 +45,13 @@ public interface NoteDAO
 	public void deleteNoteFile(NoteFile noteFile);
 	public void saveOrUpdateNoteFile(NoteFile noteFile);
 	
-	public NoteTimeSeries getNoteTimeSeriesForId(Long noteTimeSeriesId);
-	public void saveOrUpdateNoteTimeSeries(NoteTimeSeries noteTimeSeries);
-	public void deleteNoteTimeSeries(NoteTimeSeries notTimeSeries);
-	
 	public NoteActivity getNoteActivityForId(Long noteActivityId);
 	public void saveOrUpdateNoteActivity(NoteActivity noteActivity);
 	public void deleteNoteActivity(NoteActivity noteActivity);
 	
-	public NoteSpideringConfiguration getNoteSpideringConfigurationForId(Long noteSpideringConfigurationId);
-	public void saveOrUpdateNoteSpideringConfiguration(NoteSpideringConfiguration noteSpideringConfiguration);
-	public void deleteNoteSpideringConfiguration(NoteSpideringConfiguration noteSpideringConfiguration);
-	
 	public NotePublishingConfiguration getNotePublishingConfigurationForId(Long notePublishingConfigurationId);
 	public void saveOrUpdateNotePublishingConfiguration(NotePublishingConfiguration notePublishingConfiguration);
 	public void deleteNotePublishingConfiguration(NotePublishingConfiguration notePublishingConfiguration);
-	
-	public NoteResourceLoaderPluginConfiguration getNoteResourceLoaderPluginConfigurationForId(Long noteResourceLoaderPluginConfigurationId);
-	public void saveOrUpdateNoteResourceLoaderPluginConfiguration(NoteResourceLoaderPluginConfiguration noteResourceLoaderPluginConfiguration);
-	public void deleteNoteResourceLoaderPluginConfiguration(NoteResourceLoaderPluginConfiguration noteResourceLoaderPluginConfiguration);
 	
 	public NoteNote getNoteNoteForId(Long noteNoteId);
 	public void saveOrUpdateNoteNote(NoteNote noteNote);

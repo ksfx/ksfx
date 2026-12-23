@@ -23,7 +23,6 @@
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 		<java.version>25</java.version>
 		<ebean.version>19.6.0</ebean.version>
-		<lucene.version>10.6.1</lucene.version>
 	</properties>
 
 	<dependencies>
@@ -123,10 +122,6 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-jackson2</artifactId>
 		</dependency>
-		<dependency><!-- @XmlRootElement/@XmlTransient on the spidering model classes -->
-			<groupId>jakarta.xml.bind</groupId>
-			<artifactId>jakarta.xml.bind-api</artifactId>
-		</dependency>
 		<dependency><!-- Pageable, Page etc.; the Boot module brings the Pageable/Sort argument
 		     resolvers for controllers (part of Boot's autoconfiguration until 3.x) -->
 			<groupId>org.springframework.boot</groupId>
@@ -172,16 +167,6 @@
 			<version>1.11.0</version>
 		</dependency>
 		<dependency>
-			<groupId>org.apache.cassandra</groupId>
-			<artifactId>java-driver-core</artifactId>
-			<version>4.19.4</version>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.cassandra</groupId>
-			<artifactId>java-driver-query-builder</artifactId>
-			<version>4.19.4</version>
-		</dependency>
-		<dependency>
 			<groupId>org.apache.groovy</groupId>
 			<artifactId>groovy-all</artifactId>
 			<version>${groovy.version}</version>
@@ -206,21 +191,6 @@
 			<version>8.0.0.202612020050-r</version>
 		</dependency>
 		<dependency>
-			<groupId>org.apache.lucene</groupId>
-			<artifactId>lucene-core</artifactId>
-			<version>${lucene.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.lucene</groupId>
-			<artifactId>lucene-analysis-common</artifactId>
-			<version>${lucene.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.lucene</groupId>
-			<artifactId>lucene-queryparser</artifactId>
-			<version>${lucene.version}</version>
-		</dependency>
-		<dependency>
 			<groupId>org.eclipse.angus</groupId>
 			<artifactId>angus-mail</artifactId>
 		</dependency>
@@ -242,7 +212,7 @@
 			<artifactId>hibernate-validator</artifactId>
 		</dependency>
 
-		<!-- Dependencies for Publishing Strategies, Activities, Spidering etc. -->
+		<!-- Dependencies for Publishing Strategies, Activities etc. -->
 		<dependency>
 			<groupId>com.optimaize.languagedetector</groupId>
 			<artifactId>language-detector</artifactId>
@@ -343,7 +313,7 @@
 			<artifactId>xml-apis</artifactId>
 			<version>1.4.01</version>
 		</dependency>
-		<!-- End Dependencies for Publishing Strategies, Activities, Spidering etc. -->
+		<!-- End Dependencies for Publishing Strategies, Activities etc. -->
 
 
 	</dependencies>

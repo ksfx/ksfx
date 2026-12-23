@@ -144,72 +144,6 @@
                     </tbody>
                 </table>
 
-                <h3>Related Time Series</h3>
-                <div id="noteTimeSeriesFormDivLink" style="float:right">
-                    <a onclick="$('#noteTimeSeriesFormDiv').toggle();" class="fa fa-plus" title="Add Related Time Series"></a>
-                </div>
-                <div id="noteTimeSeriesFormDiv" style="display:none">
-                    <form th:action="@{/admin/note/relationadd}" method="post">
-                        <input type="hidden" name="noteId" th:value="${note.id}" />
-                        <div class="form-group">
-                            <label for="timeSeriesId">Related Time Series ID</label>
-                            <input type="text" class="form-control" id="timeSeriesId" name="timeSeriesId" />
-                        </div>
-                        <button type="submit" class="btn btn-primary">Add Related Time Series</button>
-                    </form>
-                    <br />
-                </div>
-                <table class="table table-striped table-responsive-md">
-                    <thead>
-                    <th style="width:80%">Name</th>
-                    <th style="width:10%">Main Note</th>
-                    <th style="width:10%">Delete</th>
-                    </thead>
-                    <tbody>
-                    <tr th:each="noteTimeSeries : ${note.noteTimeSeries}">
-                        <td th:text="${noteTimeSeries.timeSeries.name}"></td>
-                        <td>
-                            <a th:href="@{/admin/note/togglemainnotetimeseries/{notetimeseriesid}(notetimeseriesid=${noteTimeSeries.id})}" class="fa fa-star" th:if="${noteTimeSeries.mainNote}"></a>
-                            <a th:href="@{/admin/note/togglemainnotetimeseries/{notetimeseriesid}(notetimeseriesid=${noteTimeSeries.id})}" class="fa fa-star-o" th:unless="${noteTimeSeries.mainNote}"></a>
-                        </td>
-                        <td><a th:attr="data-href=@{/admin/note/notetimeseriesdelete/{notetimeseriesid}(notetimeseriesid=${noteTimeSeries.id})}" data-toggle="modal" data-target="#standard-confirm" class="fa fa-trash-o" alt="Delete" title="Delete"></a></td>
-                    </tr>
-                    </tbody>
-                </table>
-
-                <h3>Related Spidering Configurations</h3>
-                <div id="noteSpideringConfigurationFormDivLink" style="float:right">
-                    <a onclick="$('#noteSpideringConfigurationFormDiv').toggle();" class="fa fa-plus" title="Add Related Spidering Configuration"></a>
-                </div>
-                <div id="noteSpideringConfigurationFormDiv" style="display:none">
-                    <form th:action="@{/admin/note/relationadd}" method="post">
-                        <input type="hidden" name="noteId" th:value="${note.id}" />
-                        <div class="form-group">
-                            <label for="spideringConfigurationId">Related Spidering Configuration ID</label>
-                            <input type="text" class="form-control" id="spideringConfigurationId" name="spideringConfigurationId" />
-                        </div>
-                        <button type="submit" class="btn btn-primary">Add Related Spidering Configuration</button>
-                    </form>
-                    <br />
-                </div>
-                <table class="table table-striped table-responsive-md">
-                    <thead>
-                    <th style="width:80%">Name</th>
-                    <th style="width:10%">Main Note</th>
-                    <th style="width:10%">Delete</th>
-                    </thead>
-                    <tbody>
-                    <tr th:each="noteSpideringConfiguration : ${note.noteSpideringConfigurations}">
-                        <td th:text="${noteSpideringConfiguration.spideringConfiguration.name}"></td>
-                        <td>
-                            <a th:href="@{/admin/note/togglemainnotespideringconfiguration/{notespideringconfigurationid}(notespideringconfigurationid=${noteSpideringConfiguration.id})}" class="fa fa-star" th:if="${noteSpideringConfiguration.mainNote}"></a>
-                            <a th:href="@{/admin/note/togglemainnotespideringconfiguration/{notespideringconfigurationid}(notespideringconfigurationid=${noteSpideringConfiguration.id})}" class="fa fa-star-o" th:unless="${noteSpideringConfiguration.mainNote}"></a>
-                        </td>
-                        <td><a th:attr="data-href=@{/admin/note/notetimeseriesdelete/{notespideringconfigurationid}(notespideringconfigurationid=${noteSpideringConfiguration.id})}" data-toggle="modal" data-target="#standard-confirm" class="fa fa-trash-o" alt="Delete" title="Delete"></a></td>
-                    </tr>
-                    </tbody>
-                </table>
-
                 <h3>Related Publishing Configurations</h3>
                 <div id="notePublishingConfigurationFormDivLink" style="float:right">
                     <a onclick="$('#notePublishingConfigurationFormDiv').toggle();" class="fa fa-plus" title="Add Related Publishing Configuration"></a>
@@ -218,7 +152,7 @@
                     <form th:action="@{/admin/note/relationadd}" method="post">
                         <input type="hidden" name="noteId" th:value="${note.id}" />
                         <div class="form-group">
-                            <label for="timeSeriesId">Related Publishing Configuration ID</label>
+                            <label for="publishingConfigurationId">Related Publishing Configuration ID</label>
                             <input type="text" class="form-control" id="publishingConfigurationId" name="publishingConfigurationId" />
                         </div>
                         <button type="submit" class="btn btn-primary">Add Related Publishing Configuration</button>
@@ -243,38 +177,6 @@
                     </tbody>
                 </table>
 
-                <h3>Related Resource Loader Plugins</h3>
-                <div id="noteResourceLoaderPluginFormDivLink" style="float:right">
-                    <a onclick="$('#noteResourceLoaderPluginFormDiv').toggle();" class="fa fa-plus" title="Add Related Ressource Loader Plugin"></a>
-                </div>
-                <div id="noteResourceLoaderPluginFormDiv" style="display:none">
-                    <form th:action="@{/admin/note/relationadd}" method="post">
-                        <input type="hidden" name="noteId" th:value="${note.id}" />
-                        <div class="form-group">
-                            <label for="timeSeriesId">Related Resource Loader Plugin ID</label>
-                            <input type="text" class="form-control" id="resourceLoaderPluginConfigurationId" name="resourceLoaderPluginConfigurationId" />
-                        </div>
-                        <button type="submit" class="btn btn-primary">Add Related Resource Loader Plugin</button>
-                    </form>
-                    <br />
-                </div>
-                <table class="table table-striped table-responsive-md">
-                    <thead>
-                    <th style="width:80%">Name</th>
-                    <th style="width:10%">Main Note</th>
-                    <th style="width:10%">Delete</th>
-                    </thead>
-                    <tbody>
-                    <tr th:each="noteResourceLoaderPluginConfiguration : ${note.noteResourceLoaderPluginConfigurations}">
-                        <td th:text="${noteResourceLoaderPluginConfiguration.resourceLoaderPluginConfiguration.name}"></td>
-                        <td>
-                            <a th:href="@{/admin/note/togglemainnoteresourceloaderpluginconfiguration/{noteResourceloaderpluginconfigurationid}(noteResourceloaderpluginconfigurationid=${noteResourceLoaderPluginConfiguration.id})}" class="fa fa-star" th:if="${noteResourceLoaderPluginConfiguration.mainNote}"></a>
-                            <a th:href="@{/admin/note/togglemainnoteresourceloaderpluginconfiguration/{noteResourceloaderpluginconfigurationid}(noteResourceloaderpluginconfigurationid=${noteResourceLoaderPluginConfiguration.id})}" class="fa fa-star-o" th:unless="${noteResourceLoaderPluginConfiguration.mainNote}"></a>
-                        </td>
-                        <td><a th:attr="data-href=@{/admin/note/noteresourceloaderpluginconfigurationdelete/{noteResourceloaderpluginconfigurationid}(noteResourceloaderpluginconfigurationid=${noteResourceLoaderPluginConfiguration.id})}" data-toggle="modal" data-target="#standard-confirm" class="fa fa-trash-o" alt="Delete" title="Delete"></a></td>
-                    </tr>
-                    </tbody>
-                </table>
             </div>
         </div>
     </div>

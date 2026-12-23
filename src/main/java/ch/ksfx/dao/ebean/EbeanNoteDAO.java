@@ -19,11 +19,8 @@ package ch.ksfx.dao.ebean;
 
 import ch.ksfx.dao.NoteDAO;
 import ch.ksfx.model.publishing.PublishingConfiguration;
-import ch.ksfx.model.TimeSeries;
 import ch.ksfx.model.activity.Activity;
 import ch.ksfx.model.note.*;
-import ch.ksfx.model.spidering.ResourceLoaderPluginConfiguration;
-import ch.ksfx.model.spidering.SpideringConfiguration;
 import io.ebean.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -102,94 +99,53 @@ public class EbeanNoteDAO implements NoteDAO
 		return DB.find(NoteActivity.class).where().eq("activity", activity).findList();
 	}
 	
-	public List<NoteTimeSeries> getNoteTimeSeriesForTimeSeries(TimeSeries timeSeries)
-	{
-		return DB.find(NoteTimeSeries.class).where().eq("timeSeries", timeSeries).findList();
-	}
-	
 	public List<NotePublishingConfiguration> getNotePublishingConfigurationForPublishingConfiguration(PublishingConfiguration publishingConfiguration)
 	{
 		return DB.find(NotePublishingConfiguration.class).where().eq("publishingConfiguration", publishingConfiguration).findList();
 	}
 	
-	public List<NoteSpideringConfiguration> getNoteSpideringConfigurationForSpideringConfiguration(SpideringConfiguration spideringConfiguration)
-	{
-		return DB.find(NoteSpideringConfiguration.class).where().eq("spideringConfiguration", spideringConfiguration).findList();
-	}
-	
 	@Override
-	public List<Note> searchNotes(String title, NoteCategory noteCategory, TimeSeries timeSeries, Activity activity, PublishingConfiguration publishingConfiguration, SpideringConfiguration spideringConfiguration, ResourceLoaderPluginConfiguration resourceLoaderPluginConfiguration, boolean searchMainNotes)
+	public List<Note> searchNotes(String title, NoteCategory noteCategory, Activity activity, PublishingConfiguration publishingConfiguration, boolean searchMainNotes)
 	{
-		String sql = "SELECT DISTINCT(n.id), n.title, n.content, n.created, n.last_updated, n.note_category FROM note n LEFT JOIN note_time_series nts ON nts.note = n.id LEFT JOIN note_activity na ON na.note = n.id LEFT JOIN note_resource_loader_plugin_configuration nrlpc ON nrlpc.note = n.id" +
-					" LEFT JOIN note_publishing_configuration npc ON npc.note = n.id LEFT JOIN note_spidering_configuration nsc ON nsc.note = n.id WHERE 1";
-		
+		String sql = "SELECT DISTINCT(n.id), n.title, n.content, n.created, n.last_updated, n.note_category FROM note n LEFT JOIN note_activity na ON na.note = n.id" +
+					" LEFT JOIN note_publishing_configuration npc ON npc.note = n.id WHERE 1";
+
 		if (noteCategory != null) {
 			sql += " AND n.note_category = " + noteCategory.getId();
 		}
-		
-		if (timeSeries != null) {
-			sql += " AND nts.time_series = " + timeSeries.getId();
-			
-			if (searchMainNotes) {
-				sql += " AND nts.main_note = b'1'";
-			}
-		}
-		
+
 		if (activity != null) {
 			sql += " AND na.activity = " + activity.getId();
-			
+
 			if (searchMainNotes) {
 				sql += " AND na.main_note = b'1'";
 			}
 		}
-		
+
 		if (publishingConfiguration != null) {
 			sql += " AND npc.publishing_configuration = " + publishingConfiguration.getId();
-			
+
 			if (searchMainNotes) {
 				sql += " AND npc.main_note = b'1'";
 			}
 		}
-		
-		if (spideringConfiguration != null) {
-			sql += " AND nsc.spidering_configuration = " + spideringConfiguration.getId();
-			
-			if (searchMainNotes) {
-				sql += " AND nsc.main_note = b'1'";
-			}
-		}
-		
-		if (resourceLoaderPluginConfiguration != null) {
-			sql += " AND nrlpc.resource_loader_plugin_configuration = " + resourceLoaderPluginConfiguration.getId();
-			
-			if (searchMainNotes) {
-				sql += " AND nrlpc.main_note = b'1'";
-			}
-		}
-		
-		System.out.println(sql);
-		
+
 		RawSql rawSql = RawSqlBuilder
 							.parse(sql)
 							.columnMappingIgnore("n.note_category")
-							//.columnMappingIgnore("nts.time_series")
-							//.columnMappingIgnore("na.activity")
-							//.columnMappingIgnore("npc.publishing_configuration")
-							//.columnMappingIgnore("nsc.spidering_configuration")
-							//.columnMappingIgnore("nrlpc.resource_loader_plugin_configuration")
 							.columnMapping("DISTINCT(n.id)","id")
 							.columnMapping("n.title","title")
 							.columnMapping("n.content","content")
 							.columnMapping("n.created","created")
 							.columnMapping("n.last_updated","lastUpdated")
 							.create();
-						
+
 		Query<Note> query = DB.find(Note.class);
 		query.setRawSql(rawSql);
-		
-		return query.findList();	
+
+		return query.findList();
 	}
-	
+
 	@Override
 	public Note getNoteForId(Long noteId)
 	{
@@ -207,16 +163,8 @@ public class EbeanNoteDAO implements NoteDAO
 			DB.delete(noteActivity);
 		}
 		
-		for (NoteTimeSeries noteTimeSeries : note.getNoteTimeSeries()) {
-			DB.delete(noteTimeSeries);
-		}
-		
 		for (NotePublishingConfiguration notePublishingConfiguration : note.getNotePublishingConfigurations()) {
 			DB.delete(notePublishingConfiguration);	
-		}
-		
-		for (NoteSpideringConfiguration noteSpideringConfiguration : note.getNoteSpideringConfigurations()) {
-			DB.delete(noteSpideringConfiguration);	
 		}
 		
 		DB.delete(note);
@@ -307,28 +255,6 @@ public class EbeanNoteDAO implements NoteDAO
 	}
 	
 	@Override
-	public NoteTimeSeries getNoteTimeSeriesForId(Long noteTimeSeriesId)
-	{
-		return DB.find(NoteTimeSeries.class, noteTimeSeriesId);
-	}
-	
-	@Override
-	public void saveOrUpdateNoteTimeSeries(NoteTimeSeries noteTimeSeries)
-	{
-		if (noteTimeSeries.getId() != null) {
-			DB.update(noteTimeSeries);
-		} else {
-			DB.save(noteTimeSeries);
-		}
-	}
-	
-	@Override
-	public void deleteNoteTimeSeries(NoteTimeSeries noteTimeSeries)
-	{
-		DB.delete(noteTimeSeries);
-	}
-	
-	@Override
 	public NoteActivity getNoteActivityForId(Long noteActivityId)
 	{
 		return DB.find(NoteActivity.class, noteActivityId);
@@ -351,28 +277,6 @@ public class EbeanNoteDAO implements NoteDAO
 	}
 	
 	@Override
-	public NoteSpideringConfiguration getNoteSpideringConfigurationForId(Long noteSpideringConfigurationId)
-	{
-		return DB.find(NoteSpideringConfiguration.class, noteSpideringConfigurationId);
-	}
-	
-	@Override
-	public void saveOrUpdateNoteSpideringConfiguration(NoteSpideringConfiguration noteSpideringConfiguration)
-	{
-		if (noteSpideringConfiguration.getId() != null) {
-			DB.update(noteSpideringConfiguration);
-		} else {
-			DB.save(noteSpideringConfiguration);
-		}
-	}
-	
-	@Override
-	public void deleteNoteSpideringConfiguration(NoteSpideringConfiguration noteSpideringConfiguration)
-	{
-		DB.delete(noteSpideringConfiguration);
-	}
-	
-	@Override
 	public NotePublishingConfiguration getNotePublishingConfigurationForId(Long notePublishingConfigurationId)
 	{
 		return DB.find(NotePublishingConfiguration.class, notePublishingConfigurationId);
@@ -392,28 +296,6 @@ public class EbeanNoteDAO implements NoteDAO
 	public void deleteNotePublishingConfiguration(NotePublishingConfiguration notePublishingConfiguration)
 	{
 		DB.delete(notePublishingConfiguration);
-	}
-	
-	@Override
-	public NoteResourceLoaderPluginConfiguration getNoteResourceLoaderPluginConfigurationForId(Long noteResourceLoaderPluginConfigurationId)
-	{
-		return DB.find(NoteResourceLoaderPluginConfiguration.class, noteResourceLoaderPluginConfigurationId);
-	}
-	
-	@Override
-	public void saveOrUpdateNoteResourceLoaderPluginConfiguration(NoteResourceLoaderPluginConfiguration noteResourceLoaderPluginConfiguration)
-	{
-		if (noteResourceLoaderPluginConfiguration.getId() != null) {
-			DB.update(noteResourceLoaderPluginConfiguration);
-		} else {
-			DB.save(noteResourceLoaderPluginConfiguration);
-		}
-	}
-	
-	@Override
-	public void deleteNoteResourceLoaderPluginConfiguration(NoteResourceLoaderPluginConfiguration noteResourceLoaderPluginConfiguration)
-	{
-		DB.delete(noteResourceLoaderPluginConfiguration);
 	}
 	
 	@Override

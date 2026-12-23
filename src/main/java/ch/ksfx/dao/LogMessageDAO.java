@@ -18,7 +18,6 @@
 package ch.ksfx.dao;
 
 import ch.ksfx.model.logger.LogMessage;
-import ch.ksfx.model.spidering.ResultVerifierConfiguration;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

@@ -19,8 +19,6 @@ package ch.ksfx.dao.ebean;
 
 import ch.ksfx.dao.LogMessageDAO;
 import ch.ksfx.model.logger.LogMessage;
-import ch.ksfx.model.spidering.ResultVerifierConfiguration;
-import com.datastax.oss.driver.api.core.metadata.schema.ClusteringOrder;
 import io.ebean.DB;
 import io.ebean.ExpressionList;
 import io.ebean.SqlRow;

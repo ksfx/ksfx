@@ -40,15 +40,9 @@ public class Note
 	@Temporal(TemporalType.TIMESTAMP)
 	private Date lastUpdated;
 	@OneToMany(mappedBy = "note")
-	private List<NoteTimeSeries> noteTimeSeries;
-	@OneToMany(mappedBy = "note")
 	private List<NoteActivity> noteActivities;
 	@OneToMany(mappedBy = "note")
 	private List<NotePublishingConfiguration> notePublishingConfigurations;
-	@OneToMany(mappedBy = "note")
-	private List<NoteSpideringConfiguration> noteSpideringConfigurations;
-	@OneToMany(mappedBy = "note")
-	private List<NoteResourceLoaderPluginConfiguration> noteResourceLoaderPluginConfigurations;
 	@OneToMany(mappedBy = "note")
 	private List<NoteFile> noteFiles;
 	@OneToMany(mappedBy = "note")
@@ -114,16 +108,6 @@ public class Note
 		this.lastUpdated = lastUpdated;
 	}
 	
-	public List<NoteTimeSeries> getNoteTimeSeries()
-	{
-		return noteTimeSeries;
-	}
-	
-	public void setNoteTimeSeries(List<NoteTimeSeries> noteTimeSeries)
-	{
-		this.noteTimeSeries = noteTimeSeries;
-	}
-	
 	public List<NoteActivity> getNoteActivities()
 	{
 		return noteActivities;
@@ -142,26 +126,6 @@ public class Note
 	public void setNotePublishingConfiguration(List<NotePublishingConfiguration> notePublishingConfigurations)
 	{
 		this.notePublishingConfigurations = notePublishingConfigurations;
-	}
-	
-	public List<NoteSpideringConfiguration> getNoteSpideringConfigurations()
-	{
-		return noteSpideringConfigurations;
-	}
-	
-	public void setNoteSpideringConfiguration(List<NoteSpideringConfiguration> noteSpideringConfigurations)
-	{
-		this.noteSpideringConfigurations = noteSpideringConfigurations;
-	}
-	
-	public List<NoteResourceLoaderPluginConfiguration> getNoteResourceLoaderPluginConfigurations()
-	{
-		return noteResourceLoaderPluginConfigurations;
-	}
-	
-	public void setNoteResourceLoaderPluginConfigurations(List<NoteResourceLoaderPluginConfiguration> noteResourceLoaderPluginConfigurations)
-	{
-		this.noteResourceLoaderPluginConfigurations = noteResourceLoaderPluginConfigurations;
 	}
 	
 	public List<NoteFile> getNoteFiles()

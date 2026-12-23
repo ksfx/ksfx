@@ -1,6 +1,5 @@
 package ch.ksfx.controller.admin.systemlog;
 
-import ch.ksfx.controller.dataexplorer.SearchCriteria;
 import ch.ksfx.dao.LogMessageDAO;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;

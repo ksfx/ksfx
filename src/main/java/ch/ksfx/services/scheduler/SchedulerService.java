@@ -21,22 +21,17 @@ import ch.ksfx.dao.AgentScheduleDAO;
 import ch.ksfx.dao.PublishingConfigurationDAO;
 import ch.ksfx.dao.activity.ActivityDAO;
 import ch.ksfx.dao.activity.ActivityInstanceDAO;
-import ch.ksfx.dao.spidering.SpideringConfigurationDAO;
-import ch.ksfx.dao.spidering.SpideringDAO;
 import ch.ksfx.model.AgentSchedule;
 import ch.ksfx.model.activity.Activity;
 import ch.ksfx.model.publishing.PublishingConfiguration;
-import ch.ksfx.model.spidering.SpideringConfiguration;
 import ch.ksfx.services.activity.ActivityInstanceJob;
 import ch.ksfx.services.agentic.AgentScheduleJob;
 import ch.ksfx.services.agentic.AgentTurnService;
 import ch.ksfx.services.configurationdatabase.ConfigurationDatabaseProvider;
 import ch.ksfx.services.publishing.PublicationJob;
 import ch.ksfx.services.publishing.PublicationLoaderRunner;
-import ch.ksfx.services.spidering.SpideringJob;
 import ch.ksfx.services.activity.ActivityInstanceRunner;
 import ch.ksfx.services.systemlogger.SystemLogger;
-import ch.ksfx.services.spidering.SpideringRunner;
 import ch.ksfx.services.SystemEnvironment;
 import org.quartz.*;
 import org.quartz.impl.StdSchedulerFactory;
@@ -65,10 +60,6 @@ public class SchedulerService
     private SystemLogger systemLogger;
     private SystemEnvironment systemEnvironment;
 
-    private SpideringConfigurationDAO spideringConfigurationDAO;
-    private SpideringRunner spideringRunner;
-    private SpideringDAO spideringDAO;
-
     private ActivityDAO activityDAO;
     private ActivityInstanceDAO activityInstanceDAO;
     private ActivityInstanceRunner activityInstanceRunner;
@@ -81,14 +72,11 @@ public class SchedulerService
 
     private Logger logger = LoggerFactory.getLogger(SchedulerService.class);
 
-    public SchedulerService(ConfigurationDatabaseProvider configurationDatabaseProvider, SystemLogger systemLogger, SystemEnvironment systemEnvironment, SpideringRunner spideringRunner, SpideringDAO spideringDAO, SpideringConfigurationDAO spideringConfigurationDAO, ActivityDAO activityDAO, ActivityInstanceDAO activityInstanceDAO, ActivityInstanceRunner activityInstanceRunner, PublishingConfigurationDAO publishingConfigurationDAO, PublicationLoaderRunner publicationLoaderRunner, AgentScheduleDAO agentScheduleDAO, AgentTurnService agentTurnService)
+    public SchedulerService(ConfigurationDatabaseProvider configurationDatabaseProvider, SystemLogger systemLogger, SystemEnvironment systemEnvironment, ActivityDAO activityDAO, ActivityInstanceDAO activityInstanceDAO, ActivityInstanceRunner activityInstanceRunner, PublishingConfigurationDAO publishingConfigurationDAO, PublicationLoaderRunner publicationLoaderRunner, AgentScheduleDAO agentScheduleDAO, AgentTurnService agentTurnService)
     {
         this.configurationDatabaseProvider = configurationDatabaseProvider;
         this.systemLogger = systemLogger;
         this.systemEnvironment = systemEnvironment;
-        this.spideringRunner = spideringRunner;
-        this.spideringDAO = spideringDAO;
-        this.spideringConfigurationDAO = spideringConfigurationDAO;
         this.activityDAO = activityDAO;
         this.activityInstanceDAO = activityInstanceDAO;
         this.activityInstanceRunner = activityInstanceRunner;
@@ -109,7 +97,6 @@ public class SchedulerService
             scheduler = schedulerFactory.getScheduler();
             scheduler.start();
 
-            startSpideringSchedules();
             startActivitySchedules();
             startPublicationSchedules();
             startAgentSchedules();
@@ -147,33 +134,9 @@ public class SchedulerService
         return triggers;
     }
 
-    public void scheduleSpidering(SpideringConfiguration spideringConfiguration)
-    {
-        JobDetail spideringJob = newJob(SpideringJob.class)
-                .withIdentity("Spidering" + spideringConfiguration.getId().toString(), "Spiderings")
-                .build();
-
-        Trigger trigger = newTrigger()
-                .withIdentity("Spidering" + spideringConfiguration.getId().toString() + "Trigger")
-                .withSchedule(cronSchedule(spideringConfiguration.getCronSchedule()))
-                .build();
-
-        spideringJob.getJobDataMap().put("spideringDao", spideringDAO);
-        spideringJob.getJobDataMap().put("spideringConfigurationDao", spideringConfigurationDAO);
-        spideringJob.getJobDataMap().put("spideringConfigurationId", spideringConfiguration.getId());
-        spideringJob.getJobDataMap().put("spideringRunner", spideringRunner);
-        spideringJob.getJobDataMap().put("systemLogger", systemLogger);
-
-        try {
-            scheduler.scheduleJob(spideringJob, trigger);
-        } catch (SchedulerException e) {
-            systemLogger.logMessage("FATAL","Could not schedule Spidering job", e);
-        }
-    }
-
     public void scheduleActivity(Activity activity)
     {
-        JobDetail spideringJob = newJob(ActivityInstanceJob.class)
+        JobDetail activityJob = newJob(ActivityInstanceJob.class)
                 .withIdentity("Activity" + activity.getId().toString(), "Activities")
                 .build();
 
@@ -182,14 +145,14 @@ public class SchedulerService
                 .withSchedule(cronSchedule(activity.getCronSchedule()))
                 .build();
 
-        spideringJob.getJobDataMap().put("activityDao", activityDAO);
-        spideringJob.getJobDataMap().put("activityInstanceDao", activityInstanceDAO);
-        spideringJob.getJobDataMap().put("activityId", activity.getId());
-        spideringJob.getJobDataMap().put("activityInstanceRunner", activityInstanceRunner);
-        spideringJob.getJobDataMap().put("systemLogger", systemLogger);
+        activityJob.getJobDataMap().put("activityDao", activityDAO);
+        activityJob.getJobDataMap().put("activityInstanceDao", activityInstanceDAO);
+        activityJob.getJobDataMap().put("activityId", activity.getId());
+        activityJob.getJobDataMap().put("activityInstanceRunner", activityInstanceRunner);
+        activityJob.getJobDataMap().put("systemLogger", systemLogger);
 
         try {
-            scheduler.scheduleJob(spideringJob, trigger);
+            scheduler.scheduleJob(activityJob, trigger);
         } catch (SchedulerException e) {
             systemLogger.logMessage("FATAL","Could not schedule Actvity job", e);
         }
@@ -277,15 +240,6 @@ public class SchedulerService
         TriggerKey triggerKey = new TriggerKey(triggerName);
 
         return scheduler.getTrigger(triggerKey).getNextFireTime();
-    }
-
-    private void startSpideringSchedules()
-    {
-        List<SpideringConfiguration> spideringConfigurations = spideringConfigurationDAO.getScheduledSpideringConfigurations();
-
-        for (SpideringConfiguration spideringConfiguration : spideringConfigurations) {
-            scheduleSpidering(spideringConfiguration);
-        }
     }
 
     private void startActivitySchedules()

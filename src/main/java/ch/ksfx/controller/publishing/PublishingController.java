@@ -16,7 +16,6 @@ import ch.ksfx.dao.publishing.PublishingResourceDAO;
 import ch.ksfx.dao.publishing.PublishingSharedDataDAO;
 import ch.ksfx.model.activity.Activity;
 import ch.ksfx.model.publishing.*;
-import ch.ksfx.model.spidering.Spidering;
 import ch.ksfx.services.ServiceProvider;
 import ch.ksfx.services.git.ActivityGitRepositoryService;
 import ch.ksfx.services.publishing.PublicationLoad;
