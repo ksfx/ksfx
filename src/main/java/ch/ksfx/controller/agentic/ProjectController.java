@@ -55,6 +55,9 @@ public class ProjectController
     // First-day setup of a new project (UX redesign, wiki "UX Redesign: Betrieb einrichten").
     @Autowired
     private ch.ksfx.dao.ProjectMembershipDAO projectMembershipDAO;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.services.ServerTexts serverTexts;
     @Autowired
     private ch.ksfx.dao.IssueTrackerDAO issueTrackerDAO;
     @Autowired
@@ -167,6 +170,9 @@ public class ProjectController
             if (ch.ksfx.services.DisplayModeInterceptor.isSimple(request)) {
                 return "redirect:/start";
             }
+        } else if (ch.ksfx.services.DisplayModeInterceptor.isSimple(request)) { // simple level: back to the settings overview, with a confirmation
+            redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("Saved."));
+            return "redirect:/settings";
         }
 
         return "redirect:/agentic/projects/edit/" + project.getId();

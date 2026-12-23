@@ -8,9 +8,15 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
+        <th:block th:if="${ksfxuilevel != 'simple'}">
         <li class="breadcrumb-item"><a th:href="@{/agentic/}"><span th:text="#{team.agentic}" th:remove="tag">Agentic</span></a></li>
         <li class="breadcrumb-item"><a th:href="@{/agentic/projects/}"><span th:text="#{team.projects}" th:remove="tag">Projects</span></a></li>
         <li class="breadcrumb-item active"><span th:text="#{team.edit.project}" th:remove="tag">Edit Project</span></li>
+        </th:block>
+        <th:block th:if="${ksfxuilevel == 'simple'}">
+        <li class="breadcrumb-item"><a th:href="@{/settings}" th:text="#{nav.settings}">Settings</a></li>
+        <li class="breadcrumb-item active" th:text="${project.id == null} ? #{settings.workspace.new} : #{settings.workspace}">Workspace</li>
+        </th:block>
     </ol>
 </nav>
 
@@ -28,9 +34,12 @@
                 <input type="text" class="form-control" id="name" th:field="*{name}" />
             </div>
             <div class="form-group">
-                <label for="description"><span th:text="#{team.description}" th:remove="tag">Description</span></label>
+                <label for="description" th:text="${ksfxuilevel == 'simple'} ? #{settings.workspace.description} : #{team.description}">Description</label>
                 <input type="text" class="form-control" id="description" th:field="*{description}" />
             </div>
+            <!-- One form for everybody: the technical part sits one level down (open in the classic UI). -->
+            <details class="ksfx-pro" th:open="${ksfxuilevel != 'simple'}">
+                <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span> <small th:text="#{settings.pro.hint}">work environment, Git, instructions for the whole team</small></summary>
             <div class="form-group">
                 <label for="systemPrompt"><span th:text="#{team.system.prompt}" th:remove="tag">System Prompt</span></label>
                 <textarea class="form-control" id="systemPrompt" th:field="*{systemPrompt}" style="height:200px"></textarea>
@@ -74,12 +83,14 @@
                     <a th:if="${@projectContextService.canManage()}" th:href="@{/agentic/projects/{id}/settings/(id=${project.id})}" class="btn btn-secondary btn-sm"><i class="fa fa-sliders"></i> <span th:text="#{team.agentic.settings}" th:remove="tag">Agentic Settings</span></a>
                     <a th:href="@{/projects/switch/{id}(id=${project.id},returnTo='/admin/codelib/')}" class="btn btn-secondary btn-sm"><i class="fa fa-code"></i> <span th:text="#{team.code.libs}" th:remove="tag">Code Libs</span></a>
                     <a th:if="${@projectContextService.canManage()}" th:href="@{/projects/switch/{id}(id=${project.id},returnTo='/admin/dashboardmanager/')}" class="btn btn-secondary btn-sm"><i class="fa fa-tachometer"></i> <span th:text="#{team.dashboard}" th:remove="tag">Dashboard</span></a>
+                    <a th:href="@{/projects/switch/{id}(id=${project.id},returnTo='/settings/people')}" class="btn btn-secondary btn-sm"><i class="fa fa-user-o"></i> <span th:text="#{settings.people}">People</span></a>
                     <a th:if="${isInstanceAdmin}" th:href="@{/admin/memberships/project/{id}(id=${project.id})}" class="btn btn-secondary btn-sm"><i class="fa fa-users"></i> <span th:text="#{team.members}" th:remove="tag">Members</span></a>
                     <small class="form-text text-muted"><span th:text="#{team.git.one.repository.per.project.holds}" th:remove="tag">Git: one repository per project holds this project's Activities, Code Libs and Reports (without an enabled repository the code lives in the database only). Code Libs and Dashboard open in this project's context.</span></small>
                 </p>
             </div>
-            <button th:if="${@projectContextService.canManage()}" type="submit" class="btn btn-primary"><span th:text="#{team.submit}" th:remove="tag">Submit</span></button>
-            <a th:href="@{/agentic/projects/}" id="cancel" name="cancel" class="btn btn-danger"><span th:text="#{team.cancel}" th:remove="tag">Cancel</span></a>
+            </details>
+            <button th:if="${@projectContextService.canManage()}" type="submit" class="btn btn-primary" th:text="#{team.save}">Save</button>
+            <a th:href="${ksfxuilevel == 'simple'} ? @{/settings} : @{/agentic/projects/}" id="cancel" name="cancel" class="btn btn-secondary"><span th:text="#{team.cancel}" th:remove="tag">Cancel</span></a>
         </form>
 </div>
  <div class="list-group-item" th:if="${project.id != null}">

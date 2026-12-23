@@ -25,13 +25,13 @@
             <i class="fa fa-angle-right ksfx-muted" th:if="${canManage}"></i>
         </a>
         <!-- people -->
-        <a class="ksfx-set-card" th:href="${canManage} ? @{/agentic/projects/edit/{id}(id=${project.id})} + '#members' : '#'">
+        <a class="ksfx-set-card" th:href="@{/settings/people}">
             <span class="ksfx-kind"><i class="fa fa-user-o"></i></span>
             <span class="ksfx-grow">
                 <span class="ksfx-t" th:text="#{settings.people}">People</span>
                 <span class="ksfx-s"><th:block th:each="m, it : ${members}" th:if="${it.index < 4}"><span th:text="${m.user.username}">anna</span><th:block th:unless="${it.last or it.index == 3}">, </th:block></th:block><th:block th:if="${#lists.size(members) > 4}" th:text="' +' + ${#lists.size(members) - 4}"></th:block><th:block th:if="${#lists.isEmpty(members)}" th:text="#{settings.people.none}">Nobody yet</th:block></span>
             </span>
-            <i class="fa fa-angle-right ksfx-muted" th:if="${canManage}"></i>
+            <i class="fa fa-angle-right ksfx-muted"></i>
         </a>
         <!-- AI teammates -->
         <a class="ksfx-set-card" th:href="@{/agentic/}">

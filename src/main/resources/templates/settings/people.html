@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: site-head}"><title>KSFX - People</title></head>
+<body>
+<header th:replace="~{layout :: site-header}"/>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li th:replace="~{layout :: project-crumb}"></li>
+        <li class="breadcrumb-item"><a th:href="@{/settings}" th:text="#{nav.settings}">Settings</a></li>
+        <li class="breadcrumb-item active" th:text="#{settings.people}">People</li>
+    </ol>
+</nav>
+<div th:if="${resultMessage}" th:classappend="${resultError} ? 'alert-danger' : 'alert-success'" class="alert" th:text="${resultMessage}"></div>
+<div class="ksfx-start ksfx-settings">
+    <h1 th:text="#{settings.people}">People</h1>
+    <p class="ksfx-start-lead" th:text="#{people.lead}">Who works in this workspace, and what they may do.</p>
+
+    <div class="ksfx-card">
+        <div class="ksfx-row" th:each="m : ${members}" th:with="isMe=${me != null and m.user.id == me.id}">
+            <span class="ksfx-av" th:text="${#strings.toUpperCase(#strings.substring(m.user.username, 0, 1))}">A</span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t"><span th:text="${#strings.isEmpty(m.user.firstName)} ? ${m.user.username} : ${m.user.firstName + ' ' + (m.user.lastName ?: '')}">Anna</span> <span class="ksfx-muted" th:if="${isMe}" th:text="#{people.you}">(you)</span></span>
+                <span class="ksfx-s" th:text="${m.user.username} + (${#strings.isEmpty(m.user.email)} ? '' : ' · ' + ${m.user.email})">anna</span>
+            </span>
+            <form th:if="${canManage}" method="post" th:action="@{/settings/people/{id}/level(id=${m.user.id})}" class="ksfx-inline-form">
+                <select name="level" onchange="this.form.submit()">
+                    <option th:each="l : ${T(ch.ksfx.model.ProjectMembershipLevel).values()}" th:value="${l.name()}" th:selected="${l == m.level}" th:text="#{${'people.level.' + l.name()}}">may work</option>
+                </select>
+            </form>
+            <span th:unless="${canManage}" class="ksfx-muted" th:text="#{${'people.level.' + m.level.name()}}">may work</span>
+            <form th:if="${canManage}" method="post" th:action="@{/settings/people/{id}/remove(id=${m.user.id})}" class="ksfx-inline-form" th:attr="data-confirm=#{people.remove.confirm(${m.user.username})}" onsubmit="return confirm(this.dataset.confirm);">
+                <button type="submit" class="ksfx-btn ksfx-btn--icon" th:title="#{people.remove}" th:attr="aria-label=#{people.remove}"><i class="fa fa-times"></i></button>
+            </form>
+        </div>
+        <div class="ksfx-row ksfx-row--empty" th:if="${#lists.isEmpty(members)}" th:text="#{settings.people.none}">Nobody yet</div>
+    </div>
+
+    <th:block th:if="${canManage}">
+    <h2 class="ksfx-eyebrow ksfx-mt" th:text="#{people.add}">Add a person</h2>
+    <form method="post" th:action="@{/settings/people/add}" class="ksfx-card ksfx-form">
+        <label for="peopleWho" th:text="#{people.who}">Login name or e-mail</label>
+        <input type="text" id="peopleWho" name="who" maxlength="200" required="required" autocomplete="off" />
+        <label for="peopleLevel" th:text="#{people.may}">What may they do?</label>
+        <select id="peopleLevel" name="level">
+            <option th:each="l : ${T(ch.ksfx.model.ProjectMembershipLevel).values()}" th:value="${l.name()}" th:selected="${l.name() == 'WRITER'}" th:text="#{${'people.level.' + l.name() + '.long'}}">may work</option>
+        </select>
+        <div><button type="submit" class="ksfx-btn ksfx-btn--primary" th:text="#{people.add.btn}">Add</button></div>
+    </form>
+    <p class="ksfx-muted ksfx-mt" th:text="#{people.hint}">The person needs a KSFX account already. Administrators create accounts under Admin › User Management.</p>
+    </th:block>
+</div>
+<footer th:replace="~{layout :: site-footer}" />
+</body>
+</html>

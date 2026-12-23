@@ -51,6 +51,9 @@ public class SettingsController
     private final AgentDAO agentDAO;
     private final ServerTexts serverTexts;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.dao.user.UserDAO userDAO;
+
     public SettingsController(ProjectContextService projectContextService, UserScope userScope, ProjectMembershipDAO projectMembershipDAO,
                               AgenticAccessService agenticAccessService, ProjectSecretDAO projectSecretDAO, ProjectSecretService projectSecretService,
                               ProjectPortsService projectPortsService, AgentDAO agentDAO, ServerTexts serverTexts)
@@ -176,6 +179,113 @@ public class SettingsController
         String name = "APP_" + (words.isEmpty() ? "CREDENTIAL" : words);
 
         return name.length() > 64 ? name.substring(0, 64).replaceAll("_+$", "") : name;
+    }
+
+    // ---- people (the project's memberships) ----
+
+    @GetMapping("/people")
+    public String people(Model model)
+    {
+        Project project = requireProject();
+        model.addAttribute("project", project);
+        model.addAttribute("canManage", canManage(project));
+        model.addAttribute("members", projectMembershipDAO.getMembershipsForProject(project.getId()));
+        model.addAttribute("me", userScope.currentUser());
+
+        return "settings/people";
+    }
+
+    /** Adds an existing account by its exact login name or e-mail - no list of all accounts is shown to pick from. */
+    @PostMapping("/people/add")
+    public String addPerson(@RequestParam String who, @RequestParam(defaultValue = "WRITER") ch.ksfx.model.ProjectMembershipLevel level, RedirectAttributes redirectAttributes)
+    {
+        Project project = requireProject();
+        userScope.requireManage(project);
+        String wanted = who == null ? "" : who.trim();
+        User found = null;
+
+        for (User user : userDAO.getAllUsers()) {
+            if (!wanted.isEmpty() && (wanted.equalsIgnoreCase(user.getUsername()) || wanted.equalsIgnoreCase(user.getEmail()))) {
+                found = user;
+                break;
+            }
+        }
+
+        if (found == null) {
+            return peopleResult(redirectAttributes, serverTexts.tr("There is no account with this name or e-mail. An administrator has to create the account first."));
+        }
+
+        if (projectMembershipDAO.getMembership(found.getId(), project.getId()) != null) {
+            return peopleResult(redirectAttributes, serverTexts.tr("This person is already in the workspace."));
+        }
+
+        ch.ksfx.model.ProjectMembership membership = new ch.ksfx.model.ProjectMembership();
+        membership.setUser(found);
+        membership.setProject(project);
+        membership.setLevel(level);
+        membership.setCreatedAt(new Date());
+        projectMembershipDAO.saveOrUpdateMembership(membership);
+
+        return peopleResult(redirectAttributes, null);
+    }
+
+    @PostMapping("/people/{userId}/level")
+    public String changeLevel(@PathVariable Long userId, @RequestParam ch.ksfx.model.ProjectMembershipLevel level, RedirectAttributes redirectAttributes)
+    {
+        Project project = requireProject();
+        userScope.requireManage(project);
+        ch.ksfx.model.ProjectMembership membership = projectMembershipDAO.getMembership(userId, project.getId());
+
+        if (membership == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No such member");
+        }
+
+        if (level != ch.ksfx.model.ProjectMembershipLevel.OWNER && isLastOwner(project, membership)) {
+            return peopleResult(redirectAttributes, serverTexts.tr("A workspace needs at least one person who manages it."));
+        }
+
+        membership.setLevel(level);
+        projectMembershipDAO.saveOrUpdateMembership(membership);
+
+        return peopleResult(redirectAttributes, null);
+    }
+
+    @PostMapping("/people/{userId}/remove")
+    public String removePerson(@PathVariable Long userId, RedirectAttributes redirectAttributes)
+    {
+        Project project = requireProject();
+        userScope.requireManage(project);
+        ch.ksfx.model.ProjectMembership membership = projectMembershipDAO.getMembership(userId, project.getId());
+
+        if (membership == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No such member");
+        }
+
+        if (isLastOwner(project, membership)) {
+            return peopleResult(redirectAttributes, serverTexts.tr("A workspace needs at least one person who manages it."));
+        }
+
+        projectMembershipDAO.deleteMembership(membership);
+
+        return peopleResult(redirectAttributes, null);
+    }
+
+    private boolean isLastOwner(Project project, ch.ksfx.model.ProjectMembership membership)
+    {
+        if (membership.getLevel() != ch.ksfx.model.ProjectMembershipLevel.OWNER) {
+            return false;
+        }
+
+        return projectMembershipDAO.getMembershipsForProject(project.getId()).stream()
+                .filter(m -> m.getLevel() == ch.ksfx.model.ProjectMembershipLevel.OWNER).count() <= 1;
+    }
+
+    private String peopleResult(RedirectAttributes redirectAttributes, String error)
+    {
+        redirectAttributes.addFlashAttribute("resultError", error != null);
+        redirectAttributes.addFlashAttribute("resultMessage", error != null ? error : serverTexts.tr("Saved."));
+
+        return "redirect:/settings/people";
     }
 
     // ---- applications (the project's published ports) ----
