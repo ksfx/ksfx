@@ -59,6 +59,9 @@ public class IssueController
     @Autowired
     private ch.ksfx.services.process.ProcessEngine processEngine;
 
+    @Autowired
+    private ch.ksfx.services.ServerTexts serverTexts;
+
     private final IssueTrackerDAO issueTrackerDAO;
     private final ProjectContextService projectContextService;
     private final ProjectDAO projectDAO;
@@ -147,7 +150,7 @@ public class IssueController
 
     /** The issue list - `filter` open (default, = OPEN + IN_PROGRESS, GitHub-style), closed, or all. */
     @GetMapping("/{trackerId}/")
-    public String list(@PathVariable Long trackerId, @RequestParam(defaultValue = "open") String filter, Model model)
+    public String list(@PathVariable Long trackerId, @RequestParam(defaultValue = "open") String filter, Model model, jakarta.servlet.http.HttpServletRequest request)
     {
         IssueTracker tracker = requireTracker(trackerId);
 
@@ -162,6 +165,23 @@ public class IssueController
         model.addAttribute("issues", issues);
         model.addAttribute("commentCounts", commentCounts);
         model.addAttribute("filter", filter);
+
+        // Approval steps of a process are decided in the task, not ticked off in the list (simple level's "done" button).
+        java.util.Set<Long> approvalIssueIds = new java.util.HashSet<>();
+
+        if (ch.ksfx.services.DisplayModeInterceptor.isSimple(request)) {
+            for (Issue issue : issues) {
+                if (issue.getStatus() != IssueStatus.CLOSED) {
+                    ch.ksfx.model.process.ProcessCaseStep step = processEngine.stepForIssue(issue);
+
+                    if (step != null && step.getStepType() == ch.ksfx.model.process.ProcessStepType.APPROVAL) {
+                        approvalIssueIds.add(issue.getId());
+                    }
+                }
+            }
+        }
+
+        model.addAttribute("approvalIssueIds", approvalIssueIds);
 
         return "issues/issues_list";
     }
@@ -316,11 +336,17 @@ public class IssueController
 
     /** Quick status transitions from the detail view (Close / Reopen / Start progress) without the full edit form. */
     @PostMapping("/{trackerId}/issue/{issueNumber}/status")
-    public String changeStatus(@PathVariable Long trackerId, @PathVariable Long issueNumber, @RequestParam IssueStatus status)
+    public String changeStatus(@PathVariable Long trackerId, @PathVariable Long issueNumber, @RequestParam IssueStatus status,
+                               @RequestParam(required = false) String back, RedirectAttributes redirectAttributes)
     {
         Issue issue = requireIssue(trackerId, issueNumber);
         issue.setStatus(status);
         issueService.touchAndSave(issue);
+
+        if ("list".equals(back)) { // the list's "done" button: stay in the list and say what happened
+            redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("Done:") + " " + issue.getTitle());
+            return "redirect:/issues/" + trackerId + "/";
+        }
 
         return "redirect:/issues/" + trackerId + "/issue/" + issueNumber;
     }

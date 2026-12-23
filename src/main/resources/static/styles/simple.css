@@ -115,3 +115,31 @@ html.ksfx-simple .agentic-pro-only, html.ksfx-simple .agentic-message-tokens { d
 html.ksfx-simple .agentic-toolbar { overflow: visible; }
 html.ksfx-simple .agentic-toolbar .agentic-main-description { flex: 0 1 auto; }
 html.ksfx-simple .agentic-toolbar .agentic-main-title { max-width: 45vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* generic: what only professionals need is hidden on the simple level (it lives in a menu or a "For professionals" section instead) */
+html.ksfx-simple .ksfx-pro-only { display: none; }
+
+/* ---- tasks: the tracker sidebar becomes one bar above the list - filters, new task, "more" ---- */
+html.ksfx-simple .issues-layout { display: block; margin-top: 0; }
+html.ksfx-simple .issues-sidebar-toggle, html.ksfx-simple .issues-backdrop { display: none !important; }
+html.ksfx-simple .issues-layout:not(.issues-layout--list) .issues-sidebar { display: none; }
+html.ksfx-simple .issues-sidebar { position: static; transform: none; width: auto; max-width: 980px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    border: 0; background: transparent; overflow: visible; padding: 0 28px 4px; }
+html.ksfx-simple .issues-main { max-width: 980px; padding: 12px 28px 28px; overflow: visible; }
+html.ksfx-simple .issues-switcher { order: 2; border: 0; padding: 0; }
+html.ksfx-simple .issues-switcher-btn, html.ksfx-simple .issues-sidebar--single .issues-switcher-select { display: none; }
+html.ksfx-simple .issues-sidebar .issues-sidebar-section { order: 1; display: flex; gap: 4px; margin: 0; padding: 0; border: 0; flex: 1; }
+html.ksfx-simple .issues-sidebar-heading, html.ksfx-simple .issues-sidebar-labels-section { display: none !important; }
+html.ksfx-simple .issues-filter-link { padding: 6px 12px; border-radius: 16px; color: var(--ks-tx2); font-weight: 500; white-space: nowrap; }
+html.ksfx-simple .issues-filter-link--active { background: var(--ks-bluesoft); color: var(--ks-blue2); font-weight: 600; }
+html.ksfx-simple .issues-more { order: 3; }
+html.ksfx-simple .issues-new-issue-btn { order: 4; margin: 0; width: auto; padding: 7px 14px; border-radius: 7px; background: var(--ks-blue); color: #fff; font-weight: 550; }
+html.ksfx-simple .issues-new-issue-btn:hover { background: var(--ks-blue2); color: #fff; text-decoration: none; }
+html.ksfx-simple .issues-list-item { background: var(--ks-sf); border-color: var(--ks-line); border-radius: 10px; padding: 12px 14px; }
+html.ksfx-simple .issues-list-item-main { flex: 1; }
+html.ksfx-simple .issues-list-item-number, html.ksfx-simple .issues-priority-badge--medium, html.ksfx-simple .issues-priority-badge--low { display: none; }
+.issues-done-form { margin: 0; flex: none; }
+.issues-done-btn { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #c3cad5; background: #fff; color: transparent; display: grid; place-items: center; font-size: 13px; padding: 0; flex: none; cursor: pointer; }
+button.issues-done-btn:hover { border-color: var(--ks-ok); color: var(--ks-ok); background: var(--ks-okbg); }
+.issues-done-btn--static { cursor: default; color: var(--ks-tx3); border-style: dashed; }
+.issues-done-btn--done { background: var(--ks-ok); border: 2px solid var(--ks-ok); color: #fff; }

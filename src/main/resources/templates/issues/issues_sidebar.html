@@ -9,7 +9,7 @@
 <th:block th:fragment="sidebar">
     <div class="issues-backdrop" id="issuesBackdrop"></div>
     <button type="button" class="issues-sidebar-toggle" id="issuesSidebarToggle" th:title="#{issues.issues.navigation}" aria-label="Toggle issues navigation"><i class="fa fa-bars"></i> <span th:text="${currentTracker.name}"></span></button>
-    <aside class="issues-sidebar" th:data-tracker-id="${currentTracker.id}">
+    <aside class="issues-sidebar" th:data-tracker-id="${currentTracker.id}" th:classappend="${#lists.size(allTrackers) < 2} ? ' issues-sidebar--single' : ''">
         <div class="issues-switcher">
             <select id="issuesSwitcherSelect" class="issues-switcher-select" th:title="#{issues.switch.tracker}">
                 <option th:each="t : ${allTrackers}" th:value="${t.id}" th:text="${t.name}"
@@ -25,7 +25,7 @@
             <form id="issuesTrackerDeleteForm" th:action="@{/issues/{trackerId}/delete(trackerId=${currentTracker.id})}" method="post" hidden="hidden"></form>
         </div>
 
-        <a th:if="${@projectContextService.canWrite()}" th:href="@{/issues/{trackerId}/issue/new(trackerId=${currentTracker.id})}" class="issues-new-issue-btn"><i class="fa fa-plus"></i> <span th:text="#{issues.new.issue}" th:remove="tag">New Issue</span></a>
+        <a th:if="${@projectContextService.canWrite()}" th:href="@{/issues/{trackerId}/issue/new(trackerId=${currentTracker.id})}" class="issues-new-issue-btn"><i class="fa fa-plus"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{issues.new.task} : #{issues.new.issue}">New Issue</span></a>
 
         <div class="issues-sidebar-section">
             <div class="issues-sidebar-heading"><span th:text="#{issues.filter}" th:remove="tag">Filter</span></div>
@@ -35,7 +35,7 @@
             </a>
             <a th:href="@{/issues/{trackerId}/(trackerId=${currentTracker.id},filter='closed')}" class="issues-filter-link"
                th:classappend="${filter != null and filter == 'closed'} ? ' issues-filter-link--active' : ''">
-                <i class="fa fa-check-circle-o"></i> <span th:text="#{issues.closed}" th:remove="tag">Closed</span> <span class="issues-filter-count" th:text="${closedCount}"></span>
+                <i class="fa fa-check-circle-o"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{issues.status.CLOSED.simple} : #{issues.closed}">Closed</span> <span class="issues-filter-count" th:text="${closedCount}"></span>
             </a>
             <a th:href="@{/issues/{trackerId}/(trackerId=${currentTracker.id},filter='all')}" class="issues-filter-link"
                th:classappend="${filter != null and filter == 'all'} ? ' issues-filter-link--active' : ''">
@@ -43,7 +43,18 @@
             </a>
         </div>
 
-        <div class="issues-sidebar-section">
+        <!-- Simple level: lists and labels are managed one level down (the buttons above stay in the page, hidden, and do the work). -->
+        <div class="dropdown issues-more" th:if="${ksfxuilevel == 'simple' and @projectContextService.canManage()}">
+            <button type="button" class="issues-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:title="#{chat.more}" th:attr="aria-label=#{chat.more}"><i class="fa fa-ellipsis-h"></i></button>
+            <div class="dropdown-menu dropdown-menu-right">
+                <span class="dropdown-header" th:text="#{common.pro}">For professionals</span>
+                <a class="dropdown-item" th:href="@{/issues/{trackerId}/labels(trackerId=${currentTracker.id})}"><i class="fa fa-tags fa-fw"></i> <span th:text="#{issues.manage.labels}">Manage labels</span></a>
+                <button type="button" class="dropdown-item" onclick="document.getElementById('issuesSwitcherNewBtn').click();"><i class="fa fa-plus fa-fw"></i> <span th:text="#{issues.new.list}">New task list</span></button>
+                <button type="button" class="dropdown-item text-danger" onclick="document.getElementById('issuesTrackerDeleteBtn').click();"><i class="fa fa-trash-o fa-fw"></i> <span th:text="#{issues.delete.list(${currentTracker.name})}">Delete this list</span></button>
+            </div>
+        </div>
+
+        <div class="issues-sidebar-section issues-sidebar-labels-section">
             <div class="issues-sidebar-heading">
                 <span th:text="#{issues.labels}" th:remove="tag">Labels</span>
                 <a th:if="${@projectContextService.canManage()}" th:href="@{/issues/{trackerId}/labels(trackerId=${currentTracker.id})}" class="issues-labels-manage" th:title="#{issues.manage.labels}" aria-label="Manage labels"><i class="fa fa-cog"></i></a>
@@ -64,11 +75,11 @@
 <!-- Status + priority badges - shared by list rows and the detail view. -->
 <span th:fragment="statusBadge(status)" class="issues-status-badge"
       th:classappend="' issues-status-badge--' + ${#strings.toLowerCase(status.name())}"
-      th:text="${status.name() == 'IN_PROGRESS'} ? 'In progress' : ${#strings.capitalize(#strings.toLowerCase(status.name()))}"></span>
+      th:text="#{${'issues.status.' + status.name() + (ksfxuilevel == 'simple' ? '.simple' : '')}}"></span>
 
 <span th:fragment="priorityBadge(priority)" class="issues-priority-badge"
       th:classappend="' issues-priority-badge--' + ${#strings.toLowerCase(priority.name())}"
-      th:text="${#strings.capitalize(#strings.toLowerCase(priority.name()))}"></span>
+      th:text="#{${'issues.priority.' + priority.name()}}"></span>
 
 <!-- Planner dates of an issue (KSFX issue #23): start - due, milestone diamond, estimate; overdue open issues in red. -->
 <span th:fragment="scheduleInfo(issue)" th:if="${issue.scheduled or issue.estimateDays != null}" class="issues-schedule"

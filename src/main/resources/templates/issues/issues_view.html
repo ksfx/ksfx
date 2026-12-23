@@ -27,18 +27,18 @@
                 <a th:if="${@projectContextService.canWrite()}" th:href="@{/issues/{trackerId}/issue/{issueNumber}/edit(trackerId=${currentTracker.id},issueNumber=${issue.number})}" class="issues-btn"><i class="fa fa-pencil"></i> <span th:text="#{issues.edit}" th:remove="tag">Edit</span></a>
                 <form th:if="${(issue.status.name() != 'CLOSED') and @projectContextService.canWrite() and (processStep == null or processStep.stepType.name() != 'APPROVAL')}" th:action="@{/issues/{trackerId}/issue/{issueNumber}/status(trackerId=${currentTracker.id},issueNumber=${issue.number})}" method="post" class="issues-inline-form">
                     <input type="hidden" name="status" value="CLOSED" />
-                    <button type="submit" class="issues-btn"><i class="fa fa-check"></i> <span th:text="#{issues.close}" th:remove="tag">Close</span></button>
+                    <button type="submit" class="issues-btn" th:classappend="${ksfxuilevel == 'simple'} ? ' issues-btn-primary' : ''"><i class="fa fa-check"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{issues.close.simple} : #{issues.close}">Close</span></button>
                 </form>
                 <form th:if="${(issue.status.name() == 'OPEN') and @projectContextService.canWrite()}" th:action="@{/issues/{trackerId}/issue/{issueNumber}/status(trackerId=${currentTracker.id},issueNumber=${issue.number})}" method="post" class="issues-inline-form">
                     <input type="hidden" name="status" value="IN_PROGRESS" />
-                    <button type="submit" class="issues-btn"><i class="fa fa-play"></i> <span th:text="#{issues.start.progress}" th:remove="tag">Start progress</span></button>
+                    <button type="submit" class="issues-btn"><i class="fa fa-play"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{issues.start.progress.simple} : #{issues.start.progress}">Start progress</span></button>
                 </form>
                 <form th:if="${(issue.status.name() == 'CLOSED') and @projectContextService.canWrite()}" th:action="@{/issues/{trackerId}/issue/{issueNumber}/status(trackerId=${currentTracker.id},issueNumber=${issue.number})}" method="post" class="issues-inline-form">
                     <input type="hidden" name="status" value="OPEN" />
                     <button type="submit" class="issues-btn"><i class="fa fa-refresh"></i> <span th:text="#{issues.reopen}" th:remove="tag">Reopen</span></button>
                 </form>
                 <form th:if="${@projectContextService.canWrite()}" th:action="@{/issues/{trackerId}/issue/{issueNumber}/delete(trackerId=${currentTracker.id},issueNumber=${issue.number})}" method="post" class="issues-inline-form"
-                      onsubmit="return confirm('Delete this issue with all comments and attachments?');">
+                      th:attr="data-confirm=#{issues.delete.confirm}" onsubmit="return confirm(this.dataset.confirm);">
                     <button type="submit" class="issues-btn issues-btn-danger"><i class="fa fa-trash-o"></i> <span th:text="#{issues.delete}" th:remove="tag">Delete</span></button>
                 </form>
             </span>
@@ -80,7 +80,7 @@
              th:data-toastui-css="@{/vendor/toastui-editor/toastui-editor.css}"></div>
 
         <!-- Planner dependencies: this issue starts after its predecessors end. -->
-        <div class="issues-dependencies" th:if="${!#lists.isEmpty(predecessors) or !#lists.isEmpty(successors) or @projectContextService.canWrite()}">
+        <div class="issues-dependencies" th:classappend="${#lists.isEmpty(predecessors) and #lists.isEmpty(successors)} ? ' ksfx-pro-only' : ''" th:if="${!#lists.isEmpty(predecessors) or !#lists.isEmpty(successors) or @projectContextService.canWrite()}">
             <div class="issues-dependencies-row">
                 <span class="issues-dependencies-title"><i class="fa fa-level-up"></i> <span th:text="#{issues.depends.on}" th:remove="tag">Depends on</span></span>
                 <span th:if="${#lists.isEmpty(predecessors)}" class="issues-dependencies-none"><span th:text="#{issues.nothing}" th:remove="tag">nothing</span></span>
