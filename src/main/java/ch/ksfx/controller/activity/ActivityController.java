@@ -1,5 +1,8 @@
 package ch.ksfx.controller.activity;
 
+import org.springframework.data.domain.PageRequest;
+import java.util.HashMap;
+import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import ch.ksfx.services.project.UserScope;
 import ch.ksfx.services.project.ProjectContextService;
@@ -41,6 +44,9 @@ import java.util.stream.Collectors;
 @RequestMapping("/activity")
 public class ActivityController
 {
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.services.ServerTexts serverTexts;
+
     @Autowired
     private UserScope userScope;
 
@@ -93,6 +99,16 @@ public class ActivityController
         model.addAttribute("activityCategories", activityDAO.getAllActivityCategoriesForProject(projectId));
         model.addAttribute("search", search);
         model.addAttribute("activityInstanceRunner",activityInstanceRunner);
+
+        // Simple level: "last run: today 09:12" per row - one small query per listed activity.
+        Map<Long, ActivityInstance> lastRuns = new HashMap<>();
+        for (Activity activity : activitiesPage.getContent()) {
+            Page<ActivityInstance> latest = activityInstanceDAO.getActivityInstancesForFilter(PageRequest.of(0, 1), projectId, activity.getId(), null, null, null, null, null);
+            if (!latest.getContent().isEmpty()) {
+                lastRuns.put(activity.getId(), latest.getContent().get(0));
+            }
+        }
+        model.addAttribute("lastRuns", lastRuns);
 
         return "activity/activity";
     }
@@ -159,7 +175,7 @@ public class ActivityController
 
     @PostMapping({"/activityedit", "/activityedit/{id}"})
     public String activitySubmit(@PathVariable(value = "id", required = false) Long activityId, @Valid @ModelAttribute Activity activity, BindingResult bindingResult,
-                                 @RequestParam(value = "run", defaultValue = "false") boolean run, Model model)
+                                 @RequestParam(value = "run", defaultValue = "false") boolean run, Model model, RedirectAttributes redirectAttributes)
     {
         activityValidate(activity, bindingResult);
 
@@ -213,7 +229,24 @@ public class ActivityController
             }
         }
 
+        // A timetable without a rhythm cannot be on.
+        if (activity.getCronSchedule() == null || activity.getCronSchedule().isBlank()) {
+            activity.setCronScheduleEnabled(false);
+        }
+
         activityDAO.saveOrUpdateActivity(activity);
+
+        // Saving is what makes a changed rhythm count: without this the scheduler kept running the
+        // old one until somebody switched the timetable off and on again.
+        try {
+            schedulerService.deleteJob("Activity" + activity.getId().toString(), "Activities");
+
+            if (activity.getCronScheduleEnabled()) {
+                schedulerService.scheduleActivity(activity);
+            }
+        } catch (SchedulerException e) {
+            redirectAttributes.addFlashAttribute("gitSyncWarning", e.getMessage());
+        }
 
         // "Save & Run" on the edit page: runs exactly what was just saved (a plain run link would
         // run the stored code and silently ignore unsaved edits), then shows its instances.
@@ -222,6 +255,8 @@ public class ActivityController
 
             return "redirect:/activity/activityinstances/" + activity.getId();
         }
+
+        redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("Saved."));
 
         return "redirect:/activity/activityedit/" + activity.getId();
     }
@@ -309,6 +344,13 @@ public class ActivityController
             } catch (Exception e) {
                 redirectAttributes.addFlashAttribute("gitSyncWarning", "Konnte Datei nicht aus Git löschen: " + e.getMessage());
             }
+        }
+
+        // Without this the scheduler kept firing a job whose activity no longer exists.
+        try {
+            schedulerService.deleteJob("Activity" + activity.getId().toString(), "Activities");
+        } catch (SchedulerException e) {
+            // nothing was scheduled
         }
 
         activityDAO.deleteActivity(activity);

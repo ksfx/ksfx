@@ -8,38 +8,48 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/activity/}"><span th:text="#{activity.activities}" th:remove="tag">Activities</span></a></li>
-        <li class="breadcrumb-item active" th:inline="text">Activities Instances for [[${activity.name}]]</li>
+        <li class="breadcrumb-item"><a th:href="@{/activity/}" th:text="#{nav.activities}">Activities</a></li>
+        <li class="breadcrumb-item active" th:text="${activity.name}">Activity</li>
     </ol>
 </nav>
 
-<div th:if="${activityInstancesPage.totalPages  > 0}">
-    <div th:replace="~{components/pagination :: pagination(path='/activity/activityinstances/' + ${activity.id}, page=${activityInstancesPage})}"></div>
-    <table class="table table-striped table-responsive-md">
-        <thead>
-        <header th:replace="~{components/sortable_table_header :: tableheader(headers=${ {'id','started','finished','approved','resultdata','console','delete'} },sortables=${ {'id','started','finished'} },names=${ {'ID','Started','Finished','Approved','Result Data','Console','Delete'} },page=${activityInstancesPage},path='/activity/activityinstances/' + ${activity.id})}" />
-        </thead>
-        <tbody>
-        <tr th:each="activityInstance : ${activityInstancesPage.content}">
-            <td th:text="${activityInstance.id}"></td>
-            <td th:text="${activityInstance.started}"></td>
-            <td>
-                <span th:if="!${activityInstanceRunner.isActivityInstanceRunning(activityInstance)}" th:inline="text">[[${activityInstance.finished}]]</span>
-                <span th:unless="!${activityInstanceRunner.isActivityInstanceRunning(activityInstance)}" th:inline="text" class="fa fa-spinner fa-pulse fa-2x fa-fw">&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                <a th:unless="!${activityInstanceRunner.isActivityInstanceRunning(activityInstance)}" th:href="@{/activity/activityinstanceterminate/{id}(id=${activityInstance.id})}" class="fa fa-ban"  th:title="#{activity.terminate.activity}" alt="Terminate activity"></a>
+<div class="ksfx-start ksfx-settings ksfx-auto" th:with="canWrite=${@projectContextService.canWrite()}, hasRhythm=${!#strings.isEmpty(activity.cronSchedule)}">
+    <div class="ksfx-page-head">
+        <div>
+            <h1 th:text="${activity.name}">Activity</h1>
+            <p class="ksfx-start-lead">
+                <span th:if="${hasRhythm and activity.cronScheduleEnabled}" th:text="${@serverTexts.rhythm(activity.cronSchedule)}">Every day at 09:00</span>
+                <span th:if="${hasRhythm and !activity.cronScheduleEnabled}" th:text="#{auto.paused(${@serverTexts.rhythm(activity.cronSchedule)})}">Paused</span>
+                <span th:unless="${hasRhythm}" th:text="#{auto.manual}">Only when you start it</span>
+            </p>
+        </div>
+        <span class="ksfx-auto-headbtns">
+            <a th:if="${canWrite}" class="ksfx-btn ksfx-btn--primary" th:href="@{/activity/activityrun/{id}(id=${activity.id})}"><i class="fa fa-play"></i>&nbsp; <span th:text="#{auto.run}">Run now</span></a>
+            <a class="ksfx-btn" th:href="@{/activity/activityedit/{id}(id=${activity.id})}"><i class="fa fa-pencil"></i>&nbsp; <span th:text="#{apps.edit}">Edit</span></a>
+        </span>
+    </div>
 
-            </td>
-            <td th:text="${activityInstance.approved}"></td>
-            <td>
-                <div th:each="activityInstancePersistentData : ${activityInstance.activityInstancePersistentDatas}">
-                    <span th:inline="text">[[${activityInstancePersistentData.dataKey}]]: [[${activityInstancePersistentData.dataValue}]]</span>
-                </div>
-            </td>
-            <td><a href="#" onclick="$('#console-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/console/activityInstance/{id}(id=${activityInstance.id})}" data-toggle="modal" data-target="#consoleModal" class="fa fa-terminal"></a></td>
-            <td><a th:if="${@projectContextService.canWrite()}" th:attr="data-href=@{/activity/activityinstancedelete/{id}(id=${activityInstance.id})}" data-toggle="modal" data-target="#standard-confirm" class="fa fa-trash-o" alt="Delete" th:title="#{activity.delete}"></a></td>
-        </tr>
-        </tbody>
-    </table>
+    <h2 class="ksfx-eyebrow" th:text="#{auto.runs}">Earlier runs</h2>
+    <div class="ksfx-card" th:if="${activityInstancesPage.totalElements == 0}"><div class="ksfx-row ksfx-row--empty" th:text="#{auto.never.long}">It has not run yet.</div></div>
+    <div class="ksfx-card ksfx-auto-list" th:if="${activityInstancesPage.totalElements > 0}">
+        <div class="ksfx-row" th:each="activityInstance : ${activityInstancesPage.content}" th:with="running=${activityInstanceRunner.isActivityInstanceRunning(activityInstance)}">
+            <span class="ksfx-kind" th:classappend="${running or activityInstance.finished != null} ? 'ksfx-kind--ok'"><i class="fa" th:classappend="${running} ? 'fa-spinner fa-pulse' : (${activityInstance.finished != null} ? 'fa-check' : 'fa-question')"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="${activityInstance.started != null} ? #{auto.started(${@serverTexts.when(activityInstance.started)})} : #{auto.notstarted}">Started today 09:00</span>
+                <span class="ksfx-s">
+                    <span th:if="${running}" class="ksfx-auto-running" th:text="#{auto.running}">Running right now</span>
+                    <span th:if="${!running and activityInstance.finished != null}" th:text="#{auto.finished(${@serverTexts.when(activityInstance.finished)})}">finished today 09:01</span>
+                    <span th:if="${!running and activityInstance.finished == null}" th:text="#{auto.unfinished}">did not finish</span>
+                    <span class="ksfx-pro-only"> · #<span th:text="${activityInstance.id}">1</span></span>
+                </span>
+                <span class="ksfx-s ksfx-auto-data" th:each="d : ${activityInstance.activityInstancePersistentDatas}" th:text="|${d.dataKey}: ${d.dataValue}|">result: 3</span>
+            </span>
+            <a th:if="${running and canWrite}" class="ksfx-btn" th:href="@{/activity/activityinstanceterminate/{id}(id=${activityInstance.id})}"><i class="fa fa-ban"></i>&nbsp; <span th:text="#{auto.stop}">Stop</span></a>
+            <a class="ksfx-btn" href="#" onclick="$('#console-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/console/activityInstance/{id}(id=${activityInstance.id})}" data-toggle="modal" data-target="#consoleModal"><i class="fa fa-file-text-o"></i>&nbsp; <span th:text="#{auto.log}">What happened</span></a>
+            <a th:if="${canWrite}" class="ksfx-btn ksfx-btn--icon" href="#" th:attr="data-href=@{/activity/activityinstancedelete/{id}(id=${activityInstance.id})},aria-label=#{team.delete}" data-toggle="modal" data-target="#standard-confirm" th:title="#{team.delete}"><i class="fa fa-trash-o"></i></a>
+        </div>
+    </div>
+    <div th:if="${activityInstancesPage.totalPages > 1}" class="ksfx-mt" th:insert="~{components/pagination :: pagination(path='/activity/activityinstances/' + ${activity.id}, page=${activityInstancesPage})}"></div>
 </div>
 
 <!-- Modal -->
@@ -47,7 +57,7 @@
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel"><span th:text="#{activity.console}" th:remove="tag">Console</span></h5>
+                <h5 class="modal-title" id="exampleModalLabel"><span th:text="#{auto.log}" th:remove="tag">What happened</span></h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>

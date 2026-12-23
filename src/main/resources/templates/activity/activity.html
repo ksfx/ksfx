@@ -12,6 +12,72 @@
     </ol>
 </nav>
 
+<!-- Simple level: one row per activity in plain words - what it is called, when it runs, when it last ran. -->
+<div class="ksfx-start ksfx-settings ksfx-auto" th:if="${ksfxuilevel == 'simple'}" th:with="canWrite=${@projectContextService.canWrite()}">
+    <div class="ksfx-page-head">
+        <div>
+            <h1 th:text="#{nav.activities}">Activities</h1>
+            <p class="ksfx-start-lead" th:text="#{auto.act.lead}">Jobs that KSFX does on its own - on a timetable or when you start them.</p>
+        </div>
+        <a th:if="${canWrite}" class="ksfx-btn ksfx-btn--primary" th:href="@{/activity/activityedit}"><i class="fa fa-plus"></i>&nbsp; <span th:text="#{auto.act.new}">New activity</span></a>
+    </div>
+    <div th:if="${gitSyncWarning}" class="alert alert-warning" th:text="${gitSyncWarning}"></div>
+    <div th:if="${resultMessage}" class="alert alert-success" th:text="${resultMessage}"></div>
+
+    <form class="ksfx-auto-search" th:if="${search.active or activitiesPage.totalElements > 8}" th:action="@{/activity/}" method="get" role="search">
+        <input type="hidden" name="search" value="1" />
+        <input type="search" class="form-control" name="q" th:value="${search.query}" th:placeholder="#{auto.search}" th:attr="aria-label=#{auto.search}" autocomplete="off" />
+        <button type="submit" class="ksfx-btn" th:text="#{auto.search.btn}">Search</button>
+        <a th:if="${search.active}" class="ksfx-btn" th:href="@{/activity/(search=1)}" th:text="#{auto.search.reset}">Show all</a>
+    </form>
+
+    <div class="ksfx-card ksfx-apps-empty" th:if="${activitiesPage.totalElements == 0 and !search.active}">
+        <span class="ksfx-kind"><i class="fa fa-cogs"></i></span>
+        <div>
+            <div class="ksfx-t" th:text="#{auto.act.empty.title}">No activity yet</div>
+            <p th:text="#{auto.act.empty.text}">An activity is a job KSFX does without you.</p>
+            <a class="ksfx-btn ksfx-btn--primary" th:href="@{/agentic/}" th:text="#{auto.ask.team}">Ask your team</a>
+        </div>
+    </div>
+    <div class="ksfx-card" th:if="${activitiesPage.totalElements == 0 and search.active}"><div class="ksfx-row ksfx-row--empty" th:text="#{activity.no.activity.matches.this.search}">No activity matches this search.</div></div>
+
+    <div class="ksfx-card ksfx-auto-list" th:if="${activitiesPage.totalElements > 0}">
+        <div class="ksfx-row" th:each="activity : ${activitiesPage.content}"
+             th:with="running=${activityInstanceRunner.isActivityRunning(activity)}, hasRhythm=${!#strings.isEmpty(activity.cronSchedule)}, last=${lastRuns[activity.id]}">
+            <span class="ksfx-kind" th:classappend="${running} ? 'ksfx-kind--ok'"><i class="fa" th:classappend="${running} ? 'fa-spinner fa-pulse' : 'fa-cogs'"></i></span>
+            <span class="ksfx-grow">
+                <a class="ksfx-t" th:href="@{/activity/activityinstances/{id}/(id=${activity.id})}" th:text="${activity.name}">Send the daily report</a>
+                <span class="ksfx-s">
+                    <span th:if="${running}" class="ksfx-auto-running" th:text="#{auto.running}">Running right now</span>
+                    <th:block th:if="${running}"> · </th:block>
+                    <span th:if="${hasRhythm and activity.cronScheduleEnabled}" th:text="${@serverTexts.rhythm(activity.cronSchedule)}" th:title="${activity.cronSchedule}">Every day at 09:00</span>
+                    <span th:if="${hasRhythm and !activity.cronScheduleEnabled}" class="ksfx-auto-paused" th:text="#{auto.paused(${@serverTexts.rhythm(activity.cronSchedule)})}" th:title="${activity.cronSchedule}">Paused (every day at 09:00)</span>
+                    <span th:unless="${hasRhythm}" th:text="#{auto.manual}">Only when you start it</span>
+                    <th:block th:if="${last != null and last.started != null}"> · <span th:text="#{auto.last(${@serverTexts.when(last.started)})}">last run today 09:00</span></th:block>
+                    <th:block th:if="${last == null}"> · <span th:text="#{auto.never}">has not run yet</span></th:block>
+                </span>
+            </span>
+            <a th:if="${canWrite and !running}" class="ksfx-btn" th:href="@{/activity/activityrun/{id}(id=${activity.id})}"><i class="fa fa-play"></i>&nbsp; <span th:text="#{auto.run}">Run now</span></a>
+            <div class="dropdown">
+                <button type="button" class="ksfx-btn ksfx-btn--icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:title="#{chat.more}" th:attr="aria-label=#{chat.more}"><i class="fa fa-ellipsis-h"></i></button>
+                <div class="dropdown-menu dropdown-menu-right">
+                    <a class="dropdown-item" th:href="@{/activity/activityinstances/{id}/(id=${activity.id})}"><i class="fa fa-history"></i> <span th:text="#{auto.runs}">Earlier runs</span></a>
+                    <th:block th:if="${canWrite}">
+                    <a class="dropdown-item" th:if="${hasRhythm and activity.cronScheduleEnabled}" th:href="@{/activity/activitydeleteschedule/{id}(id=${activity.id})}"><i class="fa fa-pause"></i> <span th:text="#{auto.pause}">Pause the timetable</span></a>
+                    <a class="dropdown-item" th:if="${hasRhythm and !activity.cronScheduleEnabled}" th:href="@{/activity/activityschedule/{id}(id=${activity.id})}"><i class="fa fa-clock-o"></i> <span th:text="#{auto.resume}">Switch the timetable on</span></a>
+                    <a class="dropdown-item ksfx-pro-only" href="#" onclick="$('#standard-modal-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/activity/activityrunwithparameters/{id}(id=${activity.id})}" data-toggle="modal" data-target="#standardModal"><i class="fa fa-forward"></i> <span th:text="#{auto.run.params}">Run with parameters</span></a>
+                    </th:block>
+                    <a class="dropdown-item" href="#" onclick="$('#standard-modal-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/noteviewer/(activityId=${activity.id})}" data-toggle="modal" data-target="#standardModal"><i class="fa fa-sticky-o"></i> <span th:text="#{auto.notes}">Notes</span></a>
+                    <a class="dropdown-item" th:href="@{/activity/activityedit/{id}(id=${activity.id})}"><i class="fa fa-pencil"></i> <span th:text="#{apps.edit}">Edit</span></a>
+                    <a class="dropdown-item text-danger" th:if="${canWrite}" href="#" th:attr="data-href=@{/activity/activitydelete/{id}(id=${activity.id})}" data-toggle="modal" data-target="#standard-confirm"><i class="fa fa-trash-o"></i> <span th:text="#{team.delete}">Delete</span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div th:if="${activitiesPage.totalPages > 1}" class="ksfx-mt" th:insert="~{components/pagination :: pagination(path='/activity', page=${activitiesPage})}"></div>
+</div>
+
+<th:block th:unless="${ksfxuilevel == 'simple'}">
 <div class="container">
 <div th:if="${gitSyncActive != null and !gitSyncActive}" class="alert alert-secondary"><span th:text="#{activity.git.sync.ist.nicht.aktiv.nderungen}" th:remove="tag">Git-Sync ist nicht aktiv - Änderungen werden nur in der Datenbank gespeichert.</span></div>
 <div th:if="${gitSyncWarning}" class="alert alert-warning" th:text="${gitSyncWarning}"></div>
@@ -50,6 +116,8 @@
         </tbody>
     </table>
 </div>
+
+</th:block>
 
 <footer th:replace="~{layout :: site-footer}" />
 </body>

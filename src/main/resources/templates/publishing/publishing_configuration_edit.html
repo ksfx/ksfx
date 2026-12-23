@@ -8,54 +8,67 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/publishing/}"><span th:text="#{publishing.publishing}" th:remove="tag">Publishing</span></a></li>
-        <li class="breadcrumb-item active"><span th:text="#{publishing.edit.publishing.configuration}" th:remove="tag">Edit Publishing Configuration</span></li>
+        <li class="breadcrumb-item"><a th:href="@{/publishing/}" th:text="${ksfxuilevel == 'simple'} ? #{nav.reports} : #{publishing.publishing}">Reports</a></li>
+        <li class="breadcrumb-item active" th:text="${publishingConfiguration.id == null} ? #{auto.rep.new} : ${publishingConfiguration.name}">Report</li>
     </ol>
 </nav>
 
-<div class="container">
-    <div th:if="${gitSyncActive != null and !gitSyncActive}" class="alert alert-secondary"><span th:text="#{publishing.git.sync.ist.nicht.aktiv.nderungen}" th:remove="tag">Git-Sync ist nicht aktiv - Änderungen werden nur in der Datenbank gespeichert.</span></div>
+<div class="ksfx-start ksfx-settings ksfx-auto" th:with="canWrite=${@projectContextService.canWrite()}, simple=${ksfxuilevel == 'simple'}, proError=${#fields.hasErrors('publishingConfiguration.publishingStrategy') or #fields.hasErrors('publishingConfiguration.cronSchedule') or #fields.hasErrors('publishingConfiguration.uri')}">
+    <div class="ksfx-page-head">
+        <div>
+            <h1 th:text="${publishingConfiguration.id == null} ? #{auto.rep.new} : ${publishingConfiguration.name}">Report</h1>
+            <p class="ksfx-start-lead" th:text="#{auto.rep.edit.lead}">Give it a name and say when it should be prepared.</p>
+        </div>
+        <a th:if="${publishingConfiguration.id != null and !#strings.isEmpty(publishingConfiguration.uri)}" class="ksfx-btn" th:href="@{/publishing/publicationviewer/0/{uri}(uri=${publishingConfiguration.uri})}"><i class="fa fa-eye"></i>&nbsp; <span th:text="#{apps.open}">Open</span></a>
+    </div>
+    <div th:if="${gitSyncActive != null and !gitSyncActive}" class="alert alert-secondary ksfx-pro-only" th:text="#{publishing.git.sync.ist.nicht.aktiv.nderungen}">Git sync is off.</div>
     <div th:if="${gitSyncWarning}" class="alert alert-warning" th:text="${gitSyncWarning}"></div>
-    <div class="list-group">
-        <div class="list-group-item">
-            <form id="activityForm" action="#" th:action="@{/publishing/publishingconfigurationedit}" th:object="${publishingConfiguration}" method="post">
-                <input type="hidden" th:field="*{id}" />
-                <input type="hidden" th:field="*{cronScheduleEnabled}" />
-                <input type="hidden" th:field="*{gitPath}" />
-                <div class="form-group">
-                    <label for="name"><span th:text="#{publishing.name}" th:remove="tag">Name</span></label>
-                    <div class="text-danger" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"><span th:text="#{publishing.name.not.valid}" th:remove="tag">Name not valid</span></div>
-                    <input type="text" class="form-control" id="name" th:field="*{name}" />
-                </div>
-                <div class="form-group">
-                    <label for="uri"><span th:text="#{publishing.uri}" th:remove="tag">URI</span></label>
-                    <div class="text-danger" th:if="${#fields.hasErrors('uri')}" th:errors="*{uri}"><span th:text="#{publishing.uri.not.valid}" th:remove="tag">URI not valid</span></div>
-                    <input type="text" class="form-control" id="uri" th:field="*{uri}" />
-                </div>
-                <div class="form-group">
-                    <label class="control-label" for="cronSchedule"><span th:text="#{publishing.cron.schedule}" th:remove="tag">Cron Schedule</span></label>
-                    <div class="text-danger" th:if="${#fields.hasErrors('cronSchedule')}" th:errors="*{cronSchedule}"><span th:text="#{publishing.cron.schedule.not.valid}" th:remove="tag">Cron Schedule not valid</span></div>
-                    <input type="text" class="form-control" id="cronSchedule" th:field="*{cronSchedule}" />
-                </div>
-                <div class="form-group">
-                    <label for="publishingCategory"><span th:text="#{publishing.category}" th:remove="tag">Category</span></label>
-                    <select class="form-control" id="publishingCategory" th:field="*{publishingCategory.id}">
-                        <option th:value="0" text=""></option>
-                        <option th:each="publishingCategory : ${allPublishingCategories}"
-                                th:value="${publishingCategory.id}"
-                                th:text="${publishingCategory.name}">
-                            Publishing Categories
-                        </option>
-                    </select>
-                </div>
-                <!--
-                <div class="form-check">
-                    <div class="text-danger" th:if="${#fields.hasErrors('embedInLayout')}" th:errors="*{embedInLayout}">Embed in Layout not valid</div>
-                    <input type="checkbox" class="form-check-input" id="embedInLayout" th:field="*{embedInLayout}" />
-                    <label for="embedInLayout" class="form-check-label">Embed in Layout</label>
-                </div>
-                -->
-                <div class="form-group">
+    <div th:if="${resultMessage}" class="alert alert-success" th:text="${resultMessage}"></div>
+
+    <form id="activityForm" class="ksfx-card ksfx-auto-form" action="#" th:action="@{/publishing/publishingconfigurationedit}" th:object="${publishingConfiguration}" method="post">
+        <input type="hidden" th:field="*{id}" />
+        <input type="hidden" th:field="*{cronScheduleEnabled}" />
+        <input type="hidden" th:field="*{gitPath}" />
+        <div class="form-group">
+            <label for="name" th:text="#{auto.rep.f.name}">What is it called?</label>
+            <div class="text-danger" th:if="${#fields.hasErrors('name')}" th:text="#{publishing.name.not.valid}">Name not valid</div>
+            <input type="text" class="form-control" id="name" th:field="*{name}" th:placeholder="#{auto.rep.f.name.ph}" />
+        </div>
+        <div class="form-group">
+            <label th:text="#{auto.rep.when}">When should it be prepared?</label>
+            <div th:replace="~{components/when :: when('#cronSchedule', '#cronScheduleEnabled')}"></div>
+            <small class="form-text text-muted" th:text="#{auto.rep.when.hint}">A prepared report opens at once. Without a timetable it is put together when you open it.</small>
+        </div>
+
+        <div class="ksfx-auto-hint" th:if="${simple}">
+            <span class="ksfx-kind"><i class="fa fa-magic"></i></span>
+            <div>
+                <div class="ksfx-t" th:text="#{auto.rep.hint.title}">What it shows is written as a small program</div>
+                <p th:text="${publishingConfiguration.id == null} ? #{auto.rep.hint.new} : #{auto.rep.hint.edit}">Describe to an AI teammate what you want to see.</p>
+                <a class="ksfx-btn" th:href="@{/agentic/}" th:text="#{auto.ask.team}">Ask your team</a>
+            </div>
+        </div>
+
+        <details class="ksfx-pro" th:open="${!simple or proError}">
+            <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span></summary>
+            <div class="form-group">
+                <label for="uri" th:text="#{publishing.uri}">URI</label>
+                <div class="text-danger" th:if="${#fields.hasErrors('uri')}" th:errors="*{uri}">URI not valid</div>
+                <input type="text" class="form-control" id="uri" th:field="*{uri}" />
+            </div>
+            <div class="form-group">
+                <label for="cronSchedule" th:text="#{publishing.cron.schedule}">Cron Schedule</label>
+                <div class="text-danger" th:if="${#fields.hasErrors('cronSchedule')}" th:text="#{publishing.cron.schedule.not.valid}">Cron Schedule not valid</div>
+                <input type="text" class="form-control" id="cronSchedule" th:field="*{cronSchedule}" placeholder="0 0 6 * * ?" />
+            </div>
+            <div class="form-group">
+                <label for="publishingCategory" th:text="#{publishing.category}">Category</label>
+                <select class="form-control" id="publishingCategory" th:field="*{publishingCategory.id}">
+                    <option th:value="0" text=""></option>
+                    <option th:each="publishingCategory : ${allPublishingCategories}" th:value="${publishingCategory.id}" th:text="${publishingCategory.name}">Publishing Categories</option>
+                </select>
+            </div>
+            <div class="form-group">
                     <label for="layoutIntegration"><span th:text="#{publishing.layout.integration}" th:remove="tag">Layout Integration</span></label>
                     <select class="form-control" id="layoutIntegration" th:field="*{layoutIntegration}">
                         <option th:value="NONE" text=""><span th:text="#{publishing.none}" th:remove="tag">NONE</span></option>
@@ -86,17 +99,24 @@
                     <input type="checkbox" class="form-check-input" id="allowInternalLoad" th:field="*{allowInternalLoad}" />
                     <label for="allowInternalLoad" class="form-check-label"><span th:text="#{publishing.always.allow.load.from.127.0}" th:remove="tag">Always Allow Load from 127.0.0.1 (required for background load and scheduled autoload)</span></label>
                 </div>
-                <div class="form-group">
-                    <label for="publishingStrategy"><span th:text="#{publishing.publishing.strategy}" th:remove="tag">Publishing Strategy</span></label>
-                    <div class="text-danger" th:if="${#fields.hasErrors('publishingStrategy')}" th:errors="*{publishingStrategy}"><span th:text="#{publishing.groovy.code.not.valid}" th:remove="tag">Groovy code not valid</span></div>
-                    <textarea class="form-control" id="publishingStrategy" th:field="*{publishingStrategy}" style="height:600px" />
-                </div>
+            <div class="form-group">
+                <label for="publishingStrategy" th:text="#{publishing.publishing.strategy}">Publishing Strategy</label>
+                <div class="text-danger ksfx-auto-codeerror" th:if="${#fields.hasErrors('publishingStrategy')}" th:errors="*{publishingStrategy}">Groovy code not valid</div>
+                <textarea class="form-control ksfx-auto-code" id="publishingStrategy" th:field="*{publishingStrategy}" spellcheck="false"></textarea>
+            </div>
+        </details>
 
-                <button th:if="${@projectContextService.canWrite()}" type="submit" class="btn btn-primary"><span th:text="#{publishing.submit}" th:remove="tag">Submit</span></button>
-                <a th:href="@{/activity/}" id="cancel" name="cancel" class="btn btn-danger"><span th:text="#{publishing.cancel}" th:remove="tag">Cancel</span></a>
-            </form>
-            <block th:if="${publishingConfiguration.id != null}">
-            <br/><br/><br/>
+        <div class="ksfx-auto-actions">
+            <button th:if="${canWrite}" type="submit" class="ksfx-btn ksfx-btn--primary" th:text="#{team.save}">Save</button>
+            <a th:href="@{/publishing/}" id="cancel" class="ksfx-btn" th:text="#{apps.cancel}">Cancel</a>
+        </div>
+    </form>
+
+    <details class="ksfx-pro ksfx-auto-more" th:if="${publishingConfiguration.id != null}" th:open="${!simple}">
+        <summary><i class="fa fa-sliders"></i> <span th:text="#{auto.rep.more}">For professionals: resources and stored data</span></summary>
+        <div class="ksfx-card ksfx-auto-form">
+
+            
             <h3><span th:text="#{publishing.publishing.resources}" th:remove="tag">Publishing Resources</span></h3>
             <div style="float:right"><a th:if="${@projectContextService.canWrite()}" th:href="@{/publishing/publishingresourceedit/{publishingConfigurationId}(publishingConfigurationId=${publishingConfiguration.id})}" class="fa fa-plus fa-2x" th:title="#{publishing.add.publishing.resource}" alt="Add Publishing Resource"></a>&nbsp;&nbsp;&nbsp;</div>
             <table class="table table-striped table-responsive-md">
@@ -117,7 +137,7 @@
                     </tr>
                 </tbody>
             </table>
-            <br /><br />
+            
             <h3><span th:text="#{publishing.shared.data.of.this.publication}" th:remove="tag">Shared Data of this Publication</span></h3>
 
             <div th:replace="~{components/pagination :: pagination(path='/publishing/publishingconfigurationedit/'  + ${publishingConfiguration.id}, page=${publishingSharedDataPage})}"></div>
@@ -148,9 +168,9 @@
             <div style="float:right">
                 <a th:if="${@projectContextService.canWrite()}" th:attr="data-href=@{/publishing/publishingshareddatadeleteall/{id}(id=${publishingConfiguration.id})}" data-toggle="modal" data-target="#standard-confirm" class="fa fa-trash-o fa-2x" alt="Delete all publishing shared datas" th:title="#{publishing.delete.all.publishing.shared.datas}"></a>
             </div>
-            </block>
+            
         </div>
-    </div>
+    </details>
 </div>
 
 <footer th:replace="~{layout :: site-footer}" />

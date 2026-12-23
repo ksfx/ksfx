@@ -237,3 +237,27 @@ html.ksfx-simple .list-group-item { border-radius: 10px; border-color: #e4e7ec; 
 /* Platform sub-pages: classic forms sit flush under the page head, text fields are white (autocomplete.css greys them). */
 html.ksfx-simple .ksfx-page-head ~ .container { max-width: 760px; margin-left: 0; padding-left: 0; padding-right: 0; }
 html.ksfx-simple input.form-control[type=text] { background-color: #fff; }
+/* Automation: activities and reports */
+.ksfx-auto .ksfx-row .ksfx-t { font-weight: 600; color: var(--ks-tx); }
+.ksfx-auto .ksfx-row a.ksfx-t:hover { color: var(--ks-blue2); text-decoration: none; }
+.ksfx-auto-running { color: var(--ks-ok); font-weight: 600; }
+.ksfx-auto-paused { color: var(--ks-warn); }
+.ksfx-auto-data { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
+.ksfx-auto-search { display: flex; gap: 8px; margin: 0 0 12px; max-width: 520px; }
+.ksfx-auto-headbtns { display: flex; gap: 8px; flex: none; }
+.ksfx-auto-form { padding: 18px; max-width: 860px; overflow: visible; }
+.ksfx-auto-form label { font-weight: 550; font-size: 14px; }
+.ksfx-auto-form details.ksfx-pro { margin: 6px 0 14px; }
+.ksfx-auto-code { height: 520px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; white-space: pre; }
+.ksfx-auto-codeerror { white-space: pre-wrap; font-size: 12px; max-height: 180px; overflow: auto; }
+.ksfx-auto-hint { display: flex; gap: 14px; align-items: flex-start; padding: 14px; margin: 4px 0 14px; background: var(--ks-bluesoft); border-radius: 10px; }
+.ksfx-auto-hint p { margin: 4px 0 10px; color: #475467; font-size: 14px; }
+.ksfx-auto-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.ksfx-when { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ksfx-when .form-control { width: auto; }
+.ksfx-when label { display: inline-flex; gap: 6px; align-items: center; margin: 0; font-weight: 400; }
+.ksfx-when [hidden] { display: none !important; }
+@media (max-width: 767.98px) { .ksfx-auto .ksfx-row { flex-wrap: wrap; } .ksfx-page-head { flex-wrap: wrap; } }
+.ksfx-auto-more { margin-top: 18px; } .ksfx-auto-more > .ksfx-card { margin-top: 10px; }
+textarea.form-control.ksfx-auto-code { height: 520px; }
+.ksfx-auto-form input.form-control[type=text] { background-color: #fff; }

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!--
+"When should it run?" in words, for a form whose real field is a cron expression (activities,
+reports). ksfx-when.js keeps the two in step: a choice here writes the cron field, a cron the picker
+understands sets the choice, anything else is "something else". "Only when I start it" empties the
+cron field. A choice made by hand also sets the form's "timetable on" field, if it has one.
+cron (String):     selector of the cron text field
+enabled (String):  selector of the hidden/checkbox "timetable on" field, or null
+-->
+<div th:fragment="when(cron, enabled)" class="ksfx-when" th:attr="data-cron=${cron},data-enabled=${enabled}">
+    <select class="form-control ksfx-when-freq" th:attr="aria-label=#{auto.when}">
+        <option value="never" th:text="#{auto.when.never}">Only when I start it</option>
+        <option value="day" th:text="#{sched.when.day}">Every day</option>
+        <option value="weekdays" th:text="#{sched.when.weekdays}">Monday to Friday</option>
+        <option value="week" th:text="#{sched.when.week}">Once a week</option>
+        <option value="month" th:text="#{sched.when.month}">Once a month</option>
+        <option value="hour" th:text="#{sched.when.hour}">Every hour</option>
+        <option value="custom" th:text="#{sched.when.custom}">Something else (for professionals)</option>
+    </select>
+    <select class="form-control ksfx-when-dow" hidden="hidden">
+        <option value="MON" th:text="#{sched.dow.mon}">on Monday</option><option value="TUE" th:text="#{sched.dow.tue}">on Tuesday</option>
+        <option value="WED" th:text="#{sched.dow.wed}">on Wednesday</option><option value="THU" th:text="#{sched.dow.thu}">on Thursday</option>
+        <option value="FRI" th:text="#{sched.dow.fri}">on Friday</option><option value="SAT" th:text="#{sched.dow.sat}">on Saturday</option>
+        <option value="SUN" th:text="#{sched.dow.sun}">on Sunday</option>
+    </select>
+    <label class="ksfx-when-domwrap" hidden="hidden"><span th:text="#{sched.dom}">on day</span> <input type="number" class="form-control ksfx-when-dom" min="1" max="28" value="1" /></label>
+    <label class="ksfx-when-timewrap" hidden="hidden"><span th:text="#{sched.at}">at</span> <input type="time" class="form-control ksfx-when-time" value="09:00" /></label>
+    <label class="ksfx-when-minutewrap" hidden="hidden"><span th:text="#{sched.minute}">at minute</span> <input type="number" class="form-control ksfx-when-minute" min="0" max="59" value="0" /></label>
+    <script th:src="@{/script/ksfx-when.js}"></script>
+</div>
+</body>
+</html>

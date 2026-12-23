@@ -49,6 +49,9 @@ import java.util.stream.Collectors;
 @RequestMapping("/publishing")
 public class PublishingController
 {
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.services.ServerTexts serverTexts;
+
     @Autowired
     private UserScope userScope;
 
@@ -162,8 +165,24 @@ public class PublishingController
     }
 
     @PostMapping({"/publishingconfigurationedit", "/publishingconfigurationedit/{id}"})
-    public String publishingConfigurationSubmit(@PathVariable(value = "id", required = false) Long publishingConfigurationId, @Valid @ModelAttribute PublishingConfiguration publishingConfiguration, BindingResult bindingResult, Model model, Pageable pageable)
+    public String publishingConfigurationSubmit(@PathVariable(value = "id", required = false) Long publishingConfigurationId, @Valid @ModelAttribute PublishingConfiguration publishingConfiguration, BindingResult bindingResult, Model model, Pageable pageable, RedirectAttributes redirectAttributes)
     {
+        // No address given (the simple form does not ask for one): derive it from the name, and
+        // keep it unique - the viewer finds a report by this address. No "-" (the viewer reads
+        // "a-b" as resource b of report a) and not only digits (read as an id).
+        if ((publishingConfiguration.getUri() == null || publishingConfiguration.getUri().isBlank()) && publishingConfiguration.getName() != null) {
+            String base = java.text.Normalizer.normalize(publishingConfiguration.getName(), java.text.Normalizer.Form.NFD)
+                    .replaceAll("\\p{M}", "").toLowerCase().replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
+            base = base.isEmpty() ? "report" : (base.matches("\\d+") ? "report_" + base : base);
+            String uri = base;
+
+            for (int n = 2; publishingConfigurationDAO.getPublishingConfigurationForUri(uri) != null; n++) {
+                uri = base + "_" + n;
+            }
+
+            publishingConfiguration.setUri(uri);
+        }
+
         validatePublishingConfiguration(publishingConfiguration, bindingResult);
 
         if (bindingResult.hasErrors()) {
@@ -225,7 +244,25 @@ public class PublishingController
             }
         }
 
+        // A timetable without a rhythm cannot be on.
+        if (publishingConfiguration.getCronSchedule() == null || publishingConfiguration.getCronSchedule().isBlank()) {
+            publishingConfiguration.setCronScheduleEnabled(false);
+        }
+
         publishingConfigurationDAO.saveOrUpdatePublishingConfiguration(publishingConfiguration);
+
+        // Saving is what makes a changed rhythm count (see ActivityController).
+        try {
+            schedulerService.deleteJob("PublishingConfiguration" + publishingConfiguration.getId().toString(), "Publications");
+
+            if (publishingConfiguration.getCronScheduleEnabled()) {
+                schedulerService.schedulePublication(publishingConfiguration);
+            }
+        } catch (SchedulerException e) {
+            redirectAttributes.addFlashAttribute("gitSyncWarning", e.getMessage());
+        }
+
+        redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("Saved."));
 
         return "redirect:/publishing/publishingconfigurationedit/" + publishingConfiguration.getId();
     }
@@ -291,6 +328,12 @@ public class PublishingController
             } catch (Exception e) {
                 redirectAttributes.addFlashAttribute("gitSyncWarning", "Konnte Datei(en) nicht aus Git löschen: " + e.getMessage());
             }
+        }
+
+        try {
+            schedulerService.deleteJob("PublishingConfiguration" + publishingConfiguration.getId().toString(), "Publications");
+        } catch (SchedulerException e) {
+            // nothing was scheduled
         }
 
         publishingConfigurationDAO.deletePublishingConfiguration(publishingConfiguration);

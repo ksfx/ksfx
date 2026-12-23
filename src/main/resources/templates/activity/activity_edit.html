@@ -8,76 +8,76 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/activity/}"><span th:text="#{activity.activities}" th:remove="tag">Activities</span></a></li>
-        <li class="breadcrumb-item active"><span th:text="#{activity.edit.activity}" th:remove="tag">Edit Activity</span></li>
+        <li class="breadcrumb-item"><a th:href="@{/activity/}" th:text="#{nav.activities}">Activities</a></li>
+        <li class="breadcrumb-item active" th:text="${activity.id == null} ? #{auto.act.new} : ${activity.name}">Activity</li>
     </ol>
 </nav>
 
-<div class="container">
- <div th:if="${gitSyncActive != null and !gitSyncActive}" class="alert alert-secondary"><span th:text="#{activity.git.sync.ist.nicht.aktiv.nderungen}" th:remove="tag">Git-Sync ist nicht aktiv - Änderungen werden nur in der Datenbank gespeichert.</span></div>
- <div th:if="${gitSyncWarning}" class="alert alert-warning" th:text="${gitSyncWarning}"></div>
- <div class="list-group">
- <div class="list-group-item">
-        <form id="activityForm" action="#" th:action="@{/activity/activityedit}" th:object="${activity}" method="post">
-            <input type="hidden" th:field="*{id}" />
-            <input type="hidden" th:field="*{cronScheduleEnabled}" />
-            <input type="hidden" th:field="*{gitPath}" />
-            <div class="form-group">
-                <label for="name"><span th:text="#{activity.name}" th:remove="tag">Name</span></label>
-                <div class="text-danger" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"><span th:text="#{activity.name.not.valid}" th:remove="tag">Name not valid</span></div>
-                <input type="text" class="form-control" id="name" th:field="*{name}" />
+<div class="ksfx-start ksfx-settings ksfx-auto" th:with="canWrite=${@projectContextService.canWrite()}, simple=${ksfxuilevel == 'simple'}, codeError=${#fields.hasErrors('activity.groovyCode') or #fields.hasErrors('activity.cronSchedule')}">
+    <div class="ksfx-page-head">
+        <div>
+            <h1 th:text="${activity.id == null} ? #{auto.act.new} : ${activity.name}">Activity</h1>
+            <p class="ksfx-start-lead" th:text="#{auto.act.edit.lead}">Give it a name and say when it should run.</p>
+        </div>
+        <a th:if="${activity.id != null}" class="ksfx-btn" th:href="@{/activity/activityinstances/{id}/(id=${activity.id})}"><i class="fa fa-history"></i>&nbsp; <span th:text="#{auto.runs}">Earlier runs</span></a>
+    </div>
+    <div th:if="${gitSyncActive != null and !gitSyncActive}" class="alert alert-secondary ksfx-pro-only" th:text="#{activity.git.sync.ist.nicht.aktiv.nderungen}">Git sync is off.</div>
+    <div th:if="${gitSyncWarning}" class="alert alert-warning" th:text="${gitSyncWarning}"></div>
+    <div th:if="${resultMessage}" class="alert alert-success" th:text="${resultMessage}"></div>
+
+    <form id="activityForm" class="ksfx-card ksfx-auto-form" action="#" th:action="@{/activity/activityedit}" th:object="${activity}" method="post">
+        <input type="hidden" th:field="*{id}" />
+        <input type="hidden" th:field="*{cronScheduleEnabled}" />
+        <input type="hidden" th:field="*{gitPath}" />
+        <div class="form-group">
+            <label for="name" th:text="#{auto.f.name}">What is it called?</label>
+            <div class="text-danger" th:if="${#fields.hasErrors('name')}" th:text="#{activity.name.not.valid}">Name not valid</div>
+            <input type="text" class="form-control" id="name" th:field="*{name}" th:placeholder="#{auto.f.name.ph}" />
+        </div>
+        <div class="form-group">
+            <label th:text="#{auto.when}">When should it run?</label>
+            <div th:replace="~{components/when :: when('#cronSchedule', '#cronScheduleEnabled')}"></div>
+            <small class="form-text text-muted" th:if="${activity.id != null and !#strings.isEmpty(activity.cronSchedule) and !activity.cronScheduleEnabled}" th:text="#{auto.f.paused}">The timetable is paused at the moment. It is switched on again when you choose a time here, or from the list.</small>
+        </div>
+
+        <!-- What the activity does is a program. Somebody who cannot read it should not have to: an AI teammate writes it. -->
+        <div class="ksfx-auto-hint" th:if="${simple}">
+            <span class="ksfx-kind"><i class="fa fa-magic"></i></span>
+            <div>
+                <div class="ksfx-t" th:text="#{auto.code.hint.title}">What it does is written as a small program</div>
+                <p th:text="${activity.id == null} ? #{auto.code.hint.new} : #{auto.code.hint.edit}">You do not have to write it yourself - describe the job to an AI teammate.</p>
+                <a class="ksfx-btn" th:href="@{/agentic/}" th:text="#{auto.ask.team}">Ask your team</a>
             </div>
+        </div>
+
+        <details class="ksfx-pro" th:open="${!simple or codeError}">
+            <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span></summary>
             <div class="form-group">
-                <label for="activityCategory"><span th:text="#{activity.category}" th:remove="tag">Category</span></label>
+                <label for="activityCategory" th:text="#{activity.category}">Category</label>
                 <select class="form-control" id="activityCategory" th:field="*{activityCategory.id}">
                     <option th:value="0" text=""></option>
-                    <option th:each="activityCategory : ${allActivityCategories}"
-                            th:value="${activityCategory.id}"
-                            th:text="${activityCategory.name}">
-                        Activity Category
-                    </option>
+                    <option th:each="activityCategory : ${allActivityCategories}" th:value="${activityCategory.id}" th:text="${activityCategory.name}">Activity Category</option>
                 </select>
             </div>
             <div class="form-group">
-                <label for="cronSchedule"><span th:text="#{activity.cron.schedule}" th:remove="tag">Cron Schedule</span></label>
-                <div class="text-danger" th:if="${#fields.hasErrors('cronSchedule')}" th:errors="*{cronSchedule}"><span th:text="#{activity.cron.schedule.not.valid}" th:remove="tag">Cron Schedule not valid</span></div>
-                <input type="text" class="form-control" id="cronSchedule" th:field="*{cronSchedule}" />
+                <label for="cronSchedule" th:text="#{activity.cron.schedule}">Cron Schedule</label>
+                <div class="text-danger" th:if="${#fields.hasErrors('cronSchedule')}" th:text="#{activity.cron.schedule.not.valid}">Cron Schedule not valid</div>
+                <input type="text" class="form-control" id="cronSchedule" th:field="*{cronSchedule}" placeholder="0 0 9 * * ?" />
             </div>
             <div class="form-group">
-                <label for="groovyCode"><span th:text="#{activity.groovy.code}" th:remove="tag">Groovy Code</span></label>
-                <div class="text-danger" th:if="${#fields.hasErrors('groovyCode')}" th:errors="*{groovyCode}"><span th:text="#{activity.groovy.code.not.valid}" th:remove="tag">Groovy code not valid</span></div>
-                <textarea class="form-control" id="groovyCode" th:field="*{groovyCode}" style="height:600px" />
+                <label for="groovyCode" th:text="#{activity.groovy.code}">Groovy Code</label>
+                <div class="text-danger ksfx-auto-codeerror" th:if="${#fields.hasErrors('groovyCode')}" th:errors="*{groovyCode}">Groovy code not valid</div>
+                <textarea class="form-control ksfx-auto-code" id="groovyCode" th:field="*{groovyCode}" spellcheck="false"></textarea>
             </div>
-            <!--
-            <t:if test="activity.id">
-                <p><b>Required Activities</b></p>
-                <t:loop source="activity.requiredActivities" formState="iteration" value="requiredActivity">
-                    <div class="form-group">
-                        <t:select t:id="requiredActivity" t:value="requiredActivity.requiredActivity" model="allActivities" encoder="allActivities" />
-                    </div>
-                </t:loop>
-                <t:actionlink t:id="addRequiredActivity" class="glyphicon glyphicon-plus" alt="Add required activity" title="Add required activity"></t:actionlink>
-                <p><b>Triggered Activities</b></p>
-                <t:loop source="activity.triggerActivities" formState="iteration" value="triggerActivity">
-                    <div class="form-group">
-                        <t:select t:id="triggeredActivity" t:value="triggerActivity.triggerActivity" model="allActivities" encoder="allActivities" />
-                    </div>
-                </t:loop>
-                <t:actionlink t:id="addTriggerActivity" class="glyphicon glyphicon-plus" alt="Add triggered activity" title="Add triggered activity"></t:actionlink>
-            </t:if>
-            -->
+        </details>
 
-            <button th:if="${@projectContextService.canWrite()}" type="submit" class="btn btn-primary"><span th:text="#{activity.submit}" th:remove="tag">Submit</span></button>
-            <!-- Saves first, then starts one run and shows the activity's instances (ActivityController). -->
-            <button th:if="${@projectContextService.canWrite()}" type="submit" name="run" value="true" class="btn btn-success" th:title="#{activity.save.and.start.the.activity.right}"><i class="fa fa-play"></i> <span th:text="#{activity.save.amp.run}" th:remove="tag">Save &amp; Run</span></button>
-            <a th:href="@{/activity/}" id="cancel" name="cancel" class="btn btn-danger"><span th:text="#{activity.cancel}" th:remove="tag">Cancel</span></a>
-            <!--  <div class="box-foot form-foot">
-                <button type="submit" th:text="#{activity.save}">Save</button>
-                <t:pagelink page="activity/activityIndex" class="button button-cancel">Cancel</t:pagelink>
-            </div> -->
-        </form>
-</div>
-</div>
+        <div class="ksfx-auto-actions">
+            <button th:if="${canWrite}" type="submit" class="ksfx-btn ksfx-btn--primary" th:text="#{team.save}">Save</button>
+            <!-- Saves first, then starts one run and shows the activity's runs (ActivityController). -->
+            <button th:if="${canWrite}" type="submit" name="run" value="true" class="ksfx-btn" th:title="#{activity.save.and.start.the.activity.right}"><i class="fa fa-play"></i>&nbsp; <span th:text="#{auto.save.run}">Save and run now</span></button>
+            <a th:href="@{/activity/}" id="cancel" class="ksfx-btn" th:text="#{apps.cancel}">Cancel</a>
+        </div>
+    </form>
 </div>
 
 <footer th:replace="~{layout :: site-footer}" />
