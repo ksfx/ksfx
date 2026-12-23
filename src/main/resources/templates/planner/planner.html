@@ -9,7 +9,7 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><span th:text="#{planner.planner}" th:remove="tag">Planner</span></li>
+        <li class="breadcrumb-item" th:text="${ksfxuilevel == 'simple'} ? #{nav.plan} : #{planner.planner}">Planner</li>
         <li class="breadcrumb-item active" th:text="${plan.name}">Plan</li>
     </ol>
 </nav>
