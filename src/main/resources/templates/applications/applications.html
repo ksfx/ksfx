@@ -6,6 +6,7 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
+        <li class="breadcrumb-item" th:if="${ksfxuilevel == 'simple'}"><a th:href="@{/settings}" th:text="#{nav.settings}">Settings</a></li>
         <li class="breadcrumb-item active" th:text="#{settings.applications}">Applications</li>
     </ol>
 </nav>

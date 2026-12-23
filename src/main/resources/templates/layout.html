@@ -322,12 +322,11 @@
                     </div>
                     <nav class="ksfx-sb-nav">
                         <a th:href="@{/start}" th:classappend="${#strings.startsWith(ksfxRequestUri, '/start')} ? 'on'"><i class="fa fa-home"></i> <span th:text="#{nav.start}">Home</span></a>
+                        <a th:href="@{/agentic/}" th:classappend="${#strings.startsWith(ksfxRequestUri, '/agentic') and !#strings.contains(ksfxRequestUri, '/projects')} ? 'on'"><i class="fa fa-users"></i> <span th:text="#{nav.team}">Team</span></a>
                         <a th:href="@{/issues/}" th:classappend="${#strings.contains(ksfxRequestUri, '/issues')} ? 'on'"><i class="fa fa-check-circle-o"></i> <span th:text="#{nav.tasks}">Tasks</span></a>
                         <a th:href="@{/processes/}" th:classappend="${#strings.contains(ksfxRequestUri, '/processes')} ? 'on'"><i class="fa fa-repeat"></i> <span th:text="#{nav.flows}">Workflows</span>
                             <span class="ksfx-sb-count" th:if="${sbProject != null}" th:with="n=${#lists.size(@processEngine.tasksFor(sbProject, @userScope.currentUser()))}" th:classappend="${n == 0} ? 'd-none'" th:text="${n}">2</span></a>
-                        <a th:href="@{/agentic/}" th:classappend="${#strings.startsWith(ksfxRequestUri, '/agentic') and !#strings.contains(ksfxRequestUri, '/projects')} ? 'on'"><i class="fa fa-users"></i> <span th:text="#{nav.team}">Team</span></a>
                         <a th:href="@{/wiki/}" th:classappend="${#strings.contains(ksfxRequestUri, '/wiki')} ? 'on'"><i class="fa fa-book"></i> <span th:text="#{nav.knowledge}">Knowledge</span></a>
-                        <a th:if="${sbProject != null}" th:href="@{/applications}" th:classappend="${#strings.startsWith(ksfxRequestUri, '/applications')} ? 'on'"><i class="fa fa-rocket"></i> <span th:text="#{settings.applications}">Applications</span></a>
                         <a th:href="@{/planner/}" th:classappend="${#strings.contains(ksfxRequestUri, '/planner')} ? 'on'"><i class="fa fa-calendar-o"></i> <span th:text="#{nav.plan}">Plan</span></a>
                         <!-- The scheduled machinery (activities with their approvals, reports/publishing): kept
                              reachable in the simple level under its own heading until workflows cover it. -->
@@ -338,7 +337,7 @@
                     </nav>
                     <div class="ksfx-sb-bottom">
                         <nav class="ksfx-sb-nav">
-                            <a th:if="${sbProject != null}" th:href="@{/settings}" th:classappend="${#strings.contains(ksfxRequestUri, '/agentic/projects') or #strings.startsWith(ksfxRequestUri, '/settings')} ? 'on'"><i class="fa fa-cog"></i> <span th:text="#{nav.settings}">Settings</span></a>
+                            <a th:if="${sbProject != null}" th:href="@{/settings}" th:classappend="${#strings.contains(ksfxRequestUri, '/agentic/projects') or #strings.startsWith(ksfxRequestUri, '/settings') or #strings.startsWith(ksfxRequestUri, '/applications')} ? 'on'"><i class="fa fa-cog"></i> <span th:text="#{nav.settings}">Settings</span></a>
                             <a th:href="@{/toggleuilevel}" th:title="#{nav.pro.title}"><i class="fa fa-sliders"></i> <span th:text="#{nav.pro}">Advanced view</span></a>
                         </nav>
                         <div class="dropdown dropup ksfx-sb-me">
@@ -386,6 +385,9 @@
                         </li>
                         <li th:class="${#strings.contains(ksfxRequestUri, 'planner')} ? 'nav-item active' : 'nav-item'">
                             <a class="nav-link" th:href="@{/planner/}">Planner</a>
+                        </li>
+                        <li th:class="${#strings.contains(ksfxRequestUri, 'applications')} ? 'nav-item active' : 'nav-item'">
+                            <a class="nav-link" th:href="@{/applications}">Applications</a>
                         </li>
                         <li th:class="${#strings.contains(ksfxRequestUri, 'processes')} ? 'nav-item active' : 'nav-item'">
                             <a class="nav-link" th:href="@{/processes/}">Processes</a>
