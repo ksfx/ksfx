@@ -33,15 +33,17 @@
     <div class="ksfx-card" th:if="${activityInstancesPage.totalElements == 0}"><div class="ksfx-row ksfx-row--empty" th:text="#{auto.never.long}">It has not run yet.</div></div>
     <div class="ksfx-card ksfx-auto-list" th:if="${activityInstancesPage.totalElements > 0}">
         <div class="ksfx-row" th:each="activityInstance : ${activityInstancesPage.content}" th:with="running=${activityInstanceRunner.isActivityInstanceRunning(activityInstance)}">
-            <span class="ksfx-kind" th:classappend="${running or activityInstance.finished != null} ? 'ksfx-kind--ok'"><i class="fa" th:classappend="${running} ? 'fa-spinner fa-pulse' : (${activityInstance.finished != null} ? 'fa-check' : 'fa-question')"></i></span>
+            <span class="ksfx-kind" th:classappend="${activityInstance.failed} ? 'ksfx-kind--stuck' : (${running or activityInstance.finished != null} ? 'ksfx-kind--ok')"><i class="fa" th:classappend="${running} ? 'fa-spinner fa-pulse' : (${activityInstance.failed} ? 'fa-exclamation' : (${activityInstance.finished != null} ? 'fa-check' : 'fa-question'))"></i></span>
             <span class="ksfx-grow">
                 <span class="ksfx-t" th:text="${activityInstance.started != null} ? #{auto.started(${@serverTexts.when(activityInstance.started)})} : #{auto.notstarted}">Started today 09:00</span>
                 <span class="ksfx-s">
                     <span th:if="${running}" class="ksfx-auto-running" th:text="#{auto.running}">Running right now</span>
-                    <span th:if="${!running and activityInstance.finished != null}" th:text="#{auto.finished(${@serverTexts.when(activityInstance.finished)})}">finished today 09:01</span>
+                    <span th:if="${!running and activityInstance.finished != null and !activityInstance.failed}" th:text="#{auto.finished(${@serverTexts.when(activityInstance.finished)})}">finished today 09:01</span>
+                    <span th:if="${!running and activityInstance.failed}" class="ksfx-auto-failed" th:text="#{auto.failed(${@serverTexts.when(activityInstance.finished)})}">did not work - stopped today 09:01</span>
                     <span th:if="${!running and activityInstance.finished == null}" th:text="#{auto.unfinished}">did not finish</span>
                     <span class="ksfx-pro-only"> · #<span th:text="${activityInstance.id}">1</span></span>
                 </span>
+                <span class="ksfx-s ksfx-auto-failed" th:if="${activityInstance.failed and !#strings.isEmpty(activityInstance.errorMessage)}" th:text="${activityInstance.errorMessage}">Reason</span>
                 <span class="ksfx-s ksfx-auto-data" th:each="d : ${activityInstance.activityInstancePersistentDatas}" th:text="|${d.dataKey}: ${d.dataValue}|">result: 3</span>
             </span>
             <a th:if="${running and canWrite}" class="ksfx-btn" th:href="@{/activity/activityinstanceterminate/{id}(id=${activityInstance.id})}"><i class="fa fa-ban"></i>&nbsp; <span th:text="#{auto.stop}">Stop</span></a>

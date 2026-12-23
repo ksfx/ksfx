@@ -245,15 +245,15 @@
             <div class="modal fade" id="standard-confirm" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
                 <div class="modal-dialog">
                     <div class="modal-content">
-                        <div class="modal-header">
-                            Confirm
+                        <div class="modal-header" th:text="#{confirm.title}">
+                            Please confirm
                         </div>
-                        <div class="modal-body">
-                            Are you sure?
+                        <div class="modal-body" th:attr="data-default=#{confirm.text}" th:text="#{confirm.text}">
+                            Are you sure? This cannot be undone.
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
-                            <a class="btn btn-danger btn-ok">Confirm</a>
+                            <button type="button" class="btn btn-default" data-dismiss="modal" th:text="#{apps.cancel}">Cancel</button>
+                            <a class="btn btn-danger btn-ok" th:text="#{confirm.ok}">Yes, go ahead</a>
                         </div>
                     </div>
                 </div>
@@ -262,6 +262,9 @@
             <script type="text/javascript">
                 $('#standard-confirm').on('show.bs.modal', function(e) {
                     $(this).find('.btn-ok').attr('href', $(e.relatedTarget).data('href'));
+                    // a trigger may say what exactly is about to happen (data-confirm-text)
+                    var body = $(this).find('.modal-body');
+                    body.text($(e.relatedTarget).data('confirm-text') || body.data('default'));
                 });
             </script>
             <!-- End Confirm Modal -->

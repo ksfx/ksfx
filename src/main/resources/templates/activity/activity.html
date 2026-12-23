@@ -32,6 +32,12 @@
             <option th:each="c : ${activityCategories}" th:value="${c.id}" th:text="${c.name}" th:selected="${search.categoryId != null and search.categoryId == c.id}">Category</option>
         </select>
         <label class="ksfx-auto-search-code"><input type="checkbox" name="code" th:checked="${search.inCode}" onchange="this.form.submit()" /> <span th:text="#{auto.search.code.act}">also in the program</span></label>
+        <select class="form-control" name="sort" th:attr="aria-label=#{auto.sort}" onchange="this.form.submit()" th:with="so=${#strings.replace(activitiesPage.sort.toString(), ': ', ',')}">
+            <option value="id,asc" th:text="#{auto.sort.old}" th:selected="${so == 'id,ASC'}">Oldest first</option>
+            <option value="id,desc" th:text="#{auto.sort.new}" th:selected="${so == 'id,DESC'}">Newest first</option>
+            <option value="name,asc" th:text="#{auto.sort.az}" th:selected="${so == 'name,ASC'}">Name A-Z</option>
+            <option value="name,desc" th:text="#{auto.sort.za}" th:selected="${so == 'name,DESC'}">Name Z-A</option>
+        </select>
         <button type="submit" class="ksfx-btn" th:text="#{auto.search.btn}">Search</button>
         <a th:if="${search.active}" class="ksfx-btn" th:href="@{/activity/(search=1)}" th:text="#{auto.search.reset}">Show all</a>
     </form>
@@ -49,7 +55,7 @@
     <div class="ksfx-card ksfx-auto-list" th:if="${activitiesPage.totalElements > 0}">
         <div class="ksfx-row" th:each="activity : ${activitiesPage.content}"
              th:with="running=${activityInstanceRunner.isActivityRunning(activity)}, hasRhythm=${!#strings.isEmpty(activity.cronSchedule)}, last=${lastRuns[activity.id]}">
-            <span class="ksfx-kind" th:classappend="${running} ? 'ksfx-kind--ok'"><i class="fa" th:classappend="${running} ? 'fa-spinner fa-pulse' : 'fa-cogs'"></i></span>
+            <span class="ksfx-kind" th:classappend="${running} ? 'ksfx-kind--ok' : (${last != null and last.failed} ? 'ksfx-kind--stuck')"><i class="fa" th:classappend="${running} ? 'fa-spinner fa-pulse' : (${last != null and last.failed} ? 'fa-exclamation' : 'fa-cogs')"></i></span>
             <span class="ksfx-grow">
                 <a class="ksfx-t" th:href="@{/activity/activityinstances/{id}/(id=${activity.id})}" th:text="${activity.name}">Send the daily report</a>
                 <span class="ksfx-s">
@@ -58,7 +64,7 @@
                     <span th:if="${hasRhythm and activity.cronScheduleEnabled}" th:text="${@serverTexts.rhythm(activity.cronSchedule)}" th:title="${activity.cronSchedule}">Every day at 09:00</span>
                     <span th:if="${hasRhythm and !activity.cronScheduleEnabled}" class="ksfx-auto-paused" th:text="#{auto.paused(${@serverTexts.rhythm(activity.cronSchedule)})}" th:title="${activity.cronSchedule}">Paused (every day at 09:00)</span>
                     <span th:unless="${hasRhythm}" th:text="#{auto.manual}">Only when you start it</span>
-                    <th:block th:if="${last != null and last.started != null}"> · <span th:text="#{auto.last(${@serverTexts.when(last.started)})}">last run today 09:00</span></th:block>
+                    <th:block th:if="${last != null and last.started != null}"> · <span th:unless="${last.failed}" th:text="#{auto.last(${@serverTexts.when(last.started)})}">last run today 09:00</span><a th:if="${last.failed}" class="ksfx-auto-failed" th:href="@{/activity/activityinstances/{id}/(id=${activity.id})}" th:text="#{auto.last.failed(${@serverTexts.when(last.started)})}">last run today 09:00 did not work</a></th:block>
                     <th:block th:if="${last == null}"> · <span th:text="#{auto.never}">has not run yet</span></th:block>
                 </span>
             </span>

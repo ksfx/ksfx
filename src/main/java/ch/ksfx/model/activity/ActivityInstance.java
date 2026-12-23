@@ -36,6 +36,9 @@ public class ActivityInstance
     @Temporal(TemporalType.TIMESTAMP)
     private Date finished;
     private boolean approved = false;
+    /** The run ended with an error (ActivityInstanceRun); errorMessage is its first line. */
+    private boolean failed = false;
+    private String errorMessage;
     @ManyToOne
     @JoinColumn(name = "activity")
     private Activity activity;
@@ -44,6 +47,26 @@ public class ActivityInstance
     @OneToMany(mappedBy = "activityInstance")
     private List<ActivityInstanceParameter> activityInstanceParameters;
     private String console;
+
+    public boolean getFailed()
+    {
+        return failed;
+    }
+
+    public void setFailed(boolean failed)
+    {
+        this.failed = failed;
+    }
+
+    public String getErrorMessage()
+    {
+        return errorMessage;
+    }
+
+    public void setErrorMessage(String errorMessage)
+    {
+        this.errorMessage = errorMessage;
+    }
 
     public Long getId()
     {

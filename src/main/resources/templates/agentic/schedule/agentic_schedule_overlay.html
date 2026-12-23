@@ -33,7 +33,7 @@
 <div th:fragment="scheduleList" id="agenticScheduleList" th:data-can-manage="${canManage}">
     <table class="agentic-schedule-table">
         <thead>
-        <tr th:with="simple=${ksfxuilevel == 'simple'}"><th th:if="${projectScope}" th:text="${simple} ? #{sched.col.who} : #{sched.col.agent}">Agent</th><th th:text="#{sched.name}">Name</th><th th:text="${simple} ? #{sched.when} : #{sched.col.rhythm}">Rhythm</th><th th:text="${simple} ? #{sched.col.on} : #{sched.active}">Active</th><th class="ksfx-pro-only" th:text="#{sched.lastrun}">Last Run</th><th class="ksfx-pro-only">Status</th><th th:text="${simple} ? #{sched.col.next.simple} : #{sched.col.next}">Next Run</th><th th:if="${canManage}"></th></tr>
+        <tr th:with="simple=${ksfxuilevel == 'simple'}"><th th:if="${projectScope}" th:text="${simple} ? #{sched.col.who} : #{sched.col.agent}">Agent</th><th th:text="#{sched.name}">Name</th><th th:text="${simple} ? #{sched.when} : #{sched.col.rhythm}">Rhythm</th><th th:text="${simple} ? #{sched.col.on} : #{sched.active}">Active</th><th th:text="#{sched.lastrun}">Last Run</th><th th:text="#{sched.col.status}">Status</th><th th:text="${simple} ? #{sched.col.next.simple} : #{sched.col.next}">Next Run</th><th th:if="${canManage}"></th></tr>
         </thead>
         <tbody>
         <tr th:if="${#lists.isEmpty(rows)}">
@@ -44,8 +44,8 @@
             <td th:text="${schedule.name}"></td>
             <td th:text="${row.rhythm}" th:title="${schedule.cronSchedule}"></td>
             <td th:text="${schedule.cronScheduleEnabled} ? (${ksfxuilevel == 'simple'} ? #{sched.on} : #{sched.yes}) : (${ksfxuilevel == 'simple'} ? #{sched.paused} : #{sched.no})"></td>
-            <td class="ksfx-pro-only" th:text="${schedule.lastRunAt != null ? #dates.format(schedule.lastRunAt, 'yyyy-MM-dd HH:mm') : '-'}"></td>
-            <td class="ksfx-pro-only">
+            <td th:text="${schedule.lastRunAt != null ? #dates.format(schedule.lastRunAt, 'yyyy-MM-dd HH:mm') : '-'}"></td>
+            <td>
                 <span th:text="${schedule.lastRunStatus}"></span>
                 <i th:if="${schedule.lastRunError}" class="fa fa-exclamation-triangle agentic-schedule-error-icon" th:title="${schedule.lastRunError}"></i>
             </td>

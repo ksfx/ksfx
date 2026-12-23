@@ -31,6 +31,12 @@
             <option th:each="c : ${publishingCategories}" th:value="${c.id}" th:text="${c.name}" th:selected="${search.categoryId != null and search.categoryId == c.id}">Category</option>
         </select>
         <label class="ksfx-auto-search-code"><input type="checkbox" name="code" th:checked="${search.inCode}" onchange="this.form.submit()" /> <span th:text="#{auto.search.code.rep}">also in the program</span></label>
+        <select class="form-control" name="sort" th:attr="aria-label=#{auto.sort}" onchange="this.form.submit()" th:with="so=${#strings.replace(publishingConfigurationsPage.sort.toString(), ': ', ',')}">
+            <option value="id,asc" th:text="#{auto.sort.old}" th:selected="${so == 'id,ASC'}">Oldest first</option>
+            <option value="id,desc" th:text="#{auto.sort.new}" th:selected="${so == 'id,DESC'}">Newest first</option>
+            <option value="name,asc" th:text="#{auto.sort.az}" th:selected="${so == 'name,ASC'}">Name A-Z</option>
+            <option value="name,desc" th:text="#{auto.sort.za}" th:selected="${so == 'name,DESC'}">Name Z-A</option>
+        </select>
         <button type="submit" class="ksfx-btn" th:text="#{auto.search.btn}">Search</button>
         <a th:if="${search.active}" class="ksfx-btn" th:href="@{/publishing/(search=1)}" th:text="#{auto.search.reset}">Show all</a>
     </form>

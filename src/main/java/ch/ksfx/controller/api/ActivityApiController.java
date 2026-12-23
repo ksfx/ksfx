@@ -614,6 +614,9 @@ public class ActivityApiController
         public Date started;
         public Date finished;
         public boolean approved;
+        /** The run ended with an error; errorMessage is its first line. status stays FINISHED. */
+        public boolean failed;
+        public String errorMessage;
         public String console;
 
         static ActivityInstanceApiDto from(ActivityInstance instance, boolean running)
@@ -625,6 +628,8 @@ public class ActivityApiController
             dto.started = instance.getStarted();
             dto.finished = instance.getFinished();
             dto.approved = instance.getApproved();
+            dto.failed = instance.getFailed();
+            dto.errorMessage = instance.getErrorMessage();
             dto.console = instance.getConsole();
 
             return dto;
@@ -644,6 +649,9 @@ public class ActivityApiController
         public Date started;
         public Date finished;
         public boolean approved;
+        /** The run ended with an error; errorMessage is its first line. status stays FINISHED. */
+        public boolean failed;
+        public String errorMessage;
 
         static ActivityInstanceSummaryDto from(ActivityInstance instance, boolean running)
         {
@@ -653,6 +661,8 @@ public class ActivityApiController
             dto.started = instance.getStarted();
             dto.finished = instance.getFinished();
             dto.approved = instance.getApproved();
+            dto.failed = instance.getFailed();
+            dto.errorMessage = instance.getErrorMessage();
 
             return dto;
         }

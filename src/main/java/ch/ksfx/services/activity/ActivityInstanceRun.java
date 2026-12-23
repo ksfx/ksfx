@@ -71,6 +71,8 @@ public class ActivityInstanceRun implements Runnable
     @Override
     public void run()
     {
+        Throwable failure = null;
+
         try {
         	Console.startConsole(activityInstance);
         	
@@ -84,6 +86,7 @@ public class ActivityInstanceRun implements Runnable
             }
 
         } catch (Throwable e) {
+            failure = e;
             systemLogger.logMessage("FATAL_ACTIVITY","Error while executing activity", e);
             logger.error("Error while executing activity",e);
         } finally {
@@ -95,6 +98,14 @@ public class ActivityInstanceRun implements Runnable
 
         	activityInstance = activityInstanceDAO.getActivityInstanceForId(activityInstance.getId());
             activityInstance.setFinished(new Date());
+
+            if (failure != null) {
+                String message = failure.getMessage() != null ? failure.getMessage() : failure.getClass().getSimpleName();
+                message = message.split("\\R", 2)[0];
+                activityInstance.setFailed(true);
+                activityInstance.setErrorMessage(message.length() > 1000 ? message.substring(0, 1000) : message);
+            }
+
             activityInstanceDAO.saveOrUpdateActivityInstance(activityInstance);
             
             Console.endConsole();
