@@ -9,7 +9,7 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item active">Issues</li>
+        <li class="breadcrumb-item active"><span th:text="#{issues.issues}" th:remove="tag">Issues</span></li>
     </ol>
 </nav>
 
@@ -17,10 +17,10 @@
 
 <div th:classappend="${ksfxdisplaymode == 'dark'} ? ' issues-dark' : ''">
     <div class="issues-empty">
-        <p>There are no issue trackers yet.</p>
+        <p><span th:text="#{issues.there.are.no.issue.trackers.yet}" th:remove="tag">There are no issue trackers yet.</span></p>
         <form th:if="${@projectContextService.canManage()}" th:action="@{/issues/create}" method="post" class="issues-create-first-form">
-            <input type="text" name="name" placeholder="e.g. Project Phoenix" required="required" class="issues-create-first-input" />
-            <button type="submit" class="issues-btn issues-btn-primary">Create tracker</button>
+            <input type="text" name="name" th:placeholder="#{issues.e.g.project.phoenix}" required="required" class="issues-create-first-input" />
+            <button type="submit" class="issues-btn issues-btn-primary"><span th:text="#{issues.create.tracker}" th:remove="tag">Create tracker</span></button>
         </form>
     </div>
 </div>

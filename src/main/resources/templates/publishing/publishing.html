@@ -8,17 +8,17 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item active">Publishing</li>
+        <li class="breadcrumb-item active"><span th:text="#{publishing.publishing}" th:remove="tag">Publishing</span></li>
     </ol>
 </nav>
 
 <div class="container">
-<div th:if="${gitSyncActive != null and !gitSyncActive}" class="alert alert-secondary">Git-Sync ist nicht aktiv - Änderungen werden nur in der Datenbank gespeichert.</div>
+<div th:if="${gitSyncActive != null and !gitSyncActive}" class="alert alert-secondary"><span th:text="#{publishing.git.sync.ist.nicht.aktiv.nderungen}" th:remove="tag">Git-Sync ist nicht aktiv - Änderungen werden nur in der Datenbank gespeichert.</span></div>
 <div th:if="${gitSyncWarning}" class="alert alert-warning" th:text="${gitSyncWarning}"></div>
 <form th:replace="~{components/list_search :: listSearch(action='/publishing/', categories=${publishingCategories}, search=${search}, placeholder='Search by name or URI', codeLabel='also in the publishing strategy', total=${publishingConfigurationsPage.totalElements})}"></form>
 </div>
-<div style="float:right"><a th:if="${@projectContextService.canWrite()}" th:href="@{/publishing/publishingconfigurationedit}" class="fa fa-plus fa-2x" title="Add Publishing Configuration" alt="Add Publishing Configuration"></a>&nbsp;&nbsp;&nbsp;</div>
-<div class="container ksfx-list-search-empty text-muted" th:if="${publishingConfigurationsPage.totalPages == 0 and search.active}">No publishing configuration matches this search.</div>
+<div style="float:right"><a th:if="${@projectContextService.canWrite()}" th:href="@{/publishing/publishingconfigurationedit}" class="fa fa-plus fa-2x" th:title="#{publishing.add.publishing.configuration}" alt="Add Publishing Configuration"></a>&nbsp;&nbsp;&nbsp;</div>
+<div class="container ksfx-list-search-empty text-muted" th:if="${publishingConfigurationsPage.totalPages == 0 and search.active}"><span th:text="#{publishing.no.publishing.configuration.matches.this.search}" th:remove="tag">No publishing configuration matches this search.</span></div>
 <div th:if="${publishingConfigurationsPage.totalPages  > 0}">
     <div th:replace="~{components/pagination :: pagination(path='/publishing', page=${publishingConfigurationsPage})}"></div>
 
@@ -31,28 +31,28 @@
             <td th:text="${publishingConfiguration.id}"></td>
             <td th:text="${publishingConfiguration.name}"></td>
             <td><a href="#" onclick="$('#standard-modal-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/noteviewer/(publishingConfigurationId=${publishingConfiguration.id})}" data-toggle="modal" data-target="#standardModal" class="fa fa-info"></a></td>
-            <td><a th:href="@{/publishing/publicationviewer/0/{uri}(uri=${publishingConfiguration.uri})}" class="fa fa-play" alt="Generate Publication" title="Generate Publication"></a></td>
-            <td><a th:href="@{/publishing/publicationviewer/1/{uri}(uri=${publishingConfiguration.uri})}" class="fa fa-cloud-download" alt="View From Cache" title="View From Cache"></a></td>
+            <td><a th:href="@{/publishing/publicationviewer/0/{uri}(uri=${publishingConfiguration.uri})}" class="fa fa-play" alt="Generate Publication" th:title="#{publishing.generate.publication}"></a></td>
+            <td><a th:href="@{/publishing/publicationviewer/1/{uri}(uri=${publishingConfiguration.uri})}" class="fa fa-cloud-download" alt="View From Cache" th:title="#{publishing.view.from.cache}"></a></td>
             <td>
                 <th:block th:if="!${publishingConfiguration.lockedForCacheUpdate}">
-                    <a th:if="!${publicationLoaderRunner.isPublicationRunning(publishingConfiguration)}" th:href="@{/publishing/publishingconfigurationgeneratepublication/{id}(id=${publishingConfiguration.id})}" class="fa fa-play" alt="Generate Publication in Background" title="Generate Publication in Background"></a>
+                    <a th:if="!${publicationLoaderRunner.isPublicationRunning(publishingConfiguration)}" th:href="@{/publishing/publishingconfigurationgeneratepublication/{id}(id=${publishingConfiguration.id})}" class="fa fa-play" alt="Generate Publication in Background" th:title="#{publishing.generate.publication.in.background}"></a>
                     <span th:unless="!${publicationLoaderRunner.isPublicationRunning(publishingConfiguration)}" th:inline="text" class="fa fa-spinner fa-pulse fa-2x fa-fw"></span>
                 </th:block>
             </td>
             <td>
                 <th:block th:if="!${publishingConfiguration.lockedForCacheUpdate}">
-                    <a th:attr="data-href=@{/publishing/publishingconfigurationpurgecaches/{id}(id=${publishingConfiguration.id})}" data-toggle="modal" data-target="#standard-confirm" class="fa fa-eraser" alt="Purge Caches" title="Purge Caches"></a>
+                    <a th:attr="data-href=@{/publishing/publishingconfigurationpurgecaches/{id}(id=${publishingConfiguration.id})}" data-toggle="modal" data-target="#standard-confirm" class="fa fa-eraser" alt="Purge Caches" th:title="#{publishing.purge.caches}"></a>
                 </th:block>
             </td>
             <td><a href="#" onclick="$('#console-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/console/publishingConfiguration/{id}(id=${publishingConfiguration.id})}" data-toggle="modal" data-target="#consoleModal" class="fa fa-terminal"></a></td>
             <td>
                 <th:block th:if="${!#strings.isEmpty(publishingConfiguration.cronSchedule)}">
-                    <span th:if="${publishingConfiguration.cronScheduleEnabled}"><a th:if="${@projectContextService.canWrite()}" th:href="@{/publishing/publishingconfigurationdeleteschedule/{id}(id=${publishingConfiguration.id})}" class="fa fa-stop" alt="Disable Scheduling" title="Disable Scheduling"></a></span>
-                    <span th:unless="${publishingConfiguration.cronScheduleEnabled}"><a th:if="${@projectContextService.canWrite()}" th:href="@{/publishing/publishingconfigurationschedule/{id}(id=${publishingConfiguration.id})}" class="fa fa-clock-o" alt="Enable Scheduling" title="Enable Scheduling"></a></span>
+                    <span th:if="${publishingConfiguration.cronScheduleEnabled}"><a th:if="${@projectContextService.canWrite()}" th:href="@{/publishing/publishingconfigurationdeleteschedule/{id}(id=${publishingConfiguration.id})}" class="fa fa-stop" alt="Disable Scheduling" th:title="#{publishing.disable.scheduling}"></a></span>
+                    <span th:unless="${publishingConfiguration.cronScheduleEnabled}"><a th:if="${@projectContextService.canWrite()}" th:href="@{/publishing/publishingconfigurationschedule/{id}(id=${publishingConfiguration.id})}" class="fa fa-clock-o" alt="Enable Scheduling" th:title="#{publishing.enable.scheduling}"></a></span>
                 </th:block>
             </td>
-            <td><a th:href="@{/publishing/publishingconfigurationedit/{id}(id=${publishingConfiguration.id})}" class="fa fa-pencil" alt="Edit" title="Edit"></a></td>
-            <td><a th:if="${@projectContextService.canWrite()}" th:attr="data-href=@{/publishing/publishingconfigurationdelete/{id}(id=${publishingConfiguration.id})}" data-toggle="modal" data-target="#standard-confirm" class="fa fa-trash-o" alt="Delete" title="Delete"></a></td>
+            <td><a th:href="@{/publishing/publishingconfigurationedit/{id}(id=${publishingConfiguration.id})}" class="fa fa-pencil" alt="Edit" th:title="#{publishing.edit}"></a></td>
+            <td><a th:if="${@projectContextService.canWrite()}" th:attr="data-href=@{/publishing/publishingconfigurationdelete/{id}(id=${publishingConfiguration.id})}" data-toggle="modal" data-target="#standard-confirm" class="fa fa-trash-o" alt="Delete" th:title="#{publishing.delete}"></a></td>
         </tr>
         </tbody>
     </table>
@@ -64,7 +64,7 @@
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Console</h5>
+                <h5 class="modal-title" id="exampleModalLabel"><span th:text="#{publishing.console}" th:remove="tag">Console</span></h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -73,7 +73,7 @@
                 <iframe src="/console/" id="console-iframe" style="width:100%;height:100%" frameborder="0"></iframe>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal"><span th:text="#{publishing.close}" th:remove="tag">Close</span></button>
 <!--                <button type="button" class="btn btn-primary">Save changes</button> -->
             </div>
         </div>

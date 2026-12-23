@@ -6,34 +6,34 @@
 <body>
 <div style="padding-top:20px">
    <div th:if="${started}">
-       <h3>Job started...</h3>
+       <h3><span th:text="#{activity.job.started}" th:remove="tag">Job started...</span></h3>
    </div>
     <div th:unless="${started}">
-    <a th:href="@{/activity/activityinstanceparameteradd/{activityid}(activityid=${activityInstance.activity.id})}" style="margin-top:10px" class="fa fa-plus" alt="Add Activity Instance Parameter" title="Add Activity Instance Parameter"></a>
+    <a th:href="@{/activity/activityinstanceparameteradd/{activityid}(activityid=${activityInstance.activity.id})}" style="margin-top:10px" class="fa fa-plus" alt="Add Activity Instance Parameter" th:title="#{activity.add.activity.instance.parameter}"></a>
     <form id="runWithParametersForm" th:action="@{/activity/activityrunwithparameters/}" th:object="${activityInstance}" method="post">
         <input type="hidden" th:field="*{activity.id}" th:value="${activityId}" />
         <th:block th:id="${activityInstance.activityInstanceParameters != null}" th:each="activityInstanceParameter,activityInstanceParameterStatus : ${activityInstance.activityInstanceParameters}">
             <input type="hidden" th:field="*{activityInstanceParameters[__${activityInstanceParameterStatus.index}__].id}" />
             <div class="form-row">
                 <div class="form-group col-md-3">
-                    <label for="dataKey">Parameter Key</label>
+                    <label for="dataKey"><span th:text="#{activity.parameter.key}" th:remove="tag">Parameter Key</span></label>
                     <input type="text" class="form-control" id="dataKey" th:field="*{activityInstanceParameters[__${activityInstanceParameterStatus.index}__].dataKey}" />
                 </div>
                 <div class="form-group col-md-6">
-                    <label for="dataValue">Parameter Value</label>
+                    <label for="dataValue"><span th:text="#{activity.parameter.value}" th:remove="tag">Parameter Value</span></label>
                     <input type="text" class="form-control" id="dataValue" th:field="*{activityInstanceParameters[__${activityInstanceParameterStatus.index}__].dataValue}" />
                 </div>
                 <div class="form-group col-md-3">
                     <label for="delActivityInstanceParameter" class="fa fa-pencil"></label>
                     <div id="delActivityInstanceParameter">
-                        <a th:href="@{/activity/activityinstanceparameterdelete/{index}(index=${activityInstanceParameterStatus.index})}" style="margin-top:10px" class="fa fa-minus" alt="Remove Activity Instance Parameter" title="Remove Activity Instance Parameter"></a>
+                        <a th:href="@{/activity/activityinstanceparameterdelete/{index}(index=${activityInstanceParameterStatus.index})}" style="margin-top:10px" class="fa fa-minus" alt="Remove Activity Instance Parameter" th:title="#{activity.remove.activity.instance.parameter}"></a>
                     </div>
                 </div>
             </div>
         </th:block>
 
-        <button type="submit" class="btn btn-primary">RUN</button>
-        <a th:href="@{/activity/}" id="cancel" name="cancel" class="btn btn-danger">Cancel</a>
+        <button type="submit" class="btn btn-primary"><span th:text="#{activity.run.2}" th:remove="tag">RUN</span></button>
+        <a th:href="@{/activity/}" id="cancel" name="cancel" class="btn btn-danger"><span th:text="#{activity.cancel}" th:remove="tag">Cancel</span></a>
     </form>
     </div>
 </div>

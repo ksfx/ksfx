@@ -24,13 +24,13 @@
             <input type="hidden" name="issueNumber" th:if="${!isNew}" th:value="${issue.number}" />
 
             <div class="issues-field">
-                <label for="issuesEditTitle">Title</label>
+                <label for="issuesEditTitle"><span th:text="#{issues.title}" th:remove="tag">Title</span></label>
                 <input type="text" id="issuesEditTitle" name="title" th:value="${isNew} ? '' : ${issue.title}" required="required" autofocus="autofocus" />
             </div>
 
             <div class="issues-edit-fields">
                 <div class="issues-field">
-                    <label for="issuesEditStatus">Status</label>
+                    <label for="issuesEditStatus"><span th:text="#{issues.status}" th:remove="tag">Status</span></label>
                     <select id="issuesEditStatus" name="status">
                         <option th:each="s : ${allStatuses}" th:value="${s.name()}"
                                 th:text="${s.name() == 'IN_PROGRESS'} ? 'In progress' : ${#strings.capitalize(#strings.toLowerCase(s.name()))}"
@@ -38,7 +38,7 @@
                     </select>
                 </div>
                 <div class="issues-field">
-                    <label for="issuesEditPriority">Priority</label>
+                    <label for="issuesEditPriority"><span th:text="#{issues.priority}" th:remove="tag">Priority</span></label>
                     <select id="issuesEditPriority" name="priority">
                         <option th:each="p : ${allPriorities}" th:value="${p.name()}"
                                 th:text="${#strings.capitalize(#strings.toLowerCase(p.name()))}"
@@ -46,9 +46,9 @@
                     </select>
                 </div>
                 <div class="issues-field">
-                    <label for="issuesEditAssignee">Assignee</label>
+                    <label for="issuesEditAssignee"><span th:text="#{issues.assignee}" th:remove="tag">Assignee</span></label>
                     <select id="issuesEditAssignee" name="assignee">
-                        <option value="">(unassigned)</option>
+                        <option value=""><span th:text="#{issues.unassigned.2}" th:remove="tag">(unassigned)</span></option>
                         <optgroup label="Agents">
                             <option th:each="a : ${allAgents}" th:value="'agent:' + ${a.id}" th:text="${a.name}"
                                     th:selected="${!isNew and issue.assigneeAgent != null and issue.assigneeAgent.id == a.id}"></option>
@@ -64,25 +64,25 @@
             <!-- Planner (KSFX issue #23): day precision; a milestone has only a due date. -->
             <div class="issues-edit-fields issues-edit-schedule">
                 <div class="issues-field">
-                    <label for="issuesEditStart">Start</label>
+                    <label for="issuesEditStart"><span th:text="#{issues.start}" th:remove="tag">Start</span></label>
                     <input type="date" id="issuesEditStart" name="startDate" th:value="${isNew or issue.startDate == null} ? '' : ${issue.startDate}" />
                 </div>
                 <div class="issues-field">
-                    <label for="issuesEditDue">Due</label>
+                    <label for="issuesEditDue"><span th:text="#{issues.due}" th:remove="tag">Due</span></label>
                     <input type="date" id="issuesEditDue" name="dueDate" th:value="${isNew or issue.dueDate == null} ? '' : ${issue.dueDate}" />
                 </div>
                 <div class="issues-field">
-                    <label for="issuesEditEstimate">Estimate (days)</label>
+                    <label for="issuesEditEstimate"><span th:text="#{issues.estimate.days}" th:remove="tag">Estimate (days)</span></label>
                     <input type="number" id="issuesEditEstimate" name="estimateDays" min="1" max="3650" step="1" th:value="${isNew or issue.estimateDays == null} ? '' : ${issue.estimateDays}" />
                 </div>
                 <div class="issues-field issues-field-check">
-                    <label><input type="checkbox" id="issuesEditMilestone" name="milestone" value="true" th:checked="${!isNew and issue.milestone}" /> <i class="fa fa-diamond"></i> Milestone</label>
-                    <small>Only the due date counts.</small>
+                    <label><input type="checkbox" id="issuesEditMilestone" name="milestone" value="true" th:checked="${!isNew and issue.milestone}" /> <i class="fa fa-diamond"></i> <span th:text="#{issues.milestone}" th:remove="tag">Milestone</span></label>
+                    <small><span th:text="#{issues.only.the.due.date.counts}" th:remove="tag">Only the due date counts.</span></small>
                 </div>
             </div>
 
             <div class="issues-field" th:unless="${#lists.isEmpty(trackerLabels)}">
-                <label>Labels</label>
+                <label><span th:text="#{issues.labels}" th:remove="tag">Labels</span></label>
                 <div class="issues-label-checkboxes">
                     <label th:each="l : ${trackerLabels}" class="issues-label-checkbox">
                         <input type="checkbox" name="labelIds" th:value="${l.id}" th:checked="${selectedLabelIds.contains(l.id)}" />
@@ -92,7 +92,7 @@
             </div>
 
             <div class="issues-field">
-                <label>Description</label>
+                <label><span th:text="#{issues.description}" th:remove="tag">Description</span></label>
                 <div id="issuesEditorMount" class="issues-editor-mount"
                      th:data-editor-js="@{/vendor/collab-editor/collab-editor.min.js}"
                      th:data-editor-css="@{/vendor/collab-editor/collab-editor.min.css}"
@@ -103,9 +103,9 @@
             </div>
 
             <div class="issues-edit-actions">
-                <button type="button" id="issuesEditSaveBtn" class="issues-btn issues-btn-primary"><i class="fa fa-check"></i> Save</button>
-                <a th:if="${!isNew}" th:href="@{/issues/{trackerId}/issue/{issueNumber}(trackerId=${currentTracker.id},issueNumber=${issue.number})}" class="issues-btn">Cancel</a>
-                <a th:if="${isNew}" th:href="@{/issues/{trackerId}/(trackerId=${currentTracker.id})}" class="issues-btn">Cancel</a>
+                <button type="button" id="issuesEditSaveBtn" class="issues-btn issues-btn-primary"><i class="fa fa-check"></i> <span th:text="#{issues.save}" th:remove="tag">Save</span></button>
+                <a th:if="${!isNew}" th:href="@{/issues/{trackerId}/issue/{issueNumber}(trackerId=${currentTracker.id},issueNumber=${issue.number})}" class="issues-btn"><span th:text="#{issues.cancel}" th:remove="tag">Cancel</span></a>
+                <a th:if="${isNew}" th:href="@{/issues/{trackerId}/(trackerId=${currentTracker.id})}" class="issues-btn"><span th:text="#{issues.cancel}" th:remove="tag">Cancel</span></a>
             </div>
         </form>
     </div>

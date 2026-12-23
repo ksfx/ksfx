@@ -8,13 +8,13 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/activity/}">Activities</a></li>
-        <li class="breadcrumb-item active">Edit Activity</li>
+        <li class="breadcrumb-item"><a th:href="@{/activity/}"><span th:text="#{activity.activities}" th:remove="tag">Activities</span></a></li>
+        <li class="breadcrumb-item active"><span th:text="#{activity.edit.activity}" th:remove="tag">Edit Activity</span></li>
     </ol>
 </nav>
 
 <div class="container">
- <div th:if="${gitSyncActive != null and !gitSyncActive}" class="alert alert-secondary">Git-Sync ist nicht aktiv - Änderungen werden nur in der Datenbank gespeichert.</div>
+ <div th:if="${gitSyncActive != null and !gitSyncActive}" class="alert alert-secondary"><span th:text="#{activity.git.sync.ist.nicht.aktiv.nderungen}" th:remove="tag">Git-Sync ist nicht aktiv - Änderungen werden nur in der Datenbank gespeichert.</span></div>
  <div th:if="${gitSyncWarning}" class="alert alert-warning" th:text="${gitSyncWarning}"></div>
  <div class="list-group">
  <div class="list-group-item">
@@ -23,12 +23,12 @@
             <input type="hidden" th:field="*{cronScheduleEnabled}" />
             <input type="hidden" th:field="*{gitPath}" />
             <div class="form-group">
-                <label for="name">Name</label>
-                <div class="text-danger" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Name not valid</div>
+                <label for="name"><span th:text="#{activity.name}" th:remove="tag">Name</span></label>
+                <div class="text-danger" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"><span th:text="#{activity.name.not.valid}" th:remove="tag">Name not valid</span></div>
                 <input type="text" class="form-control" id="name" th:field="*{name}" />
             </div>
             <div class="form-group">
-                <label for="activityCategory">Category</label>
+                <label for="activityCategory"><span th:text="#{activity.category}" th:remove="tag">Category</span></label>
                 <select class="form-control" id="activityCategory" th:field="*{activityCategory.id}">
                     <option th:value="0" text=""></option>
                     <option th:each="activityCategory : ${allActivityCategories}"
@@ -39,17 +39,17 @@
                 </select>
             </div>
             <div class="form-group">
-                <label for="cronSchedule">Cron Schedule</label>
-                <div class="text-danger" th:if="${#fields.hasErrors('cronSchedule')}" th:errors="*{cronSchedule}">Cron Schedule not valid</div>
+                <label for="cronSchedule"><span th:text="#{activity.cron.schedule}" th:remove="tag">Cron Schedule</span></label>
+                <div class="text-danger" th:if="${#fields.hasErrors('cronSchedule')}" th:errors="*{cronSchedule}"><span th:text="#{activity.cron.schedule.not.valid}" th:remove="tag">Cron Schedule not valid</span></div>
                 <input type="text" class="form-control" id="cronSchedule" th:field="*{cronSchedule}" />
             </div>
             <div class="form-group">
-                <label for="groovyCode">Groovy Code</label>
-                <div class="text-danger" th:if="${#fields.hasErrors('groovyCode')}" th:errors="*{groovyCode}">Groovy code not valid</div>
+                <label for="groovyCode"><span th:text="#{activity.groovy.code}" th:remove="tag">Groovy Code</span></label>
+                <div class="text-danger" th:if="${#fields.hasErrors('groovyCode')}" th:errors="*{groovyCode}"><span th:text="#{activity.groovy.code.not.valid}" th:remove="tag">Groovy code not valid</span></div>
                 <textarea class="form-control" id="groovyCode" th:field="*{groovyCode}" style="height:600px" />
             </div>
             <div class="form-group">
-                <label for="approvalStrategy">Approval Strategy</label>
+                <label for="approvalStrategy"><span th:text="#{activity.approval.strategy}" th:remove="tag">Approval Strategy</span></label>
                 <select class="form-control" id="approvalStrategy" th:field="*{activityApprovalStrategy.id}">
                     <option th:each="activityApprovalStrategy : ${allActivityApprovalStrategies}"
                             th:value="${activityApprovalStrategy.id}"
@@ -83,10 +83,10 @@
             </t:if>
             -->
 
-            <button th:if="${@projectContextService.canWrite()}" type="submit" class="btn btn-primary">Submit</button>
+            <button th:if="${@projectContextService.canWrite()}" type="submit" class="btn btn-primary"><span th:text="#{activity.submit}" th:remove="tag">Submit</span></button>
             <!-- Saves first, then starts one run and shows the activity's instances (ActivityController). -->
-            <button th:if="${@projectContextService.canWrite()}" type="submit" name="run" value="true" class="btn btn-success" title="Save and start the activity right away"><i class="fa fa-play"></i> Save &amp; Run</button>
-            <a th:href="@{/activity/}" id="cancel" name="cancel" class="btn btn-danger">Cancel</a>
+            <button th:if="${@projectContextService.canWrite()}" type="submit" name="run" value="true" class="btn btn-success" th:title="#{activity.save.and.start.the.activity.right}"><i class="fa fa-play"></i> <span th:text="#{activity.save.amp.run}" th:remove="tag">Save &amp; Run</span></button>
+            <a th:href="@{/activity/}" id="cancel" name="cancel" class="btn btn-danger"><span th:text="#{activity.cancel}" th:remove="tag">Cancel</span></a>
             <!--  <div class="box-foot form-foot">
                 <button type="submit">Save</button>
                 <t:pagelink page="activity/activityIndex" class="button button-cancel">Cancel</t:pagelink>

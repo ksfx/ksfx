@@ -325,6 +325,12 @@
                         <a th:href="@{/agentic/}" th:classappend="${#strings.startsWith(ksfxRequestUri, '/agentic') and !#strings.contains(ksfxRequestUri, '/projects')} ? 'on'"><i class="fa fa-users"></i> <span th:text="#{nav.team}">Team</span></a>
                         <a th:href="@{/wiki/}" th:classappend="${#strings.contains(ksfxRequestUri, '/wiki')} ? 'on'"><i class="fa fa-book"></i> <span th:text="#{nav.knowledge}">Knowledge</span></a>
                         <a th:href="@{/planner/}" th:classappend="${#strings.contains(ksfxRequestUri, '/planner')} ? 'on'"><i class="fa fa-calendar-o"></i> <span th:text="#{nav.plan}">Plan</span></a>
+                        <!-- The scheduled machinery (activities with their approvals, reports/publishing): kept
+                             reachable in the simple level under its own heading until workflows cover it. -->
+                        <div class="ksfx-sb-heading" th:text="#{nav.automation}">Automation</div>
+                        <a th:href="@{/activity/}" th:classappend="${#strings.contains(ksfxRequestUri, '/activity') and !#strings.contains(ksfxRequestUri, '/activity/approval')} ? 'on'"><i class="fa fa-cogs"></i> <span th:text="#{nav.activities}">Activities</span></a>
+                        <a th:href="@{/activity/approval/}" th:classappend="${#strings.contains(ksfxRequestUri, '/activity/approval')} ? 'on'"><i class="fa fa-thumbs-o-up"></i> <span th:text="#{nav.approvals}">Approvals</span></a>
+                        <a th:href="@{/publishing/}" th:classappend="${#strings.contains(ksfxRequestUri, '/publishing')} ? 'on'"><i class="fa fa-file-text-o"></i> <span th:text="#{nav.reports}">Reports</span></a>
                     </nav>
                     <div class="ksfx-sb-bottom">
                         <nav class="ksfx-sb-nav">

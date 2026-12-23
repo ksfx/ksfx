@@ -8,7 +8,7 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/activity/}">Activities</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/activity/}"><span th:text="#{activity.activities}" th:remove="tag">Activities</span></a></li>
         <li class="breadcrumb-item active" th:inline="text">Activities Instances for [[${activity.name}]]</li>
     </ol>
 </nav>
@@ -26,7 +26,7 @@
             <td>
                 <span th:if="!${activityInstanceRunner.isActivityInstanceRunning(activityInstance)}" th:inline="text">[[${activityInstance.finished}]]</span>
                 <span th:unless="!${activityInstanceRunner.isActivityInstanceRunning(activityInstance)}" th:inline="text" class="fa fa-spinner fa-pulse fa-2x fa-fw">&nbsp;&nbsp;&nbsp;&nbsp;</span>
-                <a th:unless="!${activityInstanceRunner.isActivityInstanceRunning(activityInstance)}" th:href="@{/activity/activityinstanceterminate/{id}(id=${activityInstance.id})}" class="fa fa-ban"  title="Terminate activity" alt="Terminate activity"></a>
+                <a th:unless="!${activityInstanceRunner.isActivityInstanceRunning(activityInstance)}" th:href="@{/activity/activityinstanceterminate/{id}(id=${activityInstance.id})}" class="fa fa-ban"  th:title="#{activity.terminate.activity}" alt="Terminate activity"></a>
 
             </td>
             <td th:text="${activityInstance.approved}"></td>
@@ -36,7 +36,7 @@
                 </div>
             </td>
             <td><a href="#" onclick="$('#console-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/console/activityInstance/{id}(id=${activityInstance.id})}" data-toggle="modal" data-target="#consoleModal" class="fa fa-terminal"></a></td>
-            <td><a th:if="${@projectContextService.canWrite()}" th:attr="data-href=@{/activity/activityinstancedelete/{id}(id=${activityInstance.id})}" data-toggle="modal" data-target="#standard-confirm" class="fa fa-trash-o" alt="Delete" title="Delete"></a></td>
+            <td><a th:if="${@projectContextService.canWrite()}" th:attr="data-href=@{/activity/activityinstancedelete/{id}(id=${activityInstance.id})}" data-toggle="modal" data-target="#standard-confirm" class="fa fa-trash-o" alt="Delete" th:title="#{activity.delete}"></a></td>
         </tr>
         </tbody>
     </table>
@@ -47,7 +47,7 @@
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Console</h5>
+                <h5 class="modal-title" id="exampleModalLabel"><span th:text="#{activity.console}" th:remove="tag">Console</span></h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -56,7 +56,7 @@
                 <iframe src="/console/" id="console-iframe" style="width:100%;height:100%" frameborder="0"></iframe>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal"><span th:text="#{activity.close}" th:remove="tag">Close</span></button>
 <!--                <button type="button" class="btn btn-primary">Save changes</button> -->
             </div>
         </div>

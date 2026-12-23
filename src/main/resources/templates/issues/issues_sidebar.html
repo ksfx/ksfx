@@ -8,16 +8,16 @@
      (see issues.js / issues.css, same 768px breakpoint as wiki and agentic chat). -->
 <th:block th:fragment="sidebar">
     <div class="issues-backdrop" id="issuesBackdrop"></div>
-    <button type="button" class="issues-sidebar-toggle" id="issuesSidebarToggle" title="Issues navigation" aria-label="Toggle issues navigation"><i class="fa fa-bars"></i> <span th:text="${currentTracker.name}"></span></button>
+    <button type="button" class="issues-sidebar-toggle" id="issuesSidebarToggle" th:title="#{issues.issues.navigation}" aria-label="Toggle issues navigation"><i class="fa fa-bars"></i> <span th:text="${currentTracker.name}"></span></button>
     <aside class="issues-sidebar" th:data-tracker-id="${currentTracker.id}">
         <div class="issues-switcher">
-            <select id="issuesSwitcherSelect" class="issues-switcher-select" title="Switch tracker">
+            <select id="issuesSwitcherSelect" class="issues-switcher-select" th:title="#{issues.switch.tracker}">
                 <option th:each="t : ${allTrackers}" th:value="${t.id}" th:text="${t.name}"
                         th:selected="${currentTracker != null and t.id == currentTracker.id}"></option>
             </select>
-            <button th:if="${@projectContextService.canManage()}" type="button" id="issuesSwitcherNewBtn" class="issues-switcher-btn" title="New tracker" aria-label="New tracker"><i class="fa fa-plus"></i></button>
+            <button th:if="${@projectContextService.canManage()}" type="button" id="issuesSwitcherNewBtn" class="issues-switcher-btn" th:title="#{issues.new.tracker}" aria-label="New tracker"><i class="fa fa-plus"></i></button>
             <!-- Same double guard as deleting a wiki: confirm + type the name - see issues.js. -->
-            <button th:if="${@projectContextService.canManage()}" type="button" id="issuesTrackerDeleteBtn" class="issues-switcher-btn issues-switcher-delete-btn" title="Delete this tracker" aria-label="Delete this tracker"
+            <button th:if="${@projectContextService.canManage()}" type="button" id="issuesTrackerDeleteBtn" class="issues-switcher-btn issues-switcher-delete-btn" th:title="#{issues.delete.this.tracker}" aria-label="Delete this tracker"
                     th:data-tracker-name="${currentTracker.name}"><i class="fa fa-trash-o"></i></button>
             <form id="issuesTrackerCreateForm" th:action="@{/issues/create}" method="post" hidden="hidden">
                 <input type="hidden" id="issuesTrackerCreateNameInput" name="name" />
@@ -25,32 +25,32 @@
             <form id="issuesTrackerDeleteForm" th:action="@{/issues/{trackerId}/delete(trackerId=${currentTracker.id})}" method="post" hidden="hidden"></form>
         </div>
 
-        <a th:if="${@projectContextService.canWrite()}" th:href="@{/issues/{trackerId}/issue/new(trackerId=${currentTracker.id})}" class="issues-new-issue-btn"><i class="fa fa-plus"></i> New Issue</a>
+        <a th:if="${@projectContextService.canWrite()}" th:href="@{/issues/{trackerId}/issue/new(trackerId=${currentTracker.id})}" class="issues-new-issue-btn"><i class="fa fa-plus"></i> <span th:text="#{issues.new.issue}" th:remove="tag">New Issue</span></a>
 
         <div class="issues-sidebar-section">
-            <div class="issues-sidebar-heading">Filter</div>
+            <div class="issues-sidebar-heading"><span th:text="#{issues.filter}" th:remove="tag">Filter</span></div>
             <a th:href="@{/issues/{trackerId}/(trackerId=${currentTracker.id},filter='open')}" class="issues-filter-link"
                th:classappend="${filter != null and filter == 'open'} ? ' issues-filter-link--active' : ''">
-                <i class="fa fa-dot-circle-o"></i> Open <span class="issues-filter-count" th:text="${openCount}"></span>
+                <i class="fa fa-dot-circle-o"></i> <span th:text="#{issues.open}" th:remove="tag">Open</span> <span class="issues-filter-count" th:text="${openCount}"></span>
             </a>
             <a th:href="@{/issues/{trackerId}/(trackerId=${currentTracker.id},filter='closed')}" class="issues-filter-link"
                th:classappend="${filter != null and filter == 'closed'} ? ' issues-filter-link--active' : ''">
-                <i class="fa fa-check-circle-o"></i> Closed <span class="issues-filter-count" th:text="${closedCount}"></span>
+                <i class="fa fa-check-circle-o"></i> <span th:text="#{issues.closed}" th:remove="tag">Closed</span> <span class="issues-filter-count" th:text="${closedCount}"></span>
             </a>
             <a th:href="@{/issues/{trackerId}/(trackerId=${currentTracker.id},filter='all')}" class="issues-filter-link"
                th:classappend="${filter != null and filter == 'all'} ? ' issues-filter-link--active' : ''">
-                <i class="fa fa-list"></i> All
+                <i class="fa fa-list"></i> <span th:text="#{issues.all}" th:remove="tag">All</span>
             </a>
         </div>
 
         <div class="issues-sidebar-section">
             <div class="issues-sidebar-heading">
-                Labels
-                <a th:if="${@projectContextService.canManage()}" th:href="@{/issues/{trackerId}/labels(trackerId=${currentTracker.id})}" class="issues-labels-manage" title="Manage labels" aria-label="Manage labels"><i class="fa fa-cog"></i></a>
+                <span th:text="#{issues.labels}" th:remove="tag">Labels</span>
+                <a th:if="${@projectContextService.canManage()}" th:href="@{/issues/{trackerId}/labels(trackerId=${currentTracker.id})}" class="issues-labels-manage" th:title="#{issues.manage.labels}" aria-label="Manage labels"><i class="fa fa-cog"></i></a>
             </div>
             <div class="issues-sidebar-labels">
                 <span th:each="l : ${trackerLabels}" class="issues-label-chip" th:style="'background:' + ${l.color}" th:text="${l.name}"></span>
-                <span th:if="${#lists.isEmpty(trackerLabels)}" class="issues-sidebar-empty">No labels yet</span>
+                <span th:if="${#lists.isEmpty(trackerLabels)}" class="issues-sidebar-empty"><span th:text="#{issues.no.labels.yet}" th:remove="tag">No labels yet</span></span>
             </div>
         </div>
     </aside>

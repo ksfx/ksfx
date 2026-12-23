@@ -20,9 +20,9 @@
 
     <div class="issues-main">
         <div class="issues-empty" th:if="${#lists.isEmpty(issues)}">
-            <p th:if="${filter == 'closed'}">No closed issues.</p>
-            <p th:unless="${filter == 'closed'}">No issues here yet.</p>
-            <a th:if="${@projectContextService.canWrite()}" th:href="@{/issues/{trackerId}/issue/new(trackerId=${currentTracker.id})}" class="issues-btn issues-btn-primary">Create the first issue</a>
+            <p th:if="${filter == 'closed'}"><span th:text="#{issues.no.closed.issues}" th:remove="tag">No closed issues.</span></p>
+            <p th:unless="${filter == 'closed'}"><span th:text="#{issues.no.issues.here.yet}" th:remove="tag">No issues here yet.</span></p>
+            <a th:if="${@projectContextService.canWrite()}" th:href="@{/issues/{trackerId}/issue/new(trackerId=${currentTracker.id})}" class="issues-btn issues-btn-primary"><span th:text="#{issues.create.the.first.issue}" th:remove="tag">Create the first issue</span></a>
         </div>
 
         <ul class="issues-list" th:unless="${#lists.isEmpty(issues)}">
