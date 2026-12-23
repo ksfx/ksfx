@@ -48,6 +48,21 @@ public class AiBillingService
         this.messageSource = messageSource;
     }
 
+    // What the pass-through (AiProxyController) has seen an agent use in its running turn. The
+    // journal row is only written when the turn ends, so until then this is what counts in between.
+    private final java.util.concurrent.ConcurrentHashMap<Long, BigDecimal> pendingUnits = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public void addPending(Long agentId, BigDecimal units)
+    {
+        pendingUnits.merge(agentId, units, BigDecimal::add);
+    }
+
+    /** The turn's journal row is written (or the turn never got that far) - nothing is pending any more. */
+    public void clearPending(Long agentId)
+    {
+        pendingUnits.remove(agentId);
+    }
+
     /** An account's AI budget in one month. */
     public static class Budget
     {
@@ -160,7 +175,7 @@ public class AiBillingService
             return text("ai.stop.notentitled", "The account this workspace is billed to is not cleared for the AI that KSFX provides. Please ask the platform administrator.");
         }
 
-        if (budget.isExhausted()) {
+        if (budget.getAvailable().subtract(budget.getUsed()).subtract(pendingUnits.getOrDefault(agent.getId(), BigDecimal.ZERO)).signum() <= 0) {
             String next = YearMonth.now().plusMonths(1).atDay(1).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(LocaleContextHolder.getLocale()));
 
             return messageSource.getMessage("ai.stop.exhausted", new Object[]{next},

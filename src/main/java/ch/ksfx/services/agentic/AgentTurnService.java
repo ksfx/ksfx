@@ -900,6 +900,8 @@ public class AgentTurnService
                     processBuilder.environment().put(variable.getKey(), variable.getValue());
                 }
 
+                processBuilder.environment().putAll(passThroughEnvironment(agent, access, turnToken));
+
                 // Passed as an env var (not a literal in the prompt text) so it never appears in
                 // the CLI's output, AgentMessage.toolActivity, the chat UI, or the CLI's own on-disk
                 // transcript - see buildAppendedSystemPrompt, which tells the agent to reference
@@ -1021,6 +1023,7 @@ public class AgentTurnService
             return turnError;
         } finally {
             agentApiAuth.turnEnded(turnToken);
+            aiBillingService.clearPending(agent.getId());
 
             // The usage journal: every turn that got as far as the CLI, also one that failed after using tokens.
             if (turnAnswered || turnUsage.inputTokens != null || turnUsage.outputTokens != null) {
@@ -1475,6 +1478,23 @@ public class AgentTurnService
      * the process goes in as `-e` arguments, with the provider directory's container-side path (the
      * project's provider subtree is bind-mounted, see AgenticDockerService.buildRunCommand).
      */
+    /**
+     * An access KSFX provides, with the pass-through on (AiProxyController): the CLI gets the
+     * turn's key and KSFX's own address in place of the real key and the provider's address.
+     */
+    private Map<String, String> passThroughEnvironment(Agent agent, AgenticAccess access, String turnToken)
+    {
+        Map<String, String> environment = new java.util.LinkedHashMap<>();
+
+        if (ch.ksfx.controller.agentic.AiProxyController.appliesTo(access)) {
+            boolean docker = agent.getProject() != null && agent.getProject().getDockerIsolationEnabled();
+            environment.put("ANTHROPIC_API_KEY", turnToken);
+            environment.put("ANTHROPIC_BASE_URL", (docker ? "http://host.docker.internal:" : "http://localhost:") + serverPort + ch.ksfx.controller.agentic.AiProxyController.PATH);
+        }
+
+        return environment;
+    }
+
     private List<String> buildCommand(AgentCliProvider provider, Agent agent, AgenticConfig config, AgenticAccess access, String userMessage, String promptPathForCli, String agentWorkspaceInContainer,
                                       java.util.Collection<String> secretNames, String agentToken)
     {
@@ -1497,6 +1517,7 @@ public class AgentTurnService
 
         Map<String, String> environment = new java.util.LinkedHashMap<>(provider.environment(access, agentWorkspaceService.containerProviderDir(agent)));
         environment.put("KSFX_AGENT_TOKEN", agentToken);
+        environment.putAll(passThroughEnvironment(agent, access, agentToken));
 
         for (Map.Entry<String, String> variable : environment.entrySet()) {
             command.add("-e");

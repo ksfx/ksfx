@@ -88,7 +88,19 @@ public class AgentApiAuth
             return null;
         }
 
-        String token = header.substring("Bearer ".length()).trim();
+        Agent agent = agentForToken(header.substring("Bearer ".length()));
+
+        if (agent != null) {
+            request.setAttribute(ProcessEngine.AGENT_ACTOR_ATTRIBUTE, agent.getId());
+        }
+
+        return agent;
+    }
+
+    /** The enabled agent a valid turn key belongs to, or null. */
+    public Agent agentForToken(String rawToken)
+    {
+        String token = rawToken == null ? "" : rawToken.trim();
 
         if (token.isEmpty()) {
             return null;
@@ -105,13 +117,7 @@ public class AgentApiAuth
 
         Agent agent = agentDAO.getAgentForId(row.getLong("agent_id"));
 
-        if (agent == null || !agent.getEnabled()) {
-            return null;
-        }
-
-        request.setAttribute(ProcessEngine.AGENT_ACTOR_ATTRIBUTE, agent.getId());
-
-        return agent;
+        return agent != null && agent.getEnabled() ? agent : null;
     }
 
     private static String hash(String token)
