@@ -160,6 +160,113 @@ public class SettingsController
         return "redirect:/settings/credentials";
     }
 
+    /** The value itself, for "Show" / "Copy" - same rule as in a teammate's chat: whoever may read the workspace. */
+    @GetMapping("/credentials/{id}/value")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public Map<String, String> credentialValue(@PathVariable Long id)
+    {
+        return java.util.Collections.singletonMap("value", requireSecret(requireProject(), id).getValue());
+    }
+
+    /** The full form: everything a credential has (who may use it, expiry, service, technical name). */
+    @GetMapping("/credentials/edit")
+    public String editCredential(@RequestParam(value = "id", required = false) Long id, Model model)
+    {
+        Project project = requireProject();
+        userScope.requireWrite(project);
+        ProjectSecret secret = id != null ? requireSecret(project, id) : new ProjectSecret();
+
+        return credentialForm(project, secret, null, model);
+    }
+
+    @PostMapping("/credentials/edit")
+    public String saveCredentialFull(@RequestParam(value = "id", required = false) Long id,
+                                     @RequestParam(value = "label", required = false) String label,
+                                     @RequestParam(value = "value", required = false) String value,
+                                     @RequestParam(value = "name", required = false) String name,
+                                     @RequestParam(value = "service", required = false) String service,
+                                     @RequestParam(value = "expiresAt", required = false) String expiresAt,
+                                     @RequestParam(value = "agentAccess", defaultValue = "ALL") ProjectSecret.AgentAccess agentAccess,
+                                     @RequestParam(value = "agentIds", required = false) List<Long> agentIds,
+                                     Model model, RedirectAttributes redirectAttributes)
+    {
+        Project project = requireProject();
+        userScope.requireWrite(project);
+        boolean isNew = id == null;
+        ProjectSecret secret = isNew ? new ProjectSecret() : requireSecret(project, id);
+        String trimmedLabel = label == null ? "" : label.trim();
+        // no technical name given: a new one is derived from the label, an existing one keeps its name
+        String technical = name == null || name.trim().isEmpty() ? (isNew ? technicalName(trimmedLabel) : secret.getName()) : name.trim();
+
+        secret.setName(technical);
+        secret.setDescription(trimmedLabel.isEmpty() ? null : trimmedLabel);
+        secret.setService(service == null || service.trim().isEmpty() ? null : service.trim());
+        secret.setAgentAccess(agentAccess);
+        secret.getAgents().clear();
+
+        if (agentAccess == ProjectSecret.AgentAccess.SELECTED && agentIds != null) {
+            for (Agent agent : agentDAO.getAgentsForProject(project.getId())) {
+                if (agentIds.contains(agent.getId())) {
+                    secret.getAgents().add(agent);
+                }
+            }
+        }
+
+        String error = trimmedLabel.isEmpty() && (name == null || name.trim().isEmpty()) ? serverTexts.tr("Please say what the credential is for.")
+                : projectSecretService.nameProblem(project.getId(), technical, secret.getId());
+
+        if (error == null && value != null && !value.isEmpty()) {
+            secret.setValue(value);
+        } else if (error == null && isNew) {
+            error = serverTexts.tr("Please enter the value.");
+        }
+
+        if (error == null) {
+            try {
+                java.text.SimpleDateFormat format = new java.text.SimpleDateFormat("yyyy-MM-dd");
+                format.setLenient(false);
+                secret.setExpiresAt(expiresAt == null || expiresAt.trim().isEmpty() ? null : format.parse(expiresAt.trim()));
+            } catch (java.text.ParseException e) {
+                error = serverTexts.tr("Expiry date: please use YYYY-MM-DD.");
+            }
+        }
+
+        if (error != null) {
+            return credentialForm(project, secret, error, model);
+        }
+
+        if (isNew) {
+            secret.setProject(project);
+            secret.setCreatedBy(userName());
+            secret.setCreatedAt(new Date());
+        }
+
+        secret.setUpdatedBy(userName());
+        secret.setUpdatedAt(new Date());
+        projectSecretDAO.saveOrUpdateProjectSecret(secret);
+        redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("Saved."));
+
+        return "redirect:/settings/credentials";
+    }
+
+    private String credentialForm(Project project, ProjectSecret secret, String error, Model model)
+    {
+        List<Long> selected = new ArrayList<>();
+
+        for (Agent agent : secret.getAgents()) {
+            selected.add(agent.getId());
+        }
+
+        model.addAttribute("project", project);
+        model.addAttribute("secret", secret);
+        model.addAttribute("error", error);
+        model.addAttribute("agents", agentDAO.getAgentsForProject(project.getId()));
+        model.addAttribute("selectedAgentIds", selected);
+        model.addAttribute("expiresAtText", secret.getExpiresAt() != null ? new java.text.SimpleDateFormat("yyyy-MM-dd").format(secret.getExpiresAt()) : "");
+
+        return "settings/credential_edit";
+    }
+
     @PostMapping("/credentials/{id}/delete")
     public String deleteCredential(@PathVariable Long id, RedirectAttributes redirectAttributes)
     {

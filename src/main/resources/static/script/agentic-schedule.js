@@ -27,7 +27,9 @@
 
     // "This agent" / "Whole project". The endpoint carries the open agent's id; a row of another
     // agent (project view) is edited through that agent's endpoint (data-sched-agent).
-    var scope = 'agent';
+    var scope = overlay.dataset.scope || 'agent';
+    // The Schedules page (workspace/schedules.html) shows the same list as part of the page.
+    var inline = overlay.dataset.inline === 'true';
     var baseEndpoint = schedulesEndpoint.replace(/\/\d+$/, '/');
     function endpointFor(agentId) {
         return agentId ? baseEndpoint + agentId : schedulesEndpoint;
@@ -38,7 +40,7 @@
         body.innerHTML = html;
         var list = document.getElementById('agenticScheduleList');
         if (list) {
-            newBtn.hidden = list.dataset.canManage !== 'true';
+            if (newBtn) { newBtn.hidden = list.dataset.canManage !== 'true'; }
         }
         initWhen();
     }
@@ -183,18 +185,31 @@
             .catch(function (error) { showError(error.message); });
     }
 
-    openBtn.addEventListener('click', function () {
-        overlay.hidden = false;
-        loadList();
-    });
+    if (openBtn) {
+        openBtn.addEventListener('click', function () {
+            overlay.hidden = false;
+            loadList();
+        });
+    }
 
-    closeBtn.addEventListener('click', function () {
-        overlay.hidden = true;
-    });
+    if (closeBtn) {
+        closeBtn.addEventListener('click', function () {
+            overlay.hidden = true;
+        });
+    }
+
+    if (inline) {
+        loadList();
+        // "New schedule" for a chosen teammate, when the page shows everyone's
+        document.addEventListener('click', function (event) {
+            var el = event.target.closest('[data-sched-new-for]');
+            if (el) { loadForm(null, el.dataset.schedNewFor); }
+        });
+    }
 
     // Click on the dark backdrop area (not the panel itself) closes too.
     overlay.addEventListener('click', function (event) {
-        if (event.target === overlay) {
+        if (!inline && event.target === overlay) {
             overlay.hidden = true;
         }
     });
@@ -207,9 +222,11 @@
         });
     });
 
-    newBtn.addEventListener('click', function () {
-        loadForm(null);
-    });
+    if (newBtn) {
+        newBtn.addEventListener('click', function () {
+            loadForm(null);
+        });
+    }
 
     // Edit/delete row actions and the form's own Save/Cancel buttons all live inside the swapped
     // fragment, so one delegated listener on the stable overlay body instead of rebinding after

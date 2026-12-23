@@ -330,10 +330,12 @@
                         <a th:href="@{/processes/}" th:classappend="${#strings.contains(ksfxRequestUri, '/processes')} ? 'on'"><i class="fa fa-repeat"></i> <span th:text="#{nav.flows}">Workflows</span>
                             <span class="ksfx-sb-count" th:if="${sbProject != null}" th:with="n=${#lists.size(@processEngine.tasksFor(sbProject, @userScope.currentUser()))}" th:classappend="${n == 0} ? 'd-none'" th:text="${n}">2</span></a>
                         <a th:href="@{/wiki/}" th:classappend="${#strings.contains(ksfxRequestUri, '/wiki')} ? 'on'"><i class="fa fa-book"></i> <span th:text="#{nav.knowledge}">Knowledge</span></a>
+                        <a th:href="@{/files}" th:classappend="${#strings.startsWith(ksfxRequestUri, '/files')} ? 'on'"><i class="fa fa-folder-open-o"></i> <span th:text="#{nav.files}">Files</span></a>
                         <a th:href="@{/planner/}" th:classappend="${#strings.contains(ksfxRequestUri, '/planner')} ? 'on'"><i class="fa fa-calendar-o"></i> <span th:text="#{nav.plan}">Plan</span></a>
                         <!-- The scheduled machinery (activities, reports/publishing): kept
                              reachable in the simple level under its own heading until workflows cover it. -->
                         <div class="ksfx-sb-heading" th:text="#{nav.automation}">Automation</div>
+                        <a th:href="@{/schedules}" th:classappend="${#strings.startsWith(ksfxRequestUri, '/schedules')} ? 'on'"><i class="fa fa-clock-o"></i> <span th:text="#{nav.schedules}">Schedules</span></a>
                         <a th:href="@{/activity/}" th:classappend="${#strings.contains(ksfxRequestUri, '/activity')} ? 'on'"><i class="fa fa-cogs"></i> <span th:text="#{nav.activities}">Activities</span></a>
                         <a th:href="@{/publishing/}" th:classappend="${#strings.contains(ksfxRequestUri, '/publishing')} ? 'on'"><i class="fa fa-file-text-o"></i> <span th:text="#{nav.reports}">Reports</span></a>
                     </nav>

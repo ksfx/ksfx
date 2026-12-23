@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: site-head}"><title>KSFX - Files</title></head>
+<body>
+<header th:replace="~{layout :: site-header}"/>
+<link rel="stylesheet" th:href="@{/styles/agentic-file-browser.css}" />
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li th:replace="~{layout :: project-crumb}"></li>
+        <li class="breadcrumb-item active" th:text="#{nav.files}">Files</li>
+    </ol>
+</nav>
+<div class="ksfx-start ksfx-settings ksfx-ws">
+    <div class="ksfx-page-head">
+        <div>
+            <h1 th:text="#{nav.files}">Files</h1>
+            <p class="ksfx-start-lead" th:text="#{files.lead}">What your AI teammates work with and produce. Each has a folder of their own; the shared folder is for everyone.</p>
+        </div>
+    </div>
+
+    <div class="ksfx-card ksfx-apps-empty" th:if="${#lists.isEmpty(agents)}">
+        <span class="ksfx-kind"><i class="fa fa-folder-open-o"></i></span>
+        <div>
+            <div class="ksfx-t" th:text="#{files.empty.title}">No files yet</div>
+            <p th:text="#{files.empty.text}">Files belong to AI teammates. Add a teammate first.</p>
+            <a class="ksfx-btn ksfx-btn--primary" th:href="@{/agentic/}" th:text="#{apps.empty.team}">Go to the team</a>
+        </div>
+    </div>
+
+    <th:block th:unless="${#lists.isEmpty(agents)}">
+    <form class="ksfx-ws-pick" method="get" th:action="@{/files}">
+        <label for="wsAgent" th:text="#{files.whose}">Whose files?</label>
+        <select id="wsAgent" name="agent" class="form-control" onchange="this.form.submit()">
+            <option th:each="a : ${agents}" th:value="${a.id}" th:text="${a.name}" th:selected="${a.id == agent.id}">Lena</option>
+        </select>
+        <a class="ksfx-btn" th:href="@{/agentic/chat/{id}(id=${agent.id})}"><i class="fa fa-comment-o"></i>&nbsp; <span th:text="#{apps.ask(${agent.name})}">Ask Lena</span></a>
+    </form>
+
+    <!-- Same ids and data-* as the chat's overlay shell (agentic_file_browser.html), so
+         agentic-file-browser.js drives it unchanged; data-inline = always open, no backdrop. -->
+    <div id="agenticFileBrowser" class="ksfx-card ksfx-ws-panel" data-inline="true"
+         th:data-files-endpoint="@{/agentic/files/{id}(id=${agent.id})}"
+         th:data-csrf-header="${_csrf.headerName}"
+         th:data-csrf-token="${_csrf.token}"
+         th:data-editor-js="@{/vendor/collab-editor/collab-editor.min.js}"
+         th:data-editor-css="@{/vendor/collab-editor/collab-editor.min.css}">
+        <div class="ksfx-ws-bar">
+            <button th:disabled="${!canWrite}" type="button" id="agenticFbUploadBtn" class="ksfx-btn ksfx-btn--primary" th:title="#{fb.upload}"><i class="fa fa-upload"></i>&nbsp; <span th:text="${ksfxuilevel == 'simple'} ? #{issues.upload.simple} : #{fb.upload}">Upload</span></button>
+            <input id="agenticFbUploadInput" type="file" multiple hidden="hidden" />
+            <button th:disabled="${!canWrite}" type="button" id="agenticFbMkdirBtn" class="ksfx-btn" th:title="#{fb.mkdir}"><i class="fa fa-folder"></i>&nbsp; <span th:text="#{fb.mkdir}">New folder</span></button>
+            <button th:disabled="${!canWrite}" type="button" id="agenticFbNewMdBtn" class="ksfx-btn" th:title="#{fb.newmd.title}"><i class="fa fa-plus"></i>&nbsp; <span th:text="${ksfxuilevel == 'simple'} ? #{fb.newmd.simple} : #{fb.newmd}">New note</span></button>
+        </div>
+        <div id="agenticFileBrowserBody" class="agentic-filebrowser-body"></div>
+    </div>
+    </th:block>
+</div>
+<footer th:replace="~{layout :: site-footer}" />
+<script th:src="@{/uitexts.js}"></script>
+<script th:src="@{/script/agentic-file-browser.js}"></script>
+</body>
+</html>

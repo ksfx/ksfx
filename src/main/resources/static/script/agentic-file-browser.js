@@ -122,18 +122,30 @@
             .catch(function (error) { showError(error.message); });
     }
 
-    openBtn.addEventListener('click', function () {
-        overlay.hidden = false;
-        loadListing('workspace', '');
-    });
+    // The Files page (workspace/files.html) shows the same browser as part of the page: no button
+    // to open it, nothing to close.
+    var inline = overlay.dataset.inline === 'true';
 
-    closeBtn.addEventListener('click', function () {
-        overlay.hidden = true;
-    });
+    if (openBtn) {
+        openBtn.addEventListener('click', function () {
+            overlay.hidden = false;
+            loadListing('workspace', '');
+        });
+    }
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', function () {
+            overlay.hidden = true;
+        });
+    }
+
+    if (inline) {
+        loadListing('workspace', '');
+    }
 
     // Click on the dark backdrop area (not the dialog itself) closes too.
     overlay.addEventListener('click', function (event) {
-        if (event.target === overlay) {
+        if (!inline && event.target === overlay) {
             overlay.hidden = true;
         }
     });

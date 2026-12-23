@@ -42,7 +42,7 @@
         <tr th:each="row : ${rows}" th:with="schedule=${row.schedule}">
             <td th:if="${projectScope}"><a th:href="@{/agentic/chat/{id}(id=${schedule.agent.id})}" th:text="${schedule.agent.name}">Agent</a></td>
             <td th:text="${schedule.name}"></td>
-            <td th:text="${row.rhythm}" th:title="${schedule.cronSchedule}"></td>
+            <td th:text="${ksfxuilevel == 'simple'} ? ${@serverTexts.rhythm(schedule.cronSchedule)} : ${row.rhythm}" th:title="${schedule.cronSchedule}"></td>
             <td th:text="${schedule.cronScheduleEnabled} ? (${ksfxuilevel == 'simple'} ? #{sched.on} : #{sched.yes}) : (${ksfxuilevel == 'simple'} ? #{sched.paused} : #{sched.no})"></td>
             <td th:text="${schedule.lastRunAt != null ? #dates.format(schedule.lastRunAt, 'yyyy-MM-dd HH:mm') : '-'}"></td>
             <td>

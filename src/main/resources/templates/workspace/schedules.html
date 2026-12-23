@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: site-head}"><title>KSFX - Schedules</title></head>
+<body>
+<header th:replace="~{layout :: site-header}"/>
+<link rel="stylesheet" th:href="@{/styles/agentic-schedule.css}" />
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li th:replace="~{layout :: project-crumb}"></li>
+        <li class="breadcrumb-item active" th:text="#{nav.schedules}">Schedules</li>
+    </ol>
+</nav>
+<div class="ksfx-start ksfx-settings ksfx-ws">
+    <div class="ksfx-page-head">
+        <div>
+            <h1 th:text="#{nav.schedules}">Schedules</h1>
+            <p class="ksfx-start-lead" th:text="#{schedules.lead}">What your AI teammates do on their own, and when.</p>
+        </div>
+        <th:block th:if="${canManage and !#lists.isEmpty(agents)}">
+            <!-- one teammate chosen: the new schedule is theirs -->
+            <button th:if="${agent != null}" type="button" id="agenticScheduleNewBtn" class="ksfx-btn ksfx-btn--primary"><i class="fa fa-plus"></i>&nbsp; <span th:text="#{sched.new}">New schedule</span></button>
+            <!-- everyone: say for whom -->
+            <div class="dropdown" th:if="${agent == null}">
+                <button type="button" class="ksfx-btn ksfx-btn--primary" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><i class="fa fa-plus"></i>&nbsp; <span th:text="#{sched.new}">New schedule</span> <i class="fa fa-caret-down"></i></button>
+                <div class="dropdown-menu dropdown-menu-right">
+                    <h6 class="dropdown-header" th:text="#{schedules.forwhom}">For whom?</h6>
+                    <button type="button" class="dropdown-item" th:each="a : ${agents}" th:data-sched-new-for="${a.id}" th:text="${a.name}">Lena</button>
+                </div>
+            </div>
+        </th:block>
+    </div>
+
+    <div class="ksfx-card ksfx-apps-empty" th:if="${#lists.isEmpty(agents)}">
+        <span class="ksfx-kind"><i class="fa fa-clock-o"></i></span>
+        <div>
+            <div class="ksfx-t" th:text="#{schedules.empty.title}">No schedules yet</div>
+            <p th:text="#{schedules.empty.text}">A schedule tells an AI teammate to do something regularly. Add a teammate first.</p>
+            <a class="ksfx-btn ksfx-btn--primary" th:href="@{/agentic/}" th:text="#{apps.empty.team}">Go to the team</a>
+        </div>
+    </div>
+
+    <th:block th:unless="${#lists.isEmpty(agents)}">
+    <form class="ksfx-ws-pick" method="get" th:action="@{/schedules}">
+        <label for="wsAgent" th:text="#{schedules.whose}">Whose schedules?</label>
+        <select id="wsAgent" name="agent" class="form-control" onchange="this.form.submit()">
+            <option value="" th:text="#{schedules.everyone}" th:selected="${agent == null}">Everyone</option>
+            <option th:each="a : ${agents}" th:value="${a.id}" th:text="${a.name}" th:selected="${agent != null and a.id == agent.id}">Lena</option>
+        </select>
+    </form>
+
+    <!-- Same ids and data-* as the chat's overlay shell (agentic_schedule_overlay.html);
+         data-inline = always open, data-scope = project for "everyone". -->
+    <div id="agenticScheduleOverlay" class="ksfx-card ksfx-ws-panel" data-inline="true"
+         th:data-scope="${agent == null} ? 'project' : 'agent'"
+         th:data-schedules-endpoint="@{/agentic/schedules/{id}(id=${endpointAgent.id})}"
+         th:data-csrf-header="${_csrf.headerName}"
+         th:data-csrf-token="${_csrf.token}">
+        <div id="agenticScheduleBody" class="agentic-schedule-body"></div>
+    </div>
+    </th:block>
+</div>
+<footer th:replace="~{layout :: site-footer}" />
+<script th:src="@{/uitexts.js}"></script>
+<script th:src="@{/script/agentic-schedule.js}"></script>
+</body>
+</html>
