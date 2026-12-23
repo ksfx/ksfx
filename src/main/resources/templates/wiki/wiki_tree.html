@@ -117,32 +117,36 @@
      becomes a slide-in overlay, the hamburger (rendered in normal flow, so it sits as a small bar
      above the page content once .wiki-layout stacks) opens it, backdrop tap or Escape closes it. -->
 <th:block th:fragment="sidebar">
+    <!-- Simple level: choosing a wiki sits where choosing a task list sits - in a bar above the
+         page, on the right: the select (once there are two), "..." for creating and deleting one,
+         and the main action. The switcher's own buttons stay in the page, hidden, and do the work. -->
+    <div class="wiki-topbar" th:if="${ksfxuilevel == 'simple'}">
+        <div th:replace="~{wiki/wiki_tree :: switcher}"></div>
+        <div class="dropdown wiki-more" th:if="${@projectContextService.canManage()}">
+            <button type="button" class="ksfx-btn ksfx-btn--icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:title="#{chat.more}" th:attr="aria-label=#{chat.more}"><i class="fa fa-ellipsis-h"></i></button>
+            <div class="dropdown-menu dropdown-menu-right">
+                <button type="button" class="dropdown-item" onclick="document.getElementById('wikiSwitcherNewBtn').click();"><i class="fa fa-plus fa-fw"></i> <span th:text="#{wiki.new.wiki}">New wiki</span></button>
+                <button type="button" class="dropdown-item text-danger" onclick="document.getElementById('wikiDeleteBtn').click();"><i class="fa fa-trash-o fa-fw"></i> <span th:text="#{wiki.delete.named(${currentWiki.name})}">Delete this wiki</span></button>
+            </div>
+        </div>
+        <a th:if="${@projectContextService.canWrite()}" class="wiki-topbar-new" th:href="@{/wiki/{id}/page/new(id=${currentWiki.id})}"><i class="fa fa-plus"></i> <span th:text="#{wiki.new.page}">New page</span></a>
+    </div>
     <div class="wiki-backdrop" id="wikiBackdrop"></div>
     <button type="button" class="wiki-sidebar-toggle" id="wikiSidebarToggle" th:title="#{wiki.wiki.navigation}" aria-label="Toggle wiki navigation"><i class="fa fa-bars"></i> <span th:text="${currentWiki.name}"></span></button>
     <aside class="wiki-sidebar"
            th:data-csrf-header="${_csrf.headerName}" th:data-csrf-token="${_csrf.token}"
            th:data-wiki-id="${currentWiki.id}">
-        <div th:replace="~{wiki/wiki_tree :: switcher}"></div>
+        <th:block th:if="${ksfxuilevel != 'simple'}"><div th:replace="~{wiki/wiki_tree :: switcher}"></div></th:block>
         <div class="wiki-sidebar-header">
             <span><span th:text="#{wiki.pages}" th:remove="tag">Pages</span></span>
             <span class="wiki-sidebar-header-actions">
                 <button th:if="${@projectContextService.canWrite()}" type="button" data-folder-newpage="" th:title="#{wiki.new.page}" aria-label="New page"><i class="fa fa-file-o"></i></button>
                 <button th:if="${@projectContextService.canWrite()}" type="button" data-folder-newfolder="" th:title="#{wiki.new.folder}" aria-label="New folder"><i class="fa fa-folder-o"></i></button>
-                <!-- Simple level: same as the task lists - the wiki is chosen in the select above (shown
-                     once there are two), creating and deleting one sits in this menu. The switcher's own
-                     buttons stay in the page, hidden, and do the work. -->
-                <span class="dropdown wiki-more" th:if="${ksfxuilevel == 'simple' and @projectContextService.canManage()}">
-                    <button type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:title="#{chat.more}" th:attr="aria-label=#{chat.more}"><i class="fa fa-ellipsis-h"></i></button>
-                    <span class="dropdown-menu dropdown-menu-right">
-                        <button type="button" class="dropdown-item" onclick="document.getElementById('wikiSwitcherNewBtn').click();"><i class="fa fa-plus fa-fw"></i> <span th:text="#{wiki.new.wiki}">New wiki</span></button>
-                        <button type="button" class="dropdown-item text-danger" onclick="document.getElementById('wikiDeleteBtn').click();"><i class="fa fa-trash-o fa-fw"></i> <span th:text="#{wiki.delete.named(${currentWiki.name})}">Delete this wiki</span></button>
-                    </span>
                 </span>
             </span>
         </div>
         <!-- th:insert (not th:replace) - keeps this wrapping div (and its padding) instead of being
              replaced outright by the fragment's own <ul> root tag. -->
-        <button th:if="${@projectContextService.canWrite() and ksfxuilevel == 'simple'}" type="button" data-folder-newpage="" class="wiki-btn wiki-btn-primary wiki-sidebar-newpage"><i class="fa fa-plus"></i> <span th:text="#{wiki.new.page}">New page</span></button>
         <div class="wiki-sidebar-tree" th:insert="~{wiki/wiki_tree :: treeChildren(node=${tree})}"></div>
     </aside>
 </th:block>

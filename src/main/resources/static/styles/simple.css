@@ -281,13 +281,17 @@ textarea.form-control.ksfx-auto-code { height: 520px; }
 /* Choosing a wiki / a plan looks like choosing a task list: a select once there is a choice, the rest in a "..." menu */
 html.ksfx-simple .wiki-switcher-new-btn, html.ksfx-simple .wiki-switcher--single { display: none; }
 html.ksfx-simple .wiki-sidebar, html.ksfx-simple .wiki-sidebar-header { overflow: visible; }
-.wiki-more { position: relative; display: inline-block; }
-.wiki-more .dropdown-menu { text-transform: none; letter-spacing: 0; font-weight: 400; }
+/* the bar above the wiki - same places as the bar above the task list */
+@media (min-width: 768px) { html.ksfx-simple .wiki-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); grid-template-rows: auto 1fr; } html.ksfx-simple .wiki-layout > .wiki-topbar { grid-column: 1 / -1; } html.ksfx-simple .wiki-layout > .wiki-sidebar { width: auto; } }
+.wiki-topbar { flex: 0 0 100%; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 28px 10px; }
+.wiki-topbar .wiki-switcher { border: 0; padding: 0; }
+.wiki-topbar .wiki-switcher-select { min-width: 180px; }
+.wiki-topbar-new { padding: 7px 14px; border-radius: 7px; background: var(--ks-blue); color: #fff; font-weight: 550; font-size: 0.85rem; white-space: nowrap; }
+.wiki-topbar-new:hover { background: var(--ks-blue2); color: #fff; text-decoration: none; }
+html.ksfx-simple .wiki-sidebar { border-top: 1px solid #e4e4e9; }
+@media (max-width: 767.98px) { .wiki-topbar { padding: 8px 14px; flex-wrap: wrap; } }
 html.ksfx-simple .planner-switcher > #plannerNewBtn, html.ksfx-simple .planner-switcher > #plannerDeleteBtn { display: none; }
 html.ksfx-simple .planner-sidebar, html.ksfx-simple .planner-switcher { overflow: visible; }
-.wiki-sidebar-header-actions .wiki-more button.dropdown-item { display: block; width: 100%; padding: .25rem 1.5rem; font-size: 14px; color: #212529; background: transparent; border: 0; border-radius: 0; text-align: left; }
-.wiki-sidebar-header-actions .wiki-more button.dropdown-item:hover { background: #f8f9fa; }
-.wiki-sidebar-header-actions .wiki-more button.dropdown-item.text-danger { color: #dc3545; }
 .planner-more .dropdown-item { font-size: 14px; }
 /* Sign-in page: the front door ("/" and "/login" without a session) */
 .ksfx-login { display: flex; justify-content: center; padding: 48px 16px 32px; }
