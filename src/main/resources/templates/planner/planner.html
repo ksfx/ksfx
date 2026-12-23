@@ -27,6 +27,15 @@
             <button th:if="${canWrite}" type="button" id="plannerNewBtn" class="planner-icon-btn" th:title="#{planner.new.plan}" aria-label="New plan"><i class="fa fa-plus"></i></button>
             <button th:if="${canWrite and saved}" type="button" id="plannerDeleteBtn" class="planner-icon-btn planner-icon-btn--danger" th:title="#{planner.delete.this.plan}" aria-label="Delete this plan"
                     th:data-plan-name="${plan.name}"><i class="fa fa-trash-o"></i></button>
+            <!-- Simple level: same as the task lists - creating and deleting a plan sits in a menu;
+                 the two buttons above stay in the page, hidden, and do the work. -->
+            <div class="dropdown planner-more" th:if="${ksfxuilevel == 'simple' and canWrite}">
+                <button type="button" class="planner-icon-btn planner-more-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:title="#{chat.more}" th:attr="aria-label=#{chat.more}"><i class="fa fa-ellipsis-h"></i></button>
+                <div class="dropdown-menu dropdown-menu-right">
+                    <button type="button" class="dropdown-item" onclick="document.getElementById('plannerNewBtn').click();"><i class="fa fa-plus fa-fw"></i> <span th:text="#{planner.new.plan}">New plan</span></button>
+                    <button th:if="${saved}" type="button" class="dropdown-item text-danger" onclick="document.getElementById('plannerDeleteBtn').click();"><i class="fa fa-trash-o fa-fw"></i> <span th:text="#{planner.delete.named(${plan.name})}">Delete this plan</span></button>
+                </div>
+            </div>
             <form id="plannerCreateForm" th:action="@{/planner/create}" method="post" hidden="hidden">
                 <input type="hidden" id="plannerCreateName" name="name" />
             </form>

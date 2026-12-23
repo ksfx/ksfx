@@ -278,3 +278,14 @@ textarea.form-control.ksfx-auto-code { height: 520px; }
 .ksfx-cred-agents { margin: 0 0 4px 22px; }
 .ksfx-cred-agents label { font-weight: 400; }
 .ksfx-cred-date { width: auto; }
+/* Choosing a wiki / a plan looks like choosing a task list: a select once there is a choice, the rest in a "..." menu */
+html.ksfx-simple .wiki-switcher-new-btn, html.ksfx-simple .wiki-switcher--single { display: none; }
+html.ksfx-simple .wiki-sidebar, html.ksfx-simple .wiki-sidebar-header { overflow: visible; }
+.wiki-more { position: relative; display: inline-block; }
+.wiki-more .dropdown-menu { text-transform: none; letter-spacing: 0; font-weight: 400; }
+html.ksfx-simple .planner-switcher > #plannerNewBtn, html.ksfx-simple .planner-switcher > #plannerDeleteBtn { display: none; }
+html.ksfx-simple .planner-sidebar, html.ksfx-simple .planner-switcher { overflow: visible; }
+.wiki-sidebar-header-actions .wiki-more button.dropdown-item { display: block; width: 100%; padding: .25rem 1.5rem; font-size: 14px; color: #212529; background: transparent; border: 0; border-radius: 0; text-align: left; }
+.wiki-sidebar-header-actions .wiki-more button.dropdown-item:hover { background: #f8f9fa; }
+.wiki-sidebar-header-actions .wiki-more button.dropdown-item.text-danger { color: #dc3545; }
+.planner-more .dropdown-item { font-size: 14px; }

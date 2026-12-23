@@ -88,7 +88,7 @@
      Thymeleaf-rendered #wikiCreateForm below (CSRF handled automatically by Thymeleaf for a real
      th:action form) instead of needing to fabricate a CSRF token from scratch in JS for a
      dynamically-built one - see wiki.js. -->
-<div th:fragment="switcher" class="wiki-switcher">
+<div th:fragment="switcher" class="wiki-switcher" th:classappend="${#lists.size(allWikis) < 2} ? 'wiki-switcher--single'">
     <select id="wikiSwitcherSelect" class="wiki-switcher-select" th:title="#{wiki.switch.wiki}">
         <option th:each="w : ${allWikis}" th:value="${w.id}" th:text="${w.name}"
                 th:selected="${currentWiki != null and w.id == currentWiki.id}"></option>
@@ -128,6 +128,16 @@
             <span class="wiki-sidebar-header-actions">
                 <button th:if="${@projectContextService.canWrite()}" type="button" data-folder-newpage="" th:title="#{wiki.new.page}" aria-label="New page"><i class="fa fa-file-o"></i></button>
                 <button th:if="${@projectContextService.canWrite()}" type="button" data-folder-newfolder="" th:title="#{wiki.new.folder}" aria-label="New folder"><i class="fa fa-folder-o"></i></button>
+                <!-- Simple level: same as the task lists - the wiki is chosen in the select above (shown
+                     once there are two), creating and deleting one sits in this menu. The switcher's own
+                     buttons stay in the page, hidden, and do the work. -->
+                <span class="dropdown wiki-more" th:if="${ksfxuilevel == 'simple' and @projectContextService.canManage()}">
+                    <button type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:title="#{chat.more}" th:attr="aria-label=#{chat.more}"><i class="fa fa-ellipsis-h"></i></button>
+                    <span class="dropdown-menu dropdown-menu-right">
+                        <button type="button" class="dropdown-item" onclick="document.getElementById('wikiSwitcherNewBtn').click();"><i class="fa fa-plus fa-fw"></i> <span th:text="#{wiki.new.wiki}">New wiki</span></button>
+                        <button type="button" class="dropdown-item text-danger" onclick="document.getElementById('wikiDeleteBtn').click();"><i class="fa fa-trash-o fa-fw"></i> <span th:text="#{wiki.delete.named(${currentWiki.name})}">Delete this wiki</span></button>
+                    </span>
+                </span>
             </span>
         </div>
         <!-- th:insert (not th:replace) - keeps this wrapping div (and its padding) instead of being
