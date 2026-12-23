@@ -23,7 +23,7 @@
     <form th:if="${canManage}" id="processEditor" method="post" th:action="@{/processes/templates/{id}/save(id=${template.id})}" class="process-form process-form--wide">
         <div class="process-grid">
             <label class="process-field"><span th:text="#{ed.name}">Name</span> <input type="text" name="name" th:value="${template.name}" required="required" maxlength="255" /></label>
-            <label class="process-field"><span th:text="#{ed.tracker}">Step issues go to tracker</span>
+            <label class="process-field" th:classappend="${#lists.size(trackers) < 2} ? 'ksfx-pro-only' : ''"><span th:text="#{ed.tracker}">Step issues go to tracker</span>
                 <select name="trackerId" required="required">
                     <option th:each="t : ${trackers}" th:value="${t.id}" th:text="${t.name}" th:selected="${template.tracker != null and t.id == template.tracker.id}"></option>
                 </select>
@@ -31,15 +31,16 @@
         </div>
         <label class="process-field"><span th:text="#{ed.description}">Description</span> <textarea name="description" rows="2" th:text="${template.description}"></textarea></label>
 
-        <h3 class="process-section"><span th:text="#{ed.fields}">Fields of a case</span> <span class="process-hint" th:text="#{ed.fields.hint}">hint</span></h3>
+        <h3 class="process-section"><span th:text="${ksfxuilevel == 'simple'} ? #{ed.fields.simple} : #{ed.fields}">Fields of a case</span> <span class="process-hint" th:text="${ksfxuilevel == 'simple'} ? #{ed.fields.hint.simple} : #{ed.fields.hint}">hint</span></h3>
         <div id="processFields" class="process-rows"></div>
         <button type="button" class="process-btn" id="processAddField"><i class="fa fa-plus"></i> <span th:text="#{ed.addfield}">Field</span></button>
 
-        <h3 class="process-section"><span th:text="#{process.steps}">Steps</span> <span class="process-hint" th:text="#{ed.steps.hint}">hint</span></h3>
+        <h3 class="process-section"><span th:text="#{process.steps}">Steps</span> <span class="process-hint" th:text="${ksfxuilevel == 'simple'} ? #{ed.steps.hint.simple} : #{ed.steps.hint}">hint</span></h3>
         <div id="processSteps" class="process-rows"></div>
+        <p class="process-hint" th:if="${ksfxuilevel == 'simple' and #lists.isEmpty(roles)}"><span th:text="#{ed.noroles}">Nobody is named yet.</span> <a th:href="@{/processes/roles}" th:text="#{process.tab.roles.simple}">Who does what</a></p>
         <div class="process-btn-row">
-            <button type="button" class="process-btn" id="processAddTask"><i class="fa fa-plus"></i> <span th:text="#{ed.addtask}">Task</span></button>
-            <button type="button" class="process-btn" id="processAddApproval"><i class="fa fa-gavel"></i> <span th:text="#{ed.addapproval}">Approval</span></button>
+            <button type="button" class="process-btn" id="processAddTask"><i class="fa fa-plus"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{ed.addtask.simple} : #{ed.addtask}">Task</span></button>
+            <button type="button" class="process-btn" id="processAddApproval"><i class="fa" th:classappend="${ksfxuilevel == 'simple'} ? 'fa-thumbs-o-up' : 'fa-gavel'"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{ed.addapproval.simple} : #{ed.addapproval}">Approval</span></button>
         </div>
 
         <input type="hidden" name="fieldsJson" id="processFieldsJson" />

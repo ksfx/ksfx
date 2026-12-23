@@ -226,3 +226,10 @@
 .process-card-step--approval .fa { color: #935f00; }
 .process-card .process-btn { align-self: flex-start; }
 .process-list--cards { border: 1px solid var(--pr-border); border-radius: 10px; overflow: hidden; }
+
+/* ---- case page: where it stands, in one line (simple level) ---- */
+.process-now { display: flex; align-items: center; gap: 12px; background: var(--pr-bg); border: 1px solid var(--pr-border); border-left: 3px solid var(--pr-blue); border-radius: 8px; padding: 10px 14px; margin: 0 0 12px; }
+.process-now--you { border-left-color: #d98e00; background: #fffaf0; }
+.process-now-text { flex: 1; min-width: 0; }
+.process-protocol-box > summary { cursor: pointer; }
+.process-icon-btn--on { background: #eef5fd; border-color: #2e77d0; }

@@ -21,20 +21,37 @@
         <span th:replace="~{process/process_parts :: caseStatus(c=${processCase})}"></span>
     </div>
 
+    <!-- Simple level: one line on top that says where the case stands and what to do about it. -->
+    <th:block th:if="${ksfxuilevel == 'simple' and processCase.status.name() == 'RUNNING'}">
+    <div class="process-now" th:each="s : ${steps}" th:if="${s.status.name() == 'ACTIVE'}" th:classappend="${canDecide[s.id]} ? ' process-now--you' : ''">
+        <i class="fa" th:classappend="${s.stepType.name() == 'APPROVAL'} ? 'fa-thumbs-o-up' : 'fa-circle-o-notch'"></i>
+        <span class="process-now-text">
+            <b th:text="(${canDecide[s.id]} ? #{case.now.you} : #{case.now}) + ' ' + ${s.name}">Now: step</b>
+            <span th:if="${s.stepType.name() == 'TASK' and s.issue != null and s.issue.assigneeAgent != null}" th:text="'· ' + ${s.issue.assigneeAgent.name}"></span>
+            <span th:if="${s.stepType.name() == 'TASK' and s.issue != null and s.issue.assigneeUser != null}" th:text="'· ' + ${s.issue.assigneeUser.username}"></span>
+            <span th:if="${s.stepType.name() == 'TASK' and s.issue != null and s.issue.assigneeAgent == null and s.issue.assigneeUser == null}" class="process-overdue" th:text="'· ' + #{case.now.nobody}">nobody assigned</span>
+            <span th:if="${s.stepType.name() == 'APPROVAL' and !canDecide[s.id]}" th:classappend="${approvers[s.id] == ''} ? 'process-overdue' : ''" th:text="'· ' + (${approvers[s.id] == ''} ? #{process.nobody} : ${approvers[s.id]})"></span>
+            <span th:if="${s.issue != null and s.issue.overdue}" class="process-overdue" th:text="'· ' + #{process.overdue}">overdue</span>
+        </span>
+        <a th:if="${s.issue != null and s.issue.assigneeAgent != null}" class="process-btn" th:href="@{/agentic/chat/{id}(id=${s.issue.assigneeAgent.id})}"><i class="fa fa-comment-o"></i> <span th:text="#{case.now.ask(${s.issue.assigneeAgent.name})}">Ask Lena</span></a>
+        <a th:if="${canDecide[s.id]}" class="process-btn process-btn-primary" th:href="'#step' + ${s.id}" th:text="#{case.now.decide}">Decide</a>
+    </div>
+    </th:block>
+
     <dl class="process-fields" th:unless="${#lists.isEmpty(fields)}">
         <th:block th:each="f : ${fields}"><dt th:text="${f[0]}"></dt><dd th:text="${f[1] == ''} ? '-' : ${f[1]}"></dd></th:block>
     </dl>
 
     <ol class="process-steps">
-        <li th:each="s : ${steps}" class="process-step" th:classappend="' process-step--' + ${#strings.toLowerCase(s.status.name())}">
+        <li th:each="s : ${steps}" class="process-step" th:id="'step' + ${s.id}" th:classappend="' process-step--' + ${#strings.toLowerCase(s.status.name())}">
             <div class="process-step-marker">
-                <i class="fa" th:classappend="${s.status.name() == 'DONE'} ? 'fa-check' : (${s.status.name() == 'CANCELLED'} ? 'fa-ban' : (${s.stepType.name() == 'APPROVAL'} ? 'fa-gavel' : 'fa-circle-o'))"></i>
+                <i class="fa" th:classappend="${s.status.name() == 'DONE'} ? 'fa-check' : (${s.status.name() == 'CANCELLED'} ? 'fa-ban' : (${s.stepType.name() == 'APPROVAL'} ? (${ksfxuilevel == 'simple'} ? 'fa-thumbs-o-up' : 'fa-gavel') : 'fa-circle-o'))"></i>
             </div>
             <div class="process-step-body">
                 <div class="process-step-title">
                     <span th:text="${s.position} + '. ' + ${s.name}"></span>
                     <span class="process-kind" th:if="${s.stepType.name() == 'APPROVAL'}" th:classappend="' process-kind--approval'"
-                          th:text="#{process.kind.approval} + (${s.approvalsRequired == 'ALL'} ? ' (' + #{process.all} + ')' : '') + (${s.fourEyes} ? ' · ' + #{process.foureyes} : '') + (${s.agentsMayApprove} ? ' · ' + #{process.agentsmay} : '')"></span>
+                          th:text="${ksfxuilevel == 'simple'} ? #{case.kind.approval} + (${s.approvalsRequired == 'ALL'} ? ' (' + #{process.all} + ')' : '') : #{process.kind.approval} + (${s.approvalsRequired == 'ALL'} ? ' (' + #{process.all} + ')' : '') + (${s.fourEyes} ? ' · ' + #{process.foureyes} : '') + (${s.agentsMayApprove} ? ' · ' + #{process.agentsmay} : '')"></span>
                     <span th:replace="~{process/process_parts :: stepStatus(step=${s})}"></span>
                     <span class="process-muted" th:if="${s.round > 1}" th:text="#{process.round} + ' ' + ${s.round}"></span>
                 </div>
@@ -49,7 +66,7 @@
                     <span th:if="${s.completedAt != null and s.status.name() == 'DONE'}"
                           th:text="#{process.done} + ' ' + ${#dates.format(s.completedAt, 'dd.MM.yyyy HH:mm')} + (${s.completedByUser != null} ? ' ' + #{process.by} + ' ' + ${s.completedByUser.username} : (${s.completedByAgent != null} ? ' ' + #{process.by} + ' ' + ${s.completedByAgent.name} : ''))"></span>
                     <a th:if="${s.issue != null}" th:href="@{/issues/{t}/issue/{n}(t=${s.issue.issueTracker.id},n=${s.issue.number})}"
-                       th:text="${s.issue.issueTracker.name} + ' #' + ${s.issue.number}"></a>
+                       th:text="${ksfxuilevel == 'simple'} ? #{chat.step.open} : ${s.issue.issueTracker.name} + ' #' + ${s.issue.number}"></a>
                     <span th:if="${s.issue == null}" th:text="#{process.issuedeleted}">issue deleted</span>
                 </div>
 
@@ -84,7 +101,9 @@
         <button type="submit" class="process-btn process-btn-danger-text"><i class="fa fa-ban"></i> <span th:text="#{process.cancel}">Cancel case</span></button>
     </form>
 
-    <h3 class="process-section" th:text="#{process.protocol}">Protocol</h3>
+    <!-- Who did what when: open in the classic UI, one click away on the simple level. -->
+    <details class="process-protocol-box" th:open="${ksfxuilevel != 'simple'}">
+        <summary class="process-section"><span th:text="${ksfxuilevel == 'simple'} ? #{case.history} : #{process.protocol}">Protocol</span> <span class="process-muted" th:text="'(' + ${#lists.size(events)} + ')'">(12)</span></summary>
     <ul class="process-protocol">
         <li th:each="e : ${events}" th:classappend="' process-event--' + ${#strings.toLowerCase(e.eventType)}">
             <span class="process-muted process-protocol-time" th:text="${#dates.format(e.createdAt, 'dd.MM.yyyy HH:mm:ss')}"></span>
@@ -92,6 +111,7 @@
             <span th:text="${e.message}"></span>
         </li>
     </ul>
+    </details>
 </div>
 <footer th:replace="~{layout :: site-footer}" />
 </body>
