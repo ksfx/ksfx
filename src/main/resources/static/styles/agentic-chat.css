@@ -1310,3 +1310,14 @@ a.agentic-attachment-thumb:hover {
 .agentic-more-fact { display: flex; justify-content: space-between; gap: 16px; color: #6b7280; font-size: 13px; }
 .agentic-more-fact b { color: #111827; font-weight: 600; }
 .agentic-main-description { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* schedule form: "When?" in words */
+.agentic-schedule-when-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.agentic-schedule-when-row .agentic-schedule-input { width: auto; }
+.agentic-schedule-when-row label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 400; }
+.agentic-schedule-when-row [hidden] { display: none; }
+#scheduleDom, #scheduleMinute { width: 70px; }
+html.ksfx-simple #agenticScheduleForm { display: flex; flex-direction: column; }
+html.ksfx-simple .agentic-schedule-field--first { order: -2; }
+html.ksfx-simple .agentic-schedule-field--second { order: -1; }
+#agenticScheduleForm details.ksfx-pro, #agenticSecretForm details.ksfx-pro { margin: 8px 0; }

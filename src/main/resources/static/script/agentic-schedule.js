@@ -8,6 +8,8 @@
 (function () {
     'use strict';
 
+    var T = window.T || function (x) { return x; };
+    var simple = document.documentElement.classList.contains('ksfx-simple');
     var overlay = document.getElementById('agenticScheduleOverlay');
 
     if (!overlay) {
@@ -38,10 +40,76 @@
         if (list) {
             newBtn.hidden = list.dataset.canManage !== 'true';
         }
+        initWhen();
+    }
+
+    // "When?" in words. The picker and the cron field show the same thing: a cron the picker
+    // understands sets the picker, a choice in the picker writes the cron. Anything else is
+    // "something else" and stays what the professional typed.
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+
+    function parseCron(cron) {
+        var f = (cron || '').trim().split(/\s+/);
+        if (f.length < 6 || f[0] !== '0' || f[4] !== '*' || (f.length === 7 && f[6] !== '*')) return null;
+        var m = f[1], h = f[2], dom = f[3], dow = f[5];
+        if (!/^\d{1,2}$/.test(m)) return null;
+        var anyDom = dom === '*' || dom === '?', anyDow = dow === '*' || dow === '?';
+        if (h === '*' && anyDom && anyDow) return { freq: 'hour', minute: +m };
+        if (!/^\d{1,2}$/.test(h)) return null;
+        var time = two(+h) + ':' + two(+m);
+        if (anyDom && anyDow) return { freq: 'day', time: time };
+        if (anyDom && dow === 'MON-FRI') return { freq: 'weekdays', time: time };
+        if (anyDom && /^(MON|TUE|WED|THU|FRI|SAT|SUN)$/.test(dow)) return { freq: 'week', dow: dow, time: time };
+        if (anyDow && /^\d{1,2}$/.test(dom) && +dom <= 28) return { freq: 'month', dom: +dom, time: time };
+        return null;
+    }
+
+    function initWhen() {
+        var freq = document.getElementById('scheduleFreq');
+        if (!freq) return;
+        var cron = document.getElementById('scheduleCron'), dow = document.getElementById('scheduleDow'), dom = document.getElementById('scheduleDom'),
+            time = document.getElementById('scheduleTime'), minute = document.getElementById('scheduleMinute'), box = document.getElementById('scheduleCronBox');
+
+        function show() {
+            var v = freq.value;
+            dow.hidden = v !== 'week';
+            document.getElementById('scheduleDomWrap').hidden = v !== 'month';
+            document.getElementById('scheduleTimeWrap').hidden = v === 'hour' || v === 'custom';
+            document.getElementById('scheduleMinuteWrap').hidden = v !== 'hour';
+            if (v === 'custom') box.open = true;
+        }
+
+        function write() {
+            var v = freq.value;
+            if (v === 'custom') { show(); return; }
+            var t = (time.value || '09:00').split(':'), h = +t[0], m = +t[1];
+            var d = Math.min(28, Math.max(1, parseInt(dom.value, 10) || 1)), mi = Math.min(59, Math.max(0, parseInt(minute.value, 10) || 0));
+            cron.value = v === 'hour' ? '0 ' + mi + ' * * * ?'
+                : v === 'day' ? '0 ' + m + ' ' + h + ' * * ?'
+                : v === 'weekdays' ? '0 ' + m + ' ' + h + ' ? * MON-FRI'
+                : v === 'week' ? '0 ' + m + ' ' + h + ' ? * ' + dow.value
+                : '0 ' + m + ' ' + h + ' ' + d + ' * ?';
+            show();
+        }
+
+        function read() {
+            var p = parseCron(cron.value);
+            if (!p) { freq.value = cron.value.trim() ? 'custom' : 'day'; if (!cron.value.trim()) write(); show(); return; }
+            freq.value = p.freq;
+            if (p.time) time.value = p.time;
+            if (p.dow) dow.value = p.dow;
+            if (p.dom) dom.value = p.dom;
+            if (p.minute != null) minute.value = p.minute;
+            show();
+        }
+
+        [freq, dow, dom, time, minute].forEach(function (el) { el.addEventListener('change', write); });
+        cron.addEventListener('input', read);
+        read();
     }
 
     function showError(message) {
-        alert('Schedules: ' + message);
+        alert(message);
     }
 
     // Same lesson as the file browser and voice input: surface the server's own reason instead of
@@ -80,6 +148,13 @@
 
         if (!form) {
             return;
+        }
+
+        // simple level: the short name is optional - without one it is the start of the job
+        var nameEl = document.getElementById('scheduleName'), promptEl = document.getElementById('scheduleTaskPrompt');
+        if (simple && nameEl && !nameEl.value.trim() && promptEl.value.trim()) {
+            var words = promptEl.value.trim().replace(/\s+/g, ' ');
+            nameEl.value = words.length > 40 ? words.substring(0, 40).replace(/\s+\S*$/, '') + '…' : words;
         }
 
         var options = { method: 'POST', headers: {} };
@@ -152,7 +227,7 @@
         if (deleteEl) {
             var name = deleteEl.dataset.schedDeleteName;
 
-            if (!confirm('Delete schedule "' + name + '"?')) {
+            if (!confirm(T('Delete this schedule?') + ' ' + name)) {
                 return;
             }
 

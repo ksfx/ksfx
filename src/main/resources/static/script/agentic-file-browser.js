@@ -9,6 +9,9 @@
 (function () {
     'use strict';
 
+    var T = window.T || function (x) { return x; };
+    var simple = document.documentElement.classList.contains('ksfx-simple');
+
     var overlay = document.getElementById('agenticFileBrowser');
 
     if (!overlay) {
@@ -66,7 +69,7 @@
     }
 
     function showError(message) {
-        alert('File browser: ' + message);
+        alert(message);
     }
 
     // On failure the controller's IllegalArgumentException handler puts the actual reason in a
@@ -156,7 +159,7 @@
     });
 
     mkdirBtn.addEventListener('click', function () {
-        var name = prompt('New folder name:');
+        var name = prompt(T('New folder name:'));
 
         if (!name || !name.trim()) {
             return;
@@ -166,7 +169,7 @@
     });
 
     newMdBtn.addEventListener('click', function () {
-        var name = prompt('New markdown file name:');
+        var name = prompt(simple ? T('Name of the new note:') : T('New markdown file name:'));
 
         if (!name || !name.trim()) {
             return;
@@ -179,7 +182,7 @@
         }
 
         if (nameExistsInCurrentListing(fileName)) {
-            alert('A file named "' + fileName + '" already exists here.');
+            alert(T('A file with this name already exists here:') + ' ' + fileName);
             return;
         }
 
@@ -227,12 +230,12 @@
             var saveBtn = document.createElement('button');
             saveBtn.type = 'button';
             saveBtn.className = 'agentic-filebrowser-btn';
-            saveBtn.textContent = 'Save';
+            saveBtn.textContent = T('Save');
 
             var cancelBtn = document.createElement('button');
             cancelBtn.type = 'button';
             cancelBtn.className = 'agentic-filebrowser-btn';
-            cancelBtn.textContent = 'Cancel';
+            cancelBtn.textContent = T('Cancel');
 
             toolbar.appendChild(title);
             toolbar.appendChild(saveBtn);
@@ -312,7 +315,7 @@
 
         if (renameEl) {
             var oldName = renameEl.dataset.fbRename;
-            var newName = prompt('Rename "' + oldName + '" to:', oldName);
+            var newName = prompt(T('New name:'), oldName);
 
             if (!newName || !newName.trim() || newName.trim() === oldName) {
                 return;
@@ -328,8 +331,8 @@
             var name = deleteEl.dataset.fbDelete;
             var isDir = deleteEl.dataset.fbDeleteDir === 'true';
             var question = isDir
-                ? 'Delete folder "' + name + '" and ALL of its contents?'
-                : 'Delete "' + name + '"?';
+                ? T('Delete this folder and ALL of its contents?') + ' ' + name
+                : T('Delete this file?') + ' ' + name;
 
             if (!confirm(question)) {
                 return;

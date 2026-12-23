@@ -38,7 +38,7 @@
     }
 
     function fail(error) {
-        alert('Secrets: ' + error.message);
+        alert(error.message);
     }
 
     function post(url, formData) {
@@ -115,13 +115,19 @@
 
         var del = event.target.closest('[data-secret-delete]');
         if (del) {
-            if (confirm('Delete secret "' + del.dataset.secretDeleteName + '"? Agents using it lose it with their next turn.')) {
+            if (confirm((window.T || function (x) { return x; })('Delete this? Teammates using it lose it with their next answer.') + ' ' + del.dataset.secretDeleteName)) {
                 post(endpoint + '/delete/' + encodeURIComponent(del.dataset.secretDelete) + '?scope=' + scope);
             }
             return;
         }
 
         if (event.target.id === 'agenticSecretSaveBtn') {
+            // simple level: nobody types a variable name - it comes from "what is it for"
+            var f = document.getElementById('agenticSecretForm'), n = document.getElementById('secretName'), d = document.getElementById('secretDescription');
+            if (f.dataset.simple === 'true' && !n.value.trim() && d.value.trim()) {
+                var base = d.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+                n.value = ('APP_' + (base || 'CREDENTIAL')).substring(0, 64);
+            }
             post(endpoint + '/save?scope=' + scope, new FormData(document.getElementById('agenticSecretForm')));
             return;
         }

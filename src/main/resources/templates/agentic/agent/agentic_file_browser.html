@@ -14,13 +14,13 @@
      th:data-editor-css="@{/vendor/collab-editor/collab-editor.min.css}">
     <div class="agentic-filebrowser" role="dialog" aria-label="Agent files">
         <div class="agentic-filebrowser-header">
-            <span class="agentic-filebrowser-title"><i class="fa fa-folder-open-o"></i> Files</span>
+            <span class="agentic-filebrowser-title"><i class="fa fa-folder-open-o"></i> <span th:text="#{chat.files}">Files</span></span>
             <span class="agentic-filebrowser-actions">
-                <button th:disabled="${!@projectContextService.canWrite()}" type="button" id="agenticFbUploadBtn" class="agentic-filebrowser-btn" title="Upload files"><i class="fa fa-upload"></i> Upload</button>
+                <button th:disabled="${!@projectContextService.canWrite()}" type="button" id="agenticFbUploadBtn" class="agentic-filebrowser-btn" th:title="#{fb.upload}"><i class="fa fa-upload"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{issues.upload.simple} : #{fb.upload}">Upload</span></button>
                 <input id="agenticFbUploadInput" type="file" multiple hidden="hidden" />
-                <button th:disabled="${!@projectContextService.canWrite()}" type="button" id="agenticFbMkdirBtn" class="agentic-filebrowser-btn" title="New folder"><i class="fa fa-folder"></i> New folder</button>
-                <button th:disabled="${!@projectContextService.canWrite()}" type="button" id="agenticFbNewMdBtn" class="agentic-filebrowser-btn" title="New markdown file"><i class="fa fa-plus"></i> New .md</button>
-                <button type="button" id="agenticFbCloseBtn" class="agentic-filebrowser-btn" title="Close" aria-label="Close"><i class="fa fa-times"></i></button>
+                <button th:disabled="${!@projectContextService.canWrite()}" type="button" id="agenticFbMkdirBtn" class="agentic-filebrowser-btn" th:title="#{fb.mkdir}"><i class="fa fa-folder"></i> <span th:text="#{fb.mkdir}">New folder</span></button>
+                <button th:disabled="${!@projectContextService.canWrite()}" type="button" id="agenticFbNewMdBtn" class="agentic-filebrowser-btn" th:title="#{fb.newmd.title}"><i class="fa fa-plus"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{fb.newmd.simple} : #{fb.newmd}">New .md</span></button>
+                <button type="button" id="agenticFbCloseBtn" class="agentic-filebrowser-btn" th:title="#{ov.close}" th:attr="aria-label=#{ov.close}"><i class="fa fa-times"></i></button>
             </span>
         </div>
         <div id="agenticFileBrowserBody" class="agentic-filebrowser-body">
@@ -38,9 +38,9 @@
 
     <div class="agentic-filebrowser-tabs" th:if="${hasSharedRoot}">
         <button type="button" class="agentic-filebrowser-tab" data-fb-root="workspace"
-                th:classappend="${browserRoot == 'workspace'} ? ' agentic-filebrowser-tab--active' : ''">Workspace</button>
+                th:classappend="${browserRoot == 'workspace'} ? ' agentic-filebrowser-tab--active' : ''" th:text="${ksfxuilevel == 'simple'} ? #{fb.tab.own.simple(${agent.name})} : #{fb.tab.own}">Workspace</button>
         <button type="button" class="agentic-filebrowser-tab" data-fb-root="shared"
-                th:classappend="${browserRoot == 'shared'} ? ' agentic-filebrowser-tab--active' : ''">Shared</button>
+                th:classappend="${browserRoot == 'shared'} ? ' agentic-filebrowser-tab--active' : ''" th:text="${ksfxuilevel == 'simple'} ? #{fb.tab.shared.simple} : #{fb.tab.shared}">Shared</button>
     </div>
 
     <div class="agentic-filebrowser-pathbar">
@@ -48,14 +48,14 @@
              empty string, which is exactly what the parent of a first-level directory is - the JS
              derives the parent from the current path instead (see agentic-file-browser.js). -->
         <button type="button" class="agentic-filebrowser-up" th:if="${browserParentPath != null}"
-                title="Up" aria-label="Up"><i class="fa fa-level-up"></i></button>
+                th:title="#{fb.up}" th:attr="aria-label=#{fb.up}"><i class="fa fa-level-up"></i></button>
         <span class="agentic-filebrowser-path" th:text="'/' + ${browserPath}">/</span>
     </div>
 
     <table class="agentic-filebrowser-table">
         <tbody>
         <tr th:if="${#lists.isEmpty(browserEntries)}">
-            <td colspan="4" class="agentic-filebrowser-empty">Empty directory</td>
+            <td colspan="4" class="agentic-filebrowser-empty" th:text="${ksfxuilevel == 'simple'} ? #{fb.empty.simple} : #{fb.empty}">Empty directory</td>
         </tr>
         <tr th:each="e : ${browserEntries}" class="agentic-filebrowser-row" th:classappend="${e.directory} ? ' agentic-filebrowser-row--dir' : ''">
             <td class="agentic-filebrowser-cell-name">
@@ -71,9 +71,9 @@
             <td class="agentic-filebrowser-cell-actions">
                 <button type="button" class="agentic-filebrowser-iconbtn"
                         th:if="${!e.directory and #strings.endsWith(#strings.toLowerCase(e.name), '.md') and @projectContextService.canWrite()}"
-                        th:data-fb-edit="${e.name}" title="Edit" aria-label="Edit"><i class="fa fa-pencil-square-o"></i></button>
-                <button th:if="${@projectContextService.canWrite()}" type="button" class="agentic-filebrowser-iconbtn" th:data-fb-rename="${e.name}" title="Rename" aria-label="Rename"><i class="fa fa-pencil"></i></button>
-                <button th:if="${@projectContextService.canWrite()}" type="button" class="agentic-filebrowser-iconbtn" th:data-fb-delete="${e.name}" th:data-fb-delete-dir="${e.directory}" title="Delete" aria-label="Delete"><i class="fa fa-trash-o"></i></button>
+                        th:data-fb-edit="${e.name}" th:title="#{apps.edit}" th:attr="aria-label=#{apps.edit}"><i class="fa fa-pencil-square-o"></i></button>
+                <button th:if="${@projectContextService.canWrite()}" type="button" class="agentic-filebrowser-iconbtn" th:data-fb-rename="${e.name}" th:title="#{fb.rename}" th:attr="aria-label=#{fb.rename}"><i class="fa fa-pencil"></i></button>
+                <button th:if="${@projectContextService.canWrite()}" type="button" class="agentic-filebrowser-iconbtn" th:data-fb-delete="${e.name}" th:data-fb-delete-dir="${e.directory}" th:title="#{team.delete}" th:attr="aria-label=#{team.delete}"><i class="fa fa-trash-o"></i></button>
             </td>
         </tr>
         </tbody>
