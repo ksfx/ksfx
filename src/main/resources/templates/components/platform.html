@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Head of every platform (administrator) page: breadcrumb "Platform > [list] > title", the
+     title with one sentence about what the page is for, and the one main action.
+     key = message key of the page (platform.<key>, platform.<key>.sub); parentUrl/parentKey for
+     pages one level down (an edit form); newUrl/newKey for the "new ..." button. -->
+<th:block th:fragment="head(key, parentUrl, parentKey, newUrl, newKey)">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/admin/platform}" th:text="#{nav.platform}">Platform</a></li>
+            <li class="breadcrumb-item" th:if="${parentUrl != null}"><a th:href="@{${parentUrl}}" th:text="#{${parentKey}}">List</a></li>
+            <li class="breadcrumb-item active" th:text="#{${key}}">Page</li>
+        </ol>
+    </nav>
+    <div class="ksfx-page-head">
+        <div>
+            <h1 th:text="#{${key}}">Page</h1>
+            <p class="ksfx-start-lead" th:if="${parentUrl == null}" th:text="#{${key + '.sub'}}">What this page is for.</p>
+        </div>
+        <a th:if="${newUrl != null}" class="ksfx-btn ksfx-btn--primary" th:href="@{${newUrl}}"><i class="fa fa-plus"></i>&nbsp; <span th:text="#{${newKey}}">New</span></a>
+    </div>
+</th:block>
+</body>
+</html>

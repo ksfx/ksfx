@@ -219,3 +219,21 @@ html.ksfx-simple .breadcrumb .ksfx-ports-crumb { display: none; }
 .wiki-sidebar-newpage { display: block; width: calc(100% - 20px); margin: 8px 10px; text-align: center; }
 .wiki-page-more { display: inline-block; }
 .wiki-page-more .dropdown-item { cursor: pointer; }
+
+/* platform (administrator) pages: title, one sentence, the main action */
+.ksfx-page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: 4px 0 8px; }
+.ksfx-page-head h1 { font-size: 24px; font-weight: 650; letter-spacing: -.2px; margin: 0; }
+.ksfx-page-head .ksfx-start-lead { margin-bottom: 12px; }
+/* the remaining classic tables and forms, in the look of the simple level */
+html.ksfx-simple table.table { background: #fff; border: 1px solid #e4e7ec; border-radius: 10px; border-collapse: separate; border-spacing: 0; overflow: hidden; font-size: 14px; }
+html.ksfx-simple table.table thead th { background: #f9fafb; border: 0; border-bottom: 1px solid #e4e7ec; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #667085; font-weight: 600; }
+html.ksfx-simple table.table td { border-top: 1px solid #f0f2f5; vertical-align: middle; }
+html.ksfx-simple table.table tbody tr:first-child td { border-top: 0; }
+html.ksfx-simple table.table-striped tbody tr:nth-of-type(odd) { background: transparent; }
+html.ksfx-simple table.table tbody tr:hover { background: #f9fafb; }
+html.ksfx-simple .form-control { border-radius: 7px; border-color: #d0d5dd; }
+html.ksfx-simple .btn { border-radius: 7px; font-weight: 550; }
+html.ksfx-simple .list-group-item { border-radius: 10px; border-color: #e4e7ec; }
+/* Platform sub-pages: classic forms sit flush under the page head, text fields are white (autocomplete.css greys them). */
+html.ksfx-simple .ksfx-page-head ~ .container { max-width: 760px; margin-left: 0; padding-left: 0; padding-right: 0; }
+html.ksfx-simple input.form-control[type=text] { background-color: #fff; }

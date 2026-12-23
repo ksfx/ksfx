@@ -40,6 +40,9 @@ import java.util.Set;
 public class UserManagementController
 {
     @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.services.ServerTexts serverTexts;
+
+    @org.springframework.beans.factory.annotation.Autowired
     private ch.ksfx.services.security.EbeanPersistentTokenRepository persistentTokenRepository;
 
     private final UserDAO userDAO;
@@ -141,7 +144,7 @@ public class UserManagementController
 
         if (error != null) {
             redirectAttributes.addFlashAttribute("resultError", true);
-            redirectAttributes.addFlashAttribute("resultMessage", error);
+            redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr(error));
             return isNew ? "redirect:/admin/usermanagement/edit" : "redirect:/admin/usermanagement/edit/" + id;
         }
 
@@ -174,7 +177,7 @@ public class UserManagementController
         user.setRoles(roles);
         userDAO.save(user);
 
-        redirectAttributes.addFlashAttribute("resultMessage", isNew ? "User created." : "User saved.");
+        redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr(isNew ? "Account created." : "Account saved."));
         return "redirect:/admin/usermanagement/";
     }
 
@@ -183,7 +186,7 @@ public class UserManagementController
     {
         if (id.equals(currentUserId())) {
             redirectAttributes.addFlashAttribute("resultError", true);
-            redirectAttributes.addFlashAttribute("resultMessage", "You cannot delete your own account.");
+            redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("You cannot delete your own account."));
             return "redirect:/admin/usermanagement/";
         }
 
@@ -192,7 +195,7 @@ public class UserManagementController
         if (user != null) {
             persistentTokenRepository.removeUserTokens(user.getUsername());
             userDAO.delete(user);
-            redirectAttributes.addFlashAttribute("resultMessage", "User deleted.");
+            redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("Account deleted."));
         }
 
         return "redirect:/admin/usermanagement/";
@@ -201,17 +204,17 @@ public class UserManagementController
     private String validate(User user, boolean isNew, String username, String password, String reTypePassword, boolean enabled)
     {
         if (username == null || username.trim().isEmpty()) {
-            return "Username is required.";
+            return "A login name is required.";
         }
 
         User existing = userDAO.getUserByName(username.trim());
 
         if (existing != null && (isNew || !existing.getId().equals(user.getId()))) {
-            return "A user with that username already exists.";
+            return "That login name is already taken.";
         }
 
         if (isNew && password.isEmpty()) {
-            return "A new user needs a password.";
+            return "A new account needs a password.";
         }
 
         // Same 5+ chars rule as ChangePasswordController; empty on edit = keep current password.
@@ -220,7 +223,7 @@ public class UserManagementController
         }
 
         if (!isNew && user.getId().equals(currentUserId()) && !enabled) {
-            return "You cannot disable your own account.";
+            return "You cannot block your own account.";
         }
 
         return null;

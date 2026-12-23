@@ -5,49 +5,42 @@
 </head>
 <body>
 <header th:replace="~{layout :: site-header}"/>
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item active">User Management</li>
-    </ol>
-</nav>
+<th:block th:replace="~{components/platform :: head('platform.usermanagement', null, null, '/admin/usermanagement/edit', 'platform.usermanagement.new')}"></th:block>
 
 <div th:if="${resultMessage}" th:classappend="${resultError} ? 'alert-danger' : 'alert-success'" class="alert" th:text="${resultMessage}"></div>
 
-<div style="float:right">
-    <a th:href="@{/admin/usermanagement/edit}" class="fa fa-plus fa-2x" title="Add New User" alt="Add New User"></a>&nbsp;&nbsp;&nbsp;
-</div>
 <table class="table table-striped table-responsive-md">
     <thead>
     <tr>
-        <th>ID</th>
-        <th>Username</th>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Roles</th>
-        <th>Enabled</th>
-        <th>Edit</th>
-        <th>Delete</th>
+        <th th:text="#{acc.username}">Login name</th>
+        <th th:text="#{acc.name}">Name</th>
+        <th th:text="#{acc.email}">E-mail</th>
+        <th th:text="#{acc.role}">Role</th>
+        <th th:text="#{acc.state}">State</th>
+        <th class="ksfx-pro-only">ID</th>
+        <th></th>
     </tr>
     </thead>
     <tbody>
-    <tr th:each="user : ${users}">
-        <td th:text="${user.id}"></td>
+    <tr th:each="user : ${users}" th:with="roleNames=${#strings.listJoin(user.roles.![name], ', ')}">
         <td>
-            <span th:text="${user.username}"></span>
-            <span th:if="${user.id == currentUserId}" class="badge badge-secondary">you</span>
+            <a th:href="@{/admin/usermanagement/edit/{id}(id=${user.id})}"><strong th:text="${user.username}">anna</strong></a>
+            <span th:if="${user.id == currentUserId}" class="badge badge-secondary" th:text="#{acc.you}">you</span>
         </td>
         <td th:text="${user.formattedName}"></td>
         <td th:text="${user.email}"></td>
         <td>
-            <span th:each="role, iter : ${user.roles}" th:text="${role.name} + (${iter.last} ? '' : ', ')"></span>
+            <span th:if="${#strings.contains(roleNames, 'ADMIN')}" class="badge badge-primary" th:text="#{acc.admin}">Administrator</span>
+            <span th:unless="${#strings.contains(roleNames, 'ADMIN')}" class="ksfx-muted" th:text="#{acc.normal}">Normal account</span>
+            <small class="ksfx-muted ksfx-pro-only" th:text="${roleNames}"></small>
         </td>
-        <td th:text="${user.enabled} ? 'Yes' : 'No'"></td>
-        <td><a th:href="@{/admin/usermanagement/edit/{id}(id=${user.id})}" class="fa fa-pencil" alt="Edit" title="Edit"></a></td>
+        <td><span th:text="${user.enabled} ? #{acc.active} : #{acc.blocked}" th:classappend="${!user.enabled} ? 'text-danger'">active</span></td>
+        <td class="ksfx-pro-only" th:text="${user.id}"></td>
         <!-- Deleting yourself is blocked server-side too - not rendering the control just avoids
              offering a click that can only end in an error message. -->
-        <td>
-            <a th:unless="${user.id == currentUserId}" th:attr="data-href=@{/admin/usermanagement/delete/{id}(id=${user.id})}" data-toggle="modal" data-target="#standard-confirm" class="fa fa-trash-o" alt="Delete" title="Delete"></a>
+        <td style="white-space:nowrap; text-align:right">
+            <a th:href="@{/admin/usermanagement/edit/{id}(id=${user.id})}" class="ksfx-btn ksfx-btn--icon" th:title="#{apps.edit}" th:attr="aria-label=#{apps.edit}"><i class="fa fa-pencil"></i></a>
+            <a th:unless="${user.id == currentUserId}" th:attr="data-href=@{/admin/usermanagement/delete/{id}(id=${user.id})},aria-label=#{team.delete}" data-toggle="modal" data-target="#standard-confirm" class="ksfx-btn ksfx-btn--icon" th:title="#{team.delete}"><i class="fa fa-trash-o"></i></a>
         </td>
     </tr>
     </tbody>

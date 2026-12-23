@@ -5,13 +5,7 @@
 </head>
 <body>
 <header th:replace="~{layout :: site-header}"/>
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/admin/note/}">Notes</a></li>
-        <li class="breadcrumb-item active">Edit Note<span th:if="${note != null}" th:inline="text">: [[${note.title}]]</span></li>
-    </ol>
-</nav>
+<th:block th:replace="~{components/platform :: head('platform.notes.edit', '/admin/note/', 'platform.notes', null, null)}"></th:block>
 <message th:replace="~{layout :: message}"/>
 
 <div class="container">

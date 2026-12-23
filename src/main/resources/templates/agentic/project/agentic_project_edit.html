@@ -14,7 +14,11 @@
         <li class="breadcrumb-item active"><span th:text="#{team.edit.project}" th:remove="tag">Edit Project</span></li>
         </th:block>
         <th:block th:if="${ksfxuilevel == 'simple'}">
-        <li class="breadcrumb-item"><a th:href="@{/settings}" th:text="#{nav.settings}">Settings</a></li>
+        <li class="breadcrumb-item" th:unless="${project.id == null and isInstanceAdmin}"><a th:href="@{/settings}" th:text="#{nav.settings}">Settings</a></li>
+        <th:block th:if="${project.id == null and isInstanceAdmin}">
+        <li class="breadcrumb-item"><a th:href="@{/admin/platform}" th:text="#{nav.platform}">Platform</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/agentic/projects/}" th:text="#{platform.workspaces}">Workspaces</a></li>
+        </th:block>
         <li class="breadcrumb-item active" th:text="${project.id == null} ? #{settings.workspace.new} : #{settings.workspace}">Workspace</li>
         </th:block>
     </ol>

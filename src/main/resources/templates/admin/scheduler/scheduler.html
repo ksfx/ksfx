@@ -5,11 +5,7 @@
 </head>
 <body>
 <header th:replace="~{layout :: site-header}"/>
-<nav aria-label="breadcrumb" style="border-radius: 0;">
-    <ol class="breadcrumb" style="border-radius: 0;">
-        <li class="breadcrumb-item active">Scheduler</li>
-    </ol>
-</nav>
+<th:block th:replace="~{components/platform :: head('platform.scheduler', null, null, null, null)}"></th:block>
 
 <h3>All Jobs</h3>
     <table class="table table-striped table-responsive-md">

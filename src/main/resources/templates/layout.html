@@ -336,8 +336,8 @@
                     </nav>
                     <div class="ksfx-sb-bottom">
                         <nav class="ksfx-sb-nav">
-                            <a th:if="${sbProject != null}" th:href="@{/settings}" th:classappend="${#strings.contains(ksfxRequestUri, '/agentic/projects') or #strings.startsWith(ksfxRequestUri, '/settings') or #strings.startsWith(ksfxRequestUri, '/applications')} ? 'on'"><i class="fa fa-cog"></i> <span th:text="#{nav.settings}">Settings</span></a>
-                            <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/platform}" th:classappend="${#strings.startsWith(ksfxRequestUri, '/admin') or #strings.startsWith(ksfxRequestUri, '/apiclients')} ? 'on'"><i class="fa fa-server"></i> <span th:text="#{nav.platform}">Platform</span></a>
+                            <a th:if="${sbProject != null}" th:href="@{/settings}" th:classappend="${#strings.contains(ksfxRequestUri, '/agentic/projects/') and ksfxRequestUri != '/agentic/projects/' and !(isInstanceAdmin and ksfxRequestUri == '/agentic/projects/edit') or #strings.startsWith(ksfxRequestUri, '/settings') or #strings.startsWith(ksfxRequestUri, '/applications')} ? 'on'"><i class="fa fa-cog"></i> <span th:text="#{nav.settings}">Settings</span></a>
+                            <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/platform}" th:classappend="${#strings.startsWith(ksfxRequestUri, '/admin') or #strings.startsWith(ksfxRequestUri, '/apiclients') or ksfxRequestUri == '/agentic/projects/' or ksfxRequestUri == '/agentic/projects' or ksfxRequestUri == '/agentic/projects/edit'} ? 'on'"><i class="fa fa-server"></i> <span th:text="#{nav.platform}">Platform</span></a>
                             <a th:href="@{/toggleuilevel}" th:title="#{nav.pro.title}"><i class="fa fa-sliders"></i> <span th:text="#{nav.pro}">Advanced view</span></a>
                         </nav>
                         <div class="dropdown dropup ksfx-sb-me">

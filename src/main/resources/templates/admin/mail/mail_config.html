@@ -5,13 +5,7 @@
 </head>
 <body>
 <header th:replace="~{layout :: site-header}"/>
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/admin/platform}" th:text="#{nav.platform}">Platform</a></li>
-        <li class="breadcrumb-item active">Mail</li>
-    </ol>
-</nav>
+<th:block th:replace="~{components/platform :: head('platform.mail', null, null, null, null)}"></th:block>
 <message th:replace="~{layout :: message}"/>
 
 <div class="container">

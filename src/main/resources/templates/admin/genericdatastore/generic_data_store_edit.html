@@ -5,14 +5,7 @@
 </head>
 <body>
 <header th:replace="~{layout :: site-header}"/>
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/admin/platform}" th:text="#{nav.platform}">Platform</a></li><!-- no admin overview page - the entries live in the Admin menu -->
-        <li class="breadcrumb-item"><a th:href="@{/admin/genericdatastore}">Generic Data Store</a></li>
-        <li class="breadcrumb-item active" th:text="${genericDataStore.id != null} ? 'Edit Entry' : 'New Entry'">Edit Entry</li>
-    </ol>
-</nav>
+<th:block th:replace="~{components/platform :: head('platform.datastore.edit', '/admin/genericdatastore', 'platform.datastore', null, null)}"></th:block>
 
 <div class="container">
     <div class="list-group">

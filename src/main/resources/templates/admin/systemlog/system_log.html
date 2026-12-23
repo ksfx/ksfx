@@ -5,13 +5,7 @@
 </head>
 <body>
 <header th:replace="~{layout :: site-header}"/>
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/admin/platform}" th:text="#{nav.platform}">Platform</a></li>
-        <li class="breadcrumb-item active">System Logs</li>
-    </ol>
-</nav>
+<th:block th:replace="~{components/platform :: head('platform.systemlog', null, null, null, null)}"></th:block>
 
 <div class="container">
 <form id="selectTagForm" action="#" th:action="@{/admin/systemlog/selecttag}" method="post" onchange="this.submit();">

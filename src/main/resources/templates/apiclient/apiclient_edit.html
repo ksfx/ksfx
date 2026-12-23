@@ -5,13 +5,7 @@
 </head>
 <body>
 <header th:replace="~{layout :: site-header}"/>
-<nav aria-label="breadcrumb">
-    <ol class="breadcrumb">
-        <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/apiclients/}">API Clients</a></li>
-        <li class="breadcrumb-item active">Edit API Client</li>
-    </ol>
-</nav>
+<th:block th:replace="~{components/platform :: head('platform.apiclients.edit', '/apiclients/', 'platform.apiclients', null, null)}"></th:block>
 
 <div class="container">
 
@@ -22,12 +16,12 @@
         <form id="apiClientForm" action="#" th:action="@{/apiclients/edit}" th:object="${apiClient}" method="post">
             <input type="hidden" th:field="*{id}" />
             <div class="form-group">
-                <label for="name">Name</label>
+                <label for="name" th:text="#{acc.name}">Name</label>
                 <div class="text-danger" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Name not valid</div>
                 <input type="text" class="form-control" id="name" th:field="*{name}" />
             </div>
             <div class="form-group">
-                <label for="project">Project</label>
+                <label for="project" th:text="#{api.workspace}">Workspace</label>
                 <select class="form-control" id="project" th:field="*{project.id}">
                     <option value="">(no project - sees everything, creates in the default project)</option>
                     <option th:each="p : ${allProjects}" th:value="${p.id}" th:text="${p.name}"></option>
@@ -36,16 +30,16 @@
             </div>
             <div class="form-group form-check">
                 <input type="checkbox" class="form-check-input" id="enabled" th:field="*{enabled}" />
-                <label class="form-check-label" for="enabled">Enabled</label>
+                <label class="form-check-label" for="enabled" th:text="#{api.enabled}">May connect</label>
             </div>
             <div class="form-group" th:if="${apiClient.id != null}">
-                <label>Bearer Token</label>
+                <label th:text="#{api.token}">Access key (bearer token)</label>
                 <p class="form-control-plaintext"><code th:text="${apiClient.apiToken}"></code></p>
                 <small class="form-text text-muted">Use as <code>Authorization: Bearer &lt;token&gt;</code> against /api/**. Shown here for copy/paste - generated once, no rotation.</small>
             </div>
 
-            <button type="submit" class="btn btn-primary">Submit</button>
-            <a th:href="@{/apiclients/}" id="cancel" name="cancel" class="btn btn-danger">Cancel</a>
+            <button type="submit" class="btn btn-primary" th:text="#{team.save}">Save</button>
+            <a th:href="@{/apiclients/}" id="cancel" name="cancel" class="btn btn-outline-secondary" th:text="#{apps.cancel}">Cancel</a>
         </form>
 </div>
 </div>
