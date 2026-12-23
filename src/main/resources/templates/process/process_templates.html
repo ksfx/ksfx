@@ -8,11 +8,47 @@
 <div class="container process-page" th:classappend="${ksfxdisplaymode == 'dark'} ? ' process-dark' : ''">
     <th:block th:replace="~{process/process_parts :: tabs}"></th:block>
 
+    <th:block th:if="${ksfxuilevel == 'simple'}">
+    <!-- What is running right now, then what can be started. -->
+    <h2 class="ksfx-eyebrow" th:unless="${#lists.isEmpty(runningCases)}"><span th:text="#{process.simple.running}">Running now</span> <span class="ksfx-count" th:text="${#lists.size(runningCases)}">2</span></h2>
+    <ul class="process-list process-list--cards" th:unless="${#lists.isEmpty(runningCases)}">
+        <li th:each="c : ${runningCases}" class="process-list-item" th:with="steps=${caseSteps[c.id]}">
+            <th:block th:replace="~{process/process_parts :: caseRow(c=${c}, steps=${steps})}"></th:block>
+        </li>
+    </ul>
+
+    <h2 class="ksfx-eyebrow ksfx-mt" th:text="#{process.simple.yours}">Your workflows</h2>
+    <div class="process-empty" th:if="${#lists.isEmpty(templates)}">
+        <p th:text="#{process.simple.none}">A workflow is a fixed sequence of steps - who does what, and who says yes.</p>
+    </div>
+    <div class="process-cards" th:unless="${#lists.isEmpty(templates)}">
+        <div th:each="t : ${templates}" class="process-card">
+            <div class="process-card-head">
+                <span class="process-card-title" th:text="${t.name}">Workflow</span>
+                <a th:if="${@projectContextService.canManage()}" th:href="@{/processes/templates/{id}(id=${t.id})}" class="process-card-edit" th:title="#{process.simple.edit}" th:attr="aria-label=#{process.simple.edit}"><i class="fa fa-pencil"></i></a>
+            </div>
+            <p class="process-muted" th:if="${t.description != null}" th:text="${t.description}"></p>
+            <ol class="process-card-steps">
+                <li th:each="s : ${templateSteps[t.id]}" th:classappend="${s.stepType.name() == 'APPROVAL'} ? 'process-card-step--approval' : ''">
+                    <i class="fa" th:classappend="${s.stepType.name() == 'APPROVAL'} ? 'fa-thumbs-o-up' : 'fa-circle-thin'"></i> <span th:text="${s.name}">Step</span>
+                </li>
+                <li class="process-muted" th:if="${#lists.isEmpty(templateSteps[t.id])}" th:text="#{process.nosteps}">no steps yet</li>
+            </ol>
+            <a th:if="${@projectContextService.canWrite() and !#lists.isEmpty(templateSteps[t.id])}" class="process-btn process-btn-primary" th:href="@{/processes/start/{id}(id=${t.id})}"><i class="fa fa-play"></i> <span th:text="#{process.startshort}">Start</span></a>
+            <a th:if="${@projectContextService.canManage() and #lists.isEmpty(templateSteps[t.id])}" class="process-btn" th:href="@{/processes/templates/{id}(id=${t.id})}"><i class="fa fa-plus"></i> <span th:text="#{process.simple.addsteps}">Add steps</span></a>
+        </div>
+    </div>
+    <form th:if="${@projectContextService.canManage()}" class="process-inline-form ksfx-mt" method="post" th:action="@{/processes/templates/create}">
+        <input type="text" name="name" th:placeholder="#{process.simple.new.ph}" required="required" maxlength="255" />
+        <button type="submit" class="process-btn" th:classappend="${#lists.isEmpty(templates)} ? 'process-btn-primary' : ''"><i class="fa fa-plus"></i> <span th:text="#{process.simple.new}">New workflow</span></button>
+    </form>
+    </th:block>
+    <th:block th:if="${ksfxuilevel != 'simple'}">
     <form th:if="${@projectContextService.canManage()}" class="process-inline-form" method="post" th:action="@{/processes/templates/create}">
         <input type="text" name="name" th:placeholder="#{process.new.ph}" required="required" maxlength="255" />
         <button type="submit" class="process-btn process-btn-primary"><i class="fa fa-plus"></i> <span th:text="#{process.new}">New process</span></button>
     </form>
-    <p class="process-hint" th:if="${@projectContextService.canManage() and #lists.isEmpty(trackers)}">This project has no issue tracker yet - the steps of a case become issues, so create a tracker under Issues first.</p>
+    <p class="process-hint" th:if="${@projectContextService.canManage() and #lists.isEmpty(trackers)}" th:text="#{process.hint.tracker}">This project has no issue tracker yet.</p>
     <p class="process-hint" th:if="${@projectContextService.canManage() and #lists.isEmpty(roles)}">Tip: define <a th:href="@{/processes/roles}">roles</a> first (who is responsible for what) - steps are assigned to roles, not to people.</p>
 
     <div class="process-empty" th:if="${#lists.isEmpty(templates)}"><p th:text="#{process.none}">No processes defined yet.</p></div>
@@ -35,6 +71,7 @@
             </div>
         </li>
     </ul>
+    </th:block>
 </div>
 <footer th:replace="~{layout :: site-footer}" />
 </body>

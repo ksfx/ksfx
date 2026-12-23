@@ -143,3 +143,6 @@ html.ksfx-simple .issues-list-item-number, html.ksfx-simple .issues-priority-bad
 button.issues-done-btn:hover { border-color: var(--ks-ok); color: var(--ks-ok); background: var(--ks-okbg); }
 .issues-done-btn--static { cursor: default; color: var(--ks-tx3); border-style: dashed; }
 .issues-done-btn--done { background: var(--ks-ok); border: 2px solid var(--ks-ok); color: #fff; }
+
+html.ksfx-simple .process-inline-form.ksfx-mt { margin-top: 18px; }
+html.ksfx-simple .process-inline-form.ksfx-mt input[type=text] { min-width: min(340px, 60vw); }

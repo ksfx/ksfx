@@ -9,8 +9,8 @@
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
             <li th:replace="~{layout :: project-crumb}"></li>
-            <li class="breadcrumb-item"><a th:href="@{/processes/}" th:text="#{process.root}">Processes</a></li>
-            <li class="breadcrumb-item active" th:text="${title}">Page</li>
+            <li class="breadcrumb-item"><a th:href="@{/processes/}" th:text="${ksfxuilevel == 'simple'} ? #{nav.flows} : #{process.root}">Processes</a></li>
+            <li class="breadcrumb-item active" th:unless="${ksfxuilevel == 'simple' and title == 'Processes'}" th:text="${title}">Page</li>
         </ol>
     </nav>
     <div th:if="${resultMessage}" th:classappend="${resultError} ? 'alert-danger' : 'alert-success'" class="alert" th:text="${resultMessage}"></div>
@@ -18,7 +18,7 @@
 
 <!-- Tabs of the Processes area, first thing inside the content container. -->
 <th:block th:fragment="tabs">
-    <nav class="process-tabs">
+    <nav class="process-tabs" th:if="${ksfxuilevel != 'simple'}">
         <a th:href="@{/processes/tasks}" th:classappend="${tab == 'tasks'} ? 'active'"><i class="fa fa-inbox"></i> <span th:text="#{process.tab.tasks}">My tasks</span>
             <span class="process-count" th:if="${taskCount > 0}" th:text="${taskCount}"></span></a>
         <a th:href="@{/processes/cases}" th:classappend="${tab == 'cases'} ? 'active'"><i class="fa fa-folder-open-o"></i> <span th:text="#{process.tab.cases}">Cases</span></a>
@@ -32,6 +32,35 @@
             </div>
         </div>
     </nav>
+    <!-- Simple level: workflows first (what can I start, what is running), the rest behind it. "My tasks" lives on the start page. -->
+    <nav class="process-tabs" th:if="${ksfxuilevel == 'simple'}">
+        <a th:href="@{/processes/templates}" th:classappend="${tab == 'templates'} ? 'active'"><i class="fa fa-repeat"></i> <span th:text="#{nav.flows}">Workflows</span></a>
+        <a th:href="@{/processes/cases(filter='all')}" th:classappend="${tab == 'cases'} ? 'active'"><i class="fa fa-history"></i> <span th:text="#{process.tab.history}">History</span></a>
+        <a th:href="@{/processes/roles}" th:classappend="${tab == 'roles'} ? 'active'"><i class="fa fa-users"></i> <span th:text="#{process.tab.roles.simple}">Who does what</span></a>
+        <a th:if="${taskCount > 0}" th:href="@{/processes/tasks}" th:classappend="${tab == 'tasks'} ? 'active'"><i class="fa fa-inbox"></i> <span th:text="#{process.tab.tasks.simple}">Waiting for you</span> <span class="process-count" th:text="${taskCount}"></span></a>
+    </nav>
+</th:block>
+
+<!-- One case in a list: title, state, progress dots, what is happening now. -->
+<th:block th:fragment="caseRow(c, steps)">
+            <div class="process-list-main">
+                <a th:href="@{/processes/case/{id}(id=${c.id})}" class="process-list-title" th:text="${c.title}"></a>
+                <span class="process-muted" th:text="${c.templateName}"></span>
+                <span th:replace="~{process/process_parts :: caseStatus(c=${c})}"></span>
+            </div>
+            <div class="process-list-meta">
+                <span th:replace="~{process/process_parts :: progress(steps=${steps})}"></span>
+                <th:block th:each="s : ${steps}" th:if="${s.status.name() == 'ACTIVE'}">
+                    <span class="process-current">
+                        <i class="fa" th:classappend="${s.stepType.name() == 'APPROVAL'} ? 'fa-gavel' : 'fa-circle-o-notch'"></i>
+                        <span th:text="${s.name}"></span>
+                        <span class="process-muted" th:if="${s.issue != null and (s.issue.assigneeUser != null or s.issue.assigneeAgent != null)}"
+                              th:text="'· ' + (${s.issue.assigneeAgent != null} ? ${s.issue.assigneeAgent.name} : ${s.issue.assigneeUser.username})"></span>
+                        <span class="process-overdue" th:if="${s.issue != null and s.issue.overdue}" th:text="#{process.overdue}">overdue</span>
+                    </span>
+                </th:block>
+                <span class="process-muted" th:text="#{process.started} + ' ' + ${#dates.format(c.startedAt, 'dd.MM.yyyy')}"></span>
+            </div>
 </th:block>
 
 <span th:fragment="stepStatus(step)" class="process-step-status" th:classappend="' process-step-status--' + ${#strings.toLowerCase(step.status.name())}"

@@ -213,3 +213,16 @@
 }
 
 .process-warning { color: #935f00; background: #fff3d1; border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+
+/* ---- simple level: workflows as cards (what can I start), running cases as cards above ---- */
+.process-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.process-card { background: var(--pr-bg); border: 1px solid var(--pr-border); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 2px rgba(16,24,40,.06); }
+.process-card-head { display: flex; align-items: center; gap: 8px; }
+.process-card-title { font-weight: 600; font-size: 1.02rem; flex: 1; min-width: 0; }
+.process-card-edit { color: var(--pr-muted) !important; padding: 2px 6px; }
+.process-card-steps { list-style: none; margin: 0 0 6px; padding: 0; font-size: 0.88rem; color: var(--pr-text); flex: 1; }
+.process-card-steps li { padding: 2px 0; }
+.process-card-steps .fa { width: 16px; color: var(--pr-muted); }
+.process-card-step--approval .fa { color: #935f00; }
+.process-card .process-btn { align-self: flex-start; }
+.process-list--cards { border: 1px solid var(--pr-border); border-radius: 10px; overflow: hidden; }

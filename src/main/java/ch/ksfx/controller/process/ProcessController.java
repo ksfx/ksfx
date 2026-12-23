@@ -58,9 +58,14 @@ public class ProcessController
     }
 
     @GetMapping({"", "/"})
-    public String root()
+    public String root(jakarta.servlet.http.HttpServletRequest request)
     {
         Project project = requireProject();
+
+        if (ch.ksfx.services.DisplayModeInterceptor.isSimple(request)) { // simple level: workflows first, running cases on the same page
+            return "redirect:/processes/templates";
+        }
+
         return processEngine.tasksFor(project, userScope.currentUser()).isEmpty() ? "redirect:/processes/cases" : "redirect:/processes/tasks";
     }
 
@@ -219,6 +224,11 @@ public class ProcessController
         templates.forEach(t -> steps.put(t.getId(), processService.stepsOf(t)));
         model.addAttribute("templateSteps", steps);
         model.addAttribute("trackers", trackersOf(project));
+        List<ProcessCase> runningCases = processEngine.casesOf(project, ProcessCaseStatus.RUNNING);
+        Map<Long, List<ProcessCaseStep>> caseSteps = new HashMap<>();
+        runningCases.forEach(c -> caseSteps.put(c.getId(), processEngine.stepsOf(c)));
+        model.addAttribute("runningCases", runningCases);
+        model.addAttribute("caseSteps", caseSteps);
         return "process/process_templates";
     }
 
