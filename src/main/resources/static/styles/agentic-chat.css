@@ -1287,3 +1287,7 @@ a.agentic-attachment-thumb:hover {
 .agentic-dark .agentic-bubble--md .toastui-editor-contents a {
     color: #5ea1ee;
 }
+
+/* Plain-words hint above a failed turn (ChatErrorHelp). */
+.agentic-error-help { background: #fdebe9; color: #7a1c13; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-weight: 500; }
+.agentic-error-help a { margin-left: 8px; font-weight: 600; text-decoration: underline; color: inherit; }

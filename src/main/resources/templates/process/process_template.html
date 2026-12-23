@@ -14,7 +14,7 @@
         <p class="process-muted" th:if="${template.description != null}" th:text="${template.description}"></p>
         <ol class="process-preview-steps">
             <li th:each="s : ${steps}"><span th:text="${s.name}"></span>
-                <span class="process-kind process-kind--approval" th:if="${s.stepType.name() == 'APPROVAL'}">Approval</span>
+                <span class="process-kind process-kind--approval" th:if="${s.stepType.name() == 'APPROVAL'}" th:text="#{process.kind.approval}">Approval</span>
                 <span class="process-muted" th:text="(${s.role != null} ? ${s.role.name} + ' · ' : '') + ${s.durationDays} + 'd' + (${s.parallel} ? ' · parallel' : '')"></span></li>
         </ol>
     </div>
@@ -22,41 +22,42 @@
     <!-- editor: rows are rendered by process-editor.js from the JSON below and posted back as JSON -->
     <form th:if="${canManage}" id="processEditor" method="post" th:action="@{/processes/templates/{id}/save(id=${template.id})}" class="process-form process-form--wide">
         <div class="process-grid">
-            <label class="process-field">Name <input type="text" name="name" th:value="${template.name}" required="required" maxlength="255" /></label>
-            <label class="process-field">Step issues go to tracker
+            <label class="process-field"><span th:text="#{ed.name}">Name</span> <input type="text" name="name" th:value="${template.name}" required="required" maxlength="255" /></label>
+            <label class="process-field"><span th:text="#{ed.tracker}">Step issues go to tracker</span>
                 <select name="trackerId" required="required">
                     <option th:each="t : ${trackers}" th:value="${t.id}" th:text="${t.name}" th:selected="${template.tracker != null and t.id == template.tracker.id}"></option>
                 </select>
             </label>
         </div>
-        <label class="process-field">Description <textarea name="description" rows="2" th:text="${template.description}"></textarea></label>
+        <label class="process-field"><span th:text="#{ed.description}">Description</span> <textarea name="description" rows="2" th:text="${template.description}"></textarea></label>
 
-        <h3 class="process-section">Fields of a case <span class="process-hint">asked for when a case is started, shown to everybody working on it</span></h3>
+        <h3 class="process-section"><span th:text="#{ed.fields}">Fields of a case</span> <span class="process-hint" th:text="#{ed.fields.hint}">hint</span></h3>
         <div id="processFields" class="process-rows"></div>
-        <button type="button" class="process-btn" id="processAddField"><i class="fa fa-plus"></i> Field</button>
+        <button type="button" class="process-btn" id="processAddField"><i class="fa fa-plus"></i> <span th:text="#{ed.addfield}">Field</span></button>
 
-        <h3 class="process-section">Steps <span class="process-hint">run top to bottom; "parallel" runs a step alongside the one above it</span></h3>
+        <h3 class="process-section"><span th:text="#{process.steps}">Steps</span> <span class="process-hint" th:text="#{ed.steps.hint}">hint</span></h3>
         <div id="processSteps" class="process-rows"></div>
         <div class="process-btn-row">
-            <button type="button" class="process-btn" id="processAddTask"><i class="fa fa-plus"></i> Task</button>
-            <button type="button" class="process-btn" id="processAddApproval"><i class="fa fa-gavel"></i> Approval</button>
+            <button type="button" class="process-btn" id="processAddTask"><i class="fa fa-plus"></i> <span th:text="#{ed.addtask}">Task</span></button>
+            <button type="button" class="process-btn" id="processAddApproval"><i class="fa fa-gavel"></i> <span th:text="#{ed.addapproval}">Approval</span></button>
         </div>
 
         <input type="hidden" name="fieldsJson" id="processFieldsJson" />
         <input type="hidden" name="stepsJson" id="processStepsJson" />
         <div class="process-actions">
-            <button type="submit" class="process-btn process-btn-primary"><i class="fa fa-floppy-o"></i> Save process</button>
-            <a th:if="${!#lists.isEmpty(steps)}" class="process-btn" th:href="@{/processes/start/{id}(id=${template.id})}"><i class="fa fa-play"></i> Start a case</a>
+            <button type="submit" class="process-btn process-btn-primary"><i class="fa fa-floppy-o"></i> <span th:text="#{ed.save}">Save process</span></button>
+            <a th:if="${!#lists.isEmpty(steps)}" class="process-btn" th:href="@{/processes/start/{id}(id=${template.id})}"><i class="fa fa-play"></i> <span th:text="#{ed.startcase}">Start a case</span></a>
         </div>
     </form>
     <form th:if="${canManage}" method="post" th:action="@{/processes/templates/{id}/delete(id=${template.id})}" class="process-cancel"
-          th:attr="data-name=${template.name}" onsubmit="return confirm('Delete the process &quot;' + this.dataset.name + '&quot;? Its cases stay as they are.');">
-        <button type="submit" class="process-btn process-btn-danger-text"><i class="fa fa-trash-o"></i> Delete process</button>
+          th:attr="data-confirm=#{ed.delete.confirm}" onsubmit="return confirm(this.dataset.confirm);">
+        <button type="submit" class="process-btn process-btn-danger-text"><i class="fa fa-trash-o"></i> <span th:text="#{ed.delete}">Delete process</span></button>
     </form>
 
     <script th:if="${canManage}" type="application/json" id="processEditorData" th:utext="${editorJson}"></script>
 </div>
 <footer th:replace="~{layout :: site-footer}" />
+<script th:if="${@projectContextService.canManage()}" th:src="@{/uitexts.js}"></script>
 <script th:if="${@projectContextService.canManage()}" th:src="@{/script/process-editor.js}"></script>
 </body>
 </html>

@@ -63,6 +63,15 @@ public class HomeController
         return simple ? "redirect:/start" : "redirect:/dashboard/";
     }
 
+    /** Sets the UI language (cookie, see UiLocaleResolver) and goes back to the page it was picked on. */
+    @RequestMapping("/setlanguage/{language}")
+    public String setLanguage(@org.springframework.web.bind.annotation.PathVariable String language, HttpServletRequest request, HttpServletResponse response)
+    {
+        new ch.ksfx.services.UiLocaleResolver().setLocale(request, response, java.util.Locale.forLanguageTag(language));
+
+        return "redirect:" + backTarget(request);
+    }
+
     private String backTarget(HttpServletRequest request)
     {
         String referer = request.getHeader("Referer");
@@ -75,7 +84,7 @@ public class HomeController
             java.net.URI uri = new java.net.URI(referer);
             String path = uri.getRawPath();
 
-            if (path == null || !path.startsWith("/") || path.startsWith("//") || path.startsWith("/toggledisplaymode")) {
+            if (path == null || !path.startsWith("/") || path.startsWith("//") || path.startsWith("/toggledisplaymode") || path.startsWith("/setlanguage")) {
                 return "/";
             }
 

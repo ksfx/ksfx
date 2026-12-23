@@ -41,6 +41,9 @@ public class ProcessController
     private final UserDAO userDAO;
     private final AgentDAO agentDAO;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.services.ServerTexts serverTexts;
+
     public ProcessController(ProcessService processService, ProcessEngine processEngine, ProjectContextService projectContextService, UserScope userScope,
                              IssueTrackerDAO issueTrackerDAO, IssueAssigneeService issueAssigneeService, UserDAO userDAO, AgentDAO agentDAO)
     {
@@ -106,7 +109,7 @@ public class ProcessController
         for (ProcessCaseStep step : steps) {
             if (step.getStepType() == ProcessStepType.APPROVAL) {
                 canDecide.put(step.getId(), processEngine.canDecide(step, me));
-                whyNot.put(step.getId(), processEngine.whyNotDecide(step, me));
+                whyNot.put(step.getId(), serverTexts.tr(processEngine.whyNotDecide(step, me)));
                 approvals.put(step.getId(), processEngine.approvalsOf(step));
                 StringJoiner names = new StringJoiner(", ");
                 processEngine.eligibleApprovers(step).forEach(a -> names.add(a.agent() != null ? a.agent().getName() + " (agent)" : a.name()));
@@ -515,13 +518,13 @@ public class ProcessController
         }
     }
 
-    private static void flash(RedirectAttributes redirectAttributes, String error, String success)
+    private void flash(RedirectAttributes redirectAttributes, String error, String success)
     {
         if (error != null) {
             redirectAttributes.addFlashAttribute("resultError", true);
-            redirectAttributes.addFlashAttribute("resultMessage", error);
+            redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr(error));
         } else if (success != null) {
-            redirectAttributes.addFlashAttribute("resultMessage", success);
+            redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr(success));
         }
     }
 

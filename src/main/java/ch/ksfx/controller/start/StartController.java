@@ -38,12 +38,13 @@ public class StartController
     private final RecentTasksService recentTasksService;
     private final AgentDAO agentDAO;
     private final AgentMessageDAO agentMessageDAO;
+    private final org.springframework.context.MessageSource messages;
 
     /** A step that cannot move on by itself, and why (shown under "Wartet auf dich"). */
     public record Stuck(ProcessCaseStep step, String reason) {}
 
     public StartController(ProjectContextService projectContextService, UserScope userScope, ProcessEngine processEngine,
-                           RecentTasksService recentTasksService, AgentDAO agentDAO, AgentMessageDAO agentMessageDAO)
+                           RecentTasksService recentTasksService, AgentDAO agentDAO, AgentMessageDAO agentMessageDAO, org.springframework.context.MessageSource messages)
     {
         this.projectContextService = projectContextService;
         this.userScope = userScope;
@@ -51,10 +52,11 @@ public class StartController
         this.recentTasksService = recentTasksService;
         this.agentDAO = agentDAO;
         this.agentMessageDAO = agentMessageDAO;
+        this.messages = messages;
     }
 
     @GetMapping({"/start", "/start/"})
-    public String start(Model model)
+    public String start(Model model, java.util.Locale locale)
     {
         Project project = projectContextService.current();
 
@@ -79,16 +81,16 @@ public class StartController
 
                 if (step.getStepType() == ProcessStepType.APPROVAL) {
                     if (processEngine.eligibleApprovers(step).isEmpty()) {
-                        stuck.add(new Stuck(step, "Niemand kann freigeben. Die Zuständigkeit braucht eine weitere Person."));
+                        stuck.add(new Stuck(step, messages.getMessage("start.reason.noapprover", null, locale)));
                     }
                 } else if (step.getIssue() != null && step.getIssue().getAssigneeAgent() != null) {
                     AgentMessage last = agentMessageDAO.getLastMessageForAgent(step.getIssue().getAssigneeAgent().getId());
 
                     if (last != null && last.getRole() == AgentMessageRole.SYSTEM && last.getContent() != null && last.getContent().startsWith("Error")) {
-                        stuck.add(new Stuck(step, step.getIssue().getAssigneeAgent().getName() + " konnte den Schritt nicht erledigen."));
+                        stuck.add(new Stuck(step, messages.getMessage("start.reason.agentfailed", new Object[] {step.getIssue().getAssigneeAgent().getName()}, locale)));
                     }
                 } else if (step.getIssue() != null && step.getIssue().getAssigneeUser() == null) {
-                    stuck.add(new Stuck(step, "Niemand ist zuständig."));
+                    stuck.add(new Stuck(step, messages.getMessage("start.reason.nobody", null, locale)));
                 }
             }
         }

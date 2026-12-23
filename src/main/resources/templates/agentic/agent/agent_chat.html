@@ -15,7 +15,7 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/agentic/}">Agentic</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/agentic/}" th:text="#{chat.crumb}">Agentic</a></li>
         <li class="breadcrumb-item active" th:text="${agent.name}">Agent</li>
     </ol>
 </nav>
@@ -30,7 +30,7 @@
              concept section 3); this sidebar lists the current project's agents. The interim
              per-sidebar project select of 2026-10-09 is gone with phase 2. -->
         <div class="agentic-sidebar-header">
-            <span>Agents</span>
+            <span th:text="#{chat.agents}">Agents</span>
             <span class="agentic-sidebar-header-actions">
                 <button type="button" id="agenticSearchBtn" class="agentic-sidebar-search" title="Search chats" aria-label="Search chats"><i class="fa fa-search"></i></button>
                 <a th:if="${@projectContextService.canManage()}" th:href="@{/agentic/edit}" class="agentic-sidebar-new" title="New Agent" aria-label="New Agent"><i class="fa fa-plus"></i></a>
@@ -66,7 +66,7 @@
                  model (th:if would silently see null). Same pattern as the breadcrumb fragment. -->
             <th:block th:with="footerProject=${@projectContextService.current()}">
                 <a th:if="${footerProject != null and @projectContextService.canManage()}"
-                   th:href="@{/agentic/projects/edit/{id}(id=${footerProject.id})}" title="Project Settings"><i class="fa fa-sliders"></i> Project Settings</a>
+                   th:href="@{/agentic/projects/edit/{id}(id=${footerProject.id})}" title="Project Settings"><i class="fa fa-sliders"></i> <span th:text="#{chat.settings}">Project Settings</span></a>
             </th:block>
             
         </div>
@@ -87,8 +87,8 @@
                   th:title="|Runs on the access '${effectiveAccess.name}' (${effectiveAccess.provider.label}) - ${T(ch.ksfx.services.agentic.AgenticAccessService).statusLabel(effectiveAccess)}|"><i class="fa fa-key"></i> <span th:text="${effectiveAccess.provider == T(ch.ksfx.model.AgenticProvider).CLAUDE} ? ${effectiveAccess.name} : |${effectiveAccess.provider.label} · ${effectiveAccess.name}|">access</span></span>
             <span class="agentic-main-model text-danger" th:if="${effectiveAccess == null}" title="Pick an access on the agent's edit page - until then it cannot run"><i class="fa fa-key"></i> no access chosen</span>
             <span class="agentic-toolbar-actions">
-                <button type="button" id="agenticFilesBtn" class="agentic-toolbar-action" title="Browse workspace files"><i class="fa fa-folder-open-o"></i><span class="agentic-toolbar-label"> Files</span></button>
-                <button type="button" id="agenticScheduleBtn" class="agentic-toolbar-action" title="Schedules"><i class="fa fa-clock-o"></i><span class="agentic-toolbar-label"> Schedules</span></button>
+                <button type="button" id="agenticFilesBtn" class="agentic-toolbar-action" title="Browse workspace files"><i class="fa fa-folder-open-o"></i><span class="agentic-toolbar-label" th:text="' ' + #{chat.files}"> Files</span></button>
+                <button type="button" id="agenticScheduleBtn" class="agentic-toolbar-action" title="Schedules"><i class="fa fa-clock-o"></i><span class="agentic-toolbar-label" th:text="' ' + #{chat.schedules}"> Schedules</span></button>
                 <button type="button" id="agenticSecretBtn" class="agentic-toolbar-action" title="Secrets" th:if="${agent.project != null}"><i class="fa fa-lock"></i><span class="agentic-toolbar-label"> Secrets</span></button>
             </span>
         </div>
@@ -108,7 +108,7 @@
                 <!-- Only a heuristic (see AgentController.chat()'s comment) - agentic-chat.js also
                      hides this after a click that comes back with fewer than a full page, so a wrong
                      "yes there's more" here just costs one extra round-trip, never a stuck button. -->
-                <button type="button" id="agenticLoadOlder" class="agentic-load-older" th:if="${hasMoreOlderMessages}">Load older messages</button>
+                <button type="button" id="agenticLoadOlder" class="agentic-load-older" th:if="${hasMoreOlderMessages}" th:text="#{chat.older}">Load older messages</button>
 
                 <!-- Renders in place for this page's own initial batch, exactly like before this was
                      named - and is also addressable as "agentic/agent/agent_chat :: messagesList",
@@ -122,18 +122,26 @@
                         <div class="agentic-msg-header">
                             <div class="agentic-role-label" th:switch="${m.role.name()}">
                                 <span th:case="'USER'" th:text="${m.userLabel}">User</span>
-                                <span th:case="'SYSTEM'">System</span>
+                                <span th:case="'SYSTEM'" th:text="#{chat.system}">System</span>
                                 <span th:case="'AGENT'" th:text="${m.fromAgent != null ? 'Agent: ' + m.fromAgent.name : 'Agent'}"></span>
-                                <span th:case="*">Assistant</span>
+                                <span th:case="*" th:text="#{chat.assistant}">Assistant</span>
                             </div>
                             <i th:if="${m.voiceInput}" class="fa fa-microphone agentic-voice-indicator" title="Sent via voice input - cleaned up automatically, worth a glance if something reads oddly"></i>
                             <button type="button" class="agentic-msg-delete" th:attr="data-delete-endpoint=@{/agentic/chat/{id}/message/{messageId}/delete(id=${agent.id},messageId=${m.id})}" title="Delete" aria-label="Delete"><i class="fa fa-trash-o"></i></button>
                         </div>
+                        <!-- A failed turn: say what it means and where to fix it; the technical text stays below. -->
+                        <th:block th:with="helpKey=${m.role.name() == 'SYSTEM'} ? ${@chatErrorHelp.hintKey(m.content)} : null">
+                        <div class="agentic-error-help" th:if="${helpKey != null}">
+                            <i class="fa fa-exclamation-circle"></i> <span th:text="#{${helpKey}}">This did not work.</span>
+                            <a th:if="${(helpKey == 'chat.help.nokey' or helpKey == 'chat.help.badkey') and agent.project != null}" th:href="@{/agentic/projects/{id}/settings/(id=${agent.project.id})}" th:text="#{chat.help.fix.account}">Check the AI account</a>
+                            <a th:if="${helpKey == 'chat.help.environment' and agent.project != null}" th:href="@{/agentic/projects/edit/{id}(id=${agent.project.id})}" th:text="#{chat.help.fix.settings}">Open settings</a>
+                        </div>
+                        </th:block>
                         <div class="agentic-bubble" th:text="${m.content}"></div>
                         <div th:if="${m.attachments}" class="agentic-attachments" th:data-attachments="${m.attachments}"></div>
                         <div th:if="${m.generatedFiles}" class="agentic-generated-files" th:data-generated-files="${m.generatedFiles}"></div>
                         <details th:if="${m.toolActivity}" class="agentic-tool-activity">
-                            <summary><i class="fa fa-wrench"></i> Tool Activity</summary>
+                            <summary><i class="fa fa-wrench"></i> <span th:text="#{chat.tools}">Tool Activity</span></summary>
                             <div class="agentic-tool-activity-body" th:data-tool-activity="${m.toolActivity}"></div>
                         </details>
                         <div th:if="${m.inputTokens != null}" class="agentic-message-tokens" th:text="${m.inputTokens + m.outputTokens} + ' tokens' + (${m.model != null} ? ' · ' + ${m.model} : '')"></div>
@@ -149,10 +157,10 @@
                      to it live and shows the busy indicator, exactly as if this page had started the
                      turn itself. -->
                 <div th:if="${agentRunning}" id="agenticInProgressMessage" class="agentic-msg agentic-msg--assistant">
-                    <div class="agentic-role-label">Assistant</div>
+                    <div class="agentic-role-label" th:text="#{chat.assistant}">Assistant</div>
                     <div class="agentic-bubble" th:text="${partialText}"></div>
                     <details th:if="${partialToolActivity}" class="agentic-tool-activity">
-                        <summary><i class="fa fa-wrench"></i> Tool Activity</summary>
+                        <summary><i class="fa fa-wrench"></i> <span th:text="#{chat.tools}">Tool Activity</span></summary>
                         <div class="agentic-tool-activity-body" th:data-tool-activity="${partialToolActivity}"></div>
                     </details>
                 </div>
@@ -177,7 +185,7 @@
                     <i class="fa fa-paperclip"></i>
                 </button>
                 <input id="agenticFileInput" type="file" multiple hidden="hidden" />
-                <textarea id="agenticInput" rows="1" th:disabled="${!@projectContextService.canWrite()}" th:placeholder="${@projectContextService.canWrite()} ? 'Message to the agent... (Enter to send, Shift+Enter for new line)' : 'Read-only: you may follow this chat but not steer the agent.'"></textarea>
+                <textarea id="agenticInput" rows="1" th:disabled="${!@projectContextService.canWrite()}" th:placeholder="${@projectContextService.canWrite()} ? #{chat.input} : #{chat.readonly}"></textarea>
                 <button id="agenticMicBtn" type="button" class="agentic-mic-btn" title="Voice input" aria-label="Voice input" hidden="hidden">
                     <i class="fa fa-microphone"></i>
                 </button>
