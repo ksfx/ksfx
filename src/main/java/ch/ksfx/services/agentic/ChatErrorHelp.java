@@ -41,4 +41,34 @@ public class ChatErrorHelp
 
         return "chat.help.generic";
     }
+
+    /**
+     * A message the process engine sent to an agent (ProcessEngine.startAgent): a long technical
+     * instruction with API paths. The chat shows it as a small card - step, case, link to the task -
+     * and keeps the full text behind "instruction". Null for every other message.
+     */
+    public record ProcessStepMessage(boolean approval, String step, String caseTitle, String process, String trackerId, String issueNumber) {}
+
+    private static final java.util.regex.Pattern STEP_MESSAGE = java.util.regex.Pattern.compile(
+            "^\\[Prozess-(Schritt|Freigabe)\\] .*? \\d+ \"(.*?)\" im Vorgang \"(.*?)\" \\(Prozess \"(.*?)\"\\)", java.util.regex.Pattern.DOTALL);
+    private static final java.util.regex.Pattern STEP_ISSUE = java.util.regex.Pattern.compile("#(\\d+) im Tracker (\\d+)");
+
+    public ProcessStepMessage processStep(String content)
+    {
+        if (content == null || !content.startsWith("[Prozess-")) {
+            return null;
+        }
+
+        java.util.regex.Matcher message = STEP_MESSAGE.matcher(content);
+
+        if (!message.find()) {
+            return null;
+        }
+
+        java.util.regex.Matcher issue = STEP_ISSUE.matcher(content);
+        boolean hasIssue = issue.find();
+
+        return new ProcessStepMessage("Freigabe".equals(message.group(1)), message.group(2), message.group(3), message.group(4),
+                hasIssue ? issue.group(2) : null, hasIssue ? issue.group(1) : null);
+    }
 }

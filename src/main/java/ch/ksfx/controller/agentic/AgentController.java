@@ -63,6 +63,9 @@ public class AgentController
     private EffectiveModelService effectiveModelService;
 
     @Autowired
+    private ch.ksfx.services.ServerTexts serverTexts;
+
+    @Autowired
     private AgenticAccessService agenticAccessService;
 
     @Autowired
@@ -168,7 +171,7 @@ public class AgentController
                          @RequestParam(value = "agenticAccessId", required = false) Long agenticAccessId,
                          @RequestParam(value = "agentUnitId", required = false) String agentUnitId,
                          @RequestParam(value = "newUnitName", required = false) String newUnitName,
-                         Model model, RedirectAttributes redirectAttributes)
+                         Model model, RedirectAttributes redirectAttributes, HttpServletRequest request)
     {
         if (bindingResult.hasErrors()) {
             model.addAttribute("autoAppendedSystemPrompt", agentTurnService.buildAutoAppendedSystemPrompt(agent));
@@ -281,6 +284,13 @@ public class AgentController
                     redirectAttributes.addFlashAttribute("resultMessage", "Agent updated, but workspace could not be moved: " + e.getMessage());
                 }
             }
+        }
+
+        // Simple level: saving is done, so go where one works with the teammate - and say that it worked
+        // (the classic UI stays on the form, as before).
+        if (ch.ksfx.services.DisplayModeInterceptor.isSimple(request) && !redirectAttributes.getFlashAttributes().containsKey("resultMessage")) {
+            redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("Saved."));
+            return "redirect:/agentic/chat/" + agent.getId();
         }
 
         return "redirect:/agentic/edit/" + agent.getId();

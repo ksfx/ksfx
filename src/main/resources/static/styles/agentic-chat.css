@@ -1291,3 +1291,22 @@ a.agentic-attachment-thumb:hover {
 /* Plain-words hint above a failed turn (ChatErrorHelp). */
 .agentic-error-help { background: #fdebe9; color: #7a1c13; border-radius: 8px; padding: 8px 12px; margin-bottom: 6px; font-weight: 500; }
 .agentic-error-help a { margin-left: 8px; font-weight: 600; text-decoration: underline; color: inherit; }
+
+/* ---- technical text one level down: a failed turn's raw error, a workflow step's instruction ---- */
+.agentic-tech { margin-top: 4px; }
+.agentic-tech > summary { cursor: pointer; font-size: 12.5px; color: #6b7280; list-style-position: inside; }
+.agentic-tech > .agentic-bubble { margin-top: 6px; font-size: 13px; }
+.agentic-msg--step { align-self: stretch; max-width: 100%; }
+.agentic-msg--step .agentic-tech > .agentic-bubble { background: #f3f4f6; color: #374151; }
+.agentic-step-card { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid #e4e7ec; border-left: 3px solid #2e77d0; border-radius: 8px; padding: 10px 14px; }
+.agentic-step-icon { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: #eef5fd; color: #2360ad; flex: none; }
+.agentic-step-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.agentic-step-text > span { font-size: 13px; color: #6b7280; }
+.agentic-step-card > a { font-weight: 600; white-space: nowrap; }
+.agentic-dark .agentic-step-card { background: #1f2937; border-color: #374151; border-left-color: #60a5fa; }
+.agentic-dark .agentic-step-text > span, .agentic-dark .agentic-tech > summary { color: #9ca3af; }
+.agentic-more { display: inline-block; }
+.agentic-more .dropdown-menu { font-size: 14px; min-width: 240px; }
+.agentic-more-fact { display: flex; justify-content: space-between; gap: 16px; color: #6b7280; font-size: 13px; }
+.agentic-more-fact b { color: #111827; font-weight: 600; }
+.agentic-main-description { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }

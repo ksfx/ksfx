@@ -15,7 +15,7 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/agentic/}" th:text="#{chat.crumb}">Agentic</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/agentic/}" th:text="${ksfxuilevel == 'simple'} ? #{nav.team} : #{chat.crumb}">Agentic</a></li>
         <li class="breadcrumb-item active" th:text="${agent.name}">Agent</li>
     </ol>
 </nav>
@@ -30,7 +30,7 @@
              concept section 3); this sidebar lists the current project's agents. The interim
              per-sidebar project select of 2026-10-09 is gone with phase 2. -->
         <div class="agentic-sidebar-header">
-            <span th:text="#{chat.agents}">Agents</span>
+            <span th:text="${ksfxuilevel == 'simple'} ? #{nav.team} : #{chat.agents}">Agents</span>
             <span class="agentic-sidebar-header-actions">
                 <button type="button" id="agenticSearchBtn" class="agentic-sidebar-search" title="Search chats" aria-label="Search chats"><i class="fa fa-search"></i></button>
                 <a th:if="${@projectContextService.canManage()}" th:href="@{/agentic/edit}" class="agentic-sidebar-new" title="New Agent" aria-label="New Agent"><i class="fa fa-plus"></i></a>
@@ -64,7 +64,7 @@
                  exactly that (decided 2026-10-24). -->
             <!-- Render-time bean, NOT a model attribute: "currentProject" is not in this page's
                  model (th:if would silently see null). Same pattern as the breadcrumb fragment. -->
-            <th:block th:with="footerProject=${@projectContextService.current()}">
+            <th:block th:if="${ksfxuilevel != 'simple'}" th:with="footerProject=${@projectContextService.current()}">
                 <a th:if="${footerProject != null and @projectContextService.canManage()}"
                    th:href="@{/agentic/projects/edit/{id}(id=${footerProject.id})}" title="Project Settings"><i class="fa fa-sliders"></i> <span th:text="#{chat.settings}">Project Settings</span></a>
             </th:block>
@@ -80,16 +80,30 @@
             <span class="agentic-main-title" th:text="${agent.name}">Agent</span>
             <!-- Expected (config chain) vs. actual (CLI init event of the last turn) - they differ
                  exactly when something is misconfigured, which is the moment one looks here. -->
-            <span class="agentic-main-model text-muted" th:if="${effectiveModel != null}"
+            <span class="agentic-main-model agentic-pro-only text-muted" th:if="${effectiveModel != null}"
                   th:title="${lastActualModel != null} ? |Last turn actually ran: ${lastActualModel}| : 'No captured turn yet'"
                   th:text="${effectiveModel.display}">model</span>
-            <span class="agentic-main-model text-muted" th:if="${effectiveAccess != null}"
+            <span class="agentic-main-model agentic-pro-only text-muted" th:if="${effectiveAccess != null}"
                   th:title="|Runs on the access '${effectiveAccess.name}' (${effectiveAccess.provider.label}) - ${T(ch.ksfx.services.agentic.AgenticAccessService).statusLabel(effectiveAccess)}|"><i class="fa fa-key"></i> <span th:text="${effectiveAccess.provider == T(ch.ksfx.model.AgenticProvider).CLAUDE} ? ${effectiveAccess.name} : |${effectiveAccess.provider.label} · ${effectiveAccess.name}|">access</span></span>
-            <span class="agentic-main-model text-danger" th:if="${effectiveAccess == null}" title="Pick an access on the agent's edit page - until then it cannot run"><i class="fa fa-key"></i> no access chosen</span>
+            <span class="agentic-main-model text-danger" th:if="${effectiveAccess == null}" th:title="#{chat.noaccount.title}"><i class="fa fa-key"></i> <span th:text="#{chat.noaccount}">no AI account chosen</span></span>
+            <span class="agentic-main-description text-muted" th:if="${ksfxuilevel == 'simple' and not #strings.isEmpty(agent.description)}" th:text="${agent.description}">what this teammate does</span>
             <span class="agentic-toolbar-actions">
                 <button type="button" id="agenticFilesBtn" class="agentic-toolbar-action" title="Browse workspace files"><i class="fa fa-folder-open-o"></i><span class="agentic-toolbar-label" th:text="' ' + #{chat.files}"> Files</span></button>
                 <button type="button" id="agenticScheduleBtn" class="agentic-toolbar-action" title="Schedules"><i class="fa fa-clock-o"></i><span class="agentic-toolbar-label" th:text="' ' + #{chat.schedules}"> Schedules</span></button>
-                <button type="button" id="agenticSecretBtn" class="agentic-toolbar-action" title="Secrets" th:if="${agent.project != null}"><i class="fa fa-lock"></i><span class="agentic-toolbar-label"> Secrets</span></button>
+                <button type="button" id="agenticSecretBtn" class="agentic-toolbar-action" title="Secrets" th:if="${agent.project != null and ksfxuilevel != 'simple'}"><i class="fa fa-lock"></i><span class="agentic-toolbar-label"> Secrets</span></button>
+                <!-- Simple level: everything a professional needs sits one level down, in this menu. -->
+                <span class="dropdown agentic-more" th:if="${ksfxuilevel == 'simple'}">
+                    <button type="button" class="agentic-toolbar-action" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:title="#{chat.more}" th:attr="aria-label=#{chat.more}"><i class="fa fa-ellipsis-h"></i></button>
+                    <span class="dropdown-menu dropdown-menu-right">
+                        <a class="dropdown-item" th:if="${@projectContextService.canManage()}" th:href="@{/agentic/edit/{id}(id=${agent.id})}"><i class="fa fa-pencil fa-fw"></i> <span th:text="#{chat.more.edit(${agent.name})}">Edit</span></a>
+                        <button type="button" id="agenticSecretBtn" class="dropdown-item" th:if="${agent.project != null}"><i class="fa fa-lock fa-fw"></i> <span th:text="#{chat.more.credentials}">Credentials</span></button>
+                        <span class="dropdown-divider"></span>
+                        <span class="dropdown-header" th:text="#{chat.more.pro}">For professionals</span>
+                        <span class="dropdown-item-text agentic-more-fact" th:if="${effectiveModel != null}"><span th:text="#{chat.more.model}">Model</span> <b th:text="${effectiveModel.display}">model</b></span>
+                        <span class="dropdown-item-text agentic-more-fact" th:if="${effectiveAccess != null}"><span th:text="#{chat.more.account}">AI account</span> <b th:text="${effectiveAccess.name}">account</b></span>
+                        <a class="dropdown-item" th:if="${agent.project != null and @projectContextService.canManage()}" th:href="@{/agentic/projects/{id}/settings/(id=${agent.project.id})}"><i class="fa fa-key fa-fw"></i> <span th:text="#{chat.more.accounts}">AI accounts and usage</span></a>
+                    </span>
+                </span>
             </span>
         </div>
 
@@ -118,10 +132,11 @@
                      context (including `agent`, for the delete-endpoint URL below) is visible as-is.
                      One definition, two callers, so the two can never render a message differently. -->
                 <th:block th:fragment="messagesList" th:each="m : ${messages}">
-                    <div class="agentic-msg" th:classappend="'agentic-msg--' + ${#strings.toLowerCase(m.role.name())}" th:data-message-id="${m.id}">
+                    <div class="agentic-msg" th:with="step=${m.role.name() == 'USER'} ? ${@chatErrorHelp.processStep(m.content)} : null, helpKey=${m.role.name() == 'SYSTEM'} ? ${@chatErrorHelp.hintKey(m.content)} : null"
+                         th:classappend="'agentic-msg--' + ${#strings.toLowerCase(m.role.name())} + (${step != null} ? ' agentic-msg--step' : '')" th:data-message-id="${m.id}">
                         <div class="agentic-msg-header">
                             <div class="agentic-role-label" th:switch="${m.role.name()}">
-                                <span th:case="'USER'" th:text="${m.userLabel}">User</span>
+                                <span th:case="'USER'" th:text="${step != null} ? #{chat.step.label} : ${m.userLabel}">User</span>
                                 <span th:case="'SYSTEM'" th:text="#{chat.system}">System</span>
                                 <span th:case="'AGENT'" th:text="${m.fromAgent != null ? 'Agent: ' + m.fromAgent.name : 'Agent'}"></span>
                                 <span th:case="*" th:text="#{chat.assistant}">Assistant</span>
@@ -130,14 +145,27 @@
                             <button type="button" class="agentic-msg-delete" th:attr="data-delete-endpoint=@{/agentic/chat/{id}/message/{messageId}/delete(id=${agent.id},messageId=${m.id})}" title="Delete" aria-label="Delete"><i class="fa fa-trash-o"></i></button>
                         </div>
                         <!-- A failed turn: say what it means and where to fix it; the technical text stays below. -->
-                        <th:block th:with="helpKey=${m.role.name() == 'SYSTEM'} ? ${@chatErrorHelp.hintKey(m.content)} : null">
+                        <th:block>
                         <div class="agentic-error-help" th:if="${helpKey != null}">
                             <i class="fa fa-exclamation-circle"></i> <span th:text="#{${helpKey}}">This did not work.</span>
                             <a th:if="${(helpKey == 'chat.help.nokey' or helpKey == 'chat.help.badkey') and agent.project != null}" th:href="@{/agentic/projects/{id}/settings/(id=${agent.project.id})}" th:text="#{chat.help.fix.account}">Check the AI account</a>
                             <a th:if="${helpKey == 'chat.help.environment' and agent.project != null}" th:href="@{/agentic/projects/edit/{id}(id=${agent.project.id})}" th:text="#{chat.help.fix.settings}">Open settings</a>
                         </div>
                         </th:block>
-                        <div class="agentic-bubble" th:text="${m.content}"></div>
+                        <!-- What the process engine asked of this teammate: step and case instead of the raw instruction. -->
+                        <div class="agentic-step-card" th:if="${step != null}">
+                            <span class="agentic-step-icon"><i class="fa" th:classappend="${step.approval} ? 'fa-thumbs-o-up' : 'fa-repeat'"></i></span>
+                            <span class="agentic-step-text">
+                                <b th:text="${step.step}">Step</b>
+                                <span th:text="${step.caseTitle + ' · ' + step.process}">Case</span>
+                            </span>
+                            <a th:if="${step.issueNumber != null}" th:href="@{/issues/{t}/issue/{n}(t=${step.trackerId},n=${step.issueNumber})}" th:text="#{chat.step.open}">Open task</a>
+                        </div>
+                        <div class="agentic-bubble" th:if="${step == null and helpKey == null}" th:text="${m.content}"></div>
+                        <details class="agentic-tech" th:if="${step != null or helpKey != null}" th:open="${ksfxuilevel != 'simple'}">
+                            <summary th:text="${step != null} ? #{chat.step.instruction} : #{chat.help.details}">Technical details</summary>
+                            <div class="agentic-bubble" th:text="${m.content}"></div>
+                        </details>
                         <div th:if="${m.attachments}" class="agentic-attachments" th:data-attachments="${m.attachments}"></div>
                         <div th:if="${m.generatedFiles}" class="agentic-generated-files" th:data-generated-files="${m.generatedFiles}"></div>
                         <details th:if="${m.toolActivity}" class="agentic-tool-activity">

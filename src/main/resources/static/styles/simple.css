@@ -101,3 +101,17 @@ a.ksfx-row--link:hover { background: #fafbfc; text-decoration: none; color: var(
 .ksfx-kind--stuck { background: #fdebe9; color: var(--ks-err); }
 .ksfx-sb-heading { font-size: 11px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase; color: var(--ks-tx3); padding: 14px 10px 4px; }
 @media (max-width: 767.98px) { .ksfx-sb-heading, .ksfx-sb-heading ~ a { display: none; } }
+
+/* ---- one place for the workspace: the sidebar has the switcher, the breadcrumb does not repeat it ---- */
+html.ksfx-simple .breadcrumb .ksfx-project-crumb { display: none; }
+html.ksfx-simple .breadcrumb .ksfx-project-crumb + .breadcrumb-item::before,
+html.ksfx-simple .breadcrumb .ksfx-project-crumb + .ksfx-ports-crumb + .breadcrumb-item::before { display: none; }
+html.ksfx-simple .breadcrumb .ksfx-project-crumb + .breadcrumb-item,
+html.ksfx-simple .breadcrumb .ksfx-project-crumb + .ksfx-ports-crumb + .breadcrumb-item { padding-left: 0; }
+
+/* ---- chat: model, account and token counts are for professionals (menu "More") ---- */
+html.ksfx-simple .agentic-pro-only, html.ksfx-simple .agentic-message-tokens { display: none; }
+/* the "More" menu must be able to drop out of the toolbar; the description is what shrinks instead */
+html.ksfx-simple .agentic-toolbar { overflow: visible; }
+html.ksfx-simple .agentic-toolbar .agentic-main-description { flex: 0 1 auto; }
+html.ksfx-simple .agentic-toolbar .agentic-main-title { max-width: 45vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

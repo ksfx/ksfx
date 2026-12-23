@@ -812,3 +812,10 @@ th[data-grid-property="observationTime"]
     margin: 0.5rem 1rem;
     font-size: 0.9rem;
 }
+
+/* "For professionals": the technical part of a page, one level down (open in the classic UI). */
+details.ksfx-pro { border-top: 1px solid #e4e7ec; margin: 20px 0 16px; padding-top: 12px; }
+details.ksfx-pro > summary { cursor: pointer; font-weight: 600; margin-bottom: 12px; }
+details.ksfx-pro > summary small { font-weight: 400; color: #6b7280; margin-left: 6px; }
+.ksfx-secret-value code { margin-right: 8px; }
+.ksfx-label-hint { margin: -4px 0 6px; }

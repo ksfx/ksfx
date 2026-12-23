@@ -8,8 +8,8 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/agentic/}"><span th:text="#{team.agentic}" th:remove="tag">Agentic</span></a></li>
-        <li class="breadcrumb-item active"><span th:text="#{team.edit.agent}" th:remove="tag">Edit Agent</span></li>
+        <li class="breadcrumb-item"><a th:href="@{/agentic/}" th:text="${ksfxuilevel == 'simple'} ? #{nav.team} : #{team.agentic}">Agentic</a></li>
+        <li class="breadcrumb-item active" th:text="${agent.id != null and not #strings.isEmpty(agent.name)} ? ${agent.name} : #{team.edit.agent}">Edit Agent</li>
     </ol>
 </nav>
 
@@ -35,9 +35,43 @@
                 <input type="text" class="form-control" id="name" th:field="*{name}" />
             </div>
             <div class="form-group">
-                <label for="description"><span th:text="#{team.description}" th:remove="tag">Description</span></label>
+                <label for="description" th:text="${ksfxuilevel == 'simple'} ? #{team.simple.description} : #{team.description}">Description</label>
                 <input type="text" class="form-control" id="description" th:field="*{description}" />
             </div>
+            <div class="form-group">
+                <label for="systemPrompt" th:text="${ksfxuilevel == 'simple'} ? #{team.simple.prompt} : #{team.system.prompt}">System Prompt</label>
+                <small class="form-text text-muted ksfx-label-hint" th:if="${ksfxuilevel == 'simple'}" th:text="#{team.simple.prompt.hint}">Write it the way you would brief a new colleague.</small>
+                <textarea class="form-control" id="systemPrompt" th:field="*{systemPrompt}" th:style="${ksfxuilevel == 'simple'} ? 'height:180px' : 'height:300px'"></textarea>
+                <details class="agentic-auto-prompt-hint agentic-pro-only">
+                    <summary><span th:text="#{team.full.system.prompt.actually.sent.to}" th:remove="tag">Full system prompt actually sent to the agent (platform boilerplate + your text above, exactly as joined) - click to view</span></summary>
+                    <pre th:text="${autoAppendedSystemPrompt}"></pre>
+                </details>
+            </div>
+            <div class="form-group" th:hidden="${ksfxuilevel == 'simple' and #lists.size(accesses) == 1 and accessError == null}">
+                <label for="agenticAccessId" th:text="${ksfxuilevel == 'simple'} ? #{chat.more.account} : #{team.access}">Access</label>
+                <select class="form-control" id="agenticAccessId" name="agenticAccessId" required="required" th:classappend="${accessError} ? 'is-invalid' : ''">
+                    <!-- A new agent in a project with exactly one access gets it preselected - the only possible choice. -->
+                    <option value="" disabled="disabled" th:selected="${agent.agenticAccess == null and #lists.size(accesses) != 1}"><span th:text="#{team.choose.the.access.this.agent.runs}" th:remove="tag">– choose the access this agent runs on –</span></option>
+                    <option th:each="x : ${accesses}" th:value="${x.id}"
+                            th:attr="data-provider=${x.provider.name()},data-auth-mode=${x.authMode.name()},data-default-model=${x.defaultModel},data-default-permission=${x.defaultPermissionMode}"
+                            th:selected="${(agent.agenticAccess != null and agent.agenticAccess.id == x.id) or (agent.agenticAccess == null and #lists.size(accesses) == 1)}"
+                            th:text="|${x.name} · ${x.provider.label} · ${T(ch.ksfx.services.agentic.AgenticAccessService).statusLabel(x)}|">Access</option>
+                </select>
+                <div class="invalid-feedback" th:if="${accessError}" th:text="${accessError}"></div>
+                <small class="form-text text-muted" th:if="${#lists.isEmpty(accesses)}"><span th:text="#{team.this.project.has.no.access.yet}" th:remove="tag">This project has no access yet.</span>
+                    <a th:if="${@projectContextService.canManage() and agent.project != null}" th:href="@{/agentic/projects/{id}/accesses/new(id=${agent.project.id},returnTo='newAgent')}"><i class="fa fa-key"></i> <span th:text="#{team.add.access}" th:remove="tag">Add access</span></a><th:block th:unless="${@projectContextService.canManage()}"> <span th:text="#{team.only.the.project.s.owners.can.2}" th:remove="tag">Only the project's owners can add one.</span></th:block>
+                </small>
+                <small class="form-text text-muted agentic-pro-only"><span th:text="#{team.the.account.this.agent.runs.on}" th:remove="tag">The account this agent runs on - required, there is no default. Accesses are managed on the project's Agentic Settings page; the status is what the last turn on that access reported.</span></small>
+            </div>
+            <div class="form-group form-check">
+                <input type="checkbox" class="form-check-input" id="enabled" th:field="*{enabled}" />
+                <label class="form-check-label" for="enabled"><span th:text="#{team.enabled}" th:remove="tag">Enabled</span></label>
+            </div>
+            <!-- One page for everybody: what a professional needs sits one level down. Open in the
+                 classic UI, closed on the simple level (decision Kejo 2026-12-23: pro functions become
+                 sub-sections of the simple pages). -->
+            <details class="ksfx-pro" th:open="${ksfxuilevel != 'simple' or permissionError != null}">
+                <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span> <small th:text="#{team.pro.hint}">model, permissions, group, workspace, token</small></summary>
             <div class="form-group">
                 <!-- No project select (KSFX issue #19): a new agent is created in the CURRENT project,
                      an existing one stays in its project. Moving agents between projects is the
@@ -59,30 +93,6 @@
                 </select>
                 <input type="text" class="form-control" id="newUnitName" name="newUnitName" maxlength="128" th:placeholder="#{team.name.of.the.new.unit.e}" hidden="hidden" style="margin-top:6px" />
                 <small class="form-text text-muted"><span th:text="#{team.optional.groups.the.agent.in.the}" th:remove="tag">Optional: groups the agent in the agent sidebar, where every unit can be collapsed. Units are managed on the project's Agentic Settings page.</span></small>
-            </div>
-            <div class="form-group">
-                <label for="systemPrompt"><span th:text="#{team.system.prompt}" th:remove="tag">System Prompt</span></label>
-                <textarea class="form-control" id="systemPrompt" th:field="*{systemPrompt}" style="height:300px"></textarea>
-                <details class="agentic-auto-prompt-hint">
-                    <summary><span th:text="#{team.full.system.prompt.actually.sent.to}" th:remove="tag">Full system prompt actually sent to the agent (platform boilerplate + your text above, exactly as joined) - click to view</span></summary>
-                    <pre th:text="${autoAppendedSystemPrompt}"></pre>
-                </details>
-            </div>
-            <div class="form-group">
-                <label for="agenticAccessId"><span th:text="#{team.access}" th:remove="tag">Access</span></label>
-                <select class="form-control" id="agenticAccessId" name="agenticAccessId" required="required" th:classappend="${accessError} ? 'is-invalid' : ''">
-                    <!-- A new agent in a project with exactly one access gets it preselected - the only possible choice. -->
-                    <option value="" disabled="disabled" th:selected="${agent.agenticAccess == null and #lists.size(accesses) != 1}"><span th:text="#{team.choose.the.access.this.agent.runs}" th:remove="tag">– choose the access this agent runs on –</span></option>
-                    <option th:each="x : ${accesses}" th:value="${x.id}"
-                            th:attr="data-provider=${x.provider.name()},data-auth-mode=${x.authMode.name()},data-default-model=${x.defaultModel},data-default-permission=${x.defaultPermissionMode}"
-                            th:selected="${(agent.agenticAccess != null and agent.agenticAccess.id == x.id) or (agent.agenticAccess == null and #lists.size(accesses) == 1)}"
-                            th:text="|${x.name} · ${x.provider.label} · ${T(ch.ksfx.services.agentic.AgenticAccessService).statusLabel(x)}|">Access</option>
-                </select>
-                <div class="invalid-feedback" th:if="${accessError}" th:text="${accessError}"></div>
-                <small class="form-text text-muted" th:if="${#lists.isEmpty(accesses)}"><span th:text="#{team.this.project.has.no.access.yet}" th:remove="tag">This project has no access yet.</span>
-                    <a th:if="${@projectContextService.canManage() and agent.project != null}" th:href="@{/agentic/projects/{id}/accesses/new(id=${agent.project.id},returnTo='newAgent')}"><i class="fa fa-key"></i> <span th:text="#{team.add.access}" th:remove="tag">Add access</span></a><th:block th:unless="${@projectContextService.canManage()}"> <span th:text="#{team.only.the.project.s.owners.can.2}" th:remove="tag">Only the project's owners can add one.</span></th:block>
-                </small>
-                <small class="form-text text-muted"><span th:text="#{team.the.account.this.agent.runs.on}" th:remove="tag">The account this agent runs on - required, there is no default. Accesses are managed on the project's Agentic Settings page; the status is what the last turn on that access reported.</span></small>
             </div>
             <div class="form-group">
                 <!-- Dropdowns per provider of the chosen access (agentic-model-select.js) - the labels
@@ -125,10 +135,6 @@
                     By access: <th:block th:each="e, st : ${agentUsage.byAccess}"><strong th:text="${e.key}"></strong> <span th:text="|${#numbers.formatInteger(e.value.tokensAllTime, 1, 'COMMA')} tokens (${e.value.turnsAllTime} turns)|"></span><th:block th:unless="${st.last}"> &middot; </th:block></th:block>
                 </small>
             </div>
-            <div class="form-group form-check">
-                <input type="checkbox" class="form-check-input" id="enabled" th:field="*{enabled}" />
-                <label class="form-check-label" for="enabled"><span th:text="#{team.enabled}" th:remove="tag">Enabled</span></label>
-            </div>
             <div class="form-group" th:if="${agent.workspacePath}">
                 <label><span th:text="#{team.workspace.path}" th:remove="tag">Workspace Path</span></label>
                 <p class="form-control-plaintext" th:text="${agent.workspacePath}"></p>
@@ -141,11 +147,15 @@
             </div>
             <div class="form-group" th:if="${agent.apiToken}">
                 <label><span th:text="#{team.api.token}" th:remove="tag">API Token</span></label>
-                <p class="form-control-plaintext" th:text="${agent.apiToken}"></p>
+                <!-- Masked: the token is a password. "Show" reveals it for copying. -->
+                <p class="form-control-plaintext ksfx-secret-value"><code id="apiTokenValue" th:data-value="${agent.apiToken}" th:text="|••••••••${#strings.substring(agent.apiToken, #strings.length(agent.apiToken) - 4)}|">••••</code>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" th:data-show="#{common.show}" th:data-hide="#{common.hide}" th:text="#{common.show}"
+                            onclick="var c=document.getElementById('apiTokenValue'); if (!c.dataset.masked) { c.dataset.masked=c.textContent; } var shown=c.textContent===c.dataset.value; c.textContent=shown?c.dataset.masked:c.dataset.value; this.textContent=shown?this.dataset.show:this.dataset.hide;">Show</button></p>
                 <small class="form-text text-muted"><span th:text="#{team.used.by.the.agent.itself.for}" th:remove="tag">Used by the agent itself for /agentic/api/schedule calls (as the environment variable $KSFX_AGENT_TOKEN, not in the plaintext prompt). No rotation in this version.</span></small>
             </div>
+            </details>
 
-            <button type="submit" class="btn btn-primary"><span th:text="#{team.submit}" th:remove="tag">Submit</span></button>
+            <button type="submit" class="btn btn-primary" th:text="#{team.save}">Save</button>
             <a th:href="@{/agentic/}" id="cancel" name="cancel" class="btn btn-secondary"><span th:text="#{team.cancel}" th:remove="tag">Cancel</span></a>
             <a th:if="${agent.id}" th:attr="data-href=@{/agentic/delete/{id}(id=${agent.id})}" data-toggle="modal" data-target="#standard-confirm" class="btn btn-danger" style="float:right"><span th:text="#{team.delete}" th:remove="tag">Delete</span></a>
         </form>
