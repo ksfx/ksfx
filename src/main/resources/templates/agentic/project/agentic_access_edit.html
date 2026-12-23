@@ -8,9 +8,15 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
+        <th:block th:if="${ksfxuilevel != 'simple'}">
         <li class="breadcrumb-item"><a th:href="@{/agentic/}"><span th:text="#{team.agentic}" th:remove="tag">Agentic</span></a></li>
         <li class="breadcrumb-item"><a th:href="@{/agentic/projects/{id}/settings/(id=${project.id})}"><span th:text="#{team.agentic.settings}" th:remove="tag">Agentic Settings</span></a></li>
-        <li class="breadcrumb-item active" th:text="${access.id != null} ? ${access.name} : 'New access'">Access</li>
+        </th:block>
+        <th:block th:if="${ksfxuilevel == 'simple'}">
+        <li class="breadcrumb-item"><a th:href="@{/settings}" th:text="#{nav.settings}">Settings</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/agentic/projects/{id}/settings/(id=${project.id})}" th:text="#{settings.accounts}">AI account</a></li>
+        </th:block>
+        <li class="breadcrumb-item active" th:text="${access.id != null} ? ${access.name} : (${ksfxuilevel == 'simple'} ? #{accounts.add} : 'New access')">Access</li>
     </ol>
 </nav>
 
@@ -121,6 +127,24 @@
         </div>
         <!-- Provider (AgenticProvider): which agent CLI this account runs its agents on. Providers
              KSFX cannot run yet are shown, but disabled. The auth modes below follow the choice. -->
+        <div class="form-group" id="apiKeyGroup">
+            <label for="apiKey" data-label-claude="API Key / Setup Token" data-label-codex="API Key" data-label-gemini="API Key / Google login"
+                   th:attr="data-label-claude=${ksfxuilevel == 'simple'} ? #{accounts.key} : 'API Key / Setup Token'"><span th:text="${ksfxuilevel == 'simple'} ? #{accounts.key} : #{team.api.key.setup.token}">API Key / Setup Token</span></label>
+            <input th:type="${ksfxuilevel == 'simple'} ? 'password' : 'text'" type="text" class="form-control" id="apiKey" name="apiKey" th:value="${access.apiKey}" autocomplete="off"
+                   th:placeholder="#{team.anthropic.api.key.or.claude.setup}"
+                   data-label-claude="Anthropic API Key or claude setup-token output - not needed for OAuth"
+                   data-label-codex="OpenAI API key (sk-...) - not needed for the ChatGPT login"
+                   data-label-gemini="Gemini API key, or for the Google login the content of ~/.gemini/oauth_creds.json" />
+            <small class="form-text text-muted" th:if="${ksfxuilevel == 'simple'}" th:text="#{accounts.key.hint}">You get the key from your AI provider.</small>
+        </div>
+        <div class="form-group form-check">
+            <input type="checkbox" class="form-check-input" id="enabled" name="enabled" value="true" th:checked="${access.enabled}" />
+            <label class="form-check-label" for="enabled"><span th:text="#{team.enabled.agents.on.this.access.may}" th:remove="tag">Enabled - agents on this access may run</span></label>
+            <small class="form-text text-muted"><span th:text="#{team.switch.an.account.off.blocked.over}" th:remove="tag">Switch an account off (blocked, over budget) and exactly its agents stop, with a clear message in their chat.</span></small>
+        </div>
+        <!-- One form for everybody: provider, sign-in method and defaults sit one level down (open in the classic UI). -->
+        <details class="ksfx-pro" th:open="${ksfxuilevel != 'simple' or access.provider.name() != 'CLAUDE' or access.authMode.name() != 'API_KEY'}">
+            <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span> <small th:text="#{accounts.form.pro.hint}">provider, sign-in method, model and permissions</small></summary>
         <div class="form-group">
             <label for="provider"><span th:text="#{team.provider}" th:remove="tag">Provider</span></label>
             <select class="form-control" id="provider" name="provider" th:classappend="${providerError} ? 'is-invalid' : ''">
@@ -150,14 +174,6 @@
                    data-label-codex="API key: pay per token (platform.openai.com). ChatGPT login: the agents run on a ChatGPT plan (Plus, Pro, Business...) - after saving you sign in once with a one-time code; all agents of this access share that login."
                    data-label-gemini="API key: from aistudio.google.com. Google login: run `gemini` once on any computer, choose Login with Google, then paste the whole content of ~/.gemini/oauth_creds.json into the field below."><span th:text="#{team.oauth.uses.the.credentials.of.the}" th:remove="tag">OAuth uses the credentials of the host's one interactive `claude login` - every OAuth access, in every project, is that same account. A key or setup token is genuinely this access's own.</span></small>
         </div>
-        <div class="form-group" id="apiKeyGroup">
-            <label for="apiKey" data-label-claude="API Key / Setup Token" data-label-codex="API Key" data-label-gemini="API Key / Google login"><span th:text="#{team.api.key.setup.token}" th:remove="tag">API Key / Setup Token</span></label>
-            <input type="text" class="form-control" id="apiKey" name="apiKey" th:value="${access.apiKey}" autocomplete="off"
-                   th:placeholder="#{team.anthropic.api.key.or.claude.setup}"
-                   data-label-claude="Anthropic API Key or claude setup-token output - not needed for OAuth"
-                   data-label-codex="OpenAI API key (sk-...) - not needed for the ChatGPT login"
-                   data-label-gemini="Gemini API key, or for the Google login the content of ~/.gemini/oauth_creds.json" />
-        </div>
         <h6 class="ksfx-access-form-section"><span th:text="#{team.defaults.for.the.agents.on.this}" th:remove="tag">Defaults for the agents on this access</span></h6>
         <!-- Model and permission mode: dropdowns per provider (agentic-model-select.js); the text
              input is what is submitted - shown for "Other model..." or when the list is unavailable. -->
@@ -177,11 +193,7 @@
             </select>
             <small class="form-text text-muted"><span th:text="#{team.used.by.every.agent.on.this.2}" th:remove="tag">Used by every agent on this access that has no own permission mode set.</span></small>
         </div>
-        <div class="form-group form-check">
-            <input type="checkbox" class="form-check-input" id="enabled" name="enabled" value="true" th:checked="${access.enabled}" />
-            <label class="form-check-label" for="enabled"><span th:text="#{team.enabled.agents.on.this.access.may}" th:remove="tag">Enabled - agents on this access may run</span></label>
-            <small class="form-text text-muted"><span th:text="#{team.switch.an.account.off.blocked.over}" th:remove="tag">Switch an account off (blocked, over budget) and exactly its agents stop, with a clear message in their chat.</span></small>
-        </div>
+        </details>
         <script th:src="@{/script/agentic-model-select.js}"></script>
         <script>
             // The auth modes and hints follow the chosen provider (AgenticProvider) - the server

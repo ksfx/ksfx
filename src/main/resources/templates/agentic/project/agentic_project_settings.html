@@ -8,10 +8,16 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
+        <th:block th:if="${ksfxuilevel != 'simple'}">
         <li class="breadcrumb-item"><a th:href="@{/agentic/}"><span th:text="#{team.agentic}" th:remove="tag">Agentic</span></a></li>
         <li class="breadcrumb-item"><a th:href="@{/agentic/projects/}"><span th:text="#{team.projects}" th:remove="tag">Projects</span></a></li>
         <li class="breadcrumb-item"><a th:href="@{/agentic/projects/edit/{id}(id=${project.id})}" th:text="${project.name}">Project</a></li>
         <li class="breadcrumb-item active"><span th:text="#{team.agentic.settings}" th:remove="tag">Agentic Settings</span></li>
+        </th:block>
+        <th:block th:if="${ksfxuilevel == 'simple'}">
+        <li class="breadcrumb-item"><a th:href="@{/settings}" th:text="#{nav.settings}">Settings</a></li>
+        <li class="breadcrumb-item active" th:text="#{settings.accounts}">AI account</li>
+        </th:block>
     </ol>
 </nav>
 <message th:replace="~{layout :: message}"/>
@@ -26,8 +32,8 @@
          rate-limit status of its last turn, tokens spent on it, and the agents running on it. -->
     <div class="ksfx-accesses">
         <div class="ksfx-accesses-head">
-            <h5><i class="fa fa-key"></i> <span th:text="#{team.accesses}" th:remove="tag">Accesses</span></h5>
-            <a class="btn btn-sm btn-outline-primary" th:href="@{/agentic/projects/{id}/accesses/new(id=${project.id})}"><i class="fa fa-plus"></i> <span th:text="#{team.add.access}" th:remove="tag">Add access</span></a>
+            <h5><i class="fa fa-key"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{accounts.title} : #{team.accesses}">Accesses</span></h5>
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/agentic/projects/{id}/accesses/new(id=${project.id})}"><i class="fa fa-plus"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{accounts.add} : #{team.add.access}">Add access</span></a>
         </div>
         <p class="text-muted" th:if="${#lists.isEmpty(accessCards)}"><span th:text="#{team.no.access.yet.the.project.s}" th:remove="tag">No access yet - the project's agents cannot run until one is added.</span></p>
         <div class="ksfx-access-card" th:each="c : ${accessCards}" th:classappend="|ksfx-access--${c.access.statusKey}| + (${c.access.enabled} ? '' : ' ksfx-access--disabled')">
@@ -68,9 +74,12 @@
                 </span>
             </div>
         </div>
-        <small class="text-muted"><span th:text="#{team.each.agent.names.its.access.on}" th:remove="tag">Each agent names its access on its edit page - there is no default, and an access agents still run on cannot be deleted. An agent's own model / permission mode wins over the access defaults. OAuth uses the host's one</span> <code><span th:text="#{team.claude.login}" th:remove="tag">claude login</span></code> <span th:text="#{team.every.oauth.access.is.that.same}" th:remove="tag">- every OAuth access is that same account. The status shows what the last turn on that access reported - it is not live.</span></small>
+        <small class="text-muted ksfx-pro-only"><span th:text="#{team.each.agent.names.its.access.on}" th:remove="tag">Each agent names its access on its edit page - there is no default, and an access agents still run on cannot be deleted. An agent's own model / permission mode wins over the access defaults. OAuth uses the host's one</span> <code><span th:text="#{team.claude.login}" th:remove="tag">claude login</span></code> <span th:text="#{team.every.oauth.access.is.that.same}" th:remove="tag">- every OAuth access is that same account. The status shows what the last turn on that access reported - it is not live.</span></small>
     </div>
 
+    <!-- Groups, mails and token statistics: one level down (open in the classic UI). -->
+    <details class="ksfx-pro" th:open="${ksfxuilevel != 'simple' or unitError != null or param.statsDate != null}">
+        <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span> <small th:text="#{accounts.pro.hint}">groups, sent mails, token statistics</small></summary>
     <!-- Units (AgentUnitController): optional groups of the project's agents, shown as collapsible
          groups in the agent sidebar in this order. Agents pick their unit on their edit page. -->
     <div class="ksfx-units" id="units">
@@ -167,6 +176,7 @@
             </div>
         </div>
     </div>
+    </details>
 </div>
 
 <footer th:replace="~{layout :: site-footer}" />
