@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: site-head}"><title>KSFX - Applications</title></head>
+<body>
+<header th:replace="~{layout :: site-header}"/>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li th:replace="~{layout :: project-crumb}"></li>
+        <li class="breadcrumb-item"><a th:href="@{/settings}" th:text="#{nav.settings}">Settings</a></li>
+        <li class="breadcrumb-item active" th:text="#{settings.applications}">Applications</li>
+    </ol>
+</nav>
+<div class="ksfx-start ksfx-settings">
+    <h1 th:text="#{settings.applications}">Applications</h1>
+    <p class="ksfx-start-lead" th:text="#{apps.lead}">What your team runs in this workspace - websites, tools, test versions.</p>
+
+    <th:block th:with="anyUp=${listening.containsValue(true)}">
+    <div class="ksfx-card" th:if="${anyUp}">
+        <th:block th:each="a : ${applications}"><div class="ksfx-row" th:if="${listening[a.hostPort] == true}">
+            <span class="ksfx-kind ksfx-kind--ok"><i class="fa fa-rocket"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="${a.label}">host:18160</span>
+                <span class="ksfx-s" th:text="#{apps.up}">running</span>
+            </span>
+            <a class="ksfx-btn ksfx-btn--primary" th:href="${a.url}" target="_blank" rel="noopener" th:text="#{apps.open}">Open</a>
+        </div></th:block>
+    </div>
+    <div class="ksfx-card" th:unless="${anyUp}">
+        <div class="ksfx-row ksfx-row--empty" th:text="${project.dockerIsolationEnabled} ? #{apps.none} : #{apps.unavailable}">Nothing is running.</div>
+    </div>
+    <!-- Every address the workspace has, running or not: for those who start things themselves. -->
+    <details class="ksfx-pro ksfx-mt" th:unless="${#lists.isEmpty(applications)}">
+        <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span> <small th:text="#{apps.pro.hint}">all addresses and ports</small></summary>
+        <div class="ksfx-card">
+            <div class="ksfx-row" th:each="a : ${applications}" th:with="up=${listening[a.hostPort] == true}">
+                <span class="ksfx-dot" th:classappend="${up} ? 'ksfx-dot--done'"></span>
+                <span class="ksfx-grow"><a th:href="${a.url}" target="_blank" rel="noopener" th:text="${a.label}">host</a></span>
+                <span class="ksfx-muted" th:text="|port ${a.containerPort} → ${a.hostPort} · | + (${up} ? #{apps.up} : #{apps.down})">port</span>
+            </div>
+        </div>
+    </details>
+    </th:block>
+    <p class="ksfx-muted ksfx-mt" th:if="${canManage}"><span th:text="#{apps.pro}">Professionals: these are the published ports of the workspace's container.</span>
+        <a th:href="@{/agentic/projects/edit/{id}(id=${project.id})}" th:text="#{settings.pro.environment}">Work environment</a></p>
+</div>
+<footer th:replace="~{layout :: site-footer}" />
+</body>
+</html>

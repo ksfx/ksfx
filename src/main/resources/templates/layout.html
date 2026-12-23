@@ -51,7 +51,7 @@
     <!--  -->
     <link rel="stylesheet" th:href="@{/styles/main.css}" />
     <!-- Simple UI level (UX redesign): left sidebar + calmer surfaces, see DisplayModeInterceptor.UI_LEVEL. -->
-    <link th:if="${ksfxuilevel == 'simple'}" rel="stylesheet" th:href="@{/styles/simple.css}" />
+    <link rel="stylesheet" th:href="@{/styles/simple.css}" />
         <!-- <meta th:include="~{this :: head}" th:remove="tag"/> -->
     
         <title th:unless="${pageHeaderTitle != null}">KSFX</title>
@@ -337,7 +337,7 @@
                     </nav>
                     <div class="ksfx-sb-bottom">
                         <nav class="ksfx-sb-nav">
-                            <a th:if="${sbProject != null}" th:href="@{/agentic/projects/edit/{id}(id=${sbProject.id})}" th:classappend="${#strings.contains(ksfxRequestUri, '/agentic/projects')} ? 'on'"><i class="fa fa-cog"></i> <span th:text="#{nav.settings}">Settings</span></a>
+                            <a th:if="${sbProject != null}" th:href="@{/settings}" th:classappend="${#strings.contains(ksfxRequestUri, '/agentic/projects') or #strings.startsWith(ksfxRequestUri, '/settings')} ? 'on'"><i class="fa fa-cog"></i> <span th:text="#{nav.settings}">Settings</span></a>
                             <a th:href="@{/toggleuilevel}" th:title="#{nav.pro.title}"><i class="fa fa-sliders"></i> <span th:text="#{nav.pro}">Advanced view</span></a>
                         </nav>
                         <div class="dropdown dropup ksfx-sb-me">

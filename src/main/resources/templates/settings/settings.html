@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: site-head}"><title>KSFX - Settings</title></head>
+<body>
+<header th:replace="~{layout :: site-header}"/>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li th:replace="~{layout :: project-crumb}"></li>
+        <li class="breadcrumb-item active" th:text="#{nav.settings}">Settings</li>
+    </ol>
+</nav>
+<div th:if="${resultMessage}" th:classappend="${resultError} ? 'alert-danger' : 'alert-success'" class="alert" th:text="${resultMessage}"></div>
+<div class="ksfx-start ksfx-settings">
+    <h1 th:text="${project.name}">Workspace</h1>
+    <p class="ksfx-start-lead" th:text="#{settings.lead}">What belongs to this workspace.</p>
+
+    <div class="ksfx-set-grid">
+        <!-- workspace -->
+        <a class="ksfx-set-card" th:href="${canManage} ? @{/agentic/projects/edit/{id}(id=${project.id})} : '#'">
+            <span class="ksfx-kind"><i class="fa fa-building-o"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="#{settings.workspace}">Workspace</span>
+                <span class="ksfx-s" th:text="${#strings.isEmpty(project.description)} ? #{settings.workspace.sub} : ${project.description}">Name, logo, people</span>
+            </span>
+            <i class="fa fa-angle-right ksfx-muted" th:if="${canManage}"></i>
+        </a>
+        <!-- people -->
+        <a class="ksfx-set-card" th:href="${canManage} ? @{/agentic/projects/edit/{id}(id=${project.id})} + '#members' : '#'">
+            <span class="ksfx-kind"><i class="fa fa-user-o"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="#{settings.people}">People</span>
+                <span class="ksfx-s"><th:block th:each="m, it : ${members}" th:if="${it.index < 4}"><span th:text="${m.user.username}">anna</span><th:block th:unless="${it.last or it.index == 3}">, </th:block></th:block><th:block th:if="${#lists.size(members) > 4}" th:text="' +' + ${#lists.size(members) - 4}"></th:block><th:block th:if="${#lists.isEmpty(members)}" th:text="#{settings.people.none}">Nobody yet</th:block></span>
+            </span>
+            <i class="fa fa-angle-right ksfx-muted" th:if="${canManage}"></i>
+        </a>
+        <!-- AI teammates -->
+        <a class="ksfx-set-card" th:href="@{/agentic/}">
+            <span class="ksfx-kind"><i class="fa fa-users"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="#{settings.teammates}">AI teammates</span>
+                <span class="ksfx-s"><th:block th:each="a, it : ${agents}" th:if="${it.index < 4}"><span th:text="${a.name}">Lena</span><th:block th:unless="${it.last or it.index == 3}">, </th:block></th:block><th:block th:if="${#lists.size(agents) > 4}" th:text="' +' + ${#lists.size(agents) - 4}"></th:block><th:block th:if="${#lists.isEmpty(agents)}" th:text="#{settings.teammates.none}">None yet</th:block></span>
+            </span>
+            <i class="fa fa-angle-right ksfx-muted"></i>
+        </a>
+        <!-- AI account -->
+        <a class="ksfx-set-card" th:classappend="${#lists.isEmpty(accessCards)} ? 'ksfx-set-card--todo'" th:href="@{/agentic/projects/{id}/settings/(id=${project.id})}">
+            <span class="ksfx-kind" th:classappend="${#lists.isEmpty(accessCards)} ? 'ksfx-kind--approval'"><i class="fa fa-key"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="#{settings.accounts}">AI account</span>
+                <span class="ksfx-s" th:if="${#lists.isEmpty(accessCards)}" th:text="#{settings.accounts.none}">None connected - your AI teammates cannot work yet.</span>
+                <span class="ksfx-s" th:unless="${#lists.isEmpty(accessCards)}"><th:block th:each="c, it : ${accessCards}" th:if="${it.index < 3}"><span th:text="${c.access.name}">Account</span><th:block th:unless="${it.last or it.index == 2}">, </th:block></th:block> · <span th:text="#{settings.accounts.usage}">usage and limits</span></span>
+            </span>
+            <i class="fa fa-angle-right ksfx-muted"></i>
+        </a>
+        <!-- credentials -->
+        <a class="ksfx-set-card" th:href="@{/settings/credentials}">
+            <span class="ksfx-kind"><i class="fa fa-lock"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="#{settings.credentials}">Credentials</span>
+                <span class="ksfx-s" th:text="${secretCount == 0} ? #{settings.credentials.none} : #{settings.credentials.count(${secretCount})}">Passwords and keys your team may use</span>
+            </span>
+            <i class="fa fa-angle-right ksfx-muted"></i>
+        </a>
+        <!-- applications: only where the workspace has some -->
+        <a class="ksfx-set-card" th:if="${!#lists.isEmpty(applications) or project.dockerIsolationEnabled}" th:href="@{/settings/applications}">
+            <span class="ksfx-kind"><i class="fa fa-rocket"></i></span>
+            <span class="ksfx-grow">
+                <span class="ksfx-t" th:text="#{settings.applications}">Applications</span>
+                <span class="ksfx-s" th:text="#{settings.applications.sub}">What your team runs</span>
+            </span>
+            <i class="fa fa-angle-right ksfx-muted"></i>
+        </a>
+    </div>
+
+    <h2 class="ksfx-eyebrow ksfx-mt" th:text="#{settings.you}">You</h2>
+    <div class="ksfx-set-grid">
+        <a class="ksfx-set-card" th:href="@{/user/profile}">
+            <span class="ksfx-kind"><i class="fa fa-user"></i></span>
+            <span class="ksfx-grow"><span class="ksfx-t" th:text="#{nav.profile}">Profile</span><span class="ksfx-s" th:text="#{settings.profile.sub}">Name, e-mail, password, devices</span></span>
+            <i class="fa fa-angle-right ksfx-muted"></i>
+        </a>
+        <div class="ksfx-set-card">
+            <span class="ksfx-kind"><i class="fa fa-globe"></i></span>
+            <span class="ksfx-grow"><span class="ksfx-t" th:text="#{nav.language}">Language</span>
+                <span class="ksfx-s"><a th:href="@{/setlanguage/en}">English</a> · <a th:href="@{/setlanguage/de}">Deutsch</a></span></span>
+        </div>
+    </div>
+
+    <details class="ksfx-pro ksfx-mt" th:if="${canManage}">
+        <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span> <small th:text="#{settings.pro.hint}">work environment, Git, instructions for the whole team</small></summary>
+        <div class="ksfx-set-grid">
+            <a class="ksfx-set-card" th:href="@{/agentic/projects/edit/{id}(id=${project.id})}">
+                <span class="ksfx-kind"><i class="fa fa-cube"></i></span>
+                <span class="ksfx-grow"><span class="ksfx-t" th:text="#{settings.pro.environment}">Work environment</span><span class="ksfx-s" th:text="#{settings.pro.environment.sub}">Container, Git, team-wide instructions</span></span>
+                <i class="fa fa-angle-right ksfx-muted"></i>
+            </a>
+            <a class="ksfx-set-card" th:href="@{/agentic/projects/}">
+                <span class="ksfx-kind"><i class="fa fa-th-large"></i></span>
+                <span class="ksfx-grow"><span class="ksfx-t" th:text="#{settings.pro.workspaces}">All workspaces</span><span class="ksfx-s" th:text="#{settings.pro.workspaces.sub}">Create, switch, delete</span></span>
+                <i class="fa fa-angle-right ksfx-muted"></i>
+            </a>
+        </div>
+    </details>
+</div>
+<footer th:replace="~{layout :: site-footer}" />
+</body>
+</html>
