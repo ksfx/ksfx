@@ -9,7 +9,7 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item active" th:text="${currentWiki.name}">Wiki</li>
+        <li class="breadcrumb-item active" th:text="${ksfxuilevel == 'simple'} ? #{nav.knowledge} : ${currentWiki.name}">Wiki</li>
     </ol>
 </nav>
 
@@ -20,18 +20,19 @@
 
     <div class="wiki-main">
         <div class="wiki-empty" th:if="${pageCount == 0}">
-            <p><span th:text="#{wiki.this.wiki.is.empty}" th:remove="tag">This wiki is empty.</span></p>
+            <p><span th:text="${ksfxuilevel == 'simple'} ? #{knowledge.empty.title} + '. ' + #{knowledge.empty.sub} : #{wiki.this.wiki.is.empty}" th:remove="tag">This wiki is empty.</span></p>
             <!-- title=Home nudges toward the home-page convention: a top-level page titled "Home"
                  (slug home.md) becomes what /wiki/{id}/ lands on - see WikiController.index. -->
-            <a th:if="${@projectContextService.canWrite()}" th:href="@{/wiki/{wikiId}/page/new(wikiId=${currentWiki.id},title='Home')}" class="wiki-btn wiki-btn-primary"><span th:text="#{wiki.create.the.first.page}" th:remove="tag">Create the first page</span></a>
+            <a th:if="${@projectContextService.canWrite()}" th:href="@{/wiki/{wikiId}/page/new(wikiId=${currentWiki.id},title='Home')}" class="wiki-btn wiki-btn-primary"><span th:text="${ksfxuilevel == 'simple'} ? #{knowledge.empty.start} : #{wiki.create.the.first.page}" th:remove="tag">Create the first page</span></a>
         </div>
         <div class="wiki-empty" th:unless="${pageCount == 0}">
-            <p><span th:text="#{wiki.pick.a.page.from.the.tree}" th:remove="tag">Pick a page from the tree, or create a new one.</span></p>
+            <p><span th:text="${ksfxuilevel == 'simple'} ? #{knowledge.pick} : #{wiki.pick.a.page.from.the.tree}" th:remove="tag">Pick a page from the tree, or create a new one.</span></p>
         </div>
     </div>
 </div>
 
 <footer th:replace="~{layout :: site-footer}" />
+<script th:src="@{/uitexts.js}"></script>
 <script th:src="@{/script/wiki.js}"></script>
 </body>
 </html>

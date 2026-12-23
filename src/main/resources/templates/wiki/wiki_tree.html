@@ -88,16 +88,16 @@
      Thymeleaf-rendered #wikiCreateForm below (CSRF handled automatically by Thymeleaf for a real
      th:action form) instead of needing to fabricate a CSRF token from scratch in JS for a
      dynamically-built one - see wiki.js. -->
-<div th:fragment="switcher" class="wiki-switcher">
+<div th:fragment="switcher" class="wiki-switcher" th:classappend="${#lists.size(allWikis) < 2} ? 'ksfx-pro-only'">
     <select id="wikiSwitcherSelect" class="wiki-switcher-select" th:title="#{wiki.switch.wiki}">
         <option th:each="w : ${allWikis}" th:value="${w.id}" th:text="${w.name}"
                 th:selected="${currentWiki != null and w.id == currentWiki.id}"></option>
     </select>
-    <button th:if="${@projectContextService.canManage()}" type="button" id="wikiSwitcherNewBtn" class="wiki-switcher-new-btn" th:title="#{wiki.new.wiki}" aria-label="New wiki"><i class="fa fa-plus"></i></button>
+    <button th:if="${@projectContextService.canManage()}" type="button" id="wikiSwitcherNewBtn" class="wiki-switcher-new-btn ksfx-pro-only" th:title="#{wiki.new.wiki}" aria-label="New wiki"><i class="fa fa-plus"></i></button>
     <!-- Deletes the whole CURRENT wiki - rare and maximally destructive, so wiki.js guards it with
          a confirm() plus typing the wiki's name (a plain confirm is too easy to click through for
          "everything in this wiki is gone"). -->
-    <button th:if="${@projectContextService.canManage()}" type="button" id="wikiDeleteBtn" class="wiki-switcher-new-btn wiki-switcher-delete-btn" th:title="#{wiki.delete.this.wiki}" aria-label="Delete this wiki"
+    <button th:if="${@projectContextService.canManage()}" type="button" id="wikiDeleteBtn" class="wiki-switcher-new-btn wiki-switcher-delete-btn ksfx-pro-only" th:title="#{wiki.delete.this.wiki}" aria-label="Delete this wiki"
             th:data-wiki-name="${currentWiki.name}"><i class="fa fa-trash-o"></i></button>
     <form id="wikiCreateForm" th:action="@{/wiki/create}" method="post" hidden="hidden">
         <input type="hidden" id="wikiCreateNameInput" name="name" />
@@ -132,6 +132,7 @@
         </div>
         <!-- th:insert (not th:replace) - keeps this wrapping div (and its padding) instead of being
              replaced outright by the fragment's own <ul> root tag. -->
+        <button th:if="${@projectContextService.canWrite() and ksfxuilevel == 'simple'}" type="button" data-folder-newpage="" class="wiki-btn wiki-btn-primary wiki-sidebar-newpage"><i class="fa fa-plus"></i> <span th:text="#{wiki.new.page}">New page</span></button>
         <div class="wiki-sidebar-tree" th:insert="~{wiki/wiki_tree :: treeChildren(node=${tree})}"></div>
     </aside>
 </th:block>

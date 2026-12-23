@@ -64,6 +64,9 @@ public class WikiController
     @Autowired
     private UserScope userScope;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.services.ServerTexts serverTexts;
+
     private final WikiDAO wikiDAO;
     private final ProjectContextService projectContextService;
     private final ProjectDAO projectDAO;
@@ -124,7 +127,7 @@ public class WikiController
     {
         if (name == null || name.trim().isEmpty()) {
             redirectAttributes.addFlashAttribute("resultError", true);
-            redirectAttributes.addFlashAttribute("resultMessage", "A wiki needs a name.");
+            redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("A wiki needs a name."));
             return "redirect:/wiki/none";
         }
 
@@ -311,7 +314,7 @@ public class WikiController
 
         if (title == null || title.trim().isEmpty()) {
             redirectAttributes.addFlashAttribute("resultError", true);
-            redirectAttributes.addFlashAttribute("resultMessage", "A page needs a title.");
+            redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("A page needs a title."));
             return pageId != null ? "redirect:/wiki/" + wikiId + "/page/" + pageId + "/edit" : "redirect:/wiki/" + wikiId + "/page/new";
         }
 
@@ -375,7 +378,7 @@ public class WikiController
         page.setUpdatedAt(now);
         wikiPageDAO.saveOrUpdateWikiPage(page);
 
-        redirectAttributes.addFlashAttribute("resultMessage", "Restored an earlier version.");
+        redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("Restored an earlier version."));
         return "redirect:/wiki/" + wikiId + "/page/" + pageId;
     }
 
@@ -384,7 +387,7 @@ public class WikiController
     {
         wikiPageDAO.deleteWikiPage(requirePage(wikiId, pageId));
 
-        redirectAttributes.addFlashAttribute("resultMessage", "Page deleted.");
+        redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("Page deleted."));
         return "redirect:/wiki/" + wikiId + "/";
     }
 
@@ -396,7 +399,7 @@ public class WikiController
 
         if (name == null || name.trim().isEmpty()) {
             redirectAttributes.addFlashAttribute("resultError", true);
-            redirectAttributes.addFlashAttribute("resultMessage", "A folder needs a name.");
+            redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("A folder needs a name."));
             return "redirect:/wiki/" + wikiId + "/";
         }
 
@@ -418,7 +421,7 @@ public class WikiController
 
         if (name == null || name.trim().isEmpty()) {
             redirectAttributes.addFlashAttribute("resultError", true);
-            redirectAttributes.addFlashAttribute("resultMessage", "A folder needs a name.");
+            redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("A folder needs a name."));
             return "redirect:/wiki/" + wikiId + "/";
         }
 
@@ -434,7 +437,7 @@ public class WikiController
     {
         wikiFolderDAO.deleteWikiFolder(requireFolder(wikiId, folderId));
 
-        redirectAttributes.addFlashAttribute("resultMessage", "Folder deleted.");
+        redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("Folder deleted."));
         return "redirect:/wiki/" + wikiId + "/";
     }
 
@@ -486,7 +489,7 @@ public class WikiController
         // page's (or an inline) asset.
         if (asset != null && asset.getWikiPage() != null && asset.getWikiPage().getId().equals(pageId)) {
             wikiAssetDAO.deleteWikiAsset(asset);
-            redirectAttributes.addFlashAttribute("resultMessage", "Attachment deleted.");
+            redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("Attachment deleted."));
         }
 
         return "redirect:/wiki/" + wikiId + "/page/" + pageId;

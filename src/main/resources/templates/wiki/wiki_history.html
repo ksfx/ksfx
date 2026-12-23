@@ -9,7 +9,7 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/wiki/{wikiId}/(wikiId=${currentWiki.id})}" th:text="${currentWiki.name}">Wiki</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/wiki/{wikiId}/(wikiId=${currentWiki.id})}" th:text="${ksfxuilevel == 'simple'} ? #{nav.knowledge} : ${currentWiki.name}">Wiki</a></li>
         <li class="breadcrumb-item"><a th:href="@{/wiki/{wikiId}/page/{pageId}(wikiId=${currentWiki.id},pageId=${page.id})}" th:text="${page.title}">Page</a></li>
         <li class="breadcrumb-item active"><span th:text="#{wiki.history}" th:remove="tag">History</span></li>
     </ol>
@@ -21,7 +21,7 @@
     <div th:replace="~{wiki/wiki_tree :: sidebar}"></div>
 
     <div class="wiki-main">
-        <h1 class="wiki-page-title" th:text="'History - ' + ${page.title}">History</h1>
+        <h1 class="wiki-page-title" th:text="#{wiki.history} + ' - ' + ${page.title}">History</h1>
 
         <ul class="wiki-history-list">
             <li th:each="v, iter : ${versions}" class="wiki-history-item">
@@ -47,6 +47,7 @@
 </div>
 
 <footer th:replace="~{layout :: site-footer}" />
+<script th:src="@{/uitexts.js}"></script>
 <script th:src="@{/script/wiki.js}"></script>
 </body>
 </html>

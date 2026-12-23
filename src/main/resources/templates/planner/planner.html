@@ -10,7 +10,7 @@
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
         <li class="breadcrumb-item" th:text="${ksfxuilevel == 'simple'} ? #{nav.plan} : #{planner.planner}">Planner</li>
-        <li class="breadcrumb-item active" th:text="${plan.name}">Plan</li>
+        <li class="breadcrumb-item active" th:text="${ksfxuilevel == 'simple' and plan.name == 'All issues'} ? #{plan.all.simple} : ${plan.name}">Plan</li>
     </ol>
 </nav>
 
@@ -19,13 +19,13 @@
 <div class="planner-layout" th:classappend="${ksfxdisplaymode == 'dark'} ? ' planner-dark' : ''"
      th:with="canWrite=${@projectContextService.canWrite()}, saved=${plan.id != null}">
     <aside class="planner-sidebar">
-        <div class="planner-switcher">
+        <div class="planner-switcher" th:classappend="${#lists.size(plans) < 2} ? 'ksfx-pro-only'">
             <select id="plannerSwitcher" class="planner-switcher-select" th:title="#{planner.switch.plan}">
                 <option th:if="${!saved}" value="0" selected="selected" th:text="${plan.name}"></option>
                 <option th:each="p : ${plans}" th:value="${p.id}" th:text="${p.name}" th:selected="${saved and p.id == plan.id}"></option>
             </select>
-            <button th:if="${canWrite}" type="button" id="plannerNewBtn" class="planner-icon-btn" th:title="#{planner.new.plan}" aria-label="New plan"><i class="fa fa-plus"></i></button>
-            <button th:if="${canWrite and saved}" type="button" id="plannerDeleteBtn" class="planner-icon-btn planner-icon-btn--danger" th:title="#{planner.delete.this.plan}" aria-label="Delete this plan"
+            <button th:if="${canWrite}" type="button" id="plannerNewBtn" class="planner-icon-btn ksfx-pro-only" th:title="#{planner.new.plan}" aria-label="New plan"><i class="fa fa-plus"></i></button>
+            <button th:if="${canWrite and saved}" type="button" id="plannerDeleteBtn" class="planner-icon-btn planner-icon-btn--danger ksfx-pro-only" th:title="#{planner.delete.this.plan}" aria-label="Delete this plan"
                     th:data-plan-name="${plan.name}"><i class="fa fa-trash-o"></i></button>
             <form id="plannerCreateForm" th:action="@{/planner/create}" method="post" hidden="hidden">
                 <input type="hidden" id="plannerCreateName" name="name" />
@@ -33,7 +33,7 @@
             <form th:if="${saved}" id="plannerDeleteForm" th:action="@{/planner/{id}/delete(id=${plan.id})}" method="post" hidden="hidden"></form>
         </div>
 
-        <details th:if="${canWrite and saved}" class="planner-settings" id="plannerSettings">
+        <details th:if="${canWrite and saved}" class="planner-settings ksfx-pro-only" id="plannerSettings">
             <summary><i class="fa fa-sliders"></i> <span th:text="#{planner.plan.settings}" th:remove="tag">Plan settings</span></summary>
             <form th:action="@{/planner/{id}/save(id=${plan.id})}" method="post" class="planner-settings-form">
                 <label class="planner-field"><span th:text="#{planner.name}" th:remove="tag">Name</span>
@@ -62,7 +62,7 @@
                 <fieldset class="planner-filter">
                     <legend><span th:text="#{planner.status}" th:remove="tag">Status</span></legend>
                     <label th:each="s : ${statuses}"><input type="checkbox" name="statuses" th:value="${s.name()}" th:checked="${#lists.contains(settings.statuses, s.name())}" />
-                        <span th:text="${s.name() == 'IN_PROGRESS'} ? 'In progress' : ${#strings.capitalize(#strings.toLowerCase(s.name()))}"></span></label>
+                        <span th:text="${ksfxuilevel == 'simple'} ? #{|issues.status.${s.name()}.simple|} : #{|issues.status.${s.name()}|}"></span></label>
                 </fieldset>
                 <fieldset class="planner-filter">
                     <legend><span th:text="#{planner.assignees}" th:remove="tag">Assignees</span></legend>
@@ -77,8 +77,8 @@
         </details>
 
         <div class="planner-sidebar-section">
-            <div class="planner-sidebar-heading"><span th:text="#{planner.unplanned}" th:remove="tag">Unplanned</span> <span class="planner-count" id="plannerUnplannedCount"></span></div>
-            <p th:if="${canWrite}" class="planner-hint"><span th:text="#{planner.drag.an.issue.onto.the.chart}" th:remove="tag">Drag an issue onto the chart to plan it.</span></p>
+            <div class="planner-sidebar-heading"><span th:text="${ksfxuilevel == 'simple'} ? #{plan.unplanned.simple} : #{planner.unplanned}" th:remove="tag">Unplanned</span> <span class="planner-count" id="plannerUnplannedCount"></span></div>
+            <p th:if="${canWrite}" class="planner-hint"><span th:text="${ksfxuilevel == 'simple'} ? #{plan.drag.simple} : #{planner.drag.an.issue.onto.the.chart}" th:remove="tag">Drag an issue onto the chart to plan it.</span></p>
             <ul class="planner-unplanned" id="plannerUnplanned"></ul>
         </div>
     </aside>
@@ -92,9 +92,9 @@
             </div>
             <button type="button" class="planner-btn" id="plannerTodayBtn"><i class="fa fa-crosshairs"></i> <span th:text="#{planner.today}" th:remove="tag">Today</span></button>
             <span class="planner-legend">
-                <span class="planner-legend-item planner-legend--open"><span th:text="#{planner.open}" th:remove="tag">Open</span></span>
+                <span class="planner-legend-item planner-legend--open"><span th:text="${ksfxuilevel == 'simple'} ? #{issues.status.OPEN.simple} : #{planner.open}" th:remove="tag">Open</span></span>
                 <span class="planner-legend-item planner-legend--in_progress"><span th:text="#{planner.in.progress}" th:remove="tag">In progress</span></span>
-                <span class="planner-legend-item planner-legend--closed"><span th:text="#{planner.closed}" th:remove="tag">Closed</span></span>
+                <span class="planner-legend-item planner-legend--closed"><span th:text="${ksfxuilevel == 'simple'} ? #{issues.status.CLOSED.simple} : #{planner.closed}" th:remove="tag">Closed</span></span>
                 <span class="planner-legend-item planner-legend--overdue"><span th:text="#{planner.overdue}" th:remove="tag">Overdue</span></span>
             </span>
             <span class="planner-status" id="plannerStatus" role="status"></span>
@@ -108,7 +108,7 @@
              th:data-csrf-token="${_csrf.token}">
             <div class="planner-loading"><span th:text="#{planner.loading}" th:remove="tag">Loading…</span></div>
         </div>
-        <p th:if="${canWrite}" class="planner-hint planner-help"><span th:text="#{planner.drag.a.bar.to.move.it}" th:remove="tag">Drag a bar to move it, its edges to change start or end, the dot at its end onto another bar to make that one depend on it. Click a bar to open the issue.</span></p>
+        <p th:if="${canWrite}" class="planner-hint planner-help"><span th:text="${ksfxuilevel == 'simple'} ? #{plan.help.simple} : #{planner.drag.a.bar.to.move.it}" th:remove="tag">Drag a bar to move it, its edges to change start or end, the dot at its end onto another bar to make that one depend on it. Click a bar to open the issue.</span></p>
     </div>
 </div>
 

@@ -5,6 +5,7 @@
  */
 (function () {
     'use strict';
+    var T = window.T || function (x) { return x; };
 
     var toastuiReady = null;
 
@@ -68,11 +69,11 @@
                     icon.className = 'fa fa-check';
                     setTimeout(function () { icon.className = 'fa fa-link'; }, 1500);
                 }).catch(function () {
-                    window.prompt('Copy this link:', link);
+                    window.prompt(T('Copy this link:'), link);
                 });
             } else {
                 // No clipboard API (plain-HTTP non-localhost deployments) - show it for manual copy.
-                window.prompt('Copy this link:', link);
+                window.prompt(T('Copy this link:'), link);
             }
         });
     }
@@ -102,7 +103,7 @@
 
     document.querySelectorAll('.wiki-attachment-delete-form').forEach(function (form) {
         form.addEventListener('submit', function (event) {
-            if (!window.confirm('Delete attachment "' + form.dataset.filename + '"?')) {
+            if (!window.confirm(T('Delete this file?') + ' ' + form.dataset.filename)) {
                 event.preventDefault();
             }
         });
@@ -121,7 +122,7 @@
 
     if (newWikiBtn) {
         newWikiBtn.addEventListener('click', function () {
-            var name = window.prompt('Name for the new wiki:');
+            var name = window.prompt(T('Name for the new wiki:'));
 
             if (!name || !name.trim()) {
                 return;
@@ -138,19 +139,19 @@
         deleteWikiBtn.addEventListener('click', function () {
             var wikiName = deleteWikiBtn.dataset.wikiName;
 
-            if (!window.confirm('Delete the wiki "' + wikiName + '" with ALL its folders, pages, version history and attachments? This cannot be undone.')) {
+            if (!window.confirm(T('Delete this wiki with ALL its folders, pages, version history and attachments? This cannot be undone.') + ' ' + wikiName)) {
                 return;
             }
 
             // Deliberately more than a confirm() - see the button's comment in wiki_tree.html.
-            var typed = window.prompt('Type the wiki name to confirm deletion:');
+            var typed = window.prompt(T('Type the wiki name to confirm deletion:'));
 
             if (typed === null) {
                 return;
             }
 
             if (typed.trim() !== wikiName) {
-                alert('Name did not match - nothing was deleted.');
+                alert(T('Name did not match - nothing was deleted.'));
                 return;
             }
 
@@ -264,7 +265,7 @@
 
                 window.location.reload();
             }).catch(function (error) {
-                alert('Wiki: ' + error.message);
+                alert(error.message);
             });
         }
 
@@ -306,7 +307,7 @@
             var newFolderBtn = event.target.closest('[data-folder-newfolder]');
 
             if (newFolderBtn) {
-                var name = window.prompt('Folder name:');
+                var name = window.prompt(T('Folder name:'));
 
                 if (!name || !name.trim()) {
                     return;
@@ -323,7 +324,7 @@
 
             if (renameBtn) {
                 var currentName = renameBtn.dataset.folderRenameName;
-                var newName = window.prompt('Rename folder:', currentName);
+                var newName = window.prompt(T('New name:'), currentName);
 
                 if (!newName || !newName.trim() || newName.trim() === currentName) {
                     return;
@@ -338,7 +339,7 @@
             if (deleteBtn) {
                 var folderName = deleteBtn.dataset.folderDeleteName;
 
-                if (!window.confirm('Delete folder "' + folderName + '" and everything inside it (subfolders, pages, history)? This cannot be undone.')) {
+                if (!window.confirm(T('Delete this folder and everything inside it (subfolders, pages, history)? This cannot be undone.') + ' ' + folderName)) {
                     return;
                 }
 
