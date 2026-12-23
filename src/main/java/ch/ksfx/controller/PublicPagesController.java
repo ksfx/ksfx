@@ -15,15 +15,5 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class PublicPagesController
 {
-    @GetMapping("/home")
-    public String home()
-    {
-        return "home";
-    }
-
-    @GetMapping("/login")
-    public String login()
-    {
-        return "login";
-    }
+    // "/", "/login" and "/home" are HomeController's: they need the public start page's content.
 }

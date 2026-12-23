@@ -2,17 +2,30 @@
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity3">
 <head th:replace="~{layout :: site-head}">
-    <title>Welcome to KSFX</title>
+    <title>KSFX - Sign in</title>
 </head>
 <body>
 <header th:replace="~{layout :: site-header}"/>
-<!-- The login form itself is the dropdown in the navbar (opens by itself here). -->
-<div class="container" style="margin-top:40px;max-width:520px">
-    <div th:if="${param.logout}" class="alert alert-info">Du bist abgemeldet.</div>
-    <div th:if="${param.error}" class="alert alert-danger">Benutzername oder Passwort falsch.</div>
-    <!-- On phones the form is unfolded right above (layout site-footer script), so no hint there. -->
-    <p class="text-muted d-none d-sm-block">Bitte oben rechts anmelden.</p>
+<!-- The front door for everyone without a session: "/" and "/login" (HomeController). The form is
+     the page; the navbar's login dropdown is left out here (fullLogin). -->
+<div class="ksfx-login">
+    <form class="ksfx-login-card" th:action="@{/login}" method="post">
+        <h1 th:text="#{login.title}">Sign in</h1>
+        <div th:if="${param.logout}" class="alert alert-info" th:text="#{login.loggedout}">You are signed out.</div>
+        <div th:if="${param.error}" class="alert alert-danger" th:text="#{login.wrong}">Login name or password is wrong.</div>
+        <label for="email" th:text="#{acc.username}">Login name</label>
+        <input id="email" type="text" class="form-control" name="username" autocomplete="username" autocapitalize="none" required="required" autofocus="autofocus" />
+        <label for="password" th:text="#{acc.password}">Password</label>
+        <input id="password" type="password" class="form-control" name="password" autocomplete="current-password" required="required" />
+        <!-- On by default: KSFX is mostly used on personal devices, and a restart/deploy otherwise
+             logs everybody out (sessions live in memory only). -->
+        <label class="ksfx-login-remember" th:title="#{login.remember.hint}"><input type="checkbox" name="remember-me" checked="checked" /> <span th:text="#{login.remember}">Stay signed in</span></label>
+        <button type="submit" class="ksfx-btn ksfx-btn--primary ksfx-login-submit" th:text="#{login.submit}">Sign in</button>
+        <p class="ksfx-login-foot" th:text="#{login.noaccount}">No account yet? Ask the person who runs KSFX for you.</p>
+        <p class="ksfx-login-lang"><a th:href="@{/setlanguage/en}">English</a> · <a th:href="@{/setlanguage/de}">Deutsch</a></p>
+    </form>
 </div>
+<div class="ksfx-login-public" th:unless="${#strings.isEmpty(homepageContent)}" th:utext="${homepageContent}"></div>
 <footer th:replace="~{layout :: site-footer}" />
 </body>
 </html>

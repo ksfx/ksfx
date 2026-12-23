@@ -289,3 +289,15 @@ html.ksfx-simple .planner-sidebar, html.ksfx-simple .planner-switcher { overflow
 .wiki-sidebar-header-actions .wiki-more button.dropdown-item:hover { background: #f8f9fa; }
 .wiki-sidebar-header-actions .wiki-more button.dropdown-item.text-danger { color: #dc3545; }
 .planner-more .dropdown-item { font-size: 14px; }
+/* Sign-in page: the front door ("/" and "/login" without a session) */
+.ksfx-login { display: flex; justify-content: center; padding: 48px 16px 32px; }
+.ksfx-login-card { width: 100%; max-width: 380px; background: #fff; border: 1px solid #e4e7ec; border-radius: 12px; box-shadow: 0 4px 16px rgba(16,24,40,.08); padding: 28px; display: flex; flex-direction: column; }
+.ksfx-login-logo { height: 44px; align-self: flex-start; margin-bottom: 18px; }
+.ksfx-login-card h1 { font-size: 22px; font-weight: 650; margin: 0 0 16px; }
+.ksfx-login-card label { font-weight: 550; font-size: 14px; margin: 10px 0 4px; }
+.ksfx-login-card input.form-control { height: 42px; background-color: #fff; border-radius: 8px; }
+.ksfx-login-card .ksfx-login-remember { font-weight: 400; margin: 14px 0 0; }
+.ksfx-login-submit { margin-top: 16px; height: 42px; justify-content: center; font-size: 15px; }
+.ksfx-login-foot { margin: 18px 0 0; font-size: 13px; color: #667085; }
+.ksfx-login-lang { margin: 8px 0 0; font-size: 13px; }
+.ksfx-login-public { margin-top: 8px; }

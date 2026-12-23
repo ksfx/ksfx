@@ -69,7 +69,7 @@ public class WebSecurityConfig
                         // Forwards and async dispatches (SSE streams) were already checked as the
                         // request they belong to - as with the old authorizeRequests().
                         .dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ASYNC).permitAll()
-                        .requestMatchers("/", "/home","/toggledisplaymode", "/sw.js", "/offline.html", "/images/**", "/styles/**", "/script/**", "/publishing/publicationviewer/**", "/agentic/api/**", "/ports/ask").permitAll()
+                        .requestMatchers("/", "/home","/toggledisplaymode", "/setlanguage/**", "/sw.js", "/offline.html", "/images/**", "/styles/**", "/script/**", "/publishing/publicationviewer/**", "/agentic/api/**", "/ports/ask").permitAll()
                         // Spring Boot's error page: the container forwards every failed request here, and
                         // that forward runs through this chain again - protected, an anonymous visitor's
                         // error became "please log in" with /error as the post-login target (status 999).

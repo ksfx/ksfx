@@ -29,18 +29,54 @@ public class HomeController
         this.genericDataStoreDAO = genericDataStoreDAO;
     }
 
+    /**
+     * The front door. Signed in: straight to work - the start page on the simple level, the
+     * dashboard on the classic one. Not signed in: the sign-in page (with the public start page's
+     * content below it, if the installation has any).
+     */
     @RequestMapping("/")
-    public String index(Model model)
+    public String index(Model model, HttpServletRequest request)
+    {
+        if (request.getUserPrincipal() != null) {
+            return DisplayModeInterceptor.isSimple(request) ? "redirect:/start" : "redirect:/dashboard/";
+        }
+
+        return signIn(model);
+    }
+
+    /** Where every request without a session is sent, and where a failed attempt comes back. */
+    @org.springframework.web.bind.annotation.GetMapping("/login")
+    public String login(Model model, HttpServletRequest request)
+    {
+        if (request.getUserPrincipal() != null) {
+            return "redirect:/";
+        }
+
+        return signIn(model);
+    }
+
+    /** The public start page on its own (Platform > Public start page) - also reachable when signed in. */
+    @org.springframework.web.bind.annotation.GetMapping("/home")
+    public String home(Model model)
+    {
+        model.addAttribute("homepageContent", homepageContent());
+
+        return "home";
+    }
+
+    private String signIn(Model model)
+    {
+        model.addAttribute("homepageContent", homepageContent());
+        model.addAttribute("fullLogin", true); // the page is the form - layout leaves out the navbar's login dropdown
+
+        return "login";
+    }
+
+    private String homepageContent()
     {
         GenericDataStore genericDataStore = genericDataStoreDAO.getGenericDataStoreForKey(HomeController.HOMEPAGE_CONTENT_KEY);
 
-        if (genericDataStore == null) {
-            genericDataStore = new GenericDataStore(HomeController.HOMEPAGE_CONTENT_KEY, "");
-        }
-
-        model.addAttribute("homepageContent", genericDataStore.getDataValue());
-
-        return "home";
+        return genericDataStore == null ? "" : genericDataStore.getDataValue();
     }
 
     /**

@@ -432,7 +432,7 @@
                          inline username/password row filled the whole bar. Opens by itself on the
                          login page (where every unauthenticated request lands, see site-footer
                          script). Clicks inside must not close it (checkbox label, etc.). -->
-                    <ul class="navbar-nav ml-auto" sec:authorize="!isAuthenticated()">
+                    <ul class="navbar-nav ml-auto" sec:authorize="!isAuthenticated()" th:unless="${fullLogin}">
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" id="loginDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span class="ksfx-user-badge"><i class="fa fa-user"></i></span> Anmelden</a>
                             <div class="dropdown-menu dropdown-menu-right ksfx-login-menu" aria-labelledby="loginDropdown" onclick="event.stopPropagation()">
