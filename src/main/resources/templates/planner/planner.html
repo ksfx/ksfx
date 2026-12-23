@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: site-head}">
+    <title th:text="'KSFX - Planner - ' + ${plan.name}">KSFX - Planner</title>
+</head>
+<body>
+<link rel="stylesheet" th:href="@{/styles/planner.css}" />
+<header th:replace="~{layout :: site-header}"/>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li th:replace="~{layout :: project-crumb}"></li>
+        <li class="breadcrumb-item">Planner</li>
+        <li class="breadcrumb-item active" th:text="${plan.name}">Plan</li>
+    </ol>
+</nav>
+
+<div th:if="${resultMessage}" th:classappend="${resultError} ? 'alert-danger' : 'alert-success'" class="alert" th:text="${resultMessage}"></div>
+
+<div class="planner-layout" th:classappend="${ksfxdisplaymode == 'dark'} ? ' planner-dark' : ''"
+     th:with="canWrite=${@projectContextService.canWrite()}, saved=${plan.id != null}">
+    <aside class="planner-sidebar">
+        <div class="planner-switcher">
+            <select id="plannerSwitcher" class="planner-switcher-select" title="Switch plan">
+                <option th:if="${!saved}" value="0" selected="selected" th:text="${plan.name}"></option>
+                <option th:each="p : ${plans}" th:value="${p.id}" th:text="${p.name}" th:selected="${saved and p.id == plan.id}"></option>
+            </select>
+            <button th:if="${canWrite}" type="button" id="plannerNewBtn" class="planner-icon-btn" title="New plan" aria-label="New plan"><i class="fa fa-plus"></i></button>
+            <button th:if="${canWrite and saved}" type="button" id="plannerDeleteBtn" class="planner-icon-btn planner-icon-btn--danger" title="Delete this plan" aria-label="Delete this plan"
+                    th:data-plan-name="${plan.name}"><i class="fa fa-trash-o"></i></button>
+            <form id="plannerCreateForm" th:action="@{/planner/create}" method="post" hidden="hidden">
+                <input type="hidden" id="plannerCreateName" name="name" />
+            </form>
+            <form th:if="${saved}" id="plannerDeleteForm" th:action="@{/planner/{id}/delete(id=${plan.id})}" method="post" hidden="hidden"></form>
+        </div>
+
+        <details th:if="${canWrite and saved}" class="planner-settings" id="plannerSettings">
+            <summary><i class="fa fa-sliders"></i> Plan settings</summary>
+            <form th:action="@{/planner/{id}/save(id=${plan.id})}" method="post" class="planner-settings-form">
+                <label class="planner-field">Name
+                    <input type="text" name="name" th:value="${plan.name}" maxlength="255" required="required" />
+                </label>
+                <label class="planner-field">Rows grouped by
+                    <select name="grouping">
+                        <option value="assignee" th:selected="${settings.grouping == 'assignee'}">Assignee</option>
+                        <option value="tracker" th:selected="${settings.grouping == 'tracker'}">Tracker</option>
+                        <option value="label" th:selected="${settings.grouping == 'label'}">Label</option>
+                        <option value="none" th:selected="${settings.grouping == 'none'}">No grouping</option>
+                    </select>
+                </label>
+                <label class="planner-field">Time scale
+                    <select name="scale">
+                        <option value="day" th:selected="${settings.scale == 'day'}">Days</option>
+                        <option value="week" th:selected="${settings.scale == 'week'}">Weeks</option>
+                        <option value="month" th:selected="${settings.scale == 'month'}">Months</option>
+                    </select>
+                </label>
+                <p class="planner-hint">Nothing ticked in a group = no restriction.</p>
+                <fieldset class="planner-filter" th:if="${#lists.size(trackers) > 1}">
+                    <legend>Trackers</legend>
+                    <label th:each="t : ${trackers}"><input type="checkbox" name="trackerIds" th:value="${t.id}" th:checked="${#lists.contains(settings.trackerIds, t.id)}" /> <span th:text="${t.name}"></span></label>
+                </fieldset>
+                <fieldset class="planner-filter">
+                    <legend>Status</legend>
+                    <label th:each="s : ${statuses}"><input type="checkbox" name="statuses" th:value="${s.name()}" th:checked="${#lists.contains(settings.statuses, s.name())}" />
+                        <span th:text="${s.name() == 'IN_PROGRESS'} ? 'In progress' : ${#strings.capitalize(#strings.toLowerCase(s.name()))}"></span></label>
+                </fieldset>
+                <fieldset class="planner-filter">
+                    <legend>Assignees</legend>
+                    <label th:each="a : ${assigneeOptions}"><input type="checkbox" name="assignees" th:value="${a.key}" th:checked="${#lists.contains(settings.assignees, a.key)}" /> <span th:text="${a.value}"></span></label>
+                </fieldset>
+                <fieldset class="planner-filter" th:unless="${#lists.isEmpty(labelNames)}">
+                    <legend>Labels</legend>
+                    <label th:each="l : ${labelNames}"><input type="checkbox" name="labels" th:value="${l}" th:checked="${#lists.contains(settings.labels, l)}" /> <span th:text="${l}"></span></label>
+                </fieldset>
+                <button type="submit" class="planner-btn planner-btn-primary">Save plan</button>
+            </form>
+        </details>
+
+        <div class="planner-sidebar-section">
+            <div class="planner-sidebar-heading">Unplanned <span class="planner-count" id="plannerUnplannedCount"></span></div>
+            <p th:if="${canWrite}" class="planner-hint">Drag an issue onto the chart to plan it.</p>
+            <ul class="planner-unplanned" id="plannerUnplanned"></ul>
+        </div>
+    </aside>
+
+    <div class="planner-main">
+        <div class="planner-toolbar">
+            <div class="planner-scale" role="group" aria-label="Time scale">
+                <button type="button" data-scale="day">Day</button>
+                <button type="button" data-scale="week">Week</button>
+                <button type="button" data-scale="month">Month</button>
+            </div>
+            <button type="button" class="planner-btn" id="plannerTodayBtn"><i class="fa fa-crosshairs"></i> Today</button>
+            <span class="planner-legend">
+                <span class="planner-legend-item planner-legend--open">Open</span>
+                <span class="planner-legend-item planner-legend--in_progress">In progress</span>
+                <span class="planner-legend-item planner-legend--closed">Closed</span>
+                <span class="planner-legend-item planner-legend--overdue">Overdue</span>
+            </span>
+            <span class="planner-status" id="plannerStatus" role="status"></span>
+        </div>
+        <div id="plannerGantt" class="planner-gantt"
+             th:data-data-url="@{/planner/{id}/data(id=${saved} ? ${plan.id} : 0)}"
+             th:data-scale-url="${saved and canWrite} ? @{/planner/{id}/scale(id=${plan.id})} : ''"
+             th:data-issue-url="@{/planner/issue/}"
+             th:data-base-url="@{/}"
+             th:data-csrf-header="${_csrf.headerName}"
+             th:data-csrf-token="${_csrf.token}">
+            <div class="planner-loading">Loading…</div>
+        </div>
+        <p th:if="${canWrite}" class="planner-hint planner-help">Drag a bar to move it, its edges to change start or end, the dot at its end onto another bar to make that one depend on it. Click a bar to open the issue.</p>
+    </div>
+</div>
+
+<footer th:replace="~{layout :: site-footer}" />
+<script th:src="@{/script/planner.js}"></script>
+</body>
+</html>
