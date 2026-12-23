@@ -33,7 +33,7 @@
                 <!-- Copies a ready-to-paste, id-based markdown link (survives renames/moves) -
                      handy for linking from OUTSIDE this wiki too (issues, chat). Within wiki pages,
                      [[Title]] wikilinks are usually the nicer choice - see wiki.js. -->
-                <button type="button" id="wikiCopyLinkBtn" class="wiki-copylink-btn ksfx-pro-only" th:title="#{wiki.copy.markdown.link.to.this.page}" aria-label="Copy link"
+                <button type="button" id="wikiCopyLinkBtn" class="wiki-copylink-btn" th:title="#{wiki.copy.markdown.link.to.this.page}" aria-label="Copy link"
                         th:data-markdown-link="'[' + ${page.title} + '](/wiki/' + ${currentWiki.id} + '/page/' + ${page.id} + ')'"><i class="fa fa-link"></i></button>
             </h1>
             <span class="wiki-page-actions" th:unless="${ksfxuilevel == 'simple'}">

@@ -261,3 +261,4 @@ html.ksfx-simple input.form-control[type=text] { background-color: #fff; }
 .ksfx-auto-more { margin-top: 18px; } .ksfx-auto-more > .ksfx-card { margin-top: 10px; }
 textarea.form-control.ksfx-auto-code { height: 520px; }
 .ksfx-auto-form input.form-control[type=text] { background-color: #fff; }
+.ksfx-auto-search { max-width: none; flex-wrap: wrap; align-items: center; } .ksfx-auto-search .form-control { width: auto; min-width: 200px; } .ksfx-auto-search-code { margin: 0; font-size: 14px; white-space: nowrap; }

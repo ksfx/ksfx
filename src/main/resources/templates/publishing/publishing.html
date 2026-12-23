@@ -23,9 +23,14 @@
     </div>
     <div th:if="${gitSyncWarning}" class="alert alert-warning" th:text="${gitSyncWarning}"></div>
 
-    <form class="ksfx-auto-search" th:if="${search.active or publishingConfigurationsPage.totalElements > 8}" th:action="@{/publishing/}" method="get" role="search">
+    <form class="ksfx-auto-search" th:if="${search.active or publishingConfigurationsPage.totalElements > 0}" th:action="@{/publishing/}" method="get" role="search">
         <input type="hidden" name="search" value="1" />
         <input type="search" class="form-control" name="q" th:value="${search.query}" th:placeholder="#{auto.search}" th:attr="aria-label=#{auto.search}" autocomplete="off" />
+        <select class="form-control" name="category" th:unless="${#lists.isEmpty(publishingCategories)}" th:attr="aria-label=#{auto.search.cat}" onchange="this.form.submit()">
+            <option value="" th:text="#{auto.search.cat}">All categories</option>
+            <option th:each="c : ${publishingCategories}" th:value="${c.id}" th:text="${c.name}" th:selected="${search.categoryId != null and search.categoryId == c.id}">Category</option>
+        </select>
+        <label class="ksfx-auto-search-code"><input type="checkbox" name="code" th:checked="${search.inCode}" onchange="this.form.submit()" /> <span th:text="#{auto.search.code.rep}">also in the program</span></label>
         <button type="submit" class="ksfx-btn" th:text="#{auto.search.btn}">Search</button>
         <a th:if="${search.active}" class="ksfx-btn" th:href="@{/publishing/(search=1)}" th:text="#{auto.search.reset}">Show all</a>
     </form>
@@ -64,7 +69,7 @@
                     <a class="dropdown-item" th:if="${!pc.lockedForCacheUpdate and !running}" th:href="@{/publishing/publishingconfigurationgeneratepublication/{id}(id=${pc.id})}"><i class="fa fa-refresh"></i> <span th:text="#{auto.rep.prepare}">Prepare it now</span></a>
                     <a class="dropdown-item" th:if="${hasRhythm and pc.cronScheduleEnabled}" th:href="@{/publishing/publishingconfigurationdeleteschedule/{id}(id=${pc.id})}"><i class="fa fa-pause"></i> <span th:text="#{auto.pause}">Pause the timetable</span></a>
                     <a class="dropdown-item" th:if="${hasRhythm and !pc.cronScheduleEnabled}" th:href="@{/publishing/publishingconfigurationschedule/{id}(id=${pc.id})}"><i class="fa fa-clock-o"></i> <span th:text="#{auto.resume}">Switch the timetable on</span></a>
-                    <a class="dropdown-item ksfx-pro-only" th:if="${!pc.lockedForCacheUpdate}" href="#" th:attr="data-href=@{/publishing/publishingconfigurationpurgecaches/{id}(id=${pc.id})}" data-toggle="modal" data-target="#standard-confirm"><i class="fa fa-eraser"></i> <span th:text="#{publishing.purge.caches}">Purge Caches</span></a>
+                    <a class="dropdown-item" th:if="${!pc.lockedForCacheUpdate}" href="#" th:attr="data-href=@{/publishing/publishingconfigurationpurgecaches/{id}(id=${pc.id})}" data-toggle="modal" data-target="#standard-confirm"><i class="fa fa-eraser"></i> <span th:text="#{publishing.purge.caches}">Purge Caches</span></a>
                     </th:block>
                     <a class="dropdown-item" href="#" onclick="$('#console-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/console/publishingConfiguration/{id}(id=${pc.id})}" data-toggle="modal" data-target="#consoleModal"><i class="fa fa-file-text-o"></i> <span th:text="#{auto.log}">What happened</span></a>
                     <a class="dropdown-item" href="#" onclick="$('#standard-modal-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/noteviewer/(publishingConfigurationId=${pc.id})}" data-toggle="modal" data-target="#standardModal"><i class="fa fa-sticky-o"></i> <span th:text="#{auto.notes}">Notes</span></a>

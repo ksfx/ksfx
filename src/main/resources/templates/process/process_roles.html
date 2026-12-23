@@ -12,7 +12,7 @@
 
     <form th:if="${canManage}" class="process-inline-form" method="post" th:action="@{/processes/roles/create}">
         <input type="text" name="name" th:placeholder="${simple} ? #{roles.new.ph.simple} : #{roles.new.ph}" required="required" maxlength="255" />
-        <input type="text" name="description" class="ksfx-pro-only" th:placeholder="#{roles.desc.ph}" maxlength="1000" />
+        <input type="text" name="description" th:placeholder="#{roles.desc.ph}" maxlength="1000" />
         <button type="submit" class="process-btn process-btn-primary"><i class="fa fa-plus"></i> <span th:text="${simple} ? #{roles.new.simple} : #{roles.new}">New role</span></button>
     </form>
 
@@ -23,7 +23,7 @@
             <div class="process-role-head">
                 <form th:if="${canManage}" method="post" th:action="@{/processes/roles/{id}/save(id=${r.id})}" class="process-role-edit">
                     <input type="text" name="name" th:value="${r.name}" required="required" maxlength="255" class="process-role-name" />
-                    <input type="text" name="description" class="ksfx-pro-only" th:value="${r.description}" th:placeholder="#{ed.description}" maxlength="1000" />
+                    <input type="text" name="description" th:value="${r.description}" th:placeholder="#{ed.description}" maxlength="1000" />
                     <button type="submit" class="process-icon-btn" th:title="#{team.save}"><i class="fa fa-floppy-o"></i></button>
                 </form>
                 <th:block th:unless="${canManage}">

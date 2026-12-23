@@ -19,13 +19,13 @@
 <div class="planner-layout" th:classappend="${ksfxdisplaymode == 'dark'} ? ' planner-dark' : ''"
      th:with="canWrite=${@projectContextService.canWrite()}, saved=${plan.id != null}">
     <aside class="planner-sidebar">
-        <div class="planner-switcher" th:classappend="${#lists.size(plans) < 2} ? 'ksfx-pro-only'">
+        <div class="planner-switcher">
             <select id="plannerSwitcher" class="planner-switcher-select" th:title="#{planner.switch.plan}">
                 <option th:if="${!saved}" value="0" selected="selected" th:text="${plan.name}"></option>
                 <option th:each="p : ${plans}" th:value="${p.id}" th:text="${p.name}" th:selected="${saved and p.id == plan.id}"></option>
             </select>
-            <button th:if="${canWrite}" type="button" id="plannerNewBtn" class="planner-icon-btn ksfx-pro-only" th:title="#{planner.new.plan}" aria-label="New plan"><i class="fa fa-plus"></i></button>
-            <button th:if="${canWrite and saved}" type="button" id="plannerDeleteBtn" class="planner-icon-btn planner-icon-btn--danger ksfx-pro-only" th:title="#{planner.delete.this.plan}" aria-label="Delete this plan"
+            <button th:if="${canWrite}" type="button" id="plannerNewBtn" class="planner-icon-btn" th:title="#{planner.new.plan}" aria-label="New plan"><i class="fa fa-plus"></i></button>
+            <button th:if="${canWrite and saved}" type="button" id="plannerDeleteBtn" class="planner-icon-btn planner-icon-btn--danger" th:title="#{planner.delete.this.plan}" aria-label="Delete this plan"
                     th:data-plan-name="${plan.name}"><i class="fa fa-trash-o"></i></button>
             <form id="plannerCreateForm" th:action="@{/planner/create}" method="post" hidden="hidden">
                 <input type="hidden" id="plannerCreateName" name="name" />
@@ -33,7 +33,7 @@
             <form th:if="${saved}" id="plannerDeleteForm" th:action="@{/planner/{id}/delete(id=${plan.id})}" method="post" hidden="hidden"></form>
         </div>
 
-        <details th:if="${canWrite and saved}" class="planner-settings ksfx-pro-only" id="plannerSettings">
+        <details th:if="${canWrite and saved}" class="planner-settings" id="plannerSettings">
             <summary><i class="fa fa-sliders"></i> <span th:text="#{planner.plan.settings}" th:remove="tag">Plan settings</span></summary>
             <form th:action="@{/planner/{id}/save(id=${plan.id})}" method="post" class="planner-settings-form">
                 <label class="planner-field"><span th:text="#{planner.name}" th:remove="tag">Name</span>

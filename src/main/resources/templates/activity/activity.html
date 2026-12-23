@@ -24,9 +24,14 @@
     <div th:if="${gitSyncWarning}" class="alert alert-warning" th:text="${gitSyncWarning}"></div>
     <div th:if="${resultMessage}" class="alert alert-success" th:text="${resultMessage}"></div>
 
-    <form class="ksfx-auto-search" th:if="${search.active or activitiesPage.totalElements > 8}" th:action="@{/activity/}" method="get" role="search">
+    <form class="ksfx-auto-search" th:if="${search.active or activitiesPage.totalElements > 0}" th:action="@{/activity/}" method="get" role="search">
         <input type="hidden" name="search" value="1" />
         <input type="search" class="form-control" name="q" th:value="${search.query}" th:placeholder="#{auto.search}" th:attr="aria-label=#{auto.search}" autocomplete="off" />
+        <select class="form-control" name="category" th:unless="${#lists.isEmpty(activityCategories)}" th:attr="aria-label=#{auto.search.cat}" onchange="this.form.submit()">
+            <option value="" th:text="#{auto.search.cat}">All categories</option>
+            <option th:each="c : ${activityCategories}" th:value="${c.id}" th:text="${c.name}" th:selected="${search.categoryId != null and search.categoryId == c.id}">Category</option>
+        </select>
+        <label class="ksfx-auto-search-code"><input type="checkbox" name="code" th:checked="${search.inCode}" onchange="this.form.submit()" /> <span th:text="#{auto.search.code.act}">also in the program</span></label>
         <button type="submit" class="ksfx-btn" th:text="#{auto.search.btn}">Search</button>
         <a th:if="${search.active}" class="ksfx-btn" th:href="@{/activity/(search=1)}" th:text="#{auto.search.reset}">Show all</a>
     </form>
@@ -65,7 +70,7 @@
                     <th:block th:if="${canWrite}">
                     <a class="dropdown-item" th:if="${hasRhythm and activity.cronScheduleEnabled}" th:href="@{/activity/activitydeleteschedule/{id}(id=${activity.id})}"><i class="fa fa-pause"></i> <span th:text="#{auto.pause}">Pause the timetable</span></a>
                     <a class="dropdown-item" th:if="${hasRhythm and !activity.cronScheduleEnabled}" th:href="@{/activity/activityschedule/{id}(id=${activity.id})}"><i class="fa fa-clock-o"></i> <span th:text="#{auto.resume}">Switch the timetable on</span></a>
-                    <a class="dropdown-item ksfx-pro-only" href="#" onclick="$('#standard-modal-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/activity/activityrunwithparameters/{id}(id=${activity.id})}" data-toggle="modal" data-target="#standardModal"><i class="fa fa-forward"></i> <span th:text="#{auto.run.params}">Run with parameters</span></a>
+                    <a class="dropdown-item" href="#" onclick="$('#standard-modal-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/activity/activityrunwithparameters/{id}(id=${activity.id})}" data-toggle="modal" data-target="#standardModal"><i class="fa fa-forward"></i> <span th:text="#{auto.run.params}">Run with parameters</span></a>
                     </th:block>
                     <a class="dropdown-item" href="#" onclick="$('#standard-modal-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/noteviewer/(activityId=${activity.id})}" data-toggle="modal" data-target="#standardModal"><i class="fa fa-sticky-o"></i> <span th:text="#{auto.notes}">Notes</span></a>
                     <a class="dropdown-item" th:href="@{/activity/activityedit/{id}(id=${activity.id})}"><i class="fa fa-pencil"></i> <span th:text="#{apps.edit}">Edit</span></a>
