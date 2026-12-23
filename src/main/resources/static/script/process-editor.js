@@ -156,7 +156,9 @@
             var role = roles.filter(function (r) { return String(r.id) === String(s.roleId); })[0];
             // a person or teammate picked directly, whose role is only created when saving
             if (!role && s.assignee) role = { humans: s.assignee.indexOf('user:') === 0 ? 1 : 0 };
-            if (approval && s.fourEyes !== false && role && role.humans < 2) {
+            if (role && role.members && !role.members.length) {
+                row.appendChild(h('div', { 'class': 'process-row process-row--sub process-warning', text: T('Nobody is in this group yet, so the step would wait for nobody. Add someone under "Who does what".') }));
+            } else if (approval && s.fourEyes !== false && role && role.humans < 2) {
                 row.appendChild(h('div', { 'class': 'process-row process-row--sub process-warning', text: role.humans === 1
                     ? (simple ? T('Only one person is named here. If that person starts the case, nobody is left to say yes - name a second person under "Who does what", or allow it under "More options".') : T('Only one person holds this role. With the four-eyes principle on, a case started by that person waits for nobody - add a second person to the role or switch four eyes off.'))
                     : (simple ? T('Only AI teammates are named here, so nobody can say yes - name a person under "Who does what", or allow AI teammates under "More options".') : T('Only agents hold this role. With the four-eyes principle on, nobody can approve - add a person to the role.')) }));

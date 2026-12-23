@@ -208,3 +208,9 @@ button.ksfx-btn { cursor: pointer; }
 .ksfx-apps-empty p { margin: 4px 0 12px; color: #475467; }
 /* the rocket in the breadcrumb is the classic way to the ports; the simple level has Applications */
 html.ksfx-simple .breadcrumb .ksfx-ports-crumb { display: none; }
+
+/* task page: actions menu and the yes/no question of a workflow step */
+.issues-view-more { display: inline-block; }
+.issues-view-more .dropdown-item { cursor: pointer; }
+.issues-view-more .dropdown-item i { width: 18px; }
+.process-issue-ask { flex-basis: 100%; }
