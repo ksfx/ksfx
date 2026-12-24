@@ -479,3 +479,15 @@ html.ksfx-simple .agentic-schedule-btn--primary { background: var(--ks-blue); bo
 .ksfx-pulse { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #12b76a; margin-right: 4px; animation: ksfx-pulse 1.4s ease-in-out infinite; }
 @keyframes ksfx-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(18,183,106,.45); } 50% { box-shadow: 0 0 0 5px rgba(18,183,106,0); } }
 @media (prefers-reduced-motion: reduce) { .ksfx-pulse { animation: none; } }
+
+/* Sign-in page: its own quiet frame - no top bar, no footer line, logo on the card */
+body.ksfx-login-page { background: #f5f6f8; padding-top: 0; }
+body.ksfx-login-page > nav.navbar, body.ksfx-login-page #footer { display: none !important; }
+body.ksfx-login-page .ksfx-login { padding: 9vh 16px 32px; }
+body.ksfx-login-page .ksfx-install-hint { margin: 12px 14px 0; }
+body.ksfx-login-page .cc-window.cc-floating { left: 0; right: 0; bottom: 0; top: auto; max-width: none; width: auto; margin: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); border-radius: 0; flex-direction: row; align-items: center; gap: 12px; font-size: 13px; line-height: 1.35; background: #fff; color: #475467; border-top: 1px solid #e4e7ec; box-shadow: none; }
+body.ksfx-login-page .cc-window .cc-message { margin: 0; flex: 1 1 auto; }
+body.ksfx-login-page .cc-window.cc-floating .cc-compliance { flex: none; }
+body.ksfx-login-page .cc-window .cc-btn { min-width: 0; padding: 8px 14px; border-radius: 8px; font-size: 13px; }
+@media (max-width: 767.98px) { body.ksfx-login-page .ksfx-login { padding-top: 24px; } body.ksfx-login-page .ksfx-login-card { padding: 22px 18px; } }
+@media (max-width: 767.98px) { body.ksfx-login-page .ksfx-login { padding-bottom: 120px; } }

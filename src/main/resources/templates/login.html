@@ -4,12 +4,13 @@
 <head th:replace="~{layout :: site-head}">
     <title>KSFX - Sign in</title>
 </head>
-<body>
+<body class="ksfx-login-page">
 <header th:replace="~{layout :: site-header}"/>
 <!-- The front door for everyone without a session: "/" and "/login" (HomeController). The form is
-     the page; the navbar's login dropdown is left out here (fullLogin). -->
+     the page; no top bar and no footer line here (body.ksfx-login-page in simple.css) - the logo sits on the card. -->
 <div class="ksfx-login">
     <form class="ksfx-login-card" th:action="@{/login}" method="post">
+        <img class="ksfx-login-logo" th:src="@{/images/ksfx-logo-header.svg}" alt="KSFX" />
         <h1 th:text="#{login.title}">Sign in</h1>
         <div th:if="${param.logout}" class="alert alert-info" th:text="#{login.loggedout}">You are signed out.</div>
         <div th:if="${param.error}" class="alert alert-danger" th:text="#{login.wrong}">Login name or password is wrong.</div>
