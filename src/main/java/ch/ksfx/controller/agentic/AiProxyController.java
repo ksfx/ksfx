@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Pass-through for the AI KSFX provides (feasibility stage, switched on with -Dksfx.aiProxy=true):
+ * Pass-through for the AI KSFX provides (always on for accesses KSFX provides; -Dksfx.aiProxy=false switches it off):
  * the agent's CLI talks to this address with its turn key (see AgentApiAuth) instead of to the
  * provider with the real key. KSFX puts the real key in on the way out, so it never reaches the
  * agent's process, and sees every single request - which is what makes stopping in the middle of
@@ -65,7 +65,7 @@ public class AiProxyController
     /** Does a turn on this access go through the pass-through? */
     public static boolean appliesTo(AgenticAccess access)
     {
-        return Boolean.getBoolean("ksfx.aiProxy") && access != null && access.isKsfxProvided()
+        return !"false".equalsIgnoreCase(System.getProperty("ksfx.aiProxy")) && access != null && access.isKsfxProvided()
                 && access.getProvider() == AgenticProvider.CLAUDE && access.getAuthMode() == AgenticAuthMode.API_KEY;
     }
 

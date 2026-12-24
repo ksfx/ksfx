@@ -78,9 +78,9 @@
                     <span th:text="#{team.last.checked}" th:remove="tag">Last checked:</span> <span th:text="${project.dockerContainerLastCheckedAt}"></span>
                 </small>
                 <div style="margin-top:0.5rem">
-                    <a th:if="${@projectContextService.canManage()}" th:href="@{/agentic/projects/{id}/docker/start(id=${project.id})}" class="ksfx-btn"><span th:text="#{team.start}" th:remove="tag">Start</span></a>
-                    <a th:if="${@projectContextService.canManage()}" th:href="@{/agentic/projects/{id}/docker/stop(id=${project.id})}" class="ksfx-btn"><span th:text="#{team.stop}" th:remove="tag">Stop</span></a>
-                    <a th:if="${@projectContextService.canManage()}" th:attr="data-href=@{/agentic/projects/{id}/docker/throwaway(id=${project.id})}" data-toggle="modal" data-target="#standard-confirm" class="btn btn-danger"><span th:text="#{team.throw.away}" th:remove="tag">Throw Away</span></a>
+                    <a th:if="${isInstanceAdmin}" th:href="@{/agentic/projects/{id}/docker/start(id=${project.id})}" class="ksfx-btn"><span th:text="#{team.start}" th:remove="tag">Start</span></a>
+                    <a th:if="${isInstanceAdmin}" th:href="@{/agentic/projects/{id}/docker/stop(id=${project.id})}" class="ksfx-btn"><span th:text="#{team.stop}" th:remove="tag">Stop</span></a>
+                    <a th:if="${isInstanceAdmin}" th:attr="data-href=@{/agentic/projects/{id}/docker/throwaway(id=${project.id})}" data-toggle="modal" data-target="#standard-confirm" class="btn btn-danger"><span th:text="#{team.throw.away}" th:remove="tag">Throw Away</span></a>
                 </div>
             </div>
 

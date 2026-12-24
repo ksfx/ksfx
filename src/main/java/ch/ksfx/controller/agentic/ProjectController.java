@@ -304,7 +304,7 @@ public class ProjectController
     public String dockerStart(@PathVariable(value = "id") Long id, RedirectAttributes redirectAttributes)
     {
         Project project = projectDAO.getProjectForId(id);
-        userScope.requireManage(project);
+        userScope.requireAdmin(); // platform admin only (Kejo, 2026-12-24): the container is shared infrastructure
         AgenticConfig config = agenticConfigDAO.getAgenticConfig();
 
         try {
@@ -322,7 +322,7 @@ public class ProjectController
     public String dockerStop(@PathVariable(value = "id") Long id, RedirectAttributes redirectAttributes)
     {
         Project project = projectDAO.getProjectForId(id);
-        userScope.requireManage(project);
+        userScope.requireAdmin(); // platform admin only (Kejo, 2026-12-24): the container is shared infrastructure
         try {
             agenticDockerService.stop(project);
             redirectAttributes.addFlashAttribute("resultMessage", "Container stopped.");
@@ -338,7 +338,7 @@ public class ProjectController
     public String dockerThrowAway(@PathVariable(value = "id") Long id, RedirectAttributes redirectAttributes)
     {
         Project project = projectDAO.getProjectForId(id);
-        userScope.requireManage(project);
+        userScope.requireAdmin(); // platform admin only (Kejo, 2026-12-24): the container is shared infrastructure
         AgenticConfig config = agenticConfigDAO.getAgenticConfig();
 
         try {
