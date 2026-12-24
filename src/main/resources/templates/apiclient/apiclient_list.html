@@ -9,30 +9,20 @@
 
 <div th:if="${resultMessage}" th:classappend="${resultError} ? 'alert-danger' : 'alert-success'" class="alert" th:text="${resultMessage}"></div>
 
-<table class="table table-striped table-responsive-md">
-    <thead>
-    <tr>
-        <th th:text="#{acc.name}">Name</th>
-        <th th:text="#{acc.state}">State</th>
-        <th th:text="#{api.created}">Created</th>
-        <th class="ksfx-pro-only">ID</th>
-        <th></th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="apiClient : ${apiClients}">
-        <td><a th:href="@{/apiclients/edit/{id}(id=${apiClient.id})}"><strong th:text="${apiClient.name}"></strong></a></td>
-        <td><span th:text="${apiClient.enabled} ? #{acc.active} : #{acc.blocked}" th:classappend="${!apiClient.enabled} ? 'text-danger'">active</span></td>
-        <td th:text="${apiClient.createdAt}"></td>
-        <td class="ksfx-pro-only" th:text="${apiClient.id}"></td>
-        <td style="white-space:nowrap; text-align:right">
+<div class="ksfx-start ksfx-settings">
+    <div class="ksfx-apps-empty" th:if="${#lists.isEmpty(apiClients)}"><p th:text="#{api.none}">No API client yet.</p></div>
+    <div class="ksfx-card" id="pfApiClients" th:unless="${#lists.isEmpty(apiClients)}">
+        <div class="ksfx-row" th:each="apiClient : ${apiClients}">
+            <span class="ksfx-kind" th:classappend="${apiClient.enabled} ? 'ksfx-kind--ok' : 'ksfx-kind--stuck'"><i class="fa fa-plug"></i></span>
+            <div class="ksfx-grow">
+                <div class="ksfx-t"><a th:href="@{/apiclients/edit/{id}(id=${apiClient.id})}" th:text="${apiClient.name}">Name</a> <span th:unless="${apiClient.enabled}" class="badge badge-danger" th:text="#{acc.blocked}">blocked</span></div>
+                <div class="ksfx-s"><span th:text="#{api.created}">Created</span> <span th:text="${apiClient.createdAt != null ? #dates.format(apiClient.createdAt, 'dd.MM.yyyy') : '-'}">01.01.2027</span><span class="ksfx-pro-only"> · #<span th:text="${apiClient.id}">1</span></span></div>
+            </div>
             <a th:href="@{/apiclients/edit/{id}(id=${apiClient.id})}" class="ksfx-btn ksfx-btn--icon" th:title="#{apps.edit}" th:attr="aria-label=#{apps.edit}"><i class="fa fa-pencil"></i></a>
-            <a th:attr="data-href=@{/apiclients/delete/{id}(id=${apiClient.id})},aria-label=#{team.delete}" data-toggle="modal" data-target="#standard-confirm" class="ksfx-btn ksfx-btn--icon" th:title="#{team.delete}"><i class="fa fa-trash-o"></i></a>
-        </td>
-    </tr>
-    </tbody>
-</table>
-<p class="ksfx-muted" th:if="${#lists.isEmpty(apiClients)}" th:text="#{api.none}">No API client yet.</p>
+            <a href="#" th:attr="data-href=@{/apiclients/delete/{id}(id=${apiClient.id})},aria-label=#{team.delete}" data-toggle="modal" data-target="#standard-confirm" class="ksfx-btn ksfx-btn--icon" th:title="#{team.delete}"><i class="fa fa-trash-o"></i></a>
+        </div>
+    </div>
+</div>
 
 <footer th:replace="~{layout :: site-footer}" />
 </body>

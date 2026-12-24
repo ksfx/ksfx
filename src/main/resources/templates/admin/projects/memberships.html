@@ -7,56 +7,51 @@
 <header th:replace="~{layout :: site-header}"/>
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/agentic/}">Agentic</a></li>
-        <li class="breadcrumb-item"><a th:href="@{/agentic/projects/}">Projects</a></li>
-        <li class="breadcrumb-item"><a th:href="@{/agentic/projects/edit/{id}(id=${project.id})}" th:text="${project.name}">Project</a></li>
-        <li class="breadcrumb-item active">Members</li>
+        <li class="breadcrumb-item"><a th:href="@{/admin/platform}" th:text="#{nav.platform}">Platform</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/agentic/projects/}" th:text="#{platform.workspaces}">Workspaces</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/agentic/projects/edit/{id}(id=${project.id})}" th:text="${project.name}">Workspace</a></li>
+        <li class="breadcrumb-item active" th:text="#{settings.people}">People</li>
     </ol>
 </nav>
+<div class="ksfx-page-head"><div><h1 th:text="#{settings.people}">People</h1><p class="ksfx-start-lead" th:text="#{pf.members.sub(${project.name})}">Who may use this workspace.</p></div></div>
 
 <div th:if="${resultMessage}" th:classappend="${resultError} ? 'alert-danger' : 'alert-success'" class="alert" th:text="${resultMessage}"></div>
 
-<div class="container">
-    <p class="text-muted">Who may use <strong th:text="${project.name}"></strong> and how: <strong>READER</strong> sees everything and changes nothing, <strong>WRITER</strong> works in the project (wiki, issues, activities, reports, chats with its agents), <strong>OWNER</strong> also configures it (settings, Git, dashboard, agents). Instance administrators see every project regardless.</p>
+<div class="ksfx-start ksfx-settings">
+    <div class="ksfx-card" id="pfMembers">
+        <div class="ksfx-row ksfx-row--empty" th:if="${#lists.isEmpty(memberships)}" th:text="#{pf.members.none}">No members.</div>
+        <div class="ksfx-row ksfx-link-form" th:each="m : ${memberships}">
+            <span class="ksfx-kind"><i class="fa fa-user"></i></span>
+            <div class="ksfx-grow">
+                <div class="ksfx-t" th:text="${#strings.isEmpty(#strings.trim(m.user.formattedName)) ? m.user.username : m.user.formattedName}">Anna Huber</div>
+                <div class="ksfx-s" th:unless="${#strings.isEmpty(#strings.trim(m.user.formattedName))}" th:text="${m.user.username}">anna</div>
+            </div>
+            <form method="post" th:action="@{/admin/memberships/set}">
+                <input type="hidden" name="userId" th:value="${m.user.id}" /><input type="hidden" name="projectId" th:value="${project.id}" /><input type="hidden" name="returnTo" th:value="${returnTo}" />
+                <select name="level" class="form-control" onchange="this.form.submit()" th:attr="aria-label=#{pf.members.level}">
+                    <option th:each="l : ${levels}" th:value="${l}" th:text="#{${'people.level.' + l + '.long'}}" th:selected="${l == m.level}">level</option>
+                </select>
+            </form>
+            <form method="post" th:action="@{/admin/memberships/remove}" th:data-q="#{people.remove.confirm(${m.user.formattedName})}" onsubmit="return confirm(this.dataset.q);">
+                <input type="hidden" name="userId" th:value="${m.user.id}" /><input type="hidden" name="projectId" th:value="${project.id}" /><input type="hidden" name="returnTo" th:value="${returnTo}" />
+                <button type="submit" class="ksfx-btn ksfx-btn--icon" th:title="#{people.remove}" th:attr="aria-label=#{people.remove}"><i class="fa fa-user-times"></i></button>
+            </form>
+        </div>
+    </div>
 
-    <table class="table table-striped table-sm">
-        <thead><tr><th>User</th><th>Name</th><th style="width:200px">Level</th><th style="width:120px"></th></tr></thead>
-        <tbody>
-            <tr th:each="m : ${memberships}">
-                <td th:text="${m.user.username}"></td>
-                <td th:text="${m.user.firstName + ' ' + m.user.lastName}"></td>
-                <td>
-                    <form method="post" th:action="@{/admin/memberships/set}" class="form-inline">
-                        <input type="hidden" name="userId" th:value="${m.user.id}" /><input type="hidden" name="projectId" th:value="${project.id}" /><input type="hidden" name="returnTo" th:value="${returnTo}" />
-                        <select name="level" class="form-control form-control-sm" onchange="this.form.submit()">
-                            <option th:each="l : ${levels}" th:value="${l}" th:text="${l}" th:selected="${l == m.level}"></option>
-                        </select>
-                    </form>
-                </td>
-                <td>
-                    <form method="post" th:action="@{/admin/memberships/remove}" onsubmit="return confirm('Remove this member from the project?');">
-                        <input type="hidden" name="userId" th:value="${m.user.id}" /><input type="hidden" name="projectId" th:value="${project.id}" /><input type="hidden" name="returnTo" th:value="${returnTo}" />
-                        <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
-                    </form>
-                </td>
-            </tr>
-            <tr th:if="${#lists.isEmpty(memberships)}"><td colspan="4" class="text-muted">No members - only administrators can see this project.</td></tr>
-        </tbody>
-    </table>
-
-    <form method="post" th:action="@{/admin/memberships/set}" class="form-inline" th:if="${not #lists.isEmpty(candidates)}">
+    <h2 class="ksfx-eyebrow ksfx-mt" th:text="#{people.add}">Add a person</h2>
+    <form method="post" th:action="@{/admin/memberships/set}" class="ksfx-card ksfx-row ksfx-link-form" th:if="${not #lists.isEmpty(candidates)}">
         <input type="hidden" name="projectId" th:value="${project.id}" /><input type="hidden" name="returnTo" th:value="${returnTo}" />
-        <label for="addUser" style="margin-right:6px">Add</label>
-        <select id="addUser" name="userId" class="form-control form-control-sm" style="margin-right:6px">
-            <option th:each="u : ${candidates}" th:value="${u.id}" th:text="${u.username}"></option>
+        <select id="addUser" name="userId" class="form-control ksfx-grow" th:attr="aria-label=#{people.add}">
+            <option th:each="u : ${candidates}" th:value="${u.id}" th:text="${u.username}">anna</option>
         </select>
-        <select name="level" class="form-control form-control-sm" style="margin-right:6px">
-            <option th:each="l : ${levels}" th:value="${l}" th:text="${l}" th:selected="${l.name() == 'WRITER'}"></option>
+        <select name="level" class="form-control ksfx-grow" th:attr="aria-label=#{pf.members.level}">
+            <option th:each="l : ${levels}" th:value="${l}" th:text="#{${'people.level.' + l + '.long'}}" th:selected="${l.name() == 'WRITER'}">level</option>
         </select>
-        <button type="submit" class="btn btn-primary btn-sm">Add member</button>
+        <button type="submit" class="ksfx-btn ksfx-btn--primary" th:text="#{people.add.btn}">Add</button>
     </form>
-    <p class="text-muted" th:if="${#lists.isEmpty(candidates)}">Every user is already a member.</p>
+    <p class="ksfx-s" th:if="${#lists.isEmpty(candidates)}" th:text="#{pf.members.all}">Every account is already a member.</p>
+    <p class="ksfx-s ksfx-mt" th:text="#{pf.members.admins}">Platform administrators see every workspace regardless.</p>
 </div>
 
 <footer th:replace="~{layout :: site-footer}" />
