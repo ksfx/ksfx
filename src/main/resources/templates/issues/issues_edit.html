@@ -61,7 +61,7 @@
             </div>
 
             <!-- One form for everybody: status, priority, planning and labels sit one level down (open in the classic UI). -->
-            <details class="ksfx-pro" th:open="${ksfxuilevel != 'simple'}">
+            <details class="ksfx-pro" th:open="${ksfxpro}">
                 <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span> <small th:text="#{issues.pro.hint}">status, priority, planning, labels</small></summary>
             <div class="issues-edit-fields">
                 <div class="issues-field">

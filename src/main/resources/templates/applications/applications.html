@@ -96,7 +96,7 @@
             </select>
             <small class="ksfx-muted" th:text="#{apps.f.address.hint}">The address under which it can be opened.</small>
         </th:block>
-        <details class="ksfx-pro" th:open="${ksfxuilevel != 'simple' or !#strings.isEmpty(editing?.version)}">
+        <details class="ksfx-pro" th:open="${ksfxpro or !#strings.isEmpty(editing?.version)}">
             <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span></summary>
             <label for="appVersion" th:text="#{apps.f.version}">Version</label>
             <input type="text" id="appVersion" name="version" maxlength="64" th:value="${editing?.version}" />
@@ -109,7 +109,7 @@
     </th:block>
 
     <!-- Every address the workspace has, running or not: for those who start things themselves. -->
-    <details class="ksfx-pro ksfx-mt" th:unless="${#lists.isEmpty(links)}" th:open="${ksfxuilevel != 'simple'}">
+    <details class="ksfx-pro ksfx-mt" th:unless="${#lists.isEmpty(links)}" th:open="${ksfxpro}">
         <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span> <small th:text="#{apps.pro.hint}">all addresses and ports</small></summary>
         <div class="ksfx-card">
             <div class="ksfx-row" th:each="a : ${links}" th:with="up=${listening[a.hostPort] == true}">

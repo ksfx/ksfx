@@ -70,7 +70,7 @@
             <!-- One page for everybody: what a professional needs sits one level down. Open in the
                  classic UI, closed on the simple level (decision Kejo 2026-12-23: pro functions become
                  sub-sections of the simple pages). -->
-            <details class="ksfx-pro" th:open="${ksfxuilevel != 'simple' or permissionError != null}">
+            <details class="ksfx-pro" th:open="${ksfxpro or permissionError != null}">
                 <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span> <small th:text="#{team.pro.hint}">model, permissions, group, workspace, token</small></summary>
             <div class="form-group">
                 <!-- No project select (KSFX issue #19): a new agent is created in the CURRENT project,

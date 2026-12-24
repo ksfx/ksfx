@@ -62,7 +62,7 @@ public class ProcessController
     {
         Project project = requireProject();
 
-        if (ch.ksfx.services.DisplayModeInterceptor.isSimple(request)) { // simple level: workflows first, running cases on the same page
+        if (ch.ksfx.services.DisplayModeInterceptor.newInterface(request)) { // simple level: workflows first, running cases on the same page
             return "redirect:/processes/templates";
         }
 

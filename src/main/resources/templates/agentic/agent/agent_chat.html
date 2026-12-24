@@ -162,7 +162,7 @@
                             <a th:if="${step.issueNumber != null}" th:href="@{/issues/{t}/issue/{n}(t=${step.trackerId},n=${step.issueNumber})}" th:text="#{chat.step.open}">Open task</a>
                         </div>
                         <div class="agentic-bubble" th:if="${step == null and helpKey == null}" th:text="${m.content}"></div>
-                        <details class="agentic-tech" th:if="${step != null or helpKey != null}" th:open="${ksfxuilevel != 'simple'}">
+                        <details class="agentic-tech" th:if="${step != null or helpKey != null}" th:open="${ksfxpro}">
                             <summary th:text="${step != null} ? #{chat.step.instruction} : #{chat.help.details}">Technical details</summary>
                             <div class="agentic-bubble" th:text="${m.content}"></div>
                         </details>

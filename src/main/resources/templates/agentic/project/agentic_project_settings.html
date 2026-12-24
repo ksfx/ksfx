@@ -78,7 +78,7 @@
     </div>
 
     <!-- Groups, mails and token statistics: one level down (open in the classic UI). -->
-    <details class="ksfx-pro" th:open="${ksfxuilevel != 'simple' or unitError != null or param.statsDate != null}">
+    <details class="ksfx-pro" th:open="${ksfxpro or unitError != null or param.statsDate != null}">
         <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span> <small th:text="#{accounts.pro.hint}">groups, sent mails, token statistics</small></summary>
     <!-- Units (AgentUnitController): optional groups of the project's agents, shown as collapsible
          groups in the agent sidebar in this order. Agents pick their unit on their edit page. -->

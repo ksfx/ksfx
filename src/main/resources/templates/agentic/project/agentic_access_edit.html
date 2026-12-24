@@ -148,7 +148,7 @@
             <small class="form-text text-muted" th:text="#{ai.access.offer.hint}">Entitled accounts can use it in their workspaces.</small>
         </div>
         <!-- One form for everybody: provider, sign-in method and defaults sit one level down (open in the classic UI). -->
-        <details class="ksfx-pro" th:open="${ksfxuilevel != 'simple' or access.provider.name() != 'CLAUDE' or access.authMode.name() != 'API_KEY'}">
+        <details class="ksfx-pro" th:open="${ksfxpro or access.provider.name() != 'CLAUDE' or access.authMode.name() != 'API_KEY'}">
             <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span> <small th:text="#{accounts.form.pro.hint}">provider, sign-in method, model and permissions</small></summary>
         <div class="form-group">
             <label for="provider"><span th:text="#{team.provider}" th:remove="tag">Provider</span></label>

@@ -169,7 +169,7 @@ public class IssueController
         // Approval steps of a process are decided in the task, not ticked off in the list (simple level's "done" button).
         java.util.Set<Long> approvalIssueIds = new java.util.HashSet<>();
 
-        if (ch.ksfx.services.DisplayModeInterceptor.isSimple(request)) {
+        if (ch.ksfx.services.DisplayModeInterceptor.newInterface(request)) {
             for (Issue issue : issues) {
                 if (issue.getStatus() != IssueStatus.CLOSED) {
                     ch.ksfx.model.process.ProcessCaseStep step = processEngine.stepForIssue(issue);

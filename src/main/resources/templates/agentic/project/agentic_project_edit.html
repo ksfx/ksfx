@@ -42,7 +42,7 @@
                 <input type="text" class="form-control" id="description" th:field="*{description}" />
             </div>
             <!-- One form for everybody: the technical part sits one level down (open in the classic UI). -->
-            <details class="ksfx-pro" th:open="${ksfxuilevel != 'simple'}">
+            <details class="ksfx-pro" th:open="${ksfxpro}">
                 <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span> <small th:text="#{settings.pro.hint}">work environment, Git, instructions for the whole team</small></summary>
             <div class="form-group">
                 <label for="systemPrompt"><span th:text="#{team.system.prompt}" th:remove="tag">System Prompt</span></label>

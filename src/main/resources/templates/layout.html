@@ -36,6 +36,7 @@
 
     <script th:src="@{/script/utils.js}"></script>
     <script th:src="@{/script/ksfx-app.js}"></script>
+    <script th:src="@{/script/ksfx-sidebar-apps.js}" defer="defer"></script>
 
     <link rel="stylesheet" th:href="@{/styles/autocomplete.css}" />
     <link rel="stylesheet" th:href="@{/styles/cookie-consent.css}" />
@@ -304,8 +305,9 @@
                  behind it, plain-language names in front (wiki: UX Redesign: Zielbild und Navigation).
                  The class on <html> lets simple.css make room for the bar on every page without
                  touching the page templates. -->
-            <th:block th:if="${ksfxuilevel == 'simple'}" sec:authorize="isAuthenticated()">
+            <th:block sec:authorize="isAuthenticated()">
                 <script>document.documentElement.classList.add('ksfx-simple');</script>
+                <script th:if="${ksfxpro}">document.documentElement.classList.add('ksfx-pro');</script>
                 <aside class="ksfx-sb" th:with="sbProject=${@projectContextService.current()}">
                     <a th:href="@{/start}" class="ksfx-sb-logo"><img th:src="@{/images/ksfx-logo-header.svg}" alt="KSFX" /></a>
                     <!-- Which instance this is (test, branch ...): in the sidebar instead of a bar across every page. -->
@@ -332,6 +334,17 @@
                         <a th:href="@{/wiki/}" th:classappend="${#strings.contains(ksfxRequestUri, '/wiki')} ? 'on'"><i class="fa fa-book"></i> <span th:text="#{nav.knowledge}">Knowledge</span></a>
                         <a th:href="@{/files}" th:classappend="${#strings.startsWith(ksfxRequestUri, '/files')} ? 'on'"><i class="fa fa-folder-open-o"></i> <span th:text="#{nav.files}">Files</span></a>
                         <a th:href="@{/planner/}" th:classappend="${#strings.contains(ksfxRequestUri, '/planner')} ? 'on'"><i class="fa fa-calendar-o"></i> <span th:text="#{nav.plan}">Plan</span></a>
+                        <!-- For professionals only: the applications this workspace runs, each with whether it
+                             answers right now (filled in by ksfx-sidebar-apps.js, so no page waits for the check). -->
+                        <th:block th:if="${ksfxpro and sbProject != null}">
+                            <a th:href="@{/applications}" class="ksfx-sb-pro-item" th:classappend="${#strings.startsWith(ksfxRequestUri, '/applications')} ? 'on'"><i class="fa fa-rocket"></i> <span th:text="#{nav.applications}">Applications</span></a>
+                            <div class="ksfx-sb-apps" id="ksfxSbApps" th:attr="data-status-url=@{/applications/status},data-on=#{nav.app.on},data-off=#{nav.app.off}">
+                                <a th:each="app : ${@applicationsController.sidebarApplications(sbProject)}" class="ksfx-sb-app" th:href="@{/applications}" th:attr="data-app=${app.id}" th:title="${app.name}">
+                                    <span class="ksfx-sb-dot"></span><span class="ksfx-sb-app-name" th:text="${app.name}">Application</span><span class="ksfx-sb-app-state"></span>
+                                </a>
+                            </div>
+                            <a th:href="@{/dashboard/}" class="ksfx-sb-pro-item" th:classappend="${#strings.startsWith(ksfxRequestUri, '/dashboard')} ? 'on'"><i class="fa fa-th-large"></i> <span th:text="#{nav.dashboard}">Dashboard</span></a>
+                        </th:block>
                         <!-- The scheduled machinery (activities, reports/publishing): kept
                              reachable in the simple level under its own heading until workflows cover it. -->
                         <div class="ksfx-sb-heading" th:text="#{nav.automation}">Automation</div>
@@ -343,7 +356,7 @@
                         <nav class="ksfx-sb-nav">
                             <a th:if="${sbProject != null}" th:href="@{/settings}" th:classappend="${#strings.contains(ksfxRequestUri, '/agentic/projects/') and ksfxRequestUri != '/agentic/projects/' and !(isInstanceAdmin and ksfxRequestUri == '/agentic/projects/edit') or #strings.startsWith(ksfxRequestUri, '/settings') or #strings.startsWith(ksfxRequestUri, '/applications')} ? 'on'"><i class="fa fa-cog"></i> <span th:text="#{nav.settings}">Settings</span></a>
                             <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/admin/platform}" th:classappend="${#strings.startsWith(ksfxRequestUri, '/admin') or #strings.startsWith(ksfxRequestUri, '/apiclients') or ksfxRequestUri == '/agentic/projects/' or ksfxRequestUri == '/agentic/projects' or ksfxRequestUri == '/agentic/projects/edit'} ? 'on'"><i class="fa fa-server"></i> <span th:text="#{nav.platform}">Platform</span></a>
-                            <a th:href="@{/toggleuilevel}" th:title="#{nav.pro.title}"><i class="fa fa-sliders"></i> <span th:text="#{nav.pro}">Advanced view</span></a>
+                            <a th:href="@{/toggleuilevel}" class="ksfx-sb-switch" th:title="${ksfxpro} ? #{nav.pro.title.on} : #{nav.pro.title}" role="switch" th:attr="aria-checked=${ksfxpro}"><i class="fa" th:classappend="${ksfxpro} ? 'fa-toggle-on' : 'fa-toggle-off'"></i> <span th:text="#{nav.pro}">For professionals</span></a>
                         </nav>
                         <div class="dropdown dropup ksfx-sb-me">
                             <a href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span class="ksfx-user-badge"><i class="fa fa-user"></i></span> <span th:text="${#authentication?.name}">Anna</span></a>
@@ -352,6 +365,8 @@
                                 <a class="dropdown-item" th:href="@{/user/changepassword}"><i class="fa fa-key"></i> <span th:text="#{nav.password}">Change password</span></a>
                                 <a class="dropdown-item" th:href="@{/toggledisplaymode}"><i class="fa fa-adjust"></i> <span th:text="#{nav.displaymode}">Light / dark</span></a>
                                 <th:block th:replace="~{layout :: language-items}"></th:block>
+                                <!-- Only where the browser offers installing (ksfx-app.js, beforeinstallprompt). -->
+                                <a class="dropdown-item ksfx-install-app d-none" href="#"><i class="fa fa-download"></i> <span th:text="#{nav.install}">Install app</span></a>
                                 <div class="dropdown-divider"></div>
                                 <form th:action="@{/logout}" method="post" style="margin:0"><button type="submit" class="dropdown-item"><i class="fa fa-sign-out"></i> <span th:text="#{nav.signout}">Sign out</span></button></form>
                             </div>
@@ -359,7 +374,8 @@
                     </div>
                 </aside>
             </th:block>
-            <nav class="navbar navbar-expand-sm navbar-light bg-light ksfx-topbar">
+            <!-- Pages without a login only; signed-in users have the sidebar above. -->
+            <nav class="navbar navbar-expand-sm navbar-light bg-light ksfx-topbar" sec:authorize="!isAuthenticated()">
                 <!-- One logo for both display modes - the badge mark carries its own navy
                      background (see the SVG), so the old light/dark PNG switching (and its
                      invalid nested <a> markup) is gone. -->
@@ -375,58 +391,6 @@
                 </button>
 
                 <div class="collapse navbar-collapse" id="navbarsExample03">
-                    <ul class="navbar-nav mr-auto" sec:authorize="isAuthenticated()">
-                        <li th:class="${#strings.contains(ksfxRequestUri, 'dashboard')} ? 'nav-item active' : 'nav-item'">
-                            <a class="nav-link" th:href="@{/dashboard/}">Dashboard</a>
-                        </li>
-                        <li th:class="${#strings.contains(ksfxRequestUri, 'agentic')} ? 'nav-item active' : 'nav-item'">
-                            <a class="nav-link" th:href="@{/agentic/}">Agentic</a>
-                        </li>
-                        <li th:class="${#strings.contains(ksfxRequestUri, 'issues')} ? 'nav-item active' : 'nav-item'">
-                            <a class="nav-link" th:href="@{/issues/}">Issues</a>
-                        </li>
-                        <li th:class="${#strings.contains(ksfxRequestUri, 'wiki')} ? 'nav-item active' : 'nav-item'">
-                            <a class="nav-link" th:href="@{/wiki/}">Wiki</a>
-                        </li>
-                        <li th:class="${#strings.contains(ksfxRequestUri, 'planner')} ? 'nav-item active' : 'nav-item'">
-                            <a class="nav-link" th:href="@{/planner/}">Planner</a>
-                        </li>
-                        <li th:class="${#strings.contains(ksfxRequestUri, 'applications')} ? 'nav-item active' : 'nav-item'">
-                            <a class="nav-link" th:href="@{/applications}">Applications</a>
-                        </li>
-                        <li th:class="${#strings.contains(ksfxRequestUri, 'processes')} ? 'nav-item active' : 'nav-item'">
-                            <a class="nav-link" th:href="@{/processes/}">Processes</a>
-                        </li>
-                        <li th:class="${#strings.contains(ksfxRequestUri, 'activity')} ? 'nav-item dropdown active' : 'nav-item dropdown'">
-                            <a class="nav-link dropdown-toggle" href="#" id="dropdown01" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Activities</a>
-                            <div class="dropdown-menu" aria-labelledby="dropdown01">
-                                <a class="dropdown-item" th:href="@{/activity/}">Activities</a>
-                            </div>
-                        </li>
-                        <li th:class="${#strings.contains(ksfxRequestUri, 'publishing')} ? 'nav-item dropdown active' : 'nav-item dropdown'">
-                            <a class="nav-link dropdown-toggle" href="#" id="dropdown02" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Reports</a>
-                            <div class="dropdown-menu" aria-labelledby="dropdown02">
-                                <a class="dropdown-item" th:href="@{/publishing/}">Reports</a>
-                            </div>
-                        </li>
-                        <li sec:authorize="hasAuthority('ADMIN')" th:class="${#strings.contains(ksfxRequestUri, 'admin')} ? 'nav-item dropdown active' : 'nav-item dropdown'">
-                            <a class="nav-link dropdown-toggle" href="#" id="dropdown04" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Admin</a>
-                            <div class="dropdown-menu" aria-labelledby="dropdown04">
-                                <a class="dropdown-item" th:href="@{/admin/genericdatastore/}">Generic Data Store</a>
-                                <a class="dropdown-item" th:href="@{/admin/note/}">Notes</a>
-                                <a class="dropdown-item" th:href="@{/admin/systemlog/}">System Logs</a>
-                                <a class="dropdown-item" th:href="@{/admin/scheduler/}">Scheduler</a>
-                                <a class="dropdown-item" th:href="@{/admin/homepagemanager/}">Homepage Manager</a>
-                                <a class="dropdown-item" th:href="@{/admin/dashboardmanager/}">Dashboard Manager</a>
-                                <a class="dropdown-item" th:href="@{/admin/agentic/}">Agentic Configuration</a>
-                                <a class="dropdown-item" th:href="@{/admin/mail/}">Mail</a>
-                                <a class="dropdown-item" th:href="@{/agentic/projects/}">Projects</a>
-                                <a class="dropdown-item" th:href="@{/apiclients/}">API Clients</a>
-                                <a class="dropdown-item" th:href="@{/admin/usermanagement/}">User Management</a>
-                            </div>
-                        </li>
-                    </ul>
-
                     <!-- form-inline my-2 my-md-0 navbar-form navbar-right -->
                     <!-- Login behind a dropdown, like the user menu once logged in (2026-11-03) - the
                          inline username/password row filled the whole bar. Opens by itself on the
@@ -456,30 +420,12 @@
                         </li>
                     </ul>
 
-                    <ul class="navbar-nav ml-auto" sec:authorize="isAuthenticated()">
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:inline="text"><span class="ksfx-user-badge"><i class="fa fa-user"></i></span> [[${#authentication?.name}]]</a>
-                            <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
-                                <a class="dropdown-item" th:href="@{/user/profile}"><i class="fa fa-id-card-o"></i> Profile</a>
-                                <a class="dropdown-item" th:href="@{/user/changepassword}"><i class="fa fa-key"></i> Change Password</a>
-                                <a class="dropdown-item" th:href="@{/toggleuilevel}"><i class="fa fa-magic"></i> <span th:text="#{nav.simple}">Simple view</span></a>
-                                <th:block th:replace="~{layout :: language-items}"></th:block>
-                                <!-- Only where the browser offers installing (ksfx-app.js, beforeinstallprompt). -->
-                                <a class="dropdown-item ksfx-install-app d-none" href="#"><i class="fa fa-download"></i> Install app</a>
-                                <div class="dropdown-divider"></div>
-                                <!-- Sign-out must stay a POST (Spring Security's LogoutFilter + CSRF), hence a form around a dropdown-item button. -->
-                                <form th:action="@{/logout}" method="post" style="margin:0">
-                                    <button type="submit" class="dropdown-item"><i class="fa fa-sign-out"></i> Sign Out</button>
-                                </form>
-                            </div>
-                        </li>
-                    </ul>
                     <!-- </div> -->
                 </div>
             </nav>
         </navigation>
 
-        <!-- Language choice for both user menus (classic top bar and simple sidebar); the current one is ticked. -->
+        <!-- Language choice of the user menu; the current one is ticked. -->
         <th:block th:fragment="language-items">
             <div class="dropdown-divider"></div>
             <h6 class="dropdown-header" th:text="#{nav.language}">Language</h6>

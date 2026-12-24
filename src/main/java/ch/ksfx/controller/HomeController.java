@@ -38,7 +38,7 @@ public class HomeController
     public String index(Model model, HttpServletRequest request)
     {
         if (request.getUserPrincipal() != null) {
-            return DisplayModeInterceptor.isSimple(request) ? "redirect:/start" : "redirect:/dashboard/";
+            return "redirect:/start";
         }
 
         return signIn(model);
@@ -103,7 +103,7 @@ public class HomeController
         DisplayModeInterceptor.writeUiLevelCookie(response, simple);
         savePreference(request, simple ? DisplayModeInterceptor.SIMPLE : "pro", null);
 
-        return simple ? "redirect:/start" : "redirect:/dashboard/";
+        return "redirect:" + backTarget(request); // same page, more or less of it
     }
 
     /** Sets the UI language (cookie, see UiLocaleResolver) and goes back to the page it was picked on. */

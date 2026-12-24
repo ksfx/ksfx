@@ -102,7 +102,7 @@
     </form>
 
     <!-- Who did what when: open in the classic UI, one click away on the simple level. -->
-    <details class="process-protocol-box" th:open="${ksfxuilevel != 'simple'}">
+    <details class="process-protocol-box" th:open="${ksfxpro}">
         <summary class="process-section"><span th:text="${ksfxuilevel == 'simple'} ? #{case.history} : #{process.protocol}">Protocol</span> <span class="process-muted" th:text="'(' + ${#lists.size(events)} + ')'">(12)</span></summary>
     <ul class="process-protocol">
         <li th:each="e : ${events}" th:classappend="' process-event--' + ${#strings.toLowerCase(e.eventType)}">

@@ -110,14 +110,14 @@ html.ksfx-simple .breadcrumb .ksfx-project-crumb + .breadcrumb-item,
 html.ksfx-simple .breadcrumb .ksfx-project-crumb + .ksfx-ports-crumb + .breadcrumb-item { padding-left: 0; }
 
 /* ---- chat: model, account and token counts are for professionals (menu "More") ---- */
-html.ksfx-simple .agentic-pro-only, html.ksfx-simple .agentic-message-tokens { display: none; }
+html.ksfx-simple:not(.ksfx-pro) .agentic-pro-only, html.ksfx-simple:not(.ksfx-pro) .agentic-message-tokens { display: none; }
 /* the "More" menu must be able to drop out of the toolbar; the description is what shrinks instead */
 html.ksfx-simple .agentic-toolbar { overflow: visible; }
 html.ksfx-simple .agentic-toolbar .agentic-main-description { flex: 0 1 auto; }
 html.ksfx-simple .agentic-toolbar .agentic-main-title { max-width: 45vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* generic: what only professionals need is hidden on the simple level (it lives in a menu or a "For professionals" section instead) */
-html.ksfx-simple .ksfx-pro-only { display: none; }
+html.ksfx-simple:not(.ksfx-pro) .ksfx-pro-only { display: none; }
 
 /* ---- tasks: the tracker sidebar becomes one bar above the list - filters, new task, "more" ---- */
 html.ksfx-simple .issues-layout { display: block; margin-top: 0; }
@@ -137,7 +137,7 @@ html.ksfx-simple .issues-new-issue-btn { order: 4; margin: 0; width: auto; paddi
 html.ksfx-simple .issues-new-issue-btn:hover { background: var(--ks-blue2); color: #fff; text-decoration: none; }
 html.ksfx-simple .issues-list-item { background: var(--ks-sf); border-color: var(--ks-line); border-radius: 10px; padding: 12px 14px; }
 html.ksfx-simple .issues-list-item-main { flex: 1; }
-html.ksfx-simple .issues-list-item-number, html.ksfx-simple .issues-priority-badge--medium, html.ksfx-simple .issues-priority-badge--low { display: none; }
+html.ksfx-simple:not(.ksfx-pro) .issues-list-item-number, html.ksfx-simple:not(.ksfx-pro) .issues-priority-badge--medium, html.ksfx-simple:not(.ksfx-pro) .issues-priority-badge--low { display: none; }
 .issues-done-form { margin: 0; flex: none; }
 .issues-done-btn { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #c3cad5; background: #fff; color: transparent; display: grid; place-items: center; font-size: 13px; padding: 0; flex: none; cursor: pointer; }
 button.issues-done-btn:hover { border-color: var(--ks-ok); color: var(--ks-ok); background: var(--ks-okbg); }
@@ -325,3 +325,14 @@ html.ksfx-simple .planner-sidebar, html.ksfx-simple .planner-switcher { overflow
 .ksfx-ai-bar > span { display: block; height: 100%; background: #12b76a; }
 .ksfx-ai-bar > span.ksfx-ai-bar--warn { background: #f79009; }
 .ksfx-ai-bar > span.ksfx-ai-bar--full { background: #d92d20; }
+
+/* ---- sidebar: "For professionals" switch and what it adds (applications with their state) ---- */
+.ksfx-sb-switch .fa-toggle-on { color: var(--ks-blue); }
+.ksfx-sb-apps { margin: 0 0 4px 0; }
+.ksfx-sb-nav a.ksfx-sb-app { padding: 5px 10px 5px 39px; font-size: 13.5px; font-weight: 500; gap: 8px; margin-bottom: 0; }
+.ksfx-sb-app-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ksfx-sb-dot { width: 9px; height: 9px; border-radius: 50%; background: #c3cad5; flex: none; }
+.ksfx-sb-dot--on { background: #12b76a; box-shadow: 0 0 0 3px rgba(18,183,106,.18); }
+.ksfx-sb-dot--off { background: #fff; border: 2px solid #c3cad5; }
+.ksfx-sb-app-state { font-size: 11.5px; color: var(--ks-tx3); flex: none; }
+@media (max-width: 767.98px) { .ksfx-sb-apps, .ksfx-sb-nav a.ksfx-sb-pro-item { display: none; } }

@@ -119,6 +119,43 @@ public class ApplicationsController
         return "applications/applications";
     }
 
+    /** The workspace's applications for the sidebar (names only - whether they run comes from {@link #status}). */
+    public List<ProjectApplication> sidebarApplications(Project project)
+    {
+        return project == null ? List.of() : projectApplicationDAO.getApplicationsForProject(project.getId());
+    }
+
+    /** application id -> runs right now. Asked by the sidebar after the page is there, because the check takes a moment. */
+    @GetMapping("/status")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public Map<Long, Boolean> status()
+    {
+        Project project = requireProject();
+        List<ProjectApplication> applications = projectApplicationDAO.getApplicationsForProject(project.getId());
+        Map<Long, Boolean> running = new java.util.LinkedHashMap<>();
+
+        if (applications.isEmpty()) {
+            return running;
+        }
+
+        List<ProjectPortsService.PortLink> links = projectPortsService.currentProjectPortLinks();
+        Map<Integer, Boolean> listening = links.isEmpty() ? Map.of() : projectPortsService.knock(project);
+
+        for (ProjectApplication app : applications) {
+            boolean runs = false;
+
+            for (ProjectPortsService.PortLink link : links) {
+                if (app.getContainerPort() != null && app.getContainerPort().equals(link.getContainerPort())) {
+                    runs = Boolean.TRUE.equals(listening.get(link.getHostPort()));
+                }
+            }
+
+            running.put(app.getId(), runs);
+        }
+
+        return running;
+    }
+
     @PostMapping("/save")
     public String save(@RequestParam(value = "id", required = false) Long id,
                        @RequestParam("name") String name,

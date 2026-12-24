@@ -33,6 +33,12 @@ public class DisplayModeInterceptor implements HandlerInterceptor
      */
     public static final String UI_LEVEL = "ksfxuilevel";
     public static final String SIMPLE = "simple";
+    /**
+     * "For professionals" (request attribute, true/false): the same pages with their professional
+     * sections open, the technical details visible and the applications in the sidebar. Stored with
+     * the account (ksfxuser.ui_level = "pro"), so it stays on until the user switches it off.
+     */
+    public static final String UI_PRO = "ksfxpro";
     /** One month: 30*24*60*60. */
     public static final int MAX_AGE = 2592000;
 
@@ -43,7 +49,11 @@ public class DisplayModeInterceptor implements HandlerInterceptor
         request.setAttribute(NAME, mode);
         request.setAttribute(REQUEST_URI, request.getRequestURI());
         applyAccountPreferences(request);
-        request.setAttribute(UI_LEVEL, isSimple(request) ? SIMPLE : "pro");
+        // One interface for everybody who is signed in (the left sidebar and the new pages); the
+        // account's level only decides how much of it shows - see UI_PRO. Pages without a login keep the cookie.
+        boolean signedIn = request.getUserPrincipal() != null;
+        request.setAttribute(UI_LEVEL, signedIn || isSimple(request) ? SIMPLE : "pro");
+        request.setAttribute(UI_PRO, signedIn && !isSimple(request));
         HttpSession session = request.getSession(mode != null);
 
         if (session == null) {
@@ -131,6 +141,12 @@ public class DisplayModeInterceptor implements HandlerInterceptor
         preferences[0] = uiLevel != null ? uiLevel : preferences[0];
         preferences[1] = uiLanguage != null ? uiLanguage : preferences[1];
         session.setAttribute(SESSION_PREFERENCES, preferences);
+    }
+
+    /** Signed in: the new interface, whatever the level (what used to be "simple level only" behaviour of controllers). */
+    public static boolean newInterface(HttpServletRequest request)
+    {
+        return request.getUserPrincipal() != null;
     }
 
     public static boolean isSimple(HttpServletRequest request)

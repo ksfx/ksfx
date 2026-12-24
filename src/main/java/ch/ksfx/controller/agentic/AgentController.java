@@ -288,7 +288,7 @@ public class AgentController
 
         // Simple level: saving is done, so go where one works with the teammate - and say that it worked
         // (the classic UI stays on the form, as before).
-        if (ch.ksfx.services.DisplayModeInterceptor.isSimple(request) && !redirectAttributes.getFlashAttributes().containsKey("resultMessage")) {
+        if (ch.ksfx.services.DisplayModeInterceptor.newInterface(request) && !redirectAttributes.getFlashAttributes().containsKey("resultMessage")) {
             redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("Saved."));
             return "redirect:/agentic/chat/" + agent.getId();
         }
