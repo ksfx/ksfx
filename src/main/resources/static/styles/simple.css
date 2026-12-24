@@ -470,3 +470,12 @@ html.ksfx-simple .agentic-schedule-btn--primary { background: var(--ks-blue); bo
 .ksfx-start-apps { margin-bottom: 24px; }
 .ksfx-start-apps[hidden] { display: none; }
 @media (max-width: 767.98px) { #startApps .ksfx-row:not(.ksfx-row--link) { flex-wrap: wrap; } #startApps .ksfx-row:not(.ksfx-row--link) .ksfx-grow { flex: 1 1 calc(100% - 40px); } #startApps .ksfx-t { white-space: normal; overflow-wrap: anywhere; } #startApps .ksfx-row .ksfx-btn { margin-left: 0; } #startApps .ksfx-row .ksfx-btn:first-of-type { margin-left: 21px; } }
+
+/* Start page: who works right now */
+.ksfx-start-working { margin: -6px 0 18px; color: #344054; font-size: 14px; }
+.ksfx-start-working[hidden], .ksfx-working-now[hidden] { display: none; }
+.ksfx-start-working a { font-weight: 600; }
+.ksfx-working-now { color: #067647; }
+.ksfx-pulse { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #12b76a; margin-right: 4px; animation: ksfx-pulse 1.4s ease-in-out infinite; }
+@keyframes ksfx-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(18,183,106,.45); } 50% { box-shadow: 0 0 0 5px rgba(18,183,106,0); } }
+@media (prefers-reduced-motion: reduce) { .ksfx-pulse { animation: none; } }

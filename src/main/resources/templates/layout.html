@@ -342,9 +342,9 @@
                         <a th:href="@{/issues/}" th:classappend="${#strings.contains(ksfxRequestUri, '/issues')} ? 'on'"><i class="fa fa-check-circle-o"></i> <span th:text="#{nav.tasks}">Tasks</span></a>
                         <a th:href="@{/processes/}" th:classappend="${#strings.contains(ksfxRequestUri, '/processes')} ? 'on'"><i class="fa fa-repeat"></i> <span th:text="#{nav.flows}">Workflows</span>
                             <span class="ksfx-sb-count" th:if="${sbProject != null}" th:with="n=${#lists.size(@processEngine.tasksFor(sbProject, @userScope.currentUser()))}" th:classappend="${n == 0} ? 'd-none'" th:text="${n}">2</span></a>
+                        <a th:href="@{/planner/}" th:classappend="${#strings.contains(ksfxRequestUri, '/planner')} ? 'on'"><i class="fa fa-calendar-o"></i> <span th:text="#{nav.plan}">Plan</span></a>
                         <a th:href="@{/wiki/}" th:classappend="${#strings.contains(ksfxRequestUri, '/wiki')} ? 'on'"><i class="fa fa-book"></i> <span th:text="#{nav.knowledge}">Knowledge</span></a>
                         <a th:href="@{/files}" th:classappend="${#strings.startsWith(ksfxRequestUri, '/files')} ? 'on'"><i class="fa fa-folder-open-o"></i> <span th:text="#{nav.files}">Files</span></a>
-                        <a th:href="@{/planner/}" th:classappend="${#strings.contains(ksfxRequestUri, '/planner')} ? 'on'"><i class="fa fa-calendar-o"></i> <span th:text="#{nav.plan}">Plan</span></a>
                         <!-- For professionals only: the applications this workspace runs, each with whether it
                              answers right now (filled in by ksfx-sidebar-apps.js, so no page waits for the check). -->
                         <th:block th:if="${ksfxpro and sbProject != null}">

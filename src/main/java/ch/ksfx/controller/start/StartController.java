@@ -61,6 +61,36 @@ public class StartController
     @org.springframework.beans.factory.annotation.Autowired
     private ch.ksfx.services.agentic.ProjectPortsService projectPortsService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.services.agentic.AgentTurnService agentTurnService;
+
+    /** The AI teammates of the workspace that work on something right now (id + name), in team order. */
+    private List<Map<String, Object>> workingAgents(Project project)
+    {
+        List<Map<String, Object>> working = new ArrayList<>();
+
+        for (var agent : agentDAO.getAgentsForProject(project.getId())) {
+            if (agentTurnService.isRunning(agent.getId())) {
+                Map<String, Object> entry = new java.util.LinkedHashMap<>();
+                entry.put("id", agent.getId());
+                entry.put("name", agent.getName());
+                working.add(entry);
+            }
+        }
+
+        return working;
+    }
+
+    /** Asked by the start page every few seconds, so "works right now" appears and disappears by itself. */
+    @GetMapping("/start/working")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public List<Map<String, Object>> working()
+    {
+        Project project = projectContextService.current();
+
+        return project == null ? List.of() : workingAgents(project);
+    }
+
     @GetMapping({"/start", "/start/"})
     public String start(Model model, java.util.Locale locale, jakarta.servlet.http.HttpServletRequest request)
     {
@@ -110,6 +140,7 @@ public class StartController
         model.addAttribute("recentTasks", recentTasksService.recentTasks(project));
         model.addAttribute("agents", agentDAO.getAgentsForProject(project.getId()));
         model.addAttribute("canWrite", projectContextService.canWrite());
+        model.addAttribute("workingAgents", workingAgents(project));
 
         // For professionals: what the workspace runs, with the address of each (whether it runs is
         // filled in by the page afterwards - the check takes a moment, see ApplicationsController.status).

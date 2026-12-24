@@ -12,6 +12,12 @@
         <th:block th:if="${!#lists.isEmpty(runningCases)}"><span th:text="${#lists.size(runningCases)}">1</span> <span th:text="${#lists.size(runningCases) == 1} ? #{start.running.one} : #{start.running.many}"></span></th:block>
     </p>
 
+    <!-- Who of the team works right now (kept current by the script at the end of the page) -->
+    <p class="ksfx-start-working" id="startWorking" th:attr="hidden=${#lists.isEmpty(workingAgents)} ? 'hidden',data-url=@{/start/working},data-chat=@{/agentic/chat/}">
+        <span class="ksfx-pulse"></span> <span th:text="#{start.working}">Working right now:</span>
+        <span id="startWorkingNames"><th:block th:each="w, it : ${workingAgents}"><a th:href="@{/agentic/chat/{id}(id=${w.id})}" th:text="${w.name}">Lena</a><th:block th:unless="${it.last}">, </th:block></th:block></span>
+    </p>
+
     <!-- For professionals: the applications of the workspace with whether they run -->
             <th:block th:if="${ksfxpro}">
             <div id="startAppsBlock" class="ksfx-start-apps" th:attr="hidden=${#lists.isEmpty(applications)} ? 'hidden'">
@@ -87,9 +93,9 @@
             <p class="ksfx-eyebrow" th:text="#{start.team}">Your team</p>
             <div class="ksfx-card">
                 <div class="ksfx-row ksfx-row--empty" th:if="${#lists.isEmpty(agents)}"><span th:text="#{start.noteam}">Nobody yet.</span> <a th:href="@{/agentic/}" th:text="#{start.hire}">Add</a></div>
-                <a class="ksfx-row ksfx-row--link" th:each="a : ${agents}" th:href="@{/agentic/chat/{id}(id=${a.id})}">
+                <a class="ksfx-row ksfx-row--link" th:each="a : ${agents}" th:href="@{/agentic/chat/{id}(id=${a.id})}" th:attr="data-agent=${a.id}">
                     <span class="ksfx-av" th:text="${#strings.toUpperCase(#strings.substring(a.name, 0, 1))}">L</span>
-                    <div class="ksfx-grow"><div class="ksfx-t" th:text="${a.name}">Lena</div><div class="ksfx-s ksfx-clip" th:if="${!#strings.isEmpty(a.description)}" th:text="${a.description}">Büro</div></div>
+                    <div class="ksfx-grow"><div class="ksfx-t" th:text="${a.name}">Lena</div><div class="ksfx-s ksfx-clip" th:if="${!#strings.isEmpty(a.description)}" th:text="${a.description}">Büro</div><div class="ksfx-s ksfx-working-now" hidden="hidden"><span class="ksfx-pulse"></span> <span th:text="#{start.working.now}">working right now</span></div></div>
                     <span class="ksfx-btn" th:text="#{start.write}">Message</span>
                 </a>
             </div>
@@ -104,6 +110,39 @@
         </div>
     </div>
 </div>
+<script th:inline="none">
+// Start page: who works right now - asked every ten seconds, so it appears and disappears by itself.
+(function () {
+    var line = document.getElementById('startWorking');
+    if (!line) { return; }
+    var names = document.getElementById('startWorkingNames');
+    function show(list) {
+        var ids = {};
+        names.textContent = '';
+        list.forEach(function (w, i) {
+            ids[w.id] = true;
+            if (i) { names.appendChild(document.createTextNode(', ')); }
+            var a = document.createElement('a');
+            a.href = line.dataset.chat + w.id;
+            a.textContent = w.name;
+            names.appendChild(a);
+        });
+        line.hidden = !list.length;
+        document.querySelectorAll('[data-agent]').forEach(function (row) {
+            var mark = row.querySelector('.ksfx-working-now');
+            if (mark) { mark.hidden = !ids[row.dataset.agent]; }
+        });
+    }
+    function refresh() {
+        fetch(line.dataset.url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (list) { if (list) { show(list); } })
+            .catch(function () { /* stays as it is */ });
+    }
+    refresh();
+    setInterval(function () { if (!document.hidden) { refresh(); } }, 10000);
+})();
+</script>
 <footer th:replace="~{layout :: site-footer}" />
 </body>
 </html>
