@@ -107,7 +107,7 @@
     function renderSteps() {
         stepsEl.innerHTML = '';
         if (!steps.length) stepsEl.appendChild(h('p', { 'class': 'process-muted', text: T('No steps yet. Add the first one below: what has to be done, and who does it.')}));
-        var roleOptions = [['', T('- no role -')]].concat(roles.map(function (r) { return [r.id, r.name]; }));
+        var roleOptions = [['', T('- nobody yet -')]].concat(roles.map(function (r) { return [r.id, r.name]; }));
         steps.forEach(function (s, i) {
             var approval = s.type === 'APPROVAL';
             var name = h('input', { type: 'text', value: s.name || '', placeholder: approval ? T('e.g. Approve payment') : T('e.g. Check invoice'), maxlength: 255 });
@@ -145,8 +145,8 @@
                 for (var k = 0; k < i; k++) earlier.push([k + 1, (k + 1) + '. ' + (steps[k].name || '?')]);
                 row.appendChild(h('div', { 'class': 'process-row process-row--sub' }, [
                     labelled(T('Needs'), select([['ONE', T('one yes')], ['ALL', T('a yes from everyone')]], s.approvalsRequired || 'ONE', function (v) { s.approvalsRequired = v; })),
-                    h('label', { 'class': 'process-check', title: T('Whoever started the case or did one of its tasks may not approve') }, [fourEyes, document.createTextNode(' ' + (T('whoever started the case may not say yes themselves')))]),
-                    h('label', { 'class': 'process-check', title: T('Agents holding the role may approve too - otherwise only humans') }, [agents, document.createTextNode(' ' + (T('AI teammates may say yes too')))]),
+                    h('label', { 'class': 'process-check', title: T('Whoever started the case or did one of its steps may not say yes') }, [fourEyes, document.createTextNode(' ' + (T('whoever started the case may not say yes themselves')))]),
+                    h('label', { 'class': 'process-check', title: T('AI teammates named here may say yes too - otherwise only people') }, [agents, document.createTextNode(' ' + (T('AI teammates may say yes too')))]),
                     labelled(T('Rejected → back to'), select(earlier, s.rejectToPosition == null ? '' : s.rejectToPosition, function (v) { s.rejectToPosition = v === '' ? null : parseInt(v, 10); }))
                 ]));
             }

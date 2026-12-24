@@ -457,3 +457,11 @@ html.ksfx-simple .agentic-schedule-btn--primary { background: var(--ks-blue); bo
 }
 @media (max-width: 767.98px) { html.ksfx-simple #agenticSecretOverlay .agentic-schedule-panel, html.ksfx-simple #agenticScheduleOverlay .agentic-schedule-panel { width: 100%; max-width: none; } }
 @media (max-width: 767.98px) { html.ksfx-simple .agentic-schedule-form-actions { margin: 8px 0 calc(20px + env(safe-area-inset-bottom, 0px)); } }
+
+/* phone: the text editor's toolbar - symbols big enough to hit, the row scrolls sideways instead of wrapping into three lines */
+@media (max-width: 767.98px) {
+    html.ksfx-simple .ksfx-md-toolbar { display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; gap: 2px; padding: 6px; scrollbar-width: none; }
+    html.ksfx-simple .ksfx-md-toolbar::-webkit-scrollbar { display: none; }
+    html.ksfx-simple .ksfx-md-toolbar button, html.ksfx-simple .ksfx-md-toolbar .ksfx-md-source-toggle { flex: 0 0 auto; min-width: 42px; min-height: 42px; font-size: 16px; }
+    html.ksfx-simple .ksfx-md-toolbar .ksfx-md-source-toggle { margin-left: auto; padding: 0 12px; }
+}
