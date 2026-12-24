@@ -95,7 +95,7 @@
         </div>
     </div>
 
-    <details class="ksfx-pro ksfx-mt" th:if="${canManage}">
+    <details class="ksfx-pro ksfx-mt" th:if="${canManage}" th:open="${ksfxpro}">
         <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span> <small th:text="#{settings.pro.hint}">work environment, Git, instructions for the whole team</small></summary>
         <div class="ksfx-set-grid">
             <a class="ksfx-set-card" th:href="@{/agentic/projects/edit/{id}(id=${project.id})}">

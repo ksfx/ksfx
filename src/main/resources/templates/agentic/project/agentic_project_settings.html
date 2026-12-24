@@ -8,13 +8,7 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <th:block th:if="${ksfxuilevel != 'simple'}">
-        <li class="breadcrumb-item"><a th:href="@{/agentic/}"><span th:text="#{team.agentic}" th:remove="tag">Agentic</span></a></li>
-        <li class="breadcrumb-item"><a th:href="@{/agentic/projects/}"><span th:text="#{team.projects}" th:remove="tag">Projects</span></a></li>
-        <li class="breadcrumb-item"><a th:href="@{/agentic/projects/edit/{id}(id=${project.id})}" th:text="${project.name}">Project</a></li>
-        <li class="breadcrumb-item active"><span th:text="#{team.agentic.settings}" th:remove="tag">Agentic Settings</span></li>
-        </th:block>
-        <th:block th:if="${ksfxuilevel == 'simple'}">
+        <th:block>
         <li class="breadcrumb-item"><a th:href="@{/settings}" th:text="#{nav.settings}">Settings</a></li>
         <li class="breadcrumb-item active" th:text="#{settings.accounts}">AI account</li>
         </th:block>
@@ -32,8 +26,8 @@
          rate-limit status of its last turn, tokens spent on it, and the agents running on it. -->
     <div class="ksfx-accesses">
         <div class="ksfx-accesses-head">
-            <h5><i class="fa fa-key"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{accounts.title} : #{team.accesses}">Accesses</span></h5>
-            <a class="btn btn-sm btn-outline-primary" th:href="@{/agentic/projects/{id}/accesses/new(id=${project.id})}"><i class="fa fa-plus"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{accounts.add} : #{team.add.access}">Add access</span></a>
+            <h5><i class="fa fa-key"></i> <span th:text="#{accounts.title}">Accesses</span></h5>
+            <a class="btn btn-sm btn-outline-primary" th:href="@{/agentic/projects/{id}/accesses/new(id=${project.id})}"><i class="fa fa-plus"></i> <span th:text="#{accounts.add}">Add access</span></a>
         </div>
         <p class="text-muted" th:if="${#lists.isEmpty(accessCards)}"><span th:text="#{team.no.access.yet.the.project.s}" th:remove="tag">No access yet - the project's agents cannot run until one is added.</span></p>
         <div class="ksfx-access-card" th:each="c : ${accessCards}" th:classappend="|ksfx-access--${c.access.statusKey}| + (${c.access.enabled} ? '' : ' ksfx-access--disabled')">

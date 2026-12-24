@@ -24,7 +24,7 @@
                 <div class="ksfx-t ksfx-id" th:text="${genericDataStore.dataKey}">KEY</div>
                 <div class="ksfx-s ksfx-clip" th:text="${#strings.contains(k,'pass') or #strings.contains(k,'secret') or #strings.contains(k,'token') or #strings.contains(k,'api_key') or #strings.contains(k,'apikey') or #strings.contains(k,'credential')} ? '••••••••' : ${#strings.abbreviate(genericDataStore.dataValue, 120)}">value</div>
             </div>
-            <span class="ksfx-s ksfx-pro-only">#<span th:text="${genericDataStore.id}">1</span></span>
+            <button th:replace="~{components/id :: chip(${genericDataStore.id})}"></button>
             <a class="ksfx-btn" th:href="@{/admin/genericdatastoreedit/{id}(id=${genericDataStore.id})}" th:text="#{apps.edit}">Edit</a>
             <a class="ksfx-btn ksfx-btn--icon" href="#" th:attr="data-href=@{/admin/genericdatastoredelete/{id}(id=${genericDataStore.id})},aria-label=#{common.delete}" data-toggle="modal" data-target="#standard-confirm" th:title="#{common.delete}"><i class="fa fa-trash-o"></i></a>
         </div>

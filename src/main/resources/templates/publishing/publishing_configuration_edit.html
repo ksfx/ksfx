@@ -8,12 +8,12 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/publishing/}" th:text="${ksfxuilevel == 'simple'} ? #{nav.reports} : #{publishing.publishing}">Reports</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/publishing/}" th:text="#{nav.reports}">Reports</a></li>
         <li class="breadcrumb-item active" th:text="${publishingConfiguration.id == null} ? #{auto.rep.new} : ${publishingConfiguration.name}">Report</li>
     </ol>
 </nav>
 
-<div class="ksfx-start ksfx-settings ksfx-auto" th:with="canWrite=${@projectContextService.canWrite()}, simple=${ksfxuilevel == 'simple'}, proError=${#fields.hasErrors('publishingConfiguration.publishingStrategy') or #fields.hasErrors('publishingConfiguration.cronSchedule') or #fields.hasErrors('publishingConfiguration.uri')}">
+<div class="ksfx-start ksfx-settings ksfx-auto" th:with="canWrite=${@projectContextService.canWrite()}, proError=${#fields.hasErrors('publishingConfiguration.publishingStrategy') or #fields.hasErrors('publishingConfiguration.cronSchedule') or #fields.hasErrors('publishingConfiguration.uri')}">
     <div class="ksfx-page-head">
         <div>
             <h1 th:text="${publishingConfiguration.id == null} ? #{auto.rep.new} : ${publishingConfiguration.name}">Report</h1>
@@ -40,7 +40,7 @@
             <small class="form-text text-muted" th:text="#{auto.rep.when.hint}">A prepared report opens at once. Without a timetable it is put together when you open it.</small>
         </div>
 
-        <div class="ksfx-auto-hint" th:if="${simple}">
+        <div class="ksfx-auto-hint">
             <span class="ksfx-kind"><i class="fa fa-magic"></i></span>
             <div>
                 <div class="ksfx-t" th:text="#{auto.rep.hint.title}">What it shows is written as a small program</div>
@@ -49,7 +49,7 @@
             </div>
         </div>
 
-        <details class="ksfx-pro" th:open="${!simple or proError}">
+        <details class="ksfx-pro" th:open="${ksfxpro or proError}">
             <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span></summary>
             <div class="form-group">
                 <label for="uri" th:text="#{publishing.uri}">URI</label>
@@ -112,7 +112,7 @@
         </div>
     </form>
 
-    <details class="ksfx-pro ksfx-auto-more" th:if="${publishingConfiguration.id != null}" th:open="${!simple}">
+    <details class="ksfx-pro ksfx-auto-more" th:if="${publishingConfiguration.id != null}" th:open="${ksfxpro}">
         <summary><i class="fa fa-sliders"></i> <span th:text="#{auto.rep.more}">For professionals: resources and stored data</span></summary>
         <div class="ksfx-card ksfx-auto-form">
 

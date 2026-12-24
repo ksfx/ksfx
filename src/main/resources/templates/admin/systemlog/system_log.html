@@ -28,7 +28,7 @@
     <div class="ksfx-card" th:unless="${#lists.isEmpty(logMessagesPage.content)}" id="pfLog">
         <div class="ksfx-row ksfx-log-row" th:each="logMessage : ${logMessagesPage.content}">
             <div class="ksfx-grow">
-                <div class="ksfx-s"><span th:text="${logMessage.date != null ? #dates.format(logMessage.date, 'dd.MM.yyyy HH:mm:ss') : ''}">when</span> · <strong th:text="${logMessage.tag}">tag</strong><span class="ksfx-pro-only"> · #<span th:text="${logMessage.id}">1</span></span></div>
+                <div class="ksfx-s"><span th:text="${logMessage.date != null ? #dates.format(logMessage.date, 'dd.MM.yyyy HH:mm:ss') : ''}">when</span> · <strong th:text="${logMessage.tag}">tag</strong> <button th:replace="~{components/id :: chip(${logMessage.id})}"></button></div>
                 <div class="ksfx-log-msg" th:text="${logMessage.message}">Message</div>
                 <details th:if="${!#strings.isEmpty(logMessage.stackTrace)}" th:open="${ksfxpro}"><summary th:text="#{pf.log.trace}">Technical details</summary><pre class="ksfx-log-trace" th:text="${logMessage.stackTrace}">trace</pre></details>
             </div>

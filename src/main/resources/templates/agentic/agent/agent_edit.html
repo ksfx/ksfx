@@ -8,7 +8,7 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/agentic/}" th:text="${ksfxuilevel == 'simple'} ? #{nav.team} : #{team.agentic}">Agentic</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/agentic/}" th:text="#{nav.team}">Agentic</a></li>
         <li class="breadcrumb-item active" th:text="${agent.id != null and not #strings.isEmpty(agent.name)} ? ${agent.name} : #{team.edit.agent}">Edit Agent</li>
     </ol>
 </nav>
@@ -35,20 +35,20 @@
                 <input type="text" class="form-control" id="name" th:field="*{name}" />
             </div>
             <div class="form-group">
-                <label for="description" th:text="${ksfxuilevel == 'simple'} ? #{team.simple.description} : #{team.description}">Description</label>
+                <label for="description" th:text="#{team.simple.description}">Description</label>
                 <input type="text" class="form-control" id="description" th:field="*{description}" />
             </div>
             <div class="form-group">
-                <label for="systemPrompt" th:text="${ksfxuilevel == 'simple'} ? #{team.simple.prompt} : #{team.system.prompt}">System Prompt</label>
-                <small class="form-text text-muted ksfx-label-hint" th:if="${ksfxuilevel == 'simple'}" th:text="#{team.simple.prompt.hint}">Write it the way you would brief a new colleague.</small>
-                <textarea class="form-control" id="systemPrompt" th:field="*{systemPrompt}" th:style="${ksfxuilevel == 'simple'} ? 'height:180px' : 'height:300px'"></textarea>
+                <label for="systemPrompt" th:text="#{team.simple.prompt}">System Prompt</label>
+                <small class="form-text text-muted ksfx-label-hint" th:text="#{team.simple.prompt.hint}">Write it the way you would brief a new colleague.</small>
+                <textarea class="form-control" id="systemPrompt" th:field="*{systemPrompt}" th:style="'height:180px'"></textarea>
                 <details class="agentic-auto-prompt-hint agentic-pro-only">
                     <summary><span th:text="#{team.full.system.prompt.actually.sent.to}" th:remove="tag">Full system prompt actually sent to the agent (platform boilerplate + your text above, exactly as joined) - click to view</span></summary>
                     <pre th:text="${autoAppendedSystemPrompt}"></pre>
                 </details>
             </div>
-            <div class="form-group" th:hidden="${ksfxuilevel == 'simple' and #lists.size(accesses) == 1 and accessError == null}">
-                <label for="agenticAccessId" th:text="${ksfxuilevel == 'simple'} ? #{chat.more.account} : #{team.access}">Access</label>
+            <div class="form-group" th:hidden="${#lists.size(accesses) == 1 and accessError == null}">
+                <label for="agenticAccessId" th:text="#{chat.more.account}">Access</label>
                 <select class="form-control" id="agenticAccessId" name="agenticAccessId" required="required" th:classappend="${accessError} ? 'is-invalid' : ''">
                     <!-- A new agent in a project with exactly one access gets it preselected - the only possible choice. -->
                     <option value="" disabled="disabled" th:selected="${agent.agenticAccess == null and #lists.size(accesses) != 1}"><span th:text="#{team.choose.the.access.this.agent.runs}" th:remove="tag">– choose the access this agent runs on –</span></option>

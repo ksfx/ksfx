@@ -13,7 +13,7 @@
     </ol>
 </nav>
 
-<div class="ksfx-start ksfx-settings ksfx-auto" th:with="canWrite=${@projectContextService.canWrite()}, simple=${ksfxuilevel == 'simple'}, codeError=${#fields.hasErrors('activity.groovyCode') or #fields.hasErrors('activity.cronSchedule')}">
+<div class="ksfx-start ksfx-settings ksfx-auto" th:with="canWrite=${@projectContextService.canWrite()}, codeError=${#fields.hasErrors('activity.groovyCode') or #fields.hasErrors('activity.cronSchedule')}">
     <div class="ksfx-page-head">
         <div>
             <h1 th:text="${activity.id == null} ? #{auto.act.new} : ${activity.name}">Activity</h1>
@@ -41,7 +41,7 @@
         </div>
 
         <!-- What the activity does is a program. Somebody who cannot read it should not have to: an AI teammate writes it. -->
-        <div class="ksfx-auto-hint" th:if="${simple}">
+        <div class="ksfx-auto-hint">
             <span class="ksfx-kind"><i class="fa fa-magic"></i></span>
             <div>
                 <div class="ksfx-t" th:text="#{auto.code.hint.title}">What it does is written as a small program</div>
@@ -50,7 +50,7 @@
             </div>
         </div>
 
-        <details class="ksfx-pro" th:open="${!simple or codeError}">
+        <details class="ksfx-pro" th:open="${ksfxpro or codeError}">
             <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span></summary>
             <div class="form-group">
                 <label for="activityCategory" th:text="#{activity.category}">Category</label>

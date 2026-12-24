@@ -15,7 +15,7 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/agentic/}" th:text="${ksfxuilevel == 'simple'} ? #{nav.team} : #{chat.crumb}">Agentic</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/agentic/}" th:text="#{nav.team}">Agentic</a></li>
         <li class="breadcrumb-item active" th:text="${agent.name}">Agent</li>
     </ol>
 </nav>
@@ -30,7 +30,7 @@
              concept section 3); this sidebar lists the current project's agents. The interim
              per-sidebar project select of 2026-10-09 is gone with phase 2. -->
         <div class="agentic-sidebar-header">
-            <span th:text="${ksfxuilevel == 'simple'} ? #{nav.team} : #{chat.agents}">Agents</span>
+            <span th:text="#{nav.team}">Agents</span>
             <span class="agentic-sidebar-header-actions">
                 <button type="button" id="agenticSearchBtn" class="agentic-sidebar-search" title="Search chats" aria-label="Search chats"><i class="fa fa-search"></i></button>
                 <a th:if="${@projectContextService.canManage()}" th:href="@{/agentic/edit}" class="agentic-sidebar-new" title="New Agent" aria-label="New Agent"><i class="fa fa-plus"></i></a>
@@ -64,10 +64,6 @@
                  exactly that (decided 2026-10-24). -->
             <!-- Render-time bean, NOT a model attribute: "currentProject" is not in this page's
                  model (th:if would silently see null). Same pattern as the breadcrumb fragment. -->
-            <th:block th:if="${ksfxuilevel != 'simple'}" th:with="footerProject=${@projectContextService.current()}">
-                <a th:if="${footerProject != null and @projectContextService.canManage()}"
-                   th:href="@{/agentic/projects/edit/{id}(id=${footerProject.id})}" title="Project Settings"><i class="fa fa-sliders"></i> <span th:text="#{chat.settings}">Project Settings</span></a>
-            </th:block>
             
         </div>
     </aside>
@@ -86,13 +82,12 @@
             <span class="agentic-main-model agentic-pro-only text-muted" th:if="${effectiveAccess != null}"
                   th:title="|Runs on the access '${effectiveAccess.name}' (${effectiveAccess.provider.label}) - ${T(ch.ksfx.services.agentic.AgenticAccessService).statusLabel(effectiveAccess)}|"><i class="fa fa-key"></i> <span th:text="${effectiveAccess.provider == T(ch.ksfx.model.AgenticProvider).CLAUDE} ? ${effectiveAccess.name} : |${effectiveAccess.provider.label} · ${effectiveAccess.name}|">access</span></span>
             <span class="agentic-main-model text-danger" th:if="${effectiveAccess == null}" th:title="#{chat.noaccount.title}"><i class="fa fa-key"></i> <span th:text="#{chat.noaccount}">no AI account chosen</span></span>
-            <span class="agentic-main-description text-muted" th:if="${ksfxuilevel == 'simple' and not #strings.isEmpty(agent.description)}" th:text="${agent.description}">what this teammate does</span>
+            <span class="agentic-main-description text-muted" th:if="${not #strings.isEmpty(agent.description)}" th:text="${agent.description}">what this teammate does</span>
             <span class="agentic-toolbar-actions">
                 <button type="button" id="agenticFilesBtn" class="agentic-toolbar-action" title="Browse workspace files"><i class="fa fa-folder-open-o"></i><span class="agentic-toolbar-label" th:text="' ' + #{chat.files}"> Files</span></button>
                 <button type="button" id="agenticScheduleBtn" class="agentic-toolbar-action" title="Schedules"><i class="fa fa-clock-o"></i><span class="agentic-toolbar-label" th:text="' ' + #{chat.schedules}"> Schedules</span></button>
-                <button type="button" id="agenticSecretBtn" class="agentic-toolbar-action" title="Secrets" th:if="${agent.project != null and ksfxuilevel != 'simple'}"><i class="fa fa-lock"></i><span class="agentic-toolbar-label"> Secrets</span></button>
                 <!-- Simple level: everything a professional needs sits one level down, in this menu. -->
-                <span class="dropdown agentic-more" th:if="${ksfxuilevel == 'simple'}">
+                <span class="dropdown agentic-more">
                     <button type="button" class="agentic-toolbar-action" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:title="#{chat.more}" th:attr="aria-label=#{chat.more}"><i class="fa fa-ellipsis-h"></i></button>
                     <span class="dropdown-menu dropdown-menu-right">
                         <a class="dropdown-item" th:if="${@projectContextService.canManage()}" th:href="@{/agentic/edit/{id}(id=${agent.id})}"><i class="fa fa-pencil fa-fw"></i> <span th:text="#{chat.more.edit(${agent.name})}">Edit</span></a>

@@ -18,9 +18,9 @@
                     <a th:href="@{/admin/usermanagement/edit/{id}(id=${user.id})}" th:text="${user.username}">anna</a>
                     <span th:if="${user.id == currentUserId}" class="badge badge-secondary" th:text="#{acc.you}">you</span>
                     <span th:if="${isAdmin}" class="badge badge-primary" th:text="#{acc.admin}">Administrator</span>
-                    <span th:unless="${user.enabled}" class="badge badge-danger" th:text="#{acc.blocked}">blocked</span>
+                    <span th:unless="${user.enabled}" class="badge badge-danger" th:text="#{acc.blocked}">blocked</span> <button th:replace="~{components/id :: chip(${user.id})}"></button>
                 </div>
-                <div class="ksfx-s" style="overflow-wrap:anywhere"><span th:text="${user.formattedName}">Anna Huber</span><span th:if="${!#strings.isEmpty(user.email)}"> · <span th:text="${user.email}">anna@example.com</span></span><span class="ksfx-pro-only"> · <span th:text="${roleNames}">USER</span> · #<span th:text="${user.id}">1</span></span></div>
+                <div class="ksfx-s" style="overflow-wrap:anywhere"><span th:text="${user.formattedName}">Anna Huber</span><span th:if="${!#strings.isEmpty(user.email)}"> · <span th:text="${user.email}">anna@example.com</span></span><span class="ksfx-pro-only"> · <span th:text="${roleNames}">USER</span></span></div>
             </div>
             <!-- Deleting yourself is blocked server-side too - not rendering the control just avoids
                  offering a click that can only end in an error message. -->

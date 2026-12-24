@@ -21,19 +21,19 @@
     <div class="issues-main">
         <div class="issues-empty" th:if="${#lists.isEmpty(issues)}">
             <p th:if="${filter == 'closed'}"><span th:text="#{issues.no.closed.issues}" th:remove="tag">No closed issues.</span></p>
-            <p th:unless="${filter == 'closed'}" th:text="${ksfxuilevel == 'simple'} ? #{issues.empty.simple} : #{issues.no.issues.here.yet}">No issues here yet.</p>
-            <a th:if="${@projectContextService.canWrite()}" th:href="@{/issues/{trackerId}/issue/new(trackerId=${currentTracker.id})}" class="issues-btn issues-btn-primary" th:text="${ksfxuilevel == 'simple'} ? #{issues.new.task} : #{issues.create.the.first.issue}">Create the first issue</a>
+            <p th:unless="${filter == 'closed'}" th:text="#{issues.empty.simple}">No issues here yet.</p>
+            <a th:if="${@projectContextService.canWrite()}" th:href="@{/issues/{trackerId}/issue/new(trackerId=${currentTracker.id})}" class="issues-btn issues-btn-primary" th:text="#{issues.new.task}">Create the first issue</a>
         </div>
 
         <ul class="issues-list" th:unless="${#lists.isEmpty(issues)}">
             <li th:each="i : ${issues}" class="issues-list-item">
                 <!-- Simple level: one click marks a task as done. Not for approvals - those are decided in the task. -->
-                <form th:if="${ksfxuilevel == 'simple' and i.status.name() != 'CLOSED' and @projectContextService.canWrite() and !approvalIssueIds.contains(i.id)}" method="post" class="issues-done-form"
+                <form th:if="${i.status.name() != 'CLOSED' and @projectContextService.canWrite() and !approvalIssueIds.contains(i.id)}" method="post" class="issues-done-form"
                       th:action="@{/issues/{trackerId}/issue/{issueNumber}/status(trackerId=${currentTracker.id},issueNumber=${i.number})}">
                     <input type="hidden" name="status" value="CLOSED" /><input type="hidden" name="back" value="list" />
                     <button type="submit" class="issues-done-btn" th:title="#{issues.done.title}" th:attr="aria-label=#{issues.done.title}"><i class="fa fa-check"></i></button>
                 </form>
-                <span th:if="${ksfxuilevel == 'simple' and (i.status.name() == 'CLOSED' or !@projectContextService.canWrite() or approvalIssueIds.contains(i.id))}" class="issues-done-btn issues-done-btn--static" th:classappend="${i.status.name() == 'CLOSED'} ? ' issues-done-btn--done' : ''"><i class="fa" th:classappend="${i.status.name() == 'CLOSED'} ? 'fa-check' : (${approvalIssueIds.contains(i.id)} ? 'fa-thumbs-o-up' : '')"></i></span>
+                <span th:if="${(i.status.name() == 'CLOSED' or !@projectContextService.canWrite() or approvalIssueIds.contains(i.id))}" class="issues-done-btn issues-done-btn--static" th:classappend="${i.status.name() == 'CLOSED'} ? ' issues-done-btn--done' : ''"><i class="fa" th:classappend="${i.status.name() == 'CLOSED'} ? 'fa-check' : (${approvalIssueIds.contains(i.id)} ? 'fa-thumbs-o-up' : '')"></i></span>
                 <div class="issues-list-item-main">
                     <a th:href="@{/issues/{trackerId}/issue/{issueNumber}(trackerId=${currentTracker.id},issueNumber=${i.number})}" class="issues-list-item-title">
                         <span th:replace="~{issues/issues_sidebar :: statusBadge(status=${i.status})}"></span>
@@ -48,7 +48,7 @@
                     <span th:if="${i.assigneeUser != null}" class="issues-assignee"><i class="fa fa-user-o"></i> <span th:text="${i.assigneeUser.username}"></span></span>
                     <span th:replace="~{issues/issues_sidebar :: scheduleInfo(issue=${i})}"></span>
                     <span th:if="${commentCounts[i.id] != null and commentCounts[i.id] > 0}" class="issues-comment-count"><i class="fa fa-comment-o"></i> <span th:text="${commentCounts[i.id]}"></span></span>
-                    <span class="issues-updated" th:text="${ksfxuilevel == 'simple'} ? ${#dates.format(i.updatedAt, 'dd.MM. HH:mm')} : ${#dates.format(i.updatedAt, 'yyyy-MM-dd HH:mm')}"></span>
+                    <span class="issues-updated" th:text="${#dates.format(i.updatedAt, 'dd.MM. HH:mm')}"></span>
                 </div>
             </li>
         </ul>

@@ -6,7 +6,7 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item" th:if="${ksfxuilevel == 'simple'}"><a th:href="@{/settings}" th:text="#{nav.settings}">Settings</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/settings}" th:text="#{nav.settings}">Settings</a></li>
         <li class="breadcrumb-item active" th:text="#{settings.applications}">Applications</li>
     </ol>
 </nav>
@@ -30,7 +30,7 @@
             <div class="ksfx-app-head">
                 <span class="ksfx-kind" th:classappend="${c.running} ? 'ksfx-kind--ok'"><i class="fa fa-rocket"></i></span>
                 <span class="ksfx-grow">
-                    <span class="ksfx-t" th:text="${c.app.name}">Our website</span>
+                    <span class="ksfx-t" th:text="${c.app.name}">Our website</span> <button th:replace="~{components/id :: chip(${c.app.id})}"></button>
                     <span class="ksfx-s">
                         <span class="ksfx-app-state" th:classappend="${c.running} ? 'on'" th:text="${c.link == null} ? #{apps.address.none} : (${c.running} ? #{apps.up} : #{apps.down})">running</span>
                         <th:block th:unless="${#strings.isEmpty(c.app.version)}"> · <span th:text="|#{apps.f.version} ${c.app.version}|">Version 1.2</span></th:block>

@@ -9,7 +9,7 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/wiki/{wikiId}/(wikiId=${currentWiki.id})}" th:text="${ksfxuilevel == 'simple'} ? #{nav.knowledge} : ${currentWiki.name}">Wiki</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/wiki/{wikiId}/(wikiId=${currentWiki.id})}" th:text="#{nav.knowledge}">Wiki</a></li>
         <li class="breadcrumb-item active" th:text="${isNew} ? #{wiki.new.page} : #{wiki.edit}">Edit</li>
     </ol>
 </nav>

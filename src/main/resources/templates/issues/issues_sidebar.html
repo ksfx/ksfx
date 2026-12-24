@@ -25,7 +25,7 @@
             <form id="issuesTrackerDeleteForm" th:action="@{/issues/{trackerId}/delete(trackerId=${currentTracker.id})}" method="post" hidden="hidden"></form>
         </div>
 
-        <a th:if="${@projectContextService.canWrite()}" th:href="@{/issues/{trackerId}/issue/new(trackerId=${currentTracker.id})}" class="issues-new-issue-btn"><i class="fa fa-plus"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{issues.new.task} : #{issues.new.issue}">New Issue</span></a>
+        <a th:if="${@projectContextService.canWrite()}" th:href="@{/issues/{trackerId}/issue/new(trackerId=${currentTracker.id})}" class="issues-new-issue-btn"><i class="fa fa-plus"></i> <span th:text="#{issues.new.task}">New Issue</span></a>
 
         <div class="issues-sidebar-section">
             <div class="issues-sidebar-heading"><span th:text="#{issues.filter}" th:remove="tag">Filter</span></div>
@@ -35,7 +35,7 @@
             </a>
             <a th:href="@{/issues/{trackerId}/(trackerId=${currentTracker.id},filter='closed')}" class="issues-filter-link"
                th:classappend="${filter != null and filter == 'closed'} ? ' issues-filter-link--active' : ''">
-                <i class="fa fa-check-circle-o"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{issues.status.CLOSED.simple} : #{issues.closed}">Closed</span> <span class="issues-filter-count" th:text="${closedCount}"></span>
+                <i class="fa fa-check-circle-o"></i> <span th:text="#{issues.status.CLOSED.simple}">Closed</span> <span class="issues-filter-count" th:text="${closedCount}"></span>
             </a>
             <a th:href="@{/issues/{trackerId}/(trackerId=${currentTracker.id},filter='all')}" class="issues-filter-link"
                th:classappend="${filter != null and filter == 'all'} ? ' issues-filter-link--active' : ''">
@@ -44,7 +44,7 @@
         </div>
 
         <!-- Simple level: lists and labels are managed one level down (the buttons above stay in the page, hidden, and do the work). -->
-        <div class="dropdown issues-more" th:if="${ksfxuilevel == 'simple' and @projectContextService.canManage()}">
+        <div class="dropdown issues-more" th:if="${@projectContextService.canManage()}">
             <button type="button" class="issues-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:title="#{chat.more}" th:attr="aria-label=#{chat.more}"><i class="fa fa-ellipsis-h"></i></button>
             <div class="dropdown-menu dropdown-menu-right">
                 <span class="dropdown-header" th:text="#{common.pro}">For professionals</span>
@@ -75,7 +75,7 @@
 <!-- Status + priority badges - shared by list rows and the detail view. -->
 <span th:fragment="statusBadge(status)" class="issues-status-badge"
       th:classappend="' issues-status-badge--' + ${#strings.toLowerCase(status.name())}"
-      th:text="#{${'issues.status.' + status.name() + (ksfxuilevel == 'simple' ? '.simple' : '')}}"></span>
+      th:text="#{${'issues.status.' + status.name() + ('.simple')}}"></span>
 
 <span th:fragment="priorityBadge(priority)" class="issues-priority-badge"
       th:classappend="' issues-priority-badge--' + ${#strings.toLowerCase(priority.name())}"

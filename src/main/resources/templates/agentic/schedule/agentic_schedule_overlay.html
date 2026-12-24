@@ -13,8 +13,8 @@
         <div class="agentic-schedule-header">
             <span class="agentic-schedule-title"><i class="fa fa-clock-o"></i> <span th:text="#{chat.schedules}">Schedules</span></span>
             <span class="agentic-scope-switch" role="group" aria-label="Scope">
-                <button type="button" class="agentic-scope-btn active" data-sched-scope="agent" th:text="${ksfxuilevel == 'simple'} ? #{ov.scope.agent.simple(${agent.name})} : #{ov.scope.agent}">This agent</button>
-                <button type="button" class="agentic-scope-btn" data-sched-scope="project" th:text="${ksfxuilevel == 'simple'} ? #{ov.scope.project.simple} : #{ov.scope.project}">Whole project</button>
+                <button type="button" class="agentic-scope-btn active" data-sched-scope="agent" th:text="#{ov.scope.agent.simple(${agent.name})}">This agent</button>
+                <button type="button" class="agentic-scope-btn" data-sched-scope="project" th:text="#{ov.scope.project.simple}">Whole project</button>
             </span>
             <span class="agentic-schedule-actions">
                 <button type="button" id="agenticScheduleNewBtn" class="agentic-schedule-btn" th:title="#{sched.new}"><i class="fa fa-plus"></i> <span th:text="#{sched.new}">New schedule</span></button>
@@ -33,23 +33,23 @@
 <div th:fragment="scheduleList" id="agenticScheduleList" th:data-can-manage="${canManage}">
     <table class="agentic-schedule-table">
         <thead>
-        <tr th:with="simple=${ksfxuilevel == 'simple'}"><th th:if="${projectScope}" th:text="${simple} ? #{sched.col.who} : #{sched.col.agent}">Agent</th><th th:text="#{sched.name}">Name</th><th th:text="${simple} ? #{sched.when} : #{sched.col.rhythm}">Rhythm</th><th th:text="${simple} ? #{sched.col.on} : #{sched.active}">Active</th><th th:text="#{sched.lastrun}">Last Run</th><th th:text="#{sched.col.status}">Status</th><th th:text="${simple} ? #{sched.col.next.simple} : #{sched.col.next}">Next Run</th><th th:if="${canManage}"></th></tr>
+        <tr><th th:if="${projectScope}" th:text="#{sched.col.who}">Agent</th><th th:text="#{sched.name}">Name</th><th th:text="#{sched.when}">Rhythm</th><th th:text="#{sched.col.on}">Active</th><th th:text="#{sched.lastrun}">Last Run</th><th th:text="#{sched.col.status}">Status</th><th th:text="#{sched.col.next.simple}">Next Run</th><th th:if="${canManage}"></th></tr>
         </thead>
         <tbody>
         <tr th:if="${#lists.isEmpty(rows)}">
-            <td th:colspan="${projectScope ? 8 : 7}" class="agentic-schedule-empty" th:text="${ksfxuilevel == 'simple'} ? #{sched.none.simple} : (${projectScope} ? #{sched.none.project} : #{sched.none})">No schedules yet</td>
+            <td th:colspan="${projectScope ? 8 : 7}" class="agentic-schedule-empty" th:text="#{sched.none.simple}">No schedules yet</td>
         </tr>
         <tr th:each="row : ${rows}" th:with="schedule=${row.schedule}">
             <td th:if="${projectScope}"><a th:href="@{/agentic/chat/{id}(id=${schedule.agent.id})}" th:text="${schedule.agent.name}">Agent</a></td>
             <td th:text="${schedule.name}"></td>
-            <td th:text="${ksfxuilevel == 'simple'} ? ${@serverTexts.rhythm(schedule.cronSchedule)} : ${row.rhythm}" th:title="${schedule.cronSchedule}"></td>
-            <td th:text="${schedule.cronScheduleEnabled} ? (${ksfxuilevel == 'simple'} ? #{sched.on} : #{sched.yes}) : (${ksfxuilevel == 'simple'} ? #{sched.paused} : #{sched.no})"></td>
+            <td th:text="${@serverTexts.rhythm(schedule.cronSchedule)}" th:title="${schedule.cronSchedule}"></td>
+            <td th:text="${schedule.cronScheduleEnabled} ? (#{sched.on}) : (#{sched.paused})"></td>
             <td th:text="${schedule.lastRunAt != null ? #dates.format(schedule.lastRunAt, 'yyyy-MM-dd HH:mm') : '-'}"></td>
             <td>
                 <span th:text="${schedule.lastRunStatus}"></span>
                 <i th:if="${schedule.lastRunError}" class="fa fa-exclamation-triangle agentic-schedule-error-icon" th:title="${schedule.lastRunError}"></i>
             </td>
-            <td th:text="${row.nextRun != null ? #dates.format(row.nextRun, ksfxuilevel == 'simple' ? 'dd.MM.yyyy HH:mm' : 'yyyy-MM-dd HH:mm') : '-'}"></td>
+            <td th:text="${row.nextRun != null ? #dates.format(row.nextRun, 'dd.MM.yyyy HH:mm') : '-'}"></td>
             <td class="agentic-schedule-cell-actions" th:if="${canManage}">
                 <button type="button" class="agentic-schedule-iconbtn" th:data-sched-edit="${schedule.id}" th:data-sched-agent="${schedule.agent.id}" th:title="#{apps.edit}" th:attr="aria-label=#{apps.edit}"><i class="fa fa-pencil"></i></button>
                 <button type="button" class="agentic-schedule-iconbtn" th:data-sched-delete="${schedule.id}" th:data-sched-agent="${schedule.agent.id}" th:data-sched-delete-name="${schedule.name}" th:title="#{team.delete}" th:attr="aria-label=#{team.delete}"><i class="fa fa-trash-o"></i></button>
@@ -62,17 +62,17 @@
 <!-- Create/edit form, same fields as the original agent_schedule_edit.html. th:object requires
      Spring's BindingResult machinery, which is why this is server-rendered (not built client-side
      like the mkdir/rename prompt() dialogs) - validation errors need to re-render inline. -->
-<form th:fragment="scheduleForm" id="agenticScheduleForm" th:object="${agentSchedule}" th:data-sched-agent="${agent.id}" onsubmit="return false;" th:with="simple=${ksfxuilevel == 'simple'}">
+<form th:fragment="scheduleForm" id="agenticScheduleForm" th:object="${agentSchedule}" th:data-sched-agent="${agent.id}" onsubmit="return false;">
     <p class="agentic-schedule-form-agent ksfx-pro-only" th:text="|Agent: ${agent.name}|">Agent</p>
     <input type="hidden" id="scheduleId" th:field="*{id}" />
-    <div class="agentic-schedule-field" th:classappend="${simple} ? 'agentic-schedule-field--second'">
-        <label for="scheduleName" th:text="${simple} ? #{sched.name.simple} : #{sched.name}">Name</label>
+    <div class="agentic-schedule-field" th:classappend="'agentic-schedule-field--second'">
+        <label for="scheduleName" th:text="#{sched.name.simple}">Name</label>
         <div class="agentic-schedule-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
-        <input type="text" class="agentic-schedule-input" id="scheduleName" th:field="*{name}" th:placeholder="${simple} ? #{sched.name.ph} : ''" />
+        <input type="text" class="agentic-schedule-input" id="scheduleName" th:field="*{name}" th:placeholder="#{sched.name.ph}" />
     </div>
-    <div class="agentic-schedule-field" th:classappend="${simple} ? 'agentic-schedule-field--first'">
-        <label for="scheduleTaskPrompt" th:text="${simple} ? #{sched.prompt.simple(${agent.name})} : #{sched.prompt}">Task Prompt</label>
-        <textarea class="agentic-schedule-input agentic-schedule-textarea" id="scheduleTaskPrompt" th:field="*{taskPrompt}" th:placeholder="${simple} ? #{sched.prompt.ph} : ''"></textarea>
+    <div class="agentic-schedule-field" th:classappend="'agentic-schedule-field--first'">
+        <label for="scheduleTaskPrompt" th:text="#{sched.prompt.simple(${agent.name})}">Task Prompt</label>
+        <textarea class="agentic-schedule-input agentic-schedule-textarea" id="scheduleTaskPrompt" th:field="*{taskPrompt}" th:placeholder="#{sched.prompt.ph}"></textarea>
     </div>
     <!-- "When?" in words: agentic-schedule.js turns the choice into the cron expression below -->
     <div class="agentic-schedule-field agentic-schedule-when" id="scheduleWhen">
@@ -97,7 +97,7 @@
             <label id="scheduleMinuteWrap" hidden="hidden"><span th:text="#{sched.minute}">at minute</span> <input type="number" id="scheduleMinute" class="agentic-schedule-input" min="0" max="59" value="0" /></label>
         </div>
     </div>
-    <details class="ksfx-pro" id="scheduleCronBox" th:open="${!simple or #fields.hasErrors('cronSchedule')}">
+    <details class="ksfx-pro" id="scheduleCronBox" th:open="${ksfxpro or #fields.hasErrors('cronSchedule')}">
         <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span></summary>
         <div class="agentic-schedule-field">
             <label for="scheduleCron" th:text="#{sched.cron}">Cron Schedule</label>
@@ -107,7 +107,7 @@
     <div class="agentic-schedule-error" th:if="${#fields.hasErrors('cronSchedule')}" th:errors="*{cronSchedule}"></div>
     <div class="agentic-schedule-field agentic-schedule-checkbox-field">
         <input type="checkbox" id="scheduleEnabled" th:field="*{cronScheduleEnabled}" />
-        <label for="scheduleEnabled" th:text="${simple} ? #{sched.active.simple} : #{sched.active}">Active</label>
+        <label for="scheduleEnabled" th:text="#{sched.active.simple}">Active</label>
     </div>
     <div class="agentic-schedule-field" th:if="${agentSchedule.lastRunAt}">
         <label th:text="#{sched.lastrun}">Last Run</label>

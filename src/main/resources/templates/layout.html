@@ -162,6 +162,16 @@
 
         <footer th:fragment="site-footer" th:remove="tag">
             <script>
+                // Technical ids (components/id.html): a tap copies the id and says so for a moment.
+                $(document).on('click', '.ksfx-idchip', function (e) {
+                    e.preventDefault(); e.stopPropagation();
+                    var chip = this, value = chip.getAttribute('data-copy'), label = chip.textContent;
+                    var done = function () { chip.textContent = chip.getAttribute('data-copied'); chip.classList.add('ksfx-idchip--done'); setTimeout(function () { chip.textContent = label; chip.classList.remove('ksfx-idchip--done'); }, 1200); };
+                    if (chip.classList.contains('ksfx-idchip--done')) return;
+                    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(value).then(done, function () { window.prompt('', value); }); }
+                    else { window.prompt('', value); }
+                });
+
                 // Login dropdown: open by itself on the login page (redirect target of every
                 // unauthenticated request, and where a failed attempt comes back) and focus the
                 // first empty field.

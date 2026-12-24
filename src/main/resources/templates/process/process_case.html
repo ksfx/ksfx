@@ -22,7 +22,7 @@
     </div>
 
     <!-- Simple level: one line on top that says where the case stands and what to do about it. -->
-    <th:block th:if="${ksfxuilevel == 'simple' and processCase.status.name() == 'RUNNING'}">
+    <th:block th:if="${processCase.status.name() == 'RUNNING'}">
     <div class="process-now" th:each="s : ${steps}" th:if="${s.status.name() == 'ACTIVE'}" th:classappend="${canDecide[s.id]} ? ' process-now--you' : ''">
         <i class="fa" th:classappend="${s.stepType.name() == 'APPROVAL'} ? 'fa-thumbs-o-up' : 'fa-circle-o-notch'"></i>
         <span class="process-now-text">
@@ -45,13 +45,13 @@
     <ol class="process-steps">
         <li th:each="s : ${steps}" class="process-step" th:id="'step' + ${s.id}" th:classappend="' process-step--' + ${#strings.toLowerCase(s.status.name())}">
             <div class="process-step-marker">
-                <i class="fa" th:classappend="${s.status.name() == 'DONE'} ? 'fa-check' : (${s.status.name() == 'CANCELLED'} ? 'fa-ban' : (${s.stepType.name() == 'APPROVAL'} ? (${ksfxuilevel == 'simple'} ? 'fa-thumbs-o-up' : 'fa-gavel') : 'fa-circle-o'))"></i>
+                <i class="fa" th:classappend="${s.status.name() == 'DONE'} ? 'fa-check' : (${s.status.name() == 'CANCELLED'} ? 'fa-ban' : (${s.stepType.name() == 'APPROVAL'} ? ('fa-thumbs-o-up') : 'fa-circle-o'))"></i>
             </div>
             <div class="process-step-body">
                 <div class="process-step-title">
                     <span th:text="${s.position} + '. ' + ${s.name}"></span>
                     <span class="process-kind" th:if="${s.stepType.name() == 'APPROVAL'}" th:classappend="' process-kind--approval'"
-                          th:text="${ksfxuilevel == 'simple'} ? #{case.kind.approval} + (${s.approvalsRequired == 'ALL'} ? ' (' + #{process.all} + ')' : '') : #{process.kind.approval} + (${s.approvalsRequired == 'ALL'} ? ' (' + #{process.all} + ')' : '') + (${s.fourEyes} ? ' · ' + #{process.foureyes} : '') + (${s.agentsMayApprove} ? ' · ' + #{process.agentsmay} : '')"></span>
+                          th:text="#{case.kind.approval} + (${s.approvalsRequired == 'ALL'} ? ' (' + #{process.all} + ')' : '')"></span>
                     <span th:replace="~{process/process_parts :: stepStatus(step=${s})}"></span>
                     <span class="process-muted" th:if="${s.round > 1}" th:text="#{process.round} + ' ' + ${s.round}"></span>
                 </div>
@@ -66,7 +66,7 @@
                     <span th:if="${s.completedAt != null and s.status.name() == 'DONE'}"
                           th:text="#{process.done} + ' ' + ${#dates.format(s.completedAt, 'dd.MM.yyyy HH:mm')} + (${s.completedByUser != null} ? ' ' + #{process.by} + ' ' + ${s.completedByUser.username} : (${s.completedByAgent != null} ? ' ' + #{process.by} + ' ' + ${s.completedByAgent.name} : ''))"></span>
                     <a th:if="${s.issue != null}" th:href="@{/issues/{t}/issue/{n}(t=${s.issue.issueTracker.id},n=${s.issue.number})}"
-                       th:text="${ksfxuilevel == 'simple'} ? #{chat.step.open} : ${s.issue.issueTracker.name} + ' #' + ${s.issue.number}"></a>
+                       th:text="#{chat.step.open}"></a>
                     <span th:if="${s.issue == null}" th:text="#{process.issuedeleted}">issue deleted</span>
                 </div>
 
@@ -103,7 +103,7 @@
 
     <!-- Who did what when: open in the classic UI, one click away on the simple level. -->
     <details class="process-protocol-box" th:open="${ksfxpro}">
-        <summary class="process-section"><span th:text="${ksfxuilevel == 'simple'} ? #{case.history} : #{process.protocol}">Protocol</span> <span class="process-muted" th:text="'(' + ${#lists.size(events)} + ')'">(12)</span></summary>
+        <summary class="process-section"><span th:text="#{case.history}">Protocol</span> <span class="process-muted" th:text="'(' + ${#lists.size(events)} + ')'">(12)</span></summary>
     <ul class="process-protocol">
         <li th:each="e : ${events}" th:classappend="' process-event--' + ${#strings.toLowerCase(e.eventType)}">
             <span class="process-muted process-protocol-time" th:text="${#dates.format(e.createdAt, 'dd.MM.yyyy HH:mm:ss')}"></span>

@@ -8,12 +8,7 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <th:block th:if="${ksfxuilevel != 'simple'}">
-        <li class="breadcrumb-item"><a th:href="@{/agentic/}"><span th:text="#{team.agentic}" th:remove="tag">Agentic</span></a></li>
-        <li class="breadcrumb-item"><a th:href="@{/agentic/projects/}"><span th:text="#{team.projects}" th:remove="tag">Projects</span></a></li>
-        <li class="breadcrumb-item active"><span th:text="#{team.edit.project}" th:remove="tag">Edit Project</span></li>
-        </th:block>
-        <th:block th:if="${ksfxuilevel == 'simple'}">
+        <th:block>
         <li class="breadcrumb-item" th:unless="${project.id == null and isInstanceAdmin}"><a th:href="@{/settings}" th:text="#{nav.settings}">Settings</a></li>
         <th:block th:if="${project.id == null and isInstanceAdmin}">
         <li class="breadcrumb-item"><a th:href="@{/admin/platform}" th:text="#{nav.platform}">Platform</a></li>
@@ -38,7 +33,7 @@
                 <input type="text" class="form-control" id="name" th:field="*{name}" />
             </div>
             <div class="form-group">
-                <label for="description" th:text="${ksfxuilevel == 'simple'} ? #{settings.workspace.description} : #{team.description}">Description</label>
+                <label for="description" th:text="#{settings.workspace.description}">Description</label>
                 <input type="text" class="form-control" id="description" th:field="*{description}" />
             </div>
             <!-- One form for everybody: the technical part sits one level down (open in the classic UI). -->
@@ -102,7 +97,7 @@
             </div>
             </details>
             <button th:if="${@projectContextService.canManage()}" type="submit" class="btn btn-primary" th:text="#{team.save}">Save</button>
-            <a th:href="${ksfxuilevel == 'simple'} ? @{/settings} : @{/agentic/projects/}" id="cancel" name="cancel" class="btn btn-secondary"><span th:text="#{team.cancel}" th:remove="tag">Cancel</span></a>
+            <a th:href="@{/settings}" id="cancel" name="cancel" class="btn btn-secondary"><span th:text="#{team.cancel}" th:remove="tag">Cancel</span></a>
         </form>
 </div>
  <div class="list-group-item" th:if="${project.id != null}">

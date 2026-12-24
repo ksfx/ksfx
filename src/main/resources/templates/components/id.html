@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Technical id of an entry (decision Kejo, 24.12.2026): a small grey chip next to the name, only
+     with "For professionals" on - everybody else never meets ids. A tap copies it (layout.html).
+     value = the id; shown as "#25". For a technical name (an environment variable) use chipText. -->
+<button th:fragment="chip(value)" type="button" class="ksfx-idchip" th:if="${ksfxpro and value != null}" th:data-copy="${value}" th:data-copied="#{common.copied}" th:title="#{common.copyid}" th:attr="aria-label=#{common.copyid} + ' ' + ${value}" th:text="'#' + ${value}">#25</button>
+<button th:fragment="chipText(value)" type="button" class="ksfx-idchip" th:if="${ksfxpro and value != null}" th:data-copy="${value}" th:data-copied="#{common.copied}" th:title="#{common.copyid}" th:attr="aria-label=#{common.copyid} + ' ' + ${value}" th:text="${value}">NAME</button>
+</body>
+</html>

@@ -13,7 +13,7 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/wiki/{wikiId}/(wikiId=${currentWiki.id})}" th:text="${ksfxuilevel == 'simple'} ? #{nav.knowledge} : ${currentWiki.name}">Wiki</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/wiki/{wikiId}/(wikiId=${currentWiki.id})}" th:text="#{nav.knowledge}">Wiki</a></li>
         <li class="breadcrumb-item" th:each="ancestor : ${ancestors}">
             <a th:href="@{/wiki/{wikiId}/page/{pageId}(wikiId=${currentWiki.id},pageId=${ancestor.id})}" th:text="${ancestor.title}">Ancestor</a>
         </li>
@@ -36,24 +36,8 @@
                 <button type="button" id="wikiCopyLinkBtn" class="wiki-copylink-btn" th:title="#{wiki.copy.markdown.link.to.this.page}" aria-label="Copy link"
                         th:data-markdown-link="'[' + ${page.title} + '](/wiki/' + ${currentWiki.id} + '/page/' + ${page.id} + ')'"><i class="fa fa-link"></i></button>
             </h1>
-            <span class="wiki-page-actions" th:unless="${ksfxuilevel == 'simple'}">
-                <!-- Opens the standalone print view (WikiController#printPage) in a new tab -
-                     target="_blank" is all that's needed, no JS. That view auto-triggers the print
-                     dialog itself once its content has rendered. -->
-                <a th:href="@{/wiki/{wikiId}/page/{pageId}/print(wikiId=${currentWiki.id},pageId=${page.id})}" target="_blank" class="wiki-btn"><i class="fa fa-print"></i> <span th:text="#{wiki.print}" th:remove="tag">Print</span></a>
-                <a th:if="${@projectContextService.canWrite()}" th:href="@{/wiki/{wikiId}/page/{pageId}/edit(wikiId=${currentWiki.id},pageId=${page.id})}" class="wiki-btn"><i class="fa fa-pencil"></i> <span th:text="#{wiki.edit}" th:remove="tag">Edit</span></a>
-                <a th:href="@{/wiki/{wikiId}/page/{pageId}/history(wikiId=${currentWiki.id},pageId=${page.id})}" class="wiki-btn"><i class="fa fa-history"></i> <span th:text="#{wiki.history}" th:remove="tag">History</span></a>
-                <!-- parent_page_id is ON DELETE CASCADE (same as folder deletes already cascade to
-                     everything underneath) - deleting a page takes its WHOLE subtree (children,
-                     grandchildren, ...) with it, so the confirm() says so with the real recursive
-                     count whenever there's actually something to lose. -->
-                <form th:if="${@projectContextService.canWrite()}" th:action="@{/wiki/{wikiId}/page/{pageId}/delete(wikiId=${currentWiki.id},pageId=${page.id})}" method="post" class="wiki-inline-form"
-                      th:attr="data-confirm=${descendantCount == 0} ? #{wiki.delete.confirm} : #{wiki.delete.confirm.sub(${descendantCount})}" onsubmit="return confirm(this.dataset.confirm);">
-                    <button type="submit" class="wiki-btn wiki-btn-danger"><i class="fa fa-trash-o"></i> <span th:text="#{wiki.delete}" th:remove="tag">Delete</span></button>
-                </form>
-            </span>
             <!-- simple level: writing is the one thing to do here, the rest sits under "..." -->
-            <span class="wiki-page-actions" th:if="${ksfxuilevel == 'simple'}">
+            <span class="wiki-page-actions">
                 <a th:if="${@projectContextService.canWrite()}" th:href="@{/wiki/{wikiId}/page/{pageId}/edit(wikiId=${currentWiki.id},pageId=${page.id})}" class="wiki-btn wiki-btn-primary"><i class="fa fa-pencil"></i> <span th:text="#{wiki.edit}">Edit</span></a>
                 <a th:if="${@projectContextService.canWrite()}" th:href="@{/wiki/{wikiId}/page/new(wikiId=${currentWiki.id},parentPageId=${page.id})}" class="wiki-btn"><i class="fa fa-plus"></i> <span th:text="#{wiki.new.subpage}">New subpage</span></a>
                 <div class="dropdown wiki-page-more">
@@ -76,9 +60,9 @@
             <a th:if="${@projectContextService.canWrite()}" th:href="@{/wiki/{wikiId}/page/{pageId}/edit(wikiId=${currentWiki.id},pageId=${page.id})}"><span th:text="#{wiki.join}" th:remove="tag">join</span></a>
         </div>
         <div class="wiki-page-meta">
-            <span th:if="${version != null and version.editedByAgent != null}"><span th:text="${ksfxuilevel == 'simple'} ? #{wiki.last.edited.by} : #{wiki.last.edited.by.agent}" th:remove="tag">Last edited by agent</span> <strong th:text="${version.editedByAgent.name}"></strong></span>
+            <span th:if="${version != null and version.editedByAgent != null}"><span th:text="#{wiki.last.edited.by}" th:remove="tag">Last edited by agent</span> <strong th:text="${version.editedByAgent.name}"></strong></span>
             <span th:if="${version != null and version.editedByUser != null}"><span th:text="#{wiki.last.edited.by}" th:remove="tag">Last edited by</span> <strong th:text="${version.editedByUser.username}"></strong></span>
-            <span th:if="${version != null}" th:text="${ksfxuilevel == 'simple'} ? ' · ' + ${#dates.format(version.createdAt, 'dd.MM.yyyy')} : ' on ' + ${#dates.format(version.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
+            <span th:if="${version != null}" th:text="' · ' + ${#dates.format(version.createdAt, 'dd.MM.yyyy')}"></span>
         </div>
 
         <textarea id="wikiPageMarkdown" hidden="hidden" th:text="${renderedContent}"></textarea>
@@ -104,13 +88,13 @@
 
         <div class="wiki-attachments">
             <div class="wiki-attachments-header">
-                <span class="wiki-attachments-title"><i class="fa fa-paperclip"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{issues.files.simple} : #{wiki.attachments}" th:remove="tag">Attachments</span></span>
+                <span class="wiki-attachments-title"><i class="fa fa-paperclip"></i> <span th:text="#{issues.files.simple}" th:remove="tag">Attachments</span></span>
                 <!-- No separate upload button: picking files IS the upload (wiki.js submits this
                      form on the input's change event), one click less for the common case. -->
                 <form th:if="${@projectContextService.canWrite()}" th:action="@{/wiki/{wikiId}/page/{pageId}/attachment/upload(wikiId=${currentWiki.id},pageId=${page.id})}"
                       method="post" enctype="multipart/form-data" class="wiki-inline-form">
                     <label class="wiki-btn wiki-attachments-upload-label">
-                        <i class="fa fa-upload"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{issues.upload.simple} : #{wiki.upload}" th:remove="tag">Upload</span>
+                        <i class="fa fa-upload"></i> <span th:text="#{issues.upload.simple}" th:remove="tag">Upload</span>
                         <input type="file" id="wikiAttachmentInput" name="files" multiple="multiple" hidden="hidden" />
                     </label>
                 </form>
@@ -124,7 +108,7 @@
                     <span class="wiki-attachment-meta">
                         <span th:if="${a.fileSize != null}"
                               th:text="${a.fileSize < 1024 ? a.fileSize + ' B' : (a.fileSize < 1048576 ? #numbers.formatDecimal(a.fileSize / 1024.0, 1, 1) + ' KB' : #numbers.formatDecimal(a.fileSize / 1048576.0, 1, 1) + ' MB')}"></span>
-                        <span th:if="${a.uploadedByAgent != null}" th:text="(${ksfxuilevel == 'simple'} ? '' : 'agent ') + ${a.uploadedByAgent.name}"></span>
+                        <span th:if="${a.uploadedByAgent != null}" th:text="('') + ${a.uploadedByAgent.name}"></span>
                         <span th:if="${a.uploadedByUser != null}" th:text="${a.uploadedByUser.username}"></span>
                         <span th:text="${#dates.format(a.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
                     </span>

@@ -10,7 +10,7 @@
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
         <li class="breadcrumb-item"><a th:href="@{/issues/{trackerId}/(trackerId=${currentTracker.id})}" th:text="${currentTracker.name}">Tracker</a></li>
-        <li class="breadcrumb-item active" th:text="${isNew} ? (${ksfxuilevel == 'simple'} ? #{issues.new.task} : #{issues.new.issue}) : ${issue.title}">Edit</li>
+        <li class="breadcrumb-item active" th:text="${isNew} ? (#{issues.new.task}) : ${issue.title}">Edit</li>
     </ol>
 </nav>
 
@@ -30,21 +30,21 @@
 
             <div class="issues-edit-fields">
                 <div class="issues-field">
-                    <label for="issuesEditAssignee" th:text="${ksfxuilevel == 'simple'} ? #{issues.assignee.simple} : #{issues.assignee}">Assignee</label>
+                    <label for="issuesEditAssignee" th:text="#{issues.assignee.simple}">Assignee</label>
                     <select id="issuesEditAssignee" name="assignee">
                         <option value=""><span th:text="#{issues.unassigned.2}" th:remove="tag">(unassigned)</span></option>
-                        <optgroup th:label="${ksfxuilevel == 'simple'} ? #{issues.group.agents.simple} : #{issues.group.agents}">
+                        <optgroup th:label="#{issues.group.agents.simple}">
                             <option th:each="a : ${allAgents}" th:value="'agent:' + ${a.id}" th:text="${a.name}"
                                     th:selected="${!isNew and issue.assigneeAgent != null and issue.assigneeAgent.id == a.id}"></option>
                         </optgroup>
-                        <optgroup th:label="${ksfxuilevel == 'simple'} ? #{issues.group.users.simple} : #{issues.group.users}">
+                        <optgroup th:label="#{issues.group.users.simple}">
                             <option th:each="u : ${allUsers}" th:value="'user:' + ${u.id}" th:text="${u.username}"
                                     th:selected="${!isNew and issue.assigneeUser != null and issue.assigneeUser.id == u.id}"></option>
                         </optgroup>
                     </select>
                 </div>
                 <div class="issues-field">
-                    <label for="issuesEditDue" th:text="${ksfxuilevel == 'simple'} ? #{issues.due.simple} : #{issues.due}">Due</label>
+                    <label for="issuesEditDue" th:text="#{issues.due.simple}">Due</label>
                     <input type="date" id="issuesEditDue" name="dueDate" th:value="${isNew or issue.dueDate == null} ? '' : ${issue.dueDate}" />
                 </div>
             </div>
@@ -68,7 +68,7 @@
                     <label for="issuesEditStatus"><span th:text="#{issues.status}" th:remove="tag">Status</span></label>
                     <select id="issuesEditStatus" name="status">
                         <option th:each="s : ${allStatuses}" th:value="${s.name()}"
-                                th:text="#{${'issues.status.' + s.name() + (ksfxuilevel == 'simple' ? '.simple' : '')}}"
+                                th:text="#{${'issues.status.' + s.name() + ('.simple')}}"
                                 th:selected="${!isNew and issue.status == s}"></option>
                     </select>
                 </div>

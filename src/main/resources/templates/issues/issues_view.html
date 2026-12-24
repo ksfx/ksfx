@@ -10,41 +10,22 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/issues/{trackerId}/(trackerId=${currentTracker.id})}" th:text="${ksfxuilevel == 'simple'} ? #{nav.tasks} : ${currentTracker.name}">Tracker</a></li>
-        <li class="breadcrumb-item active" th:text="${ksfxuilevel == 'simple'} ? ${#strings.abbreviate(issue.title, 60)} : '#' + ${issue.number}">#1</li>
+        <li class="breadcrumb-item"><a th:href="@{/issues/{trackerId}/(trackerId=${currentTracker.id})}" th:text="#{nav.tasks}">Tracker</a></li>
+        <li class="breadcrumb-item active" th:text="${#strings.abbreviate(issue.title, 60)}">#1</li>
     </ol>
 </nav>
 
 <div th:if="${resultMessage}" th:classappend="${resultError} ? 'alert-danger' : 'alert-success'" class="alert" th:text="${resultMessage}"></div>
 
-<div class="issues-layout" th:classappend="${ksfxdisplaymode == 'dark'} ? ' issues-dark' : ''" th:with="simple=${ksfxuilevel == 'simple'}">
+<div class="issues-layout" th:classappend="${ksfxdisplaymode == 'dark'} ? ' issues-dark' : ''">
     <div th:replace="~{issues/issues_sidebar :: sidebar}"></div>
 
     <div class="issues-main">
         <div class="issues-view-header">
             <h1 class="issues-view-title"><span th:text="${issue.title}"></span> <span class="issues-view-number ksfx-pro-only" th:text="'#' + ${issue.number}"></span></h1>
             <!-- classic: every action as a button -->
-            <span class="issues-view-actions" th:unless="${simple}">
-                <a th:if="${@projectContextService.canWrite()}" th:href="@{/issues/{trackerId}/issue/{issueNumber}/edit(trackerId=${currentTracker.id},issueNumber=${issue.number})}" class="issues-btn"><i class="fa fa-pencil"></i> <span th:text="#{issues.edit}" th:remove="tag">Edit</span></a>
-                <form th:if="${(issue.status.name() != 'CLOSED') and @projectContextService.canWrite() and (processStep == null or processStep.stepType.name() != 'APPROVAL')}" th:action="@{/issues/{trackerId}/issue/{issueNumber}/status(trackerId=${currentTracker.id},issueNumber=${issue.number})}" method="post" class="issues-inline-form">
-                    <input type="hidden" name="status" value="CLOSED" />
-                    <button type="submit" class="issues-btn" th:classappend="${ksfxuilevel == 'simple'} ? ' issues-btn-primary' : ''"><i class="fa fa-check"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{issues.close.simple} : #{issues.close}">Close</span></button>
-                </form>
-                <form th:if="${(issue.status.name() == 'OPEN') and @projectContextService.canWrite()}" th:action="@{/issues/{trackerId}/issue/{issueNumber}/status(trackerId=${currentTracker.id},issueNumber=${issue.number})}" method="post" class="issues-inline-form">
-                    <input type="hidden" name="status" value="IN_PROGRESS" />
-                    <button type="submit" class="issues-btn"><i class="fa fa-play"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{issues.start.progress.simple} : #{issues.start.progress}">Start progress</span></button>
-                </form>
-                <form th:if="${(issue.status.name() == 'CLOSED') and @projectContextService.canWrite()}" th:action="@{/issues/{trackerId}/issue/{issueNumber}/status(trackerId=${currentTracker.id},issueNumber=${issue.number})}" method="post" class="issues-inline-form">
-                    <input type="hidden" name="status" value="OPEN" />
-                    <button type="submit" class="issues-btn"><i class="fa fa-refresh"></i> <span th:text="#{issues.reopen}" th:remove="tag">Reopen</span></button>
-                </form>
-                <form th:if="${@projectContextService.canWrite()}" th:action="@{/issues/{trackerId}/issue/{issueNumber}/delete(trackerId=${currentTracker.id},issueNumber=${issue.number})}" method="post" class="issues-inline-form"
-                      th:attr="data-confirm=#{issues.delete.confirm}" onsubmit="return confirm(this.dataset.confirm);">
-                    <button type="submit" class="issues-btn issues-btn-danger"><i class="fa fa-trash-o"></i> <span th:text="#{issues.delete}" th:remove="tag">Delete</span></button>
-                </form>
-            </span>
             <!-- simple level: the one thing to do, the rest under "..." -->
-            <span class="issues-view-actions" th:if="${simple and @projectContextService.canWrite()}">
+            <span class="issues-view-actions" th:if="${@projectContextService.canWrite()}">
                 <form th:if="${issue.status.name() != 'CLOSED' and (processStep == null or processStep.stepType.name() != 'APPROVAL')}" th:action="@{/issues/{trackerId}/issue/{issueNumber}/status(trackerId=${currentTracker.id},issueNumber=${issue.number})}" method="post" class="issues-inline-form">
                     <input type="hidden" name="status" value="CLOSED" /><input type="hidden" name="back" value="list" />
                     <button type="submit" class="issues-btn issues-btn-primary"><i class="fa fa-check"></i> <span th:text="#{issues.close.simple}">Mark as done</span></button>
@@ -74,30 +55,30 @@
             <span th:replace="~{issues/issues_sidebar :: statusBadge(status=${issue.status})}"></span>
             <span th:classappend="${issue.priority != null and issue.priority.name() == 'MEDIUM'} ? 'ksfx-pro-only'"><span th:replace="~{issues/issues_sidebar :: priorityBadge(priority=${issue.priority})}"></span></span>
             <span th:replace="~{issues/issues_sidebar :: labelChips(issueLabels=${issue.labels})}"></span>
-            <span th:if="${issue.assigneeAgent != null}" class="issues-assignee"><span th:text="${simple} ? #{issues.who.simple} : #{issues.assigned.to.agent}" th:remove="tag">assigned to agent</span> <strong th:text="${issue.assigneeAgent.name}"></strong></span>
-            <span th:if="${issue.assigneeUser != null}" class="issues-assignee"><span th:text="${simple} ? #{issues.who.simple} : #{issues.assigned.to}" th:remove="tag">assigned to</span> <strong th:text="${issue.assigneeUser.username}"></strong></span>
-            <span th:if="${issue.assigneeAgent == null and issue.assigneeUser == null}" class="issues-assignee"><span th:text="${simple} ? #{issues.who.nobody} : #{issues.unassigned}" th:remove="tag">unassigned</span></span>
+            <span th:if="${issue.assigneeAgent != null}" class="issues-assignee"><span th:text="#{issues.who.simple}" th:remove="tag">assigned to agent</span> <strong th:text="${issue.assigneeAgent.name}"></strong></span>
+            <span th:if="${issue.assigneeUser != null}" class="issues-assignee"><span th:text="#{issues.who.simple}" th:remove="tag">assigned to</span> <strong th:text="${issue.assigneeUser.username}"></strong></span>
+            <span th:if="${issue.assigneeAgent == null and issue.assigneeUser == null}" class="issues-assignee"><span th:text="#{issues.who.nobody}" th:remove="tag">unassigned</span></span>
             <span th:replace="~{issues/issues_sidebar :: scheduleInfo(issue=${issue})}"></span>
         </div>
         <div class="issues-view-byline">
-            <span th:if="${issue.createdByAgent != null}"><span th:text="${simple} ? #{issues.from.simple} : #{issues.opened.by.agent}" th:remove="tag">Opened by agent</span> <strong th:text="${issue.createdByAgent.name}"></strong></span>
-            <span th:if="${issue.createdByUser != null}"><span th:text="${simple} ? #{issues.from.simple} : #{issues.opened.by}" th:remove="tag">Opened by</span> <strong th:text="${issue.createdByUser.username}"></strong></span>
-            <span th:text="${simple} ? ' · ' + ${#dates.format(issue.createdAt, 'dd.MM.yyyy')} : ' on ' + ${#dates.format(issue.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
+            <span th:if="${issue.createdByAgent != null}"><span th:text="#{issues.from.simple}" th:remove="tag">Opened by agent</span> <strong th:text="${issue.createdByAgent.name}"></strong></span>
+            <span th:if="${issue.createdByUser != null}"><span th:text="#{issues.from.simple}" th:remove="tag">Opened by</span> <strong th:text="${issue.createdByUser.username}"></strong></span>
+            <span th:text="' · ' + ${#dates.format(issue.createdAt, 'dd.MM.yyyy')}"></span>
         </div>
 
         <!-- This issue is a step of a process case (ProcessEngine): link to the case, decide approvals right here. -->
         <div th:if="${processStep != null}" class="process-issue-banner" th:with="c=${processStep.processCase}">
             <i class="fa fa-sitemap"></i>
-            <span><span th:text="#{issues.step}" th:remove="tag">Step</span> <strong th:text="${processStep.position}"></strong> <span th:text="${simple} ? #{issues.of.simple} : #{issues.of.the.case}" th:remove="tag">of the case</span>
+            <span><span th:text="#{issues.step}" th:remove="tag">Step</span> <strong th:text="${processStep.position}"></strong> <span th:text="#{issues.of.simple}" th:remove="tag">of the case</span>
                 <a th:href="@{/processes/case/{id}(id=${c.id})}" th:text="${c.title}"></a>
                 <span class="process-muted" th:text="'(' + ${c.templateName} + ')'"></span></span>
-            <strong th:if="${simple and processCanDecide}" class="process-issue-ask" th:text="#{issues.decide.ask}">This needs your yes or no.</strong>
+            <strong th:if="${processCanDecide}" class="process-issue-ask" th:text="#{issues.decide.ask}">This needs your yes or no.</strong>
             <span th:replace="~{process/process_parts :: stepStatus(step=${processStep})}"></span>
             <form th:if="${processCanDecide}" method="post" th:action="@{/processes/case/{c}/step/{s}/decide(c=${c.id},s=${processStep.id})}">
                 <input type="hidden" name="back" th:value="'/issues/' + ${currentTracker.id} + '/issue/' + ${issue.number}" />
-                <input type="text" name="comment" th:placeholder="${simple} ? #{issues.decide.why} : #{issues.comment.required.when.rejecting}" maxlength="2000" />
-                <button type="submit" name="decision" value="approve" class="process-btn process-btn-approve"><i class="fa fa-check"></i> <span th:text="${simple} ? #{issues.yes.simple} : #{issues.approve}" th:remove="tag">Approve</span></button>
-                <button type="submit" name="decision" value="reject" class="process-btn process-btn-reject"><i class="fa fa-times"></i> <span th:text="${simple} ? #{issues.no.simple} : #{issues.reject}" th:remove="tag">Reject</span></button>
+                <input type="text" name="comment" th:placeholder="#{issues.decide.why}" maxlength="2000" />
+                <button type="submit" name="decision" value="approve" class="process-btn process-btn-approve"><i class="fa fa-check"></i> <span th:text="#{issues.yes.simple}" th:remove="tag">Approve</span></button>
+                <button type="submit" name="decision" value="reject" class="process-btn process-btn-reject"><i class="fa fa-times"></i> <span th:text="#{issues.no.simple}" th:remove="tag">Reject</span></button>
             </form>
         </div>
 
@@ -139,11 +120,11 @@
 
         <div class="issues-attachments">
             <div class="issues-attachments-header">
-                <span class="issues-attachments-title"><i class="fa fa-paperclip"></i> <span th:text="${simple} ? #{issues.files.simple} : #{issues.attachments}" th:remove="tag">Attachments</span></span>
+                <span class="issues-attachments-title"><i class="fa fa-paperclip"></i> <span th:text="#{issues.files.simple}" th:remove="tag">Attachments</span></span>
                 <form th:if="${@projectContextService.canWrite()}" th:action="@{/issues/{trackerId}/issue/{issueNumber}/attachment/upload(trackerId=${currentTracker.id},issueNumber=${issue.number})}"
                       method="post" enctype="multipart/form-data" class="issues-inline-form">
                     <label class="issues-btn issues-attachments-upload-label">
-                        <i class="fa fa-upload"></i> <span th:text="${simple} ? #{issues.upload.simple} : #{issues.upload}" th:remove="tag">Upload</span>
+                        <i class="fa fa-upload"></i> <span th:text="#{issues.upload.simple}" th:remove="tag">Upload</span>
                         <input type="file" id="issuesAttachmentInput" name="files" multiple="multiple" hidden="hidden" />
                     </label>
                 </form>
@@ -157,7 +138,7 @@
                     <span class="issues-attachment-meta">
                         <span th:if="${a.fileSize != null}"
                               th:text="${a.fileSize < 1024 ? a.fileSize + ' B' : (a.fileSize < 1048576 ? #numbers.formatDecimal(a.fileSize / 1024.0, 1, 1) + ' KB' : #numbers.formatDecimal(a.fileSize / 1048576.0, 1, 1) + ' MB')}"></span>
-                        <span th:if="${a.uploadedByAgent != null}" th:text="(${simple} ? '' : 'agent ') + ${a.uploadedByAgent.name}"></span>
+                        <span th:if="${a.uploadedByAgent != null}" th:text="('') + ${a.uploadedByAgent.name}"></span>
                         <span th:if="${a.uploadedByUser != null}" th:text="${a.uploadedByUser.username}"></span>
                         <span th:text="${#dates.format(a.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
                     </span>
@@ -170,10 +151,10 @@
         </div>
 
         <div class="issues-comments">
-            <div class="issues-comments-title"><i class="fa fa-comments-o"></i> <span th:text="${simple} ? #{issues.comments.simple} : #{issues.comments}" th:remove="tag">Comments</span></div>
+            <div class="issues-comments-title"><i class="fa fa-comments-o"></i> <span th:text="#{issues.comments.simple}" th:remove="tag">Comments</span></div>
             <div th:each="c : ${comments}" class="issues-comment">
                 <div class="issues-comment-header">
-                    <span th:if="${c.createdByAgent != null}"><span th:unless="${simple}" th:text="#{issues.agent}" th:remove="tag">Agent</span> <strong th:text="${c.createdByAgent.name}"></strong></span>
+                    <span th:if="${c.createdByAgent != null}"> <strong th:text="${c.createdByAgent.name}"></strong></span>
                     <span th:if="${c.createdByUser != null}"><strong th:text="${c.createdByUser.username}"></strong></span>
                     <span th:if="${c.createdByAgent == null and c.createdByUser == null}"><span th:text="#{issues.unknown}" th:remove="tag">Unknown</span></span>
                     <span class="issues-comment-date" th:text="${#dates.format(c.createdAt, 'yyyy-MM-dd HH:mm')}"></span>
@@ -197,7 +178,7 @@
                      th:data-csrf-token="${_csrf.token}"></div>
                 <textarea id="issuesCommentContent" name="content" hidden="hidden"></textarea>
                 <div class="issues-comment-actions">
-                    <button type="button" id="issuesCommentSubmitBtn" class="issues-btn issues-btn-primary"><i class="fa fa-comment-o"></i> <span th:text="${simple} ? #{issues.comment.simple} : #{issues.comment}" th:remove="tag">Comment</span></button>
+                    <button type="button" id="issuesCommentSubmitBtn" class="issues-btn issues-btn-primary"><i class="fa fa-comment-o"></i> <span th:text="#{issues.comment.simple}" th:remove="tag">Comment</span></button>
                 </div>
             </form>
         </div>

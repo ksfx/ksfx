@@ -9,8 +9,8 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item" th:text="${ksfxuilevel == 'simple'} ? #{nav.plan} : #{planner.planner}">Planner</li>
-        <li class="breadcrumb-item active" th:text="${ksfxuilevel == 'simple' and plan.name == 'All issues'} ? #{plan.all.simple} : ${plan.name}">Plan</li>
+        <li class="breadcrumb-item" th:text="#{nav.plan}">Planner</li>
+        <li class="breadcrumb-item active" th:text="${plan.name == 'All issues'} ? #{plan.all.simple} : ${plan.name}">Plan</li>
     </ol>
 </nav>
 
@@ -29,7 +29,7 @@
                     th:data-plan-name="${plan.name}"><i class="fa fa-trash-o"></i></button>
             <!-- Simple level: same as the task lists - creating and deleting a plan sits in a menu;
                  the two buttons above stay in the page, hidden, and do the work. -->
-            <div class="dropdown planner-more" th:if="${ksfxuilevel == 'simple' and canWrite}">
+            <div class="dropdown planner-more" th:if="${canWrite}">
                 <button type="button" class="planner-icon-btn planner-more-btn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:title="#{chat.more}" th:attr="aria-label=#{chat.more}"><i class="fa fa-ellipsis-h"></i></button>
                 <div class="dropdown-menu dropdown-menu-right">
                     <button type="button" class="dropdown-item" onclick="document.getElementById('plannerNewBtn').click();"><i class="fa fa-plus fa-fw"></i> <span th:text="#{planner.new.plan}">New plan</span></button>
@@ -71,7 +71,7 @@
                 <fieldset class="planner-filter">
                     <legend><span th:text="#{planner.status}" th:remove="tag">Status</span></legend>
                     <label th:each="s : ${statuses}"><input type="checkbox" name="statuses" th:value="${s.name()}" th:checked="${#lists.contains(settings.statuses, s.name())}" />
-                        <span th:text="${ksfxuilevel == 'simple'} ? #{|issues.status.${s.name()}.simple|} : #{|issues.status.${s.name()}|}"></span></label>
+                        <span th:text="#{|issues.status.${s.name()}.simple|}"></span></label>
                 </fieldset>
                 <fieldset class="planner-filter">
                     <legend><span th:text="#{planner.assignees}" th:remove="tag">Assignees</span></legend>
@@ -86,8 +86,8 @@
         </details>
 
         <div class="planner-sidebar-section">
-            <div class="planner-sidebar-heading"><span th:text="${ksfxuilevel == 'simple'} ? #{plan.unplanned.simple} : #{planner.unplanned}" th:remove="tag">Unplanned</span> <span class="planner-count" id="plannerUnplannedCount"></span></div>
-            <p th:if="${canWrite}" class="planner-hint"><span th:text="${ksfxuilevel == 'simple'} ? #{plan.drag.simple} : #{planner.drag.an.issue.onto.the.chart}" th:remove="tag">Drag an issue onto the chart to plan it.</span></p>
+            <div class="planner-sidebar-heading"><span th:text="#{plan.unplanned.simple}" th:remove="tag">Unplanned</span> <span class="planner-count" id="plannerUnplannedCount"></span></div>
+            <p th:if="${canWrite}" class="planner-hint"><span th:text="#{plan.drag.simple}" th:remove="tag">Drag an issue onto the chart to plan it.</span></p>
             <ul class="planner-unplanned" id="plannerUnplanned"></ul>
         </div>
     </aside>
@@ -101,9 +101,9 @@
             </div>
             <button type="button" class="planner-btn" id="plannerTodayBtn"><i class="fa fa-crosshairs"></i> <span th:text="#{planner.today}" th:remove="tag">Today</span></button>
             <span class="planner-legend">
-                <span class="planner-legend-item planner-legend--open"><span th:text="${ksfxuilevel == 'simple'} ? #{issues.status.OPEN.simple} : #{planner.open}" th:remove="tag">Open</span></span>
+                <span class="planner-legend-item planner-legend--open"><span th:text="#{issues.status.OPEN.simple}" th:remove="tag">Open</span></span>
                 <span class="planner-legend-item planner-legend--in_progress"><span th:text="#{planner.in.progress}" th:remove="tag">In progress</span></span>
-                <span class="planner-legend-item planner-legend--closed"><span th:text="${ksfxuilevel == 'simple'} ? #{issues.status.CLOSED.simple} : #{planner.closed}" th:remove="tag">Closed</span></span>
+                <span class="planner-legend-item planner-legend--closed"><span th:text="#{issues.status.CLOSED.simple}" th:remove="tag">Closed</span></span>
                 <span class="planner-legend-item planner-legend--overdue"><span th:text="#{planner.overdue}" th:remove="tag">Overdue</span></span>
             </span>
             <span class="planner-status" id="plannerStatus" role="status"></span>
@@ -117,7 +117,7 @@
              th:data-csrf-token="${_csrf.token}">
             <div class="planner-loading"><span th:text="#{planner.loading}" th:remove="tag">Loading…</span></div>
         </div>
-        <p th:if="${canWrite}" class="planner-hint planner-help"><span th:text="${ksfxuilevel == 'simple'} ? #{plan.help.simple} : #{planner.drag.a.bar.to.move.it}" th:remove="tag">Drag a bar to move it, its edges to change start or end, the dot at its end onto another bar to make that one depend on it. Click a bar to open the issue.</span></p>
+        <p th:if="${canWrite}" class="planner-hint planner-help"><span th:text="#{plan.help.simple}" th:remove="tag">Drag a bar to move it, its edges to change start or end, the dot at its end onto another bar to make that one depend on it. Click a bar to open the issue.</span></p>
     </div>
 </div>
 

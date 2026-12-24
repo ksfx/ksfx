@@ -13,7 +13,7 @@
 </nav>
 
 <!-- Simple level: one row per activity in plain words - what it is called, when it runs, when it last ran. -->
-<div class="ksfx-start ksfx-settings ksfx-auto" th:if="${ksfxuilevel == 'simple'}" th:with="canWrite=${@projectContextService.canWrite()}">
+<div class="ksfx-start ksfx-settings ksfx-auto" th:with="canWrite=${@projectContextService.canWrite()}">
     <div class="ksfx-page-head">
         <div>
             <h1 th:text="#{nav.activities}">Activities</h1>
@@ -57,7 +57,7 @@
              th:with="running=${activityInstanceRunner.isActivityRunning(activity)}, hasRhythm=${!#strings.isEmpty(activity.cronSchedule)}, last=${lastRuns[activity.id]}">
             <span class="ksfx-kind" th:classappend="${running} ? 'ksfx-kind--ok' : (${last != null and last.failed} ? 'ksfx-kind--stuck')"><i class="fa" th:classappend="${running} ? 'fa-spinner fa-pulse' : (${last != null and last.failed} ? 'fa-exclamation' : 'fa-cogs')"></i></span>
             <span class="ksfx-grow">
-                <a class="ksfx-t" th:href="@{/activity/activityinstances/{id}/(id=${activity.id})}" th:text="${activity.name}">Send the daily report</a>
+                <a class="ksfx-t" th:href="@{/activity/activityinstances/{id}/(id=${activity.id})}" th:text="${activity.name}">Send the daily report</a> <button th:replace="~{components/id :: chip(${activity.id})}"></button>
                 <span class="ksfx-s">
                     <span th:if="${running}" class="ksfx-auto-running" th:text="#{auto.running}">Running right now</span>
                     <th:block th:if="${running}"> · </th:block>
@@ -88,47 +88,6 @@
     <div th:if="${activitiesPage.totalPages > 1}" class="ksfx-mt" th:insert="~{components/pagination :: pagination(path='/activity', page=${activitiesPage})}"></div>
 </div>
 
-<th:block th:unless="${ksfxuilevel == 'simple'}">
-<div class="container">
-<div th:if="${gitSyncActive != null and !gitSyncActive}" class="alert alert-secondary"><span th:text="#{activity.git.sync.ist.nicht.aktiv.nderungen}" th:remove="tag">Git-Sync ist nicht aktiv - Änderungen werden nur in der Datenbank gespeichert.</span></div>
-<div th:if="${gitSyncWarning}" class="alert alert-warning" th:text="${gitSyncWarning}"></div>
-<form th:replace="~{components/list_search :: listSearch(action='/activity/', categories=${activityCategories}, search=${search}, placeholder='Search activities by name', codeLabel='also in the Groovy code', total=${activitiesPage.totalElements})}"></form>
-</div>
-
-<div style="float:right"><a th:if="${@projectContextService.canWrite()}" th:href="@{/activity/activityedit}" class="fa fa-plus fa-2x" th:title="#{activity.add.activity}" alt="Add Activity"></a>&nbsp;&nbsp;&nbsp;</div>
-<div class="container ksfx-list-search-empty text-muted" th:if="${activitiesPage.totalPages == 0 and search.active}"><span th:text="#{activity.no.activity.matches.this.search}" th:remove="tag">No activity matches this search.</span></div>
-<div th:if="${activitiesPage.totalPages  > 0}">
-    <div th:replace="~{components/pagination :: pagination(path='/activity', page=${activitiesPage})}"></div>
-
-    <table class="table table-striped table-responsive-md">
-        <thead>
-        <header th:replace="~{components/sortable_table_header :: tableheader(headers=${ {'id','name','info','run','runwithparameters','State','schedule','edit','delete'} },sortables=${ {'id','name'} },names=${ {'ID','Name','Info','Run','with Parameters','State','Schedule','Edit','Delete'} },page=${activitiesPage},path='/activity')}" />
-        </thead>
-        <tbody>
-        <tr th:each="activity : ${activitiesPage.content}">
-            <td th:text="${activity.id}"></td>
-            <td><a th:href="@{/activity/activityinstances/{activityid}/(activityid=${activity.id})}" th:inline="text">[[${activity.name}]]</a></td>
-            <td><a href="#" onclick="$('#standard-modal-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/noteviewer/(activityId=${activity.id})}" data-toggle="modal" data-target="#standardModal" class="fa fa-info"></a></td>
-            <td><a th:if="${@projectContextService.canWrite()}" th:href="@{/activity/activityrun/{id}(id=${activity.id})}" class="fa fa-play" alt="Run" th:title="#{activity.run}"></a></td>
-            <td><a th:if="${@projectContextService.canWrite()}" href="#" onclick="$('#standard-modal-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/activity/activityrunwithparameters/{id}(id=${activity.id})}" data-toggle="modal" data-target="#standardModal" class="fa fa-forward"></a></td>
-            <td>
-                <span th:unless="!${activityInstanceRunner.isActivityRunning(activity)}" th:inline="text" class="fa fa-spinner fa-pulse fa-2x fa-fw"></span>
-                <span th:if="!${activityInstanceRunner.isActivityRunning(activity)}" th:inline="text">-</span>
-            </td>
-            <td>
-                <th:block th:if="${!#strings.isEmpty(activity.cronSchedule)}">
-                    <span th:if="${activity.cronScheduleEnabled}"><a th:if="${@projectContextService.canWrite()}" th:href="@{/activity/activitydeleteschedule/{id}(id=${activity.id})}" class="fa fa-stop" alt="Disable Scheduling" th:title="#{activity.disable.scheduling}"></a></span>
-                    <span th:unless="${activity.cronScheduleEnabled}"><a th:if="${@projectContextService.canWrite()}" th:href="@{/activity/activityschedule/{id}(id=${activity.id})}" class="fa fa-clock-o" alt="Enable Scheduling" th:title="#{activity.enable.scheduling}"></a></span>
-                </th:block>
-            </td>
-            <td><a th:href="@{/activity/activityedit/{id}(id=${activity.id})}" class="fa fa-pencil" alt="Edit" th:title="#{activity.edit}"></a></td>
-            <td><a th:if="${@projectContextService.canWrite()}" th:attr="data-href=@{/activity/activitydelete/{id}(id=${activity.id})}" data-toggle="modal" data-target="#standard-confirm" class="fa fa-trash-o" alt="Delete" th:title="#{activity.delete}"></a></td>
-        </tr>
-        </tbody>
-    </table>
-</div>
-
-</th:block>
 
 <footer th:replace="~{layout :: site-footer}" />
 </body>

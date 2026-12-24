@@ -45,10 +45,10 @@
          th:data-editor-js="@{/vendor/collab-editor/collab-editor.min.js}"
          th:data-editor-css="@{/vendor/collab-editor/collab-editor.min.css}">
         <div class="ksfx-ws-bar">
-            <button th:disabled="${!canWrite}" type="button" id="agenticFbUploadBtn" class="ksfx-btn ksfx-btn--primary" th:title="#{fb.upload}"><i class="fa fa-upload"></i>&nbsp; <span th:text="${ksfxuilevel == 'simple'} ? #{issues.upload.simple} : #{fb.upload}">Upload</span></button>
+            <button th:disabled="${!canWrite}" type="button" id="agenticFbUploadBtn" class="ksfx-btn ksfx-btn--primary" th:title="#{fb.upload}"><i class="fa fa-upload"></i>&nbsp; <span th:text="#{issues.upload.simple}">Upload</span></button>
             <input id="agenticFbUploadInput" type="file" multiple hidden="hidden" />
             <button th:disabled="${!canWrite}" type="button" id="agenticFbMkdirBtn" class="ksfx-btn" th:title="#{fb.mkdir}"><i class="fa fa-folder"></i>&nbsp; <span th:text="#{fb.mkdir}">New folder</span></button>
-            <button th:disabled="${!canWrite}" type="button" id="agenticFbNewMdBtn" class="ksfx-btn" th:title="#{fb.newmd.title}"><i class="fa fa-plus"></i>&nbsp; <span th:text="${ksfxuilevel == 'simple'} ? #{fb.newmd.simple} : #{fb.newmd}">New note</span></button>
+            <button th:disabled="${!canWrite}" type="button" id="agenticFbNewMdBtn" class="ksfx-btn" th:title="#{fb.newmd.title}"><i class="fa fa-plus"></i>&nbsp; <span th:text="#{fb.newmd.simple}">New note</span></button>
         </div>
         <div id="agenticFileBrowserBody" class="agentic-filebrowser-body"></div>
     </div>

@@ -8,15 +8,11 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <th:block th:if="${ksfxuilevel != 'simple'}">
-        <li class="breadcrumb-item"><a th:href="@{/agentic/}"><span th:text="#{team.agentic}" th:remove="tag">Agentic</span></a></li>
-        <li class="breadcrumb-item"><a th:href="@{/agentic/projects/{id}/settings/(id=${project.id})}"><span th:text="#{team.agentic.settings}" th:remove="tag">Agentic Settings</span></a></li>
-        </th:block>
-        <th:block th:if="${ksfxuilevel == 'simple'}">
+        <th:block>
         <li class="breadcrumb-item"><a th:href="@{/settings}" th:text="#{nav.settings}">Settings</a></li>
         <li class="breadcrumb-item"><a th:href="@{/agentic/projects/{id}/settings/(id=${project.id})}" th:text="#{settings.accounts}">AI account</a></li>
         </th:block>
-        <li class="breadcrumb-item active" th:text="${access.id != null} ? ${access.name} : (${ksfxuilevel == 'simple'} ? #{accounts.add} : 'New access')">Access</li>
+        <li class="breadcrumb-item active" th:text="${access.id != null} ? ${access.name} : (#{accounts.add})">Access</li>
     </ol>
 </nav>
 
@@ -129,13 +125,13 @@
              KSFX cannot run yet are shown, but disabled. The auth modes below follow the choice. -->
         <div class="form-group" id="apiKeyGroup">
             <label for="apiKey" data-label-claude="API Key / Setup Token" data-label-codex="API Key" data-label-gemini="API Key / Google login"
-                   th:attr="data-label-claude=${ksfxuilevel == 'simple'} ? #{accounts.key} : 'API Key / Setup Token'"><span th:text="${ksfxuilevel == 'simple'} ? #{accounts.key} : #{team.api.key.setup.token}">API Key / Setup Token</span></label>
-            <input th:type="${ksfxuilevel == 'simple'} ? 'password' : 'text'" type="text" class="form-control" id="apiKey" name="apiKey" th:value="${access.apiKey}" autocomplete="off"
+                   th:attr="data-label-claude=#{accounts.key}"><span th:text="#{accounts.key}">API Key / Setup Token</span></label>
+            <input th:type="'password'" type="text" class="form-control" id="apiKey" name="apiKey" th:value="${access.apiKey}" autocomplete="off"
                    th:placeholder="#{team.anthropic.api.key.or.claude.setup}"
                    data-label-claude="Anthropic API Key or claude setup-token output - not needed for OAuth"
                    data-label-codex="OpenAI API key (sk-...) - not needed for the ChatGPT login"
                    data-label-gemini="Gemini API key, or for the Google login the content of ~/.gemini/oauth_creds.json" />
-            <small class="form-text text-muted" th:if="${ksfxuilevel == 'simple'}" th:text="#{accounts.key.hint}">You get the key from your AI provider.</small>
+            <small class="form-text text-muted" th:text="#{accounts.key.hint}">You get the key from your AI provider.</small>
         </div>
         <div class="form-group form-check">
             <input type="checkbox" class="form-check-input" id="enabled" name="enabled" value="true" th:checked="${access.enabled}" />

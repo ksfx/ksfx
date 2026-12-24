@@ -373,3 +373,9 @@ html.ksfx-simple .planner-sidebar, html.ksfx-simple .planner-switcher { overflow
     .ksfx-page-head ~ .alert { margin-left: 14px; margin-right: 14px; }
 }
 .ksfx-start .ksfx-page-head, .ksfx-auto .ksfx-page-head, .container .ksfx-page-head, .container-fluid .ksfx-page-head { padding-left: 0; padding-right: 0; }
+
+/* ---- technical ids: small grey chip, only with "For professionals" (components/id.html) ---- */
+.ksfx-idchip { display: inline-block; align-self: flex-start; flex: 0 0 auto; width: auto; vertical-align: middle; margin-left: 6px; padding: 1px 7px; border: 1px solid var(--ks-line); border-radius: 999px; background: transparent; color: var(--ks-tx2); font: 500 11.5px/1.5 SFMono-Regular, Menlo, Consolas, monospace; cursor: copy; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.ksfx-idchip:hover, .ksfx-idchip:focus { color: var(--ks-tx); border-color: var(--ks-tx3); outline: none; }
+.ksfx-idchip--done { color: var(--ks-ok, #1a7f4b); border-color: currentColor; }
+@media (max-width: 767.98px) { .ksfx-idchip { padding: 5px 10px; font-size: 12px; } }

@@ -16,10 +16,10 @@
         <div class="agentic-filebrowser-header">
             <span class="agentic-filebrowser-title"><i class="fa fa-folder-open-o"></i> <span th:text="#{chat.files}">Files</span></span>
             <span class="agentic-filebrowser-actions">
-                <button th:disabled="${!@projectContextService.canWrite()}" type="button" id="agenticFbUploadBtn" class="agentic-filebrowser-btn" th:title="#{fb.upload}"><i class="fa fa-upload"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{issues.upload.simple} : #{fb.upload}">Upload</span></button>
+                <button th:disabled="${!@projectContextService.canWrite()}" type="button" id="agenticFbUploadBtn" class="agentic-filebrowser-btn" th:title="#{fb.upload}"><i class="fa fa-upload"></i> <span th:text="#{issues.upload.simple}">Upload</span></button>
                 <input id="agenticFbUploadInput" type="file" multiple hidden="hidden" />
                 <button th:disabled="${!@projectContextService.canWrite()}" type="button" id="agenticFbMkdirBtn" class="agentic-filebrowser-btn" th:title="#{fb.mkdir}"><i class="fa fa-folder"></i> <span th:text="#{fb.mkdir}">New folder</span></button>
-                <button th:disabled="${!@projectContextService.canWrite()}" type="button" id="agenticFbNewMdBtn" class="agentic-filebrowser-btn" th:title="#{fb.newmd.title}"><i class="fa fa-plus"></i> <span th:text="${ksfxuilevel == 'simple'} ? #{fb.newmd.simple} : #{fb.newmd}">New .md</span></button>
+                <button th:disabled="${!@projectContextService.canWrite()}" type="button" id="agenticFbNewMdBtn" class="agentic-filebrowser-btn" th:title="#{fb.newmd.title}"><i class="fa fa-plus"></i> <span th:text="#{fb.newmd.simple}">New .md</span></button>
                 <button type="button" id="agenticFbCloseBtn" class="agentic-filebrowser-btn" th:title="#{ov.close}" th:attr="aria-label=#{ov.close}"><i class="fa fa-times"></i></button>
             </span>
         </div>
@@ -38,9 +38,9 @@
 
     <div class="agentic-filebrowser-tabs" th:if="${hasSharedRoot}">
         <button type="button" class="agentic-filebrowser-tab" data-fb-root="workspace"
-                th:classappend="${browserRoot == 'workspace'} ? ' agentic-filebrowser-tab--active' : ''" th:text="${ksfxuilevel == 'simple'} ? #{fb.tab.own.simple(${agent.name})} : #{fb.tab.own}">Workspace</button>
+                th:classappend="${browserRoot == 'workspace'} ? ' agentic-filebrowser-tab--active' : ''" th:text="#{fb.tab.own.simple(${agent.name})}">Workspace</button>
         <button type="button" class="agentic-filebrowser-tab" data-fb-root="shared"
-                th:classappend="${browserRoot == 'shared'} ? ' agentic-filebrowser-tab--active' : ''" th:text="${ksfxuilevel == 'simple'} ? #{fb.tab.shared.simple} : #{fb.tab.shared}">Shared</button>
+                th:classappend="${browserRoot == 'shared'} ? ' agentic-filebrowser-tab--active' : ''" th:text="#{fb.tab.shared.simple}">Shared</button>
     </div>
 
     <div class="agentic-filebrowser-pathbar">
@@ -55,7 +55,7 @@
     <table class="agentic-filebrowser-table">
         <tbody>
         <tr th:if="${#lists.isEmpty(browserEntries)}">
-            <td colspan="4" class="agentic-filebrowser-empty" th:text="${ksfxuilevel == 'simple'} ? #{fb.empty.simple} : #{fb.empty}">Empty directory</td>
+            <td colspan="4" class="agentic-filebrowser-empty" th:text="#{fb.empty.simple}">Empty directory</td>
         </tr>
         <tr th:each="e : ${browserEntries}" class="agentic-filebrowser-row" th:classappend="${e.directory} ? ' agentic-filebrowser-row--dir' : ''">
             <td class="agentic-filebrowser-cell-name">

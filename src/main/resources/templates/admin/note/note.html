@@ -19,8 +19,8 @@
         <div class="ksfx-row" th:each="note : ${notesPage.content}">
             <span class="ksfx-kind"><i class="fa fa-sticky-note-o"></i></span>
             <div class="ksfx-grow">
-                <a class="ksfx-t" th:href="@{/admin/note/noteedit/{id}(id=${note.id})}" th:text="${#strings.isEmpty(note.title) ? '-' : note.title}">Title</a>
-                <div class="ksfx-s"><span th:text="#{pf.notes.changed}">changed</span> <span th:text="${note.lastUpdated != null ? #dates.format(note.lastUpdated, 'dd.MM.yyyy HH:mm') : '-'}">when</span><span class="ksfx-pro-only"> · <span th:text="#{pf.notes.created}">created</span> <span th:text="${note.created != null ? #dates.format(note.created, 'dd.MM.yyyy HH:mm') : '-'}">when</span> · #<span th:text="${note.id}">1</span></span></div>
+                <a class="ksfx-t" th:href="@{/admin/note/noteedit/{id}(id=${note.id})}" th:text="${#strings.isEmpty(note.title) ? '-' : note.title}">Title</a> <button th:replace="~{components/id :: chip(${note.id})}"></button>
+                <div class="ksfx-s"><span th:text="#{pf.notes.changed}">changed</span> <span th:text="${note.lastUpdated != null ? #dates.format(note.lastUpdated, 'dd.MM.yyyy HH:mm') : '-'}">when</span><span class="ksfx-pro-only"> · <span th:text="#{pf.notes.created}">created</span> <span th:text="${note.created != null ? #dates.format(note.created, 'dd.MM.yyyy HH:mm') : '-'}">when</span></span></div>
             </div>
             <a class="ksfx-btn" th:href="@{/admin/note/noteedit/{id}(id=${note.id})}" th:text="#{apps.edit}">Edit</a>
             <a class="ksfx-btn ksfx-btn--icon" href="#" th:attr="data-href=@{/admin/note/notedelete/{id}(id=${note.id})},aria-label=#{common.delete}" data-toggle="modal" data-target="#standard-confirm" th:title="#{common.delete}"><i class="fa fa-trash-o"></i></a>

@@ -120,7 +120,7 @@
     <!-- Simple level: choosing a wiki sits where choosing a task list sits - in a bar above the
          page, on the right: the select (once there are two), "..." for creating and deleting one,
          and the main action. The switcher's own buttons stay in the page, hidden, and do the work. -->
-    <div class="wiki-topbar" th:if="${ksfxuilevel == 'simple'}">
+    <div class="wiki-topbar">
         <div th:replace="~{wiki/wiki_tree :: switcher}"></div>
         <div class="dropdown wiki-more" th:if="${@projectContextService.canManage()}">
             <button type="button" class="ksfx-btn ksfx-btn--icon" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:title="#{chat.more}" th:attr="aria-label=#{chat.more}"><i class="fa fa-ellipsis-h"></i></button>
@@ -136,7 +136,6 @@
     <aside class="wiki-sidebar"
            th:data-csrf-header="${_csrf.headerName}" th:data-csrf-token="${_csrf.token}"
            th:data-wiki-id="${currentWiki.id}">
-        <th:block th:if="${ksfxuilevel != 'simple'}"><div th:replace="~{wiki/wiki_tree :: switcher}"></div></th:block>
         <div class="wiki-sidebar-header">
             <span><span th:text="#{wiki.pages}" th:remove="tag">Pages</span></span>
             <span class="wiki-sidebar-header-actions">

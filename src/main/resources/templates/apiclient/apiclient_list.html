@@ -15,8 +15,8 @@
         <div class="ksfx-row" th:each="apiClient : ${apiClients}">
             <span class="ksfx-kind" th:classappend="${apiClient.enabled} ? 'ksfx-kind--ok' : 'ksfx-kind--stuck'"><i class="fa fa-plug"></i></span>
             <div class="ksfx-grow">
-                <div class="ksfx-t"><a th:href="@{/apiclients/edit/{id}(id=${apiClient.id})}" th:text="${apiClient.name}">Name</a> <span th:unless="${apiClient.enabled}" class="badge badge-danger" th:text="#{acc.blocked}">blocked</span></div>
-                <div class="ksfx-s"><span th:text="#{api.created}">Created</span> <span th:text="${apiClient.createdAt != null ? #dates.format(apiClient.createdAt, 'dd.MM.yyyy') : '-'}">01.01.2027</span><span class="ksfx-pro-only"> · #<span th:text="${apiClient.id}">1</span></span></div>
+                <div class="ksfx-t"><a th:href="@{/apiclients/edit/{id}(id=${apiClient.id})}" th:text="${apiClient.name}">Name</a> <span th:unless="${apiClient.enabled}" class="badge badge-danger" th:text="#{acc.blocked}">blocked</span> <button th:replace="~{components/id :: chip(${apiClient.id})}"></button></div>
+                <div class="ksfx-s"><span th:text="#{api.created}">Created</span> <span th:text="${apiClient.createdAt != null ? #dates.format(apiClient.createdAt, 'dd.MM.yyyy') : '-'}">01.01.2027</span></div>
             </div>
             <a th:href="@{/apiclients/edit/{id}(id=${apiClient.id})}" class="ksfx-btn ksfx-btn--icon" th:title="#{apps.edit}" th:attr="aria-label=#{apps.edit}"><i class="fa fa-pencil"></i></a>
             <a href="#" th:attr="data-href=@{/apiclients/delete/{id}(id=${apiClient.id})},aria-label=#{team.delete}" data-toggle="modal" data-target="#standard-confirm" class="ksfx-btn ksfx-btn--icon" th:title="#{team.delete}"><i class="fa fa-trash-o"></i></a>

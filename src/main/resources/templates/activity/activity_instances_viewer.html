@@ -41,7 +41,7 @@
                     <span th:if="${!running and activityInstance.finished != null and !activityInstance.failed}" th:text="#{auto.finished(${@serverTexts.when(activityInstance.finished)})}">finished today 09:01</span>
                     <span th:if="${!running and activityInstance.failed}" class="ksfx-auto-failed" th:text="#{auto.failed(${@serverTexts.when(activityInstance.finished)})}">did not work - stopped today 09:01</span>
                     <span th:if="${!running and activityInstance.finished == null}" th:text="#{auto.unfinished}">did not finish</span>
-                    <span class="ksfx-pro-only"> · #<span th:text="${activityInstance.id}">1</span></span>
+                     <button th:replace="~{components/id :: chip(${activityInstance.id})}"></button>
                 </span>
                 <span class="ksfx-s ksfx-auto-failed" th:if="${activityInstance.failed and !#strings.isEmpty(activityInstance.errorMessage)}" th:text="${activityInstance.errorMessage}">Reason</span>
                 <span class="ksfx-s ksfx-auto-data" th:each="d : ${activityInstance.activityInstancePersistentDatas}" th:text="|${d.dataKey}: ${d.dataValue}|">result: 3</span>

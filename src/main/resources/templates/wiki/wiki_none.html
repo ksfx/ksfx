@@ -9,24 +9,15 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item active" th:text="${ksfxuilevel == 'simple'} ? #{nav.knowledge} : #{wiki.wiki}">Wiki</li>
+        <li class="breadcrumb-item active" th:text="#{nav.knowledge}">Wiki</li>
     </ol>
 </nav>
 
 <div th:if="${resultMessage}" th:classappend="${resultError} ? 'alert-danger' : 'alert-success'" class="alert" th:text="${resultMessage}"></div>
 
 <div th:classappend="${ksfxdisplaymode == 'dark'} ? ' wiki-dark' : ''">
-    <th:block th:if="${ksfxuilevel != 'simple'}">
-    <div class="wiki-empty">
-        <p><span th:text="#{wiki.there.are.no.wikis.yet}" th:remove="tag">There are no wikis yet.</span></p>
-        <form th:if="${@projectContextService.canManage()}" th:action="@{/wiki/create}" method="post" class="wiki-create-first-form">
-            <input type="text" name="name" th:placeholder="#{wiki.e.g.project.phoenix}" required="required" class="wiki-create-first-input" />
-            <button type="submit" class="wiki-btn wiki-btn-primary"><span th:text="#{wiki.create.wiki}" th:remove="tag">Create wiki</span></button>
-        </form>
-    </div>
-    </th:block>
     <!-- Simple level: one button, the name is given ("Knowledge") - nobody has to know what a wiki is. -->
-    <div class="ksfx-start" th:if="${ksfxuilevel == 'simple'}">
+    <div class="ksfx-start">
         <h1 th:text="#{nav.knowledge}">Knowledge</h1>
         <p class="ksfx-start-lead" th:text="#{knowledge.empty.lead}">What your team should know: opening hours, prices, how you do things.</p>
         <div class="ksfx-card"><div class="ksfx-row">

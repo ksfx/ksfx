@@ -33,8 +33,8 @@
         <div class="ksfx-row" th:each="project : ${projectsPage.content}">
             <th:block th:replace="~{layout :: project-badge(${project}, '')}"></th:block>
             <div class="ksfx-grow">
-                <div class="ksfx-t"><a th:href="@{/agentic/projects/edit/{id}(id=${project.id})}" th:text="${project.name}">Name</a> <span th:if="${project.defaultProject}" class="badge badge-secondary" th:title="#{team.holds.everything.created.without.an.explicit}" th:text="#{team.default}">default</span></div>
-                <div class="ksfx-s"><span th:text="${project.description}">description</span><span class="ksfx-pro-only"><span th:if="${!#strings.isEmpty(project.description)}"> · </span>#<span th:text="${project.id}">1</span></span></div>
+                <div class="ksfx-t"><a th:href="@{/agentic/projects/edit/{id}(id=${project.id})}" th:text="${project.name}">Name</a> <span th:if="${project.defaultProject}" class="badge badge-secondary" th:title="#{team.holds.everything.created.without.an.explicit}" th:text="#{team.default}">default</span> <button th:replace="~{components/id :: chip(${project.id})}"></button></div>
+                <div class="ksfx-s"><span th:text="${project.description}">description</span></div>
             </div>
             <a th:href="@{/agentic/projects/edit/{id}(id=${project.id})}" class="ksfx-btn ksfx-btn--icon" th:title="#{team.edit}" th:attr="aria-label=#{team.edit}"><i class="fa fa-pencil"></i></a>
             <a th:if="${isInstanceAdmin and !project.defaultProject}" th:href="@{/agentic/projects/delete/{id}(id=${project.id})}" class="ksfx-btn ksfx-btn--icon" th:title="#{team.delete}" th:attr="aria-label=#{team.delete}"><i class="fa fa-trash-o"></i></a>
