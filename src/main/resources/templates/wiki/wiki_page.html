@@ -29,7 +29,7 @@
     <div class="wiki-main">
         <div class="wiki-page-toolbar">
             <h1 class="wiki-page-title">
-                <span th:text="${page.title}">Title</span>
+                <span th:text="${page.title}">Title</span> <button th:replace="~{components/id :: chip(${page.id})}"></button>
                 <!-- Copies a ready-to-paste, id-based markdown link (survives renames/moves) -
                      handy for linking from OUTSIDE this wiki too (issues, chat). Within wiki pages,
                      [[Title]] wikilinks are usually the nicer choice - see wiki.js. -->

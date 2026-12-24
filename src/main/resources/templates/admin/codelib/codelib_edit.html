@@ -1,46 +1,40 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity3">
-<head th:replace="~{layout :: site-head}">
-    <title>KSFX - Edit Code Lib</title>
-</head>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: site-head}"><title>KSFX</title></head>
 <body>
 <header th:replace="~{layout :: site-header}"/>
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/admin/codelib/}">Code Libs</a></li>
-        <li class="breadcrumb-item active">Edit Code Lib</li>
+        <li class="breadcrumb-item"><a th:href="@{/activity/}" th:text="#{nav.activities}">Activities</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/admin/codelib/}" th:text="#{codelib.title}">Code library</a></li>
+        <li class="breadcrumb-item active" th:text="${codeLib.id != null ? codeLib.name : #messages.msg('codelib.new')}">Part</li>
     </ol>
 </nav>
-
-<div class="container">
- <div th:if="${gitSyncActive != null and !gitSyncActive}" class="alert alert-secondary">Git-Sync ist nicht aktiv - Änderungen werden nur in der Datenbank gespeichert.</div>
- <div th:if="${gitSyncWarning}" class="alert alert-warning" th:text="${gitSyncWarning}"></div>
- <div class="list-group">
- <div class="list-group-item">
-        <form id="codeLibForm" action="#" th:action="@{/admin/codelib/edit}" th:object="${codeLib}" method="post">
-            <input type="hidden" th:field="*{id}" />
-            <input type="hidden" th:field="*{gitPath}" />
-            <div class="form-group">
-                <label for="name">Name</label>
-                <div class="text-danger" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Name not valid</div>
-                <input type="text" class="form-control" id="name" th:field="*{name}" />
-            </div>
-            <div class="form-group">
-                <label for="description">Description</label>
-                <input type="text" class="form-control" id="description" th:field="*{description}" />
-            </div>
-            <div class="form-group">
-                <label for="groovyCode">Groovy Code</label>
-                <div class="text-danger" th:if="${#fields.hasErrors('groovyCode')}" th:errors="*{groovyCode}">Groovy code not valid</div>
-                <textarea class="form-control" id="groovyCode" th:field="*{groovyCode}" style="height:600px" />
-            </div>
-
-            <button th:if="${@projectContextService.canWrite()}" type="submit" class="btn btn-primary">Submit</button>
-            <a th:href="@{/admin/codelib/}" id="cancel" name="cancel" class="btn btn-danger">Cancel</a>
-        </form>
-</div>
-</div>
+<div class="ksfx-page-head"><div><h1><span th:text="${codeLib.id != null ? codeLib.name : #messages.msg('codelib.new')}">Part</span> <button th:replace="~{components/id :: chip(${codeLib.id})}"></button></h1></div></div>
+<div class="ksfx-start ksfx-settings">
+    <div th:if="${gitSyncActive != null and !gitSyncActive}" class="alert alert-secondary" th:text="#{codelib.nogit}">Git sync is off.</div>
+    <div th:if="${gitSyncWarning}" class="alert alert-warning" th:text="${gitSyncWarning}"></div>
+    <form id="codeLibForm" class="ksfx-card ksfx-auto-form ksfx-code-form" th:action="@{/admin/codelib/edit}" th:object="${codeLib}" method="post">
+        <input type="hidden" th:field="*{id}" />
+        <input type="hidden" th:field="*{gitPath}" />
+        <div class="form-group">
+            <label for="name" th:text="#{codelib.name}">Name</label>
+            <div class="text-danger" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Name not valid</div>
+            <input type="text" class="form-control ksfx-id" id="name" th:field="*{name}" autocapitalize="off" autocorrect="off" spellcheck="false" />
+            <small class="form-text text-muted" th:text="#{codelib.name.hint}">The program uses this name to load the part.</small>
+        </div>
+        <div class="form-group">
+            <label for="description" th:text="#{codelib.desc}">What is it for?</label>
+            <input type="text" class="form-control" id="description" th:field="*{description}" />
+        </div>
+        <div class="form-group">
+            <label for="groovyCode" th:text="#{codelib.code}">Program (Groovy)</label>
+            <div class="text-danger" th:if="${#fields.hasErrors('groovyCode')}" th:errors="*{groovyCode}">Groovy code not valid</div>
+            <textarea class="form-control ksfx-id ksfx-code-area" id="groovyCode" th:field="*{groovyCode}" autocapitalize="off" autocorrect="off" spellcheck="false" wrap="off"></textarea>
+        </div>
+        <button th:if="${@projectContextService.canWrite()}" type="submit" class="ksfx-btn ksfx-btn--primary" th:text="#{common.save}">Save</button>
+        <a th:href="@{/admin/codelib/}" id="cancel" class="ksfx-btn" th:text="#{team.cancel}">Cancel</a>
+    </form>
 </div>
 
 <footer th:replace="~{layout :: site-footer}" />

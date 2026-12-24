@@ -41,7 +41,7 @@
         </tr>
         <tr th:each="row : ${rows}" th:with="schedule=${row.schedule}">
             <td th:if="${projectScope}"><a th:href="@{/agentic/chat/{id}(id=${schedule.agent.id})}" th:text="${schedule.agent.name}">Agent</a></td>
-            <td th:text="${schedule.name}"></td>
+            <td><span th:text="${schedule.name}">Name</span> <button th:replace="~{components/id :: chip(${schedule.id})}"></button></td>
             <td th:text="${@serverTexts.rhythm(schedule.cronSchedule)}" th:title="${schedule.cronSchedule}"></td>
             <td th:text="${schedule.cronScheduleEnabled} ? (#{sched.on}) : (#{sched.paused})"></td>
             <td th:text="${schedule.lastRunAt != null ? #dates.format(schedule.lastRunAt, 'yyyy-MM-dd HH:mm') : '-'}"></td>

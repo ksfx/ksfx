@@ -27,7 +27,7 @@
                 <option value="id,asc" th:text="#{pf.sort.oldest}" th:selected="${curKey == 'id,asc' or curKey == ''}">Oldest first</option>
             </select>
         </form>
-        <a th:if="${isInstanceAdmin}" th:href="@{/admin/projects/assignments}" class="ksfx-btn" th:title="#{team.assign.wikis.trackers.activities.reports.code}"><i class="fa fa-exchange"></i>&nbsp; <span th:text="#{team.assignments}">Assignments</span></a>
+        <a th:if="${isInstanceAdmin}" th:href="@{/admin/projects/assignments}" class="ksfx-btn" th:title="#{team.assign.wikis.trackers.activities.reports.code}"><i class="fa fa-exchange"></i>&nbsp; <span th:text="#{platform.assign}">Move between workspaces</span></a>
     </div>
     <div class="ksfx-card" id="pfWorkspaces">
         <div class="ksfx-row" th:each="project : ${projectsPage.content}">

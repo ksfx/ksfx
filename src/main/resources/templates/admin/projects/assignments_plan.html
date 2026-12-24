@@ -1,43 +1,36 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity3">
-<head th:replace="~{layout :: site-head}">
-    <title>KSFX - Project Assignments - Preview</title>
-</head>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: site-head}"><title>KSFX</title></head>
 <body>
 <header th:replace="~{layout :: site-header}"/>
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item"><a th:href="@{/admin/platform}" th:text="#{nav.platform}">Platform</a></li><!-- no admin overview page - the entries live in the Admin menu -->
-        <li class="breadcrumb-item"><a th:href="@{/agentic/projects/}">Projects</a></li>
-        <li class="breadcrumb-item"><a th:href="@{/admin/projects/assignments(type=${type})}">Assignments</a></li>
-        <li class="breadcrumb-item active">Preview</li>
+        <li class="breadcrumb-item"><a th:href="@{/admin/platform}" th:text="#{nav.platform}">Platform</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/agentic/projects/}" th:text="#{platform.workspaces}">Workspaces</a></li>
+        <li class="breadcrumb-item"><a th:href="@{/admin/projects/assignments(type=${type})}" th:text="#{platform.assign}">Move between workspaces</a></li>
+        <li class="breadcrumb-item active" th:text="#{assign.plan}">Check</li>
     </ol>
 </nav>
-
-<h4>Move to <span th:text="${target.name}">project</span></h4>
-<p class="text-muted"><span th:text="${okCount}">0</span> will be moved, <span th:text="${blockedCount}">0</span> blocked. Nothing has happened yet.</p>
-
-<table class="table table-striped table-sm">
-    <thead><tr><th>ID</th><th>Name</th><th>From</th><th>Result</th><th>What happens</th></tr></thead>
-    <tbody>
-        <tr th:each="i : ${items}">
-            <td th:text="${i.id}"></td>
-            <td th:text="${i.name}"></td>
-            <td th:text="${i.fromProject}"></td>
-            <td><span th:if="${i.blocked}" class="badge badge-danger">BLOCKED</span><span th:unless="${i.blocked}" class="badge badge-success">OK</span></td>
-            <td><ul style="margin:0;padding-left:18px"><li th:each="n : ${i.notes}" th:text="${n}"></li></ul><span th:if="${#lists.isEmpty(i.notes)}" class="text-muted">project reference only</span></td>
-        </tr>
-    </tbody>
-</table>
-
-<form method="post" th:action="@{/admin/projects/assignments/execute}">
-    <input type="hidden" name="type" th:value="${type}" />
-    <input type="hidden" name="targetProjectId" th:value="${target.id}" />
-    <th:block th:each="i : ${items}"><input th:unless="${i.blocked}" type="hidden" name="ids" th:value="${i.id}" /></th:block>
-    <button type="submit" class="btn btn-primary" th:disabled="${okCount == 0}">Move <span th:text="${okCount}">0</span> to <span th:text="${target.name}">project</span></button>
-    <a th:href="@{/admin/projects/assignments(type=${type})}" class="btn btn-danger">Cancel</a>
-</form>
+<div class="ksfx-page-head"><div><h1 th:text="#{assign.plan.title(${target.name})}">Move to workspace</h1><p class="ksfx-start-lead" th:text="#{assign.plan.sub(${okCount}, ${blockedCount})}">3 will be moved, 1 cannot. Nothing has happened yet.</p></div></div>
+<div class="ksfx-start ksfx-settings">
+    <div class="ksfx-card" id="pfPlan">
+        <div class="ksfx-row" th:each="i : ${items}">
+            <span class="ksfx-kind" th:classappend="${i.blocked} ? 'ksfx-kind--stuck' : 'ksfx-kind--ok'"><i class="fa" th:classappend="${i.blocked} ? 'fa-ban' : 'fa-check'"></i></span>
+            <div class="ksfx-grow">
+                <div class="ksfx-t"><span th:text="${i.name}">Name</span> <span th:if="${i.blocked}" class="badge badge-danger" th:text="#{assign.blocked}">cannot be moved</span> <button th:replace="~{components/id :: chip(${i.id})}"></button></div>
+                <div class="ksfx-s"><span th:text="#{assign.from}">From</span> <span th:text="${i.fromProject}">Workspace</span></div>
+                <ul class="ksfx-s ksfx-plan-notes" th:unless="${#lists.isEmpty(i.notes)}"><li th:each="n : ${i.notes}" th:text="${n}">what happens</li></ul>
+            </div>
+        </div>
+    </div>
+    <form method="post" th:action="@{/admin/projects/assignments/execute}" class="ksfx-mt">
+        <input type="hidden" name="type" th:value="${type}" />
+        <input type="hidden" name="targetProjectId" th:value="${target.id}" />
+        <th:block th:each="i : ${items}"><input th:unless="${i.blocked}" type="hidden" name="ids" th:value="${i.id}" /></th:block>
+        <button type="submit" class="ksfx-btn ksfx-btn--primary" th:disabled="${okCount == 0}" th:text="#{assign.execute(${okCount}, ${target.name})}">Move 3 to workspace</button>
+        <a th:href="@{/admin/projects/assignments(type=${type})}" class="ksfx-btn" th:text="#{team.cancel}">Cancel</a>
+    </form>
+</div>
 
 <footer th:replace="~{layout :: site-footer}" />
 </body>

@@ -189,15 +189,12 @@ public class ProjectController
             setUpNewProject(project, request);
             redirectAttributes.addFlashAttribute("resultMessage", "Project \"" + project.getName() + "\" created. You are its owner, and it has a tracker \"Aufgaben\" and a wiki \"Wissen\" to start with.");
 
-            if (ch.ksfx.services.DisplayModeInterceptor.newInterface(request)) {
-                return "redirect:/start";
-            }
-        } else if (ch.ksfx.services.DisplayModeInterceptor.newInterface(request)) { // simple level: back to the settings overview, with a confirmation
-            redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("Saved."));
-            return "redirect:/settings";
+            return "redirect:/start";
         }
 
-        return "redirect:/agentic/projects/edit/" + project.getId();
+        // back to the settings overview, with a confirmation
+        redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("Saved."));
+        return "redirect:/settings";
     }
 
     /**

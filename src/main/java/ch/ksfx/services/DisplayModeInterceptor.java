@@ -52,7 +52,6 @@ public class DisplayModeInterceptor implements HandlerInterceptor
         // One interface for everybody who is signed in (the left sidebar and the new pages); the
         // account's level only decides how much of it shows - see UI_PRO. Pages without a login keep the cookie.
         boolean signedIn = request.getUserPrincipal() != null;
-        request.setAttribute(UI_LEVEL, signedIn || isSimple(request) ? SIMPLE : "pro");
         request.setAttribute(UI_PRO, signedIn && !isSimple(request));
         HttpSession session = request.getSession(mode != null);
 
@@ -141,12 +140,6 @@ public class DisplayModeInterceptor implements HandlerInterceptor
         preferences[0] = uiLevel != null ? uiLevel : preferences[0];
         preferences[1] = uiLanguage != null ? uiLanguage : preferences[1];
         session.setAttribute(SESSION_PREFERENCES, preferences);
-    }
-
-    /** Signed in: the new interface, whatever the level (what used to be "simple level only" behaviour of controllers). */
-    public static boolean newInterface(HttpServletRequest request)
-    {
-        return request.getUserPrincipal() != null;
     }
 
     public static boolean isSimple(HttpServletRequest request)

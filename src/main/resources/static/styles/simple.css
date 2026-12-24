@@ -379,3 +379,14 @@ html.ksfx-simple .planner-sidebar, html.ksfx-simple .planner-switcher { overflow
 .ksfx-idchip:hover, .ksfx-idchip:focus { color: var(--ks-tx); border-color: var(--ks-tx3); outline: none; }
 .ksfx-idchip--done { color: var(--ks-ok, #1a7f4b); border-color: currentColor; }
 @media (max-width: 767.98px) { .ksfx-idchip { padding: 5px 10px; font-size: 12px; } }
+
+/* ---- move between workspaces, code library ---- */
+.ksfx-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.ksfx-pills a { padding: 7px 14px; border: 1px solid var(--ks-line); border-radius: 999px; background: var(--ks-sf); color: var(--ks-tx2); font-weight: 600; font-size: 13.5px; text-decoration: none; }
+.ksfx-pills a.on { background: var(--ks-tx); border-color: var(--ks-tx); color: #fff; }
+label.ksfx-row { margin: 0; cursor: pointer; font-weight: 400; }
+label.ksfx-row input[type=checkbox] { width: 20px; height: 20px; flex: 0 0 auto; }
+.ksfx-plan-notes { margin: 4px 0 0; padding-left: 18px; }
+.ksfx-code-form { max-width: none; }
+.ksfx-code-area { height: 60vh; min-height: 280px; font-size: 13px; line-height: 1.5; white-space: pre; overflow: auto; }
+.ksfx-page-head h1 .ksfx-idchip { vertical-align: middle; }

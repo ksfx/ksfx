@@ -60,13 +60,10 @@ public class ProcessController
     @GetMapping({"", "/"})
     public String root(jakarta.servlet.http.HttpServletRequest request)
     {
-        Project project = requireProject();
+        requireProject();
 
-        if (ch.ksfx.services.DisplayModeInterceptor.newInterface(request)) { // simple level: workflows first, running cases on the same page
-            return "redirect:/processes/templates";
-        }
-
-        return processEngine.tasksFor(project, userScope.currentUser()).isEmpty() ? "redirect:/processes/cases" : "redirect:/processes/tasks";
+        // workflows first, the running cases are on the same page
+        return "redirect:/processes/templates";
     }
 
     // ---- my tasks ----

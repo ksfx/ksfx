@@ -73,7 +73,7 @@
     <div class="agentic-main">
         <div class="agentic-toolbar">
             <button type="button" class="agentic-sidebar-toggle" id="agenticSidebarToggle" title="Agents" aria-label="Toggle agent list"><i class="fa fa-bars"></i></button>
-            <span class="agentic-main-title" th:text="${agent.name}">Agent</span>
+            <span class="agentic-main-title" th:text="${agent.name}">Agent</span> <button th:replace="~{components/id :: chip(${agent.id})}"></button>
             <!-- Expected (config chain) vs. actual (CLI init event of the last turn) - they differ
                  exactly when something is misconfigured, which is the moment one looks here. -->
             <span class="agentic-main-model agentic-pro-only text-muted" th:if="${effectiveModel != null}"

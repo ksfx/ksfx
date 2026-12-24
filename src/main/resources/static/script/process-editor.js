@@ -18,7 +18,7 @@
     var roles = data.roles || [];
     // Simple UI level: a step is a name and who does it; days, parallel and the approval rules sit
     // behind a "more" toggle per step (remembered while the page is open, not saved).
-    var simple = document.documentElement.classList.contains('ksfx-simple');
+    var pro = document.documentElement.classList.contains('ksfx-pro'); // "For professionals" is on
     var opened = new WeakSet();
     var FIELD_TYPES = [['text', T('Text')], ['longtext', T('Long text')], ['number', T('Number')], ['date', T('Date')]];
 
@@ -106,7 +106,7 @@
 
     function renderSteps() {
         stepsEl.innerHTML = '';
-        if (!steps.length) stepsEl.appendChild(h('p', { 'class': 'process-muted', text: simple ? T('No steps yet. Add the first one below: what has to be done, and who does it.') : T('No steps yet - add a task or an approval.') }));
+        if (!steps.length) stepsEl.appendChild(h('p', { 'class': 'process-muted', text: T('No steps yet. Add the first one below: what has to be done, and who does it.')}));
         var roleOptions = [['', T('- no role -')]].concat(roles.map(function (r) { return [r.id, r.name]; }));
         steps.forEach(function (s, i) {
             var approval = s.type === 'APPROVAL';
@@ -116,22 +116,22 @@
             duration.addEventListener('input', function () { s.durationDays = parseInt(duration.value, 10) || 1; });
             var parallel = h('input', { type: 'checkbox', checked: s.parallel, disabled: i === 0 });
             parallel.addEventListener('change', function () { s.parallel = parallel.checked; renderSteps(); });
-            var instructions = h('textarea', { rows: 2, placeholder: simple ? T('What exactly should be done? (optional)') : T('Instructions for whoever does this step - agents get them too (optional)') });
+            var instructions = h('textarea', { rows: 2, placeholder: T('What exactly should be done? (optional)')});
             instructions.value = s.instructions || '';
             instructions.addEventListener('input', function () { s.instructions = instructions.value; });
 
-            var adv = !simple || opened.has(s);
+            var adv = pro || opened.has(s);
             var more = h('button', { type: 'button', 'class': 'process-icon-btn' + (adv ? ' process-icon-btn--on' : ''), title: T('More options') }, [h('i', { 'class': 'fa fa-sliders' })]);
             more.addEventListener('click', function () { if (opened.has(s)) opened.delete(s); else opened.add(s); renderSteps(); });
-            var roleSelect = simple ? whoSelect(s) : select(roleOptions, s.roleId == null ? '' : s.roleId, function (v) { s.roleId = v === '' ? null : parseInt(v, 10); renderSteps(); });
+            var roleSelect = whoSelect(s);
             var top = h('div', { 'class': 'process-row' }, [
                 h('span', { 'class': 'process-step-no', text: (i + 1) + '.' }),
-                h('span', { 'class': 'process-kind' + (approval ? ' process-kind--approval' : ''), text: approval ? (simple ? T('Needs a yes') : T('Approval')) : (simple ? T('Step') : T('Task')) }),
-                labelled(simple ? (approval ? T('What is decided?') : T('What is done?')) : T('Name'), name),
-                labelled(simple ? (approval ? T('Who says yes?') : T('Who does it?')) : (approval ? T('Approved by role') : T('Responsible role')), roleSelect),
+                h('span', { 'class': 'process-kind' + (approval ? ' process-kind--approval' : ''), text: approval ? (T('Needs a yes')) : (T('Step')) }),
+                labelled((approval ? T('What is decided?') : T('What is done?')), name),
+                labelled((approval ? T('Who says yes?') : T('Who does it?')), roleSelect),
                 adv ? labelled(T('Days'), duration) : null,
-                adv ? h('label', { 'class': 'process-check', title: T('Runs at the same time as the step above') }, [parallel, document.createTextNode(' ' + (simple ? T('at the same time as the step above') : T('parallel')))]) : null,
-                simple ? more : null,
+                adv ? h('label', { 'class': 'process-check', title: T('Runs at the same time as the step above') }, [parallel, document.createTextNode(' ' + (T('at the same time as the step above')))]) : null,
+                more,
                 moveButtons(steps, i, renderSteps)
             ]);
             var row = h('div', { 'class': 'process-step-row' + (s.parallel ? ' process-step-row--parallel' : '') }, [top]);
@@ -144,9 +144,9 @@
                 var earlier = [['', T('closest earlier task')]];
                 for (var k = 0; k < i; k++) earlier.push([k + 1, (k + 1) + '. ' + (steps[k].name || '?')]);
                 row.appendChild(h('div', { 'class': 'process-row process-row--sub' }, [
-                    labelled(T('Needs'), select([['ONE', simple ? T('one yes') : T('one approval')], ['ALL', simple ? T('a yes from everyone') : T('everyone in the role')]], s.approvalsRequired || 'ONE', function (v) { s.approvalsRequired = v; })),
-                    h('label', { 'class': 'process-check', title: T('Whoever started the case or did one of its tasks may not approve') }, [fourEyes, document.createTextNode(' ' + (simple ? T('whoever started the case may not say yes themselves') : T('four-eyes principle')))]),
-                    h('label', { 'class': 'process-check', title: T('Agents holding the role may approve too - otherwise only humans') }, [agents, document.createTextNode(' ' + (simple ? T('AI teammates may say yes too') : T('agents may approve')))]),
+                    labelled(T('Needs'), select([['ONE', T('one yes')], ['ALL', T('a yes from everyone')]], s.approvalsRequired || 'ONE', function (v) { s.approvalsRequired = v; })),
+                    h('label', { 'class': 'process-check', title: T('Whoever started the case or did one of its tasks may not approve') }, [fourEyes, document.createTextNode(' ' + (T('whoever started the case may not say yes themselves')))]),
+                    h('label', { 'class': 'process-check', title: T('Agents holding the role may approve too - otherwise only humans') }, [agents, document.createTextNode(' ' + (T('AI teammates may say yes too')))]),
                     labelled(T('Rejected → back to'), select(earlier, s.rejectToPosition == null ? '' : s.rejectToPosition, function (v) { s.rejectToPosition = v === '' ? null : parseInt(v, 10); }))
                 ]));
             }
@@ -160,8 +160,8 @@
                 row.appendChild(h('div', { 'class': 'process-row process-row--sub process-warning', text: T('Nobody is in this group yet, so the step would wait for nobody. Add someone under "Who does what".') }));
             } else if (approval && s.fourEyes !== false && role && role.humans < 2) {
                 row.appendChild(h('div', { 'class': 'process-row process-row--sub process-warning', text: role.humans === 1
-                    ? (simple ? T('Only one person is named here. If that person starts the case, nobody is left to say yes - name a second person under "Who does what", or allow it under "More options".') : T('Only one person holds this role. With the four-eyes principle on, a case started by that person waits for nobody - add a second person to the role or switch four eyes off.'))
-                    : (simple ? T('Only AI teammates are named here, so nobody can say yes - name a person under "Who does what", or allow AI teammates under "More options".') : T('Only agents hold this role. With the four-eyes principle on, nobody can approve - add a person to the role.')) }));
+                    ? (T('Only one person is named here. If that person starts the case, nobody is left to say yes - name a second person under "Who does what", or allow it under "More options".'))
+                    : (T('Only AI teammates are named here, so nobody can say yes - name a person under "Who does what", or allow AI teammates under "More options".')) }));
             }
 
             row.appendChild(h('div', { 'class': 'process-row process-row--sub' }, [instructions]));

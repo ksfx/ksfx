@@ -9,7 +9,6 @@
     'use strict';
 
     var T = window.T || function (x) { return x; };
-    var simple = document.documentElement.classList.contains('ksfx-simple');
     var overlay = document.getElementById('agenticScheduleOverlay');
 
     if (!overlay) {
@@ -154,7 +153,7 @@
 
         // simple level: the short name is optional - without one it is the start of the job
         var nameEl = document.getElementById('scheduleName'), promptEl = document.getElementById('scheduleTaskPrompt');
-        if (simple && nameEl && !nameEl.value.trim() && promptEl.value.trim()) {
+        if (nameEl && !nameEl.value.trim() && promptEl.value.trim()) {
             var words = promptEl.value.trim().replace(/\s+/g, ' ');
             nameEl.value = words.length > 40 ? words.substring(0, 40).replace(/\s+\S*$/, '') + '…' : words;
         }

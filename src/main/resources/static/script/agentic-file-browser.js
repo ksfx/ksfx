@@ -10,7 +10,6 @@
     'use strict';
 
     var T = window.T || function (x) { return x; };
-    var simple = document.documentElement.classList.contains('ksfx-simple');
 
     var overlay = document.getElementById('agenticFileBrowser');
 
@@ -181,7 +180,7 @@
     });
 
     newMdBtn.addEventListener('click', function () {
-        var name = prompt(simple ? T('Name of the new note:') : T('New markdown file name:'));
+        var name = prompt(T('Name of the new note:'));
 
         if (!name || !name.trim()) {
             return;
