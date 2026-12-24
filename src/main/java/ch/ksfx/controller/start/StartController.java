@@ -140,7 +140,6 @@ public class StartController
         model.addAttribute("recentTasks", recentTasksService.recentTasks(project));
         model.addAttribute("agents", agentDAO.getAgentsForProject(project.getId()));
         model.addAttribute("canWrite", projectContextService.canWrite());
-        model.addAttribute("workingAgents", workingAgents(project));
 
         // For professionals: what the workspace runs, with the address of each (whether it runs is
         // filled in by the page afterwards - the check takes a moment, see ApplicationsController.status).
