@@ -350,7 +350,7 @@ html.ksfx-simple .planner-sidebar, html.ksfx-simple .planner-switcher { overflow
 }
 /* phone: wide tables scroll inside their card instead of being cut off */
 @media (max-width: 767.98px) { .ksfx-card:has(> table), .ksfx-card:has(> .table) { overflow-x: auto; -webkit-overflow-scrolling: touch; } }
-@media (max-width: 767.98px) { #agenticScheduleList { overflow-x: auto; -webkit-overflow-scrolling: touch; } #agenticScheduleList .agentic-schedule-table { min-width: 620px; } }
+
 @media (max-width: 767.98px) { html.ksfx-simple .issues-list-item-meta { flex-wrap: wrap; row-gap: 2px; } html.ksfx-simple .issues-list-item-main { min-width: 0; } }
 
 /* ---- platform subpages: scheduler, logs, data store, notes ---- */
@@ -390,3 +390,70 @@ label.ksfx-row input[type=checkbox] { width: 20px; height: 20px; flex: 0 0 auto;
 .ksfx-code-form { max-width: none; }
 .ksfx-code-area { height: 60vh; min-height: 280px; font-size: 13px; line-height: 1.5; white-space: pre; overflow: auto; }
 .ksfx-page-head h1 .ksfx-idchip { vertical-align: middle; }
+
+/* ---- phone: forms and dialogs (24.12.2026) ---- */
+@media (max-width: 767.98px) {
+    /* iOS zooms into a field whose text is smaller than 16px and does not zoom back */
+    input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select, textarea { font-size: 16px !important; }
+
+    /* dialogs of the chat (files, schedules, credentials, search) fill the screen: title and close on
+       the first line, the choices below, the content scrolls */
+    html.ksfx-simple .agentic-schedule-backdrop, html.ksfx-simple .agentic-filebrowser-backdrop, html.ksfx-simple .agentic-search-backdrop { align-items: stretch; padding: 0; z-index: 1060; }
+    html.ksfx-simple .agentic-schedule-panel, html.ksfx-simple .agentic-filebrowser, html.ksfx-simple .agentic-search-panel { width: 100%; max-width: none; max-height: none; height: 100%; height: 100dvh; border-radius: 0; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+    html.ksfx-simple .agentic-schedule-header, html.ksfx-simple .agentic-filebrowser-header, html.ksfx-simple .agentic-search-header { flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
+    html.ksfx-simple .agentic-schedule-actions, html.ksfx-simple .agentic-filebrowser-actions, html.ksfx-simple .agentic-search-actions { display: contents; }
+    html.ksfx-simple .agentic-schedule-title, html.ksfx-simple .agentic-filebrowser-title, html.ksfx-simple .agentic-search-title { order: 1; flex: 1 1 auto; font-size: 18px; white-space: nowrap; }
+    html.ksfx-simple #agenticScheduleCloseBtn, html.ksfx-simple #agenticSecretCloseBtn, html.ksfx-simple #agenticFbCloseBtn, html.ksfx-simple #agenticSearchCloseBtn { order: 2; min-width: 44px; }
+    html.ksfx-simple .agentic-schedule-header .agentic-scope-switch { order: 3; flex: 1 1 auto; display: flex; }
+    html.ksfx-simple .agentic-schedule-header .agentic-scope-switch .agentic-scope-btn { flex: 1 1 0; }
+    html.ksfx-simple .agentic-schedule-header .agentic-schedule-btn:not([id$=CloseBtn]), html.ksfx-simple .agentic-filebrowser-header .agentic-filebrowser-btn:not(#agenticFbCloseBtn), html.ksfx-simple .agentic-search-header .agentic-search-btn:not(#agenticSearchCloseBtn) { order: 4; flex: 1 1 auto; }
+    html.ksfx-simple .agentic-schedule-btn, html.ksfx-simple .agentic-filebrowser-btn, html.ksfx-simple .agentic-search-btn, html.ksfx-simple .agentic-scope-btn { min-height: 44px; white-space: nowrap; }
+    html.ksfx-simple .agentic-schedule-body, html.ksfx-simple .agentic-filebrowser-body, html.ksfx-simple .agentic-search-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    html.ksfx-simple .agentic-schedule-body > form > button, html.ksfx-simple .agentic-schedule-form-actions button { min-height: 44px; }
+
+    /* things to tap are at least a fingertip */
+    input[type=checkbox], input[type=radio] { width: 22px; height: 22px; flex: 0 0 auto; vertical-align: middle; }
+    .form-check { padding-left: 0; display: flex; align-items: center; gap: 10px; min-height: 40px; }
+    .form-check .form-check-input { position: static; margin: 0; }
+    .form-check .form-check-label { margin: 0; }
+    .alert .close, .modal-header .close { min-width: 44px; min-height: 44px; padding: 8px 12px; }
+    .process-icon-btn, .planner-icon-btn, .agentic-toolbar-action, .agentic-filebrowser-tab, .wiki-btn, .issues-btn, .process-btn, .planner-btn { min-height: 40px; min-width: 40px; }
+    .process-link-btn, .issues-dependency-remove { min-height: 36px; min-width: 36px; padding: 6px 8px; }
+    .ksfx-btn { min-height: 40px; }
+    .btn { min-height: 40px; }
+    .btn-sm { min-height: 36px; }
+
+    /* workspace form: the file field may not push the page wider than the screen */
+    .ksfx-logo-edit { flex-wrap: wrap; }
+    .ksfx-logo-edit > div { min-width: 0; flex: 1 1 200px; }
+    .ksfx-logo-upload { flex-wrap: wrap; }
+    .ksfx-logo-upload input[type=file], input[type=file] { max-width: 100%; min-width: 0; }
+    .list-group-item { overflow-wrap: anywhere; }
+}
+@media (max-width: 767.98px) {
+    /* plain tables that are wider than the screen scroll inside themselves */
+    table.table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+
+html.ksfx-simple .agentic-schedule-btn--primary { background: var(--ks-blue); border-color: var(--ks-blue); color: #fff; font-weight: 600; }
+@media (max-width: 767.98px) {
+    html.ksfx-simple .agentic-schedule-backdrop, html.ksfx-simple .agentic-filebrowser-backdrop, html.ksfx-simple .agentic-search-backdrop { padding: 0 !important; }
+    html.ksfx-simple .agentic-schedule-panel, html.ksfx-simple .agentic-filebrowser, html.ksfx-simple .agentic-search-panel { margin: 0 !important; }
+    html.ksfx-simple .agentic-schedule-body { padding-bottom: 28px; }
+    html.ksfx-simple .agentic-schedule-form-actions { display: flex; gap: 10px; }
+    html.ksfx-simple .agentic-schedule-form-actions .agentic-schedule-btn { flex: 1 1 0; min-height: 48px; }
+    /* lists of schedules and credentials: one block per entry instead of a table that is cut off */
+    html.ksfx-simple .agentic-schedule-table, html.ksfx-simple .agentic-schedule-table tbody { display: block; width: 100%; min-width: 0; }
+    html.ksfx-simple .agentic-schedule-table thead { display: none; }
+    html.ksfx-simple .agentic-schedule-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 12px 0; border-bottom: 1px solid var(--ks-line); }
+    html.ksfx-simple .agentic-schedule-table td { display: block; padding: 0; border: 0; font-size: 14px; color: var(--ks-tx2); }
+    html.ksfx-simple .agentic-schedule-table td[data-l]::before { content: attr(data-l) ": "; color: var(--ks-tx3); }
+    html.ksfx-simple .agentic-schedule-table td.agentic-cell-main { flex: 1 1 100%; font-size: 16px; font-weight: 600; color: var(--ks-tx); overflow-wrap: anywhere; }
+    html.ksfx-simple .agentic-schedule-table td.agentic-cell-none, html.ksfx-simple:not(.ksfx-pro) .agentic-schedule-table td.ksfx-pro-only { display: none; }
+    html.ksfx-simple .agentic-schedule-table td.agentic-schedule-cell-actions { flex: 1 1 100%; display: flex; gap: 10px; margin-top: 6px; }
+    html.ksfx-simple .agentic-schedule-table td.agentic-schedule-empty { flex: 1 1 100%; }
+    html.ksfx-simple .agentic-schedule-iconbtn { min-width: 44px; min-height: 44px; border: 1px solid var(--ks-line); border-radius: 10px; background: var(--ks-sf); }
+    html.ksfx-simple .agentic-secret-value .agentic-schedule-iconbtn { min-width: 40px; min-height: 40px; }
+}
+@media (max-width: 767.98px) { html.ksfx-simple #agenticSecretOverlay .agentic-schedule-panel, html.ksfx-simple #agenticScheduleOverlay .agentic-schedule-panel { width: 100%; max-width: none; } }
+@media (max-width: 767.98px) { html.ksfx-simple .agentic-schedule-form-actions { margin: 8px 0 calc(20px + env(safe-area-inset-bottom, 0px)); } }

@@ -78,8 +78,8 @@
                     <span th:text="#{team.last.checked}" th:remove="tag">Last checked:</span> <span th:text="${project.dockerContainerLastCheckedAt}"></span>
                 </small>
                 <div style="margin-top:0.5rem">
-                    <a th:if="${@projectContextService.canManage()}" th:href="@{/agentic/projects/{id}/docker/start(id=${project.id})}" class="btn btn-secondary"><span th:text="#{team.start}" th:remove="tag">Start</span></a>
-                    <a th:if="${@projectContextService.canManage()}" th:href="@{/agentic/projects/{id}/docker/stop(id=${project.id})}" class="btn btn-secondary"><span th:text="#{team.stop}" th:remove="tag">Stop</span></a>
+                    <a th:if="${@projectContextService.canManage()}" th:href="@{/agentic/projects/{id}/docker/start(id=${project.id})}" class="ksfx-btn"><span th:text="#{team.start}" th:remove="tag">Start</span></a>
+                    <a th:if="${@projectContextService.canManage()}" th:href="@{/agentic/projects/{id}/docker/stop(id=${project.id})}" class="ksfx-btn"><span th:text="#{team.stop}" th:remove="tag">Stop</span></a>
                     <a th:if="${@projectContextService.canManage()}" th:attr="data-href=@{/agentic/projects/{id}/docker/throwaway(id=${project.id})}" data-toggle="modal" data-target="#standard-confirm" class="btn btn-danger"><span th:text="#{team.throw.away}" th:remove="tag">Throw Away</span></a>
                 </div>
             </div>
@@ -87,17 +87,17 @@
             <div class="form-group" th:if="${project.id != null}">
                 <label><span th:text="#{team.project.pages}" th:remove="tag">Project pages</span></label>
                 <p class="form-control-plaintext">
-                    <a th:if="${@projectContextService.canManage()}" th:href="@{/agentic/projects/{id}/git/(id=${project.id})}" class="btn btn-secondary btn-sm"><i class="fa fa-git"></i> <span th:text="#{team.git.sync.settings}" th:remove="tag">Git Sync settings</span></a>
-                    <a th:if="${@projectContextService.canManage()}" th:href="@{/agentic/projects/{id}/settings/(id=${project.id})}" class="btn btn-secondary btn-sm"><i class="fa fa-sliders"></i> <span th:text="#{team.agentic.settings}" th:remove="tag">Agentic Settings</span></a>
-                    <a th:href="@{/projects/switch/{id}(id=${project.id},returnTo='/admin/codelib/')}" class="btn btn-secondary btn-sm"><i class="fa fa-code"></i> <span th:text="#{team.code.libs}" th:remove="tag">Code Libs</span></a>
-                    <a th:href="@{/projects/switch/{id}(id=${project.id},returnTo='/settings/people')}" class="btn btn-secondary btn-sm"><i class="fa fa-user-o"></i> <span th:text="#{settings.people}">People</span></a>
-                    <a th:if="${isInstanceAdmin}" th:href="@{/admin/memberships/project/{id}(id=${project.id})}" class="btn btn-secondary btn-sm"><i class="fa fa-users"></i> <span th:text="#{team.members}" th:remove="tag">Members</span></a>
+                    <a th:if="${@projectContextService.canManage()}" th:href="@{/agentic/projects/{id}/git/(id=${project.id})}" class="ksfx-btn"><i class="fa fa-git"></i> <span th:text="#{team.git.sync.settings}" th:remove="tag">Git Sync settings</span></a>
+                    <a th:if="${@projectContextService.canManage()}" th:href="@{/agentic/projects/{id}/settings/(id=${project.id})}" class="ksfx-btn"><i class="fa fa-sliders"></i> <span th:text="#{team.agentic.settings}" th:remove="tag">Agentic Settings</span></a>
+                    <a th:href="@{/projects/switch/{id}(id=${project.id},returnTo='/admin/codelib/')}" class="ksfx-btn"><i class="fa fa-code"></i> <span th:text="#{team.code.libs}" th:remove="tag">Code Libs</span></a>
+                    <a th:href="@{/projects/switch/{id}(id=${project.id},returnTo='/settings/people')}" class="ksfx-btn"><i class="fa fa-user-o"></i> <span th:text="#{settings.people}">People</span></a>
+                    <a th:if="${isInstanceAdmin}" th:href="@{/admin/memberships/project/{id}(id=${project.id})}" class="ksfx-btn"><i class="fa fa-users"></i> <span th:text="#{team.members}" th:remove="tag">Members</span></a>
                     <small class="form-text text-muted"><span th:text="#{team.git.one.repository.per.project.holds}" th:remove="tag">Git: one repository per project holds this project's Activities, Code Libs and Reports (without an enabled repository the code lives in the database only). Code Libs and Dashboard open in this project's context.</span></small>
                 </p>
             </div>
             </details>
-            <button th:if="${@projectContextService.canManage()}" type="submit" class="btn btn-primary" th:text="#{team.save}">Save</button>
-            <a th:href="@{/settings}" id="cancel" name="cancel" class="btn btn-secondary"><span th:text="#{team.cancel}" th:remove="tag">Cancel</span></a>
+            <button th:if="${@projectContextService.canManage()}" type="submit" class="ksfx-btn ksfx-btn--primary" th:text="#{team.save}">Save</button>
+            <a th:href="@{/settings}" id="cancel" name="cancel" class="ksfx-btn"><span th:text="#{team.cancel}" th:remove="tag">Cancel</span></a>
         </form>
 </div>
  <div class="list-group-item" th:if="${project.id != null}">
@@ -107,10 +107,10 @@
             <div>
                 <form th:if="${@projectContextService.canManage()}" th:action="@{/agentic/projects/{id}/logo(id=${project.id})}" method="post" enctype="multipart/form-data" class="ksfx-logo-upload">
                     <input type="file" name="logo" accept="image/png,image/jpeg,image/gif,image/webp" required />
-                    <button type="submit" class="btn btn-secondary btn-sm"><i class="fa fa-upload"></i> <span th:text="#{team.upload}" th:remove="tag">Upload</span></button>
+                    <button type="submit" class="ksfx-btn"><i class="fa fa-upload"></i> <span th:text="#{team.upload}" th:remove="tag">Upload</span></button>
                 </form>
                 <form th:if="${@projectContextService.canManage() and project.hasLogo}" th:action="@{/agentic/projects/{id}/logo/delete(id=${project.id})}" method="post" style="margin-top:0.4rem">
-                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fa fa-trash"></i> <span th:text="#{team.remove.logo}" th:remove="tag">Remove logo</span></button>
+                    <button type="submit" class="ksfx-btn"><i class="fa fa-trash"></i> <span th:text="#{team.remove.logo}" th:remove="tag">Remove logo</span></button>
                 </form>
                 <small class="form-text text-muted"><span th:text="#{team.shown.instead.of.the.initial.in}" th:remove="tag">Shown instead of the initial in the project switcher and on the project pages. PNG, JPEG, GIF or WebP up to 1 MB - scaled down to at most 256 &times; 256 pixels.</span></small>
             </div>

@@ -40,16 +40,16 @@
             <td th:colspan="${projectScope ? 8 : 7}" class="agentic-schedule-empty" th:text="#{sched.none.simple}">No schedules yet</td>
         </tr>
         <tr th:each="row : ${rows}" th:with="schedule=${row.schedule}">
-            <td th:if="${projectScope}"><a th:href="@{/agentic/chat/{id}(id=${schedule.agent.id})}" th:text="${schedule.agent.name}">Agent</a></td>
-            <td><span th:text="${schedule.name}">Name</span> <button th:replace="~{components/id :: chip(${schedule.id})}"></button></td>
-            <td th:text="${@serverTexts.rhythm(schedule.cronSchedule)}" th:title="${schedule.cronSchedule}"></td>
-            <td th:text="${schedule.cronScheduleEnabled} ? (#{sched.on}) : (#{sched.paused})"></td>
-            <td th:text="${schedule.lastRunAt != null ? #dates.format(schedule.lastRunAt, 'yyyy-MM-dd HH:mm') : '-'}"></td>
-            <td>
+            <td th:if="${projectScope}" th:data-l="#{sched.col.who}"><a th:href="@{/agentic/chat/{id}(id=${schedule.agent.id})}" th:text="${schedule.agent.name}">Agent</a></td>
+            <td class="agentic-cell-main"><span th:text="${schedule.name}">Name</span> <button th:replace="~{components/id :: chip(${schedule.id})}"></button></td>
+            <td th:data-l="#{sched.when}" th:text="${@serverTexts.rhythm(schedule.cronSchedule)}" th:title="${schedule.cronSchedule}"></td>
+            <td th:data-l="#{sched.col.on}" th:text="${schedule.cronScheduleEnabled} ? (#{sched.on}) : (#{sched.paused})"></td>
+            <td th:data-l="#{sched.lastrun}" th:classappend="${schedule.lastRunAt == null} ? 'agentic-cell-none'" th:text="${schedule.lastRunAt != null ? #dates.format(schedule.lastRunAt, 'dd.MM.yyyy HH:mm') : '-'}"></td>
+            <td th:data-l="#{sched.col.status}" th:classappend="${#strings.isEmpty(schedule.lastRunStatus)} ? 'agentic-cell-none'">
                 <span th:text="${schedule.lastRunStatus}"></span>
                 <i th:if="${schedule.lastRunError}" class="fa fa-exclamation-triangle agentic-schedule-error-icon" th:title="${schedule.lastRunError}"></i>
             </td>
-            <td th:text="${row.nextRun != null ? #dates.format(row.nextRun, 'dd.MM.yyyy HH:mm') : '-'}"></td>
+            <td th:data-l="#{sched.col.next.simple}" th:classappend="${row.nextRun == null} ? 'agentic-cell-none'" th:text="${row.nextRun != null ? #dates.format(row.nextRun, 'dd.MM.yyyy HH:mm') : '-'}"></td>
             <td class="agentic-schedule-cell-actions" th:if="${canManage}">
                 <button type="button" class="agentic-schedule-iconbtn" th:data-sched-edit="${schedule.id}" th:data-sched-agent="${schedule.agent.id}" th:title="#{apps.edit}" th:attr="aria-label=#{apps.edit}"><i class="fa fa-pencil"></i></button>
                 <button type="button" class="agentic-schedule-iconbtn" th:data-sched-delete="${schedule.id}" th:data-sched-agent="${schedule.agent.id}" th:data-sched-delete-name="${schedule.name}" th:title="#{team.delete}" th:attr="aria-label=#{team.delete}"><i class="fa fa-trash-o"></i></button>
@@ -115,7 +115,7 @@
     </div>
 
     <div class="agentic-schedule-form-actions">
-        <button type="button" id="agenticScheduleSaveBtn" class="agentic-schedule-btn" th:text="#{team.save}">Save</button>
+        <button type="button" id="agenticScheduleSaveBtn" class="agentic-schedule-btn agentic-schedule-btn--primary" th:text="#{team.save}">Save</button>
         <button type="button" id="agenticScheduleCancelBtn" class="agentic-schedule-btn" th:text="#{apps.cancel}">Cancel</button>
     </div>
 </form>

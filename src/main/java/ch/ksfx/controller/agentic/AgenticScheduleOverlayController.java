@@ -74,6 +74,10 @@ public class AgenticScheduleOverlayController
 
         AgentSchedule schedule = id != null ? requireOwnSchedule(agentId, id) : new AgentSchedule();
 
+        if (id == null) {
+            schedule.setCronScheduleEnabled(true); // a new schedule is meant to run - "paused" has to be a choice, not the default
+        }
+
         model.addAttribute("agent", agentDAO.getAgentForId(agentId));
         model.addAttribute("agentSchedule", schedule);
 
