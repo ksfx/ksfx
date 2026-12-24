@@ -489,3 +489,17 @@ body.ksfx-login-page .cc-window.cc-floating .cc-compliance { flex: none; }
 body.ksfx-login-page .cc-window .cc-btn { min-width: 0; padding: 8px 14px; border-radius: 8px; font-size: 13px; }
 @media (max-width: 767.98px) { body.ksfx-login-page .ksfx-login { padding-top: 24px; } body.ksfx-login-page .ksfx-login-card { padding: 22px 18px; } }
 @media (max-width: 767.98px) { body.ksfx-login-page .ksfx-login { padding-bottom: 120px; } }
+
+/* Start page: which company this is - logo or initial and name above the greeting */
+.ksfx-start-head { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+.ksfx-start-head > .ksfx-project-badge { flex: none; margin: 0; }
+.ksfx-start-head-text { min-width: 0; }
+.ksfx-start-head h1 { margin: 0; }
+.ksfx-start-org { display: block; font-size: 13px; font-weight: 600; color: #475467; letter-spacing: .01em; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ksfx-start-org.dropdown { overflow: visible; }
+.ksfx-start-org > a { color: inherit; display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 2px 0; }
+.ksfx-start-org > a > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ksfx-start-org > a:hover { color: var(--ks-navy); text-decoration: none; }
+.ksfx-start-org .fa-sort { font-size: 11px; color: #98a2b3; }
+.ksfx-start-org .dropdown-item { display: flex; align-items: center; gap: 8px; }
+@media (max-width: 767.98px) { .ksfx-start-org { font-size: 14px; } .ksfx-start-org > a { min-height: 32px; } .ksfx-start-org .dropdown-item { padding-top: 10px; padding-bottom: 10px; } }

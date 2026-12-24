@@ -4,7 +4,24 @@
 <body>
 <header th:replace="~{layout :: site-header}"/>
 <div class="ksfx-start">
-    <h1><span th:text="#{start.hello}">Hello</span> <span th:text="${userName}">Anna</span></h1>
+    <!-- Which company this is: logo (or initial) and name above the greeting; with several workspaces the name switches. -->
+    <div class="ksfx-start-head" th:with="here=${@projectContextService.current()}">
+        <th:block th:if="${here != null}"><th:block th:replace="~{layout :: project-badge(${here}, 'lg')}"></th:block></th:block>
+        <div class="ksfx-start-head-text">
+            <th:block th:if="${here != null}">
+                <span class="ksfx-start-org" th:if="${#lists.size(allProjects) &lt; 2}" th:text="${here.name}">Bäckerei Huber</span>
+                <div class="dropdown ksfx-start-org" th:unless="${#lists.size(allProjects) &lt; 2}">
+                    <a href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" th:title="#{nav.switchorg}"><span th:text="${here.name}">Bäckerei Huber</span> <i class="fa fa-sort"></i></a>
+                    <div class="dropdown-menu">
+                        <a th:each="p : ${allProjects}" class="dropdown-item" th:classappend="${p.id == here.id} ? ' active' : ''" th:href="@{/projects/switch/{id}(id=${p.id},returnTo='/start')}">
+                            <th:block th:replace="~{layout :: project-badge(${p}, '')}"></th:block> <span th:text="${p.name}"></span>
+                        </a>
+                    </div>
+                </div>
+            </th:block>
+            <h1><span th:text="#{start.hello}">Hello</span> <span th:text="${userName}">Anna</span></h1>
+        </div>
+    </div>
     <p class="ksfx-start-lead">
         <th:block th:if="${#lists.isEmpty(waiting) and #lists.isEmpty(stuck)}" th:text="#{start.nothing}">Nothing</th:block>
         <th:block th:if="${!#lists.isEmpty(stuck)}"><strong th:text="${#lists.size(stuck)}">1</strong> <span th:text="${#lists.size(stuck) == 1} ? #{start.stuck.one} : #{start.stuck.many}"></span></th:block>
