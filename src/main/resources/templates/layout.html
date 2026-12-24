@@ -308,8 +308,9 @@
             <th:block sec:authorize="isAuthenticated()">
                 <script>document.documentElement.classList.add('ksfx-simple');</script>
                 <script th:if="${ksfxpro}">document.documentElement.classList.add('ksfx-pro');</script>
-                <aside class="ksfx-sb" th:with="sbProject=${@projectContextService.current()}">
+                <aside class="ksfx-sb" id="ksfxSidebar" th:with="sbProject=${@projectContextService.current()}">
                     <a th:href="@{/start}" class="ksfx-sb-logo"><img th:src="@{/images/ksfx-logo-header.svg}" alt="KSFX" /></a>
+                    <button type="button" class="ksfx-sb-close" id="ksfxMenuClose" th:attr="aria-label=#{nav.menu.close}"><i class="fa fa-times"></i></button>
                     <!-- Which instance this is (test, branch ...): in the sidebar instead of a bar across every page. -->
                     <div th:unless="${isProductionInstance}" class="ksfx-sb-env" th:style="'background-color:' + ${instanceBannerColor}" th:title="${instanceName}"
                          th:text="${#strings.isEmpty(instanceName)} ? 'UNNAMED INSTANCE' : ${instanceName}">TEST</div>
@@ -372,6 +373,28 @@
                         </div>
                     </div>
                 </aside>
+                <!-- Phone: the four places used most, and "More" for the whole menu (the sidebar above, sliding in). -->
+                <div class="ksfx-sb-backdrop" id="ksfxMenuBackdrop"></div>
+                <nav class="ksfx-tabbar" th:with="tbProject=${@projectContextService.current()}">
+                    <a th:href="@{/start}" th:classappend="${#strings.startsWith(ksfxRequestUri, '/start')} ? 'on'"><i class="fa fa-home"></i><span th:text="#{nav.start}">Home</span></a>
+                    <a th:href="@{/agentic/}" th:classappend="${#strings.startsWith(ksfxRequestUri, '/agentic') and !#strings.contains(ksfxRequestUri, '/projects')} ? 'on'"><i class="fa fa-users"></i><span th:text="#{nav.team}">Team</span></a>
+                    <a th:href="@{/issues/}" th:classappend="${#strings.contains(ksfxRequestUri, '/issues')} ? 'on'"><i class="fa fa-check-circle-o"></i><span th:text="#{nav.tasks}">Tasks</span></a>
+                    <a th:href="@{/processes/}" th:classappend="${#strings.contains(ksfxRequestUri, '/processes')} ? 'on'"><i class="fa fa-repeat"></i><span th:text="#{nav.flows}">Workflows</span>
+                        <span class="ksfx-sb-count" th:if="${tbProject != null}" th:with="n=${#lists.size(@processEngine.tasksFor(tbProject, @userScope.currentUser()))}" th:classappend="${n == 0} ? 'd-none'" th:text="${n}">2</span></a>
+                    <button type="button" id="ksfxMenuBtn" aria-controls="ksfxSidebar" aria-expanded="false"
+                            th:classappend="${!(#strings.startsWith(ksfxRequestUri, '/start') or (#strings.startsWith(ksfxRequestUri, '/agentic') and !#strings.contains(ksfxRequestUri, '/projects')) or #strings.contains(ksfxRequestUri, '/issues') or #strings.contains(ksfxRequestUri, '/processes'))} ? 'on'"><i class="fa fa-bars"></i><span th:text="#{nav.more}">More</span></button>
+                </nav>
+                <script>
+                    (function () {
+                        var root = document.documentElement, btn = document.getElementById('ksfxMenuBtn');
+                        function set(open) { root.classList.toggle('ksfx-menu-open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+                        btn.addEventListener('click', function () { set(!root.classList.contains('ksfx-menu-open')); });
+                        document.getElementById('ksfxMenuBackdrop').addEventListener('click', function () { set(false); });
+                        document.getElementById('ksfxMenuClose').addEventListener('click', function () { set(false); });
+                        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { set(false); } });
+                        window.addEventListener('pageshow', function () { set(false); }); // coming back with the back button
+                    })();
+                </script>
             </th:block>
             <!-- Pages without a login only; signed-in users have the sidebar above. -->
             <nav class="navbar navbar-expand-sm navbar-light bg-light ksfx-topbar" sec:authorize="!isAuthenticated()">

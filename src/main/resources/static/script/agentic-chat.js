@@ -82,6 +82,17 @@
 
     sizeAgenticPanes();
     window.addEventListener('resize', sizeAgenticPanes);
+    // Anything that appears above the chat after loading (the install hint on phones, a banner)
+    // pushes the composer below the window - size again whenever the page's height changes. The
+    // result is the same for the same page, so this settles after one extra round.
+    if (window.ResizeObserver) {
+        var sizingQueued = false;
+        new ResizeObserver(function () {
+            if (sizingQueued) { return; }
+            sizingQueued = true;
+            window.requestAnimationFrame(function () { sizingQueued = false; sizeAgenticPanes(); });
+        }).observe(document.body);
+    }
     window.addEventListener('load', sizeAgenticPanes);
 
     var messagesEl = document.getElementById('agenticMessages');
