@@ -32,8 +32,8 @@ import java.util.HexFormat;
 public class AgentApiAuth
 {
     public static final long MAX_LIFETIME_MILLIS = 24L * 60 * 60 * 1000;
-    /** Two hours; -Dksfx.agentKeyGraceMinutes=N changes it for an installation whose agents leave longer-running scripts behind. */
-    public static final long GRACE_AFTER_TURN_MILLIS = Long.getLong("ksfx.agentKeyGraceMinutes", 120L) * 60 * 1000;
+    /** Ten hours (Kejo, 2026-12-24); -Dksfx.agentKeyGraceMinutes=N changes it for an installation whose agents leave longer-running scripts behind. */
+    public static final long GRACE_AFTER_TURN_MILLIS = Long.getLong("ksfx.agentKeyGraceMinutes", 600L) * 60 * 1000;
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
