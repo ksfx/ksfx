@@ -1,54 +1,32 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity3">
-<head th:replace="~{layout :: site-head}">
-    <title>KSFX - Scheduler</title>
-</head>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: site-head}"><title>KSFX</title></head>
 <body>
 <header th:replace="~{layout :: site-header}"/>
 <th:block th:replace="~{components/platform :: head('platform.scheduler', null, null, null, null)}"></th:block>
-
-<h3>All Jobs</h3>
-    <table class="table table-striped table-responsive-md">
-        <thead>
-            <tr>
-                <th>Schedule</th>
-                <th>Next Fire Time</th>
-                <th>Pause</th>
-                <th>Delete</th>
-            </tr>
-        </thead>
-        <tbody>
-        <tr th:each="job : ${schedulerService.allRunningJobs}">
-            <td th:text="${job}"></td>
-            <td th:text="${schedulerService.getNextFireTime(#strings.arraySplit(job, '.')[1] + 'Trigger')}"></td>
-            <td>
-                <span th:if="${schedulerService.isPaused(#strings.arraySplit(job, '.')[1] + 'Trigger')}">
-                    <a th:href="@{/admin/scheduler/jobresume/{job}(job=${job})}" class="fa fa-play" alt="Resume Job" title="Resume Job"></a>
-                </span>
-                <span th:unless="${schedulerService.isPaused(#strings.arraySplit(job, '.')[1] + 'Trigger')}">
-                    <a th:href="@{/admin/scheduler/jobpause/{job}(job=${job})}" class="fa fa-pause" alt="Pause Job" title="Pause Job"></a>
-                </span>
-            </td>
-            <td>
-                <a th:href="@{/admin/scheduler/jobdelete/{job}(job=${job})}" class="fa fa-trash-o" alt="Delete Job" title="Delete Job"></a>
-            </td>
-        </tr>
-        </tbody>
-    </table>
-
-<h3>All Triggers</h3>
-    <table class="table table-striped table-responsive-md">
-        <thead>
-        <tr>
-            <th>Name</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="trigger : ${schedulerService.allTriggers}">
-            <td th:text="${trigger}"></td>
-        </tr>
-        </tbody>
-    </table>
+<message th:replace="~{layout :: message}"/>
+<div class="ksfx-start ksfx-settings">
+    <h2 class="ksfx-eyebrow" th:text="#{pf.sched.jobs}">On a timetable right now</h2>
+    <div class="ksfx-apps-empty" th:if="${#lists.isEmpty(schedulerService.allRunningJobs)}"><p th:text="#{pf.sched.none}">Nothing is on a timetable.</p></div>
+    <div class="ksfx-card" th:unless="${#lists.isEmpty(schedulerService.allRunningJobs)}" id="pfJobs">
+        <div class="ksfx-row" th:each="job : ${schedulerService.allRunningJobs}"
+             th:with="trigger=${#strings.arraySplit(job, '.')[1] + 'Trigger'}, paused=${schedulerService.isPaused(#strings.arraySplit(job, '.')[1] + 'Trigger')}, next=${schedulerService.getNextFireTime(#strings.arraySplit(job, '.')[1] + 'Trigger')}">
+            <span class="ksfx-kind" th:classappend="${paused} ? '' : 'ksfx-kind--ok'"><i class="fa" th:classappend="${paused} ? 'fa-pause' : 'fa-clock-o'"></i></span>
+            <div class="ksfx-grow">
+                <div class="ksfx-t ksfx-id" th:text="${job}">Group.Job</div>
+                <div class="ksfx-s"><span th:if="${paused}" th:text="#{pf.sched.paused}">paused</span><span th:unless="${paused}"><span th:text="#{pf.sched.next}">next time</span> <span th:text="${next != null ? #dates.format(next, 'dd.MM.yyyy HH:mm') : '-'}">01.01.2027 09:00</span></span></div>
+            </div>
+            <a class="ksfx-btn" th:if="${paused}" th:href="@{/admin/scheduler/jobresume/{job}(job=${job})}"><i class="fa fa-play"></i>&nbsp; <span th:text="#{pf.sched.resume}">Resume</span></a>
+            <a class="ksfx-btn" th:unless="${paused}" th:href="@{/admin/scheduler/jobpause/{job}(job=${job})}"><i class="fa fa-pause"></i>&nbsp; <span th:text="#{pf.sched.pause}">Pause</span></a>
+            <a class="ksfx-btn ksfx-btn--icon" href="#" th:attr="data-href=@{/admin/scheduler/jobdelete/{job}(job=${job})},aria-label=#{common.delete},data-confirm-text=#{pf.sched.delete.confirm}" data-toggle="modal" data-target="#standard-confirm" th:title="#{common.delete}"><i class="fa fa-trash-o"></i></a>
+        </div>
+    </div>
+    <details class="ksfx-pro ksfx-mt" th:open="${ksfxpro}">
+        <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span> <small th:text="#{pf.sched.triggers}">all triggers</small></summary>
+        <div class="ksfx-card"><div class="ksfx-row ksfx-id" th:each="trigger : ${schedulerService.allTriggers}" th:text="${trigger}">Trigger</div>
+            <div class="ksfx-row ksfx-row--empty" th:if="${#lists.isEmpty(schedulerService.allTriggers)}">-</div></div>
+    </details>
+</div>
 <footer th:replace="~{layout :: site-footer}" />
 </body>
 </html>

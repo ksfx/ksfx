@@ -78,7 +78,7 @@
                     <a class="dropdown-item" th:if="${hasRhythm and !activity.cronScheduleEnabled}" th:href="@{/activity/activityschedule/{id}(id=${activity.id})}"><i class="fa fa-clock-o"></i> <span th:text="#{auto.resume}">Switch the timetable on</span></a>
                     <a class="dropdown-item" href="#" onclick="$('#standard-modal-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/activity/activityrunwithparameters/{id}(id=${activity.id})}" data-toggle="modal" data-target="#standardModal"><i class="fa fa-forward"></i> <span th:text="#{auto.run.params}">Run with parameters</span></a>
                     </th:block>
-                    <a class="dropdown-item" href="#" onclick="$('#standard-modal-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/noteviewer/(activityId=${activity.id})}" data-toggle="modal" data-target="#standardModal"><i class="fa fa-sticky-o"></i> <span th:text="#{auto.notes}">Notes</span></a>
+                    <a class="dropdown-item" th:if="${isInstanceAdmin}" href="#" onclick="$('#standard-modal-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/noteviewer/(activityId=${activity.id})}" data-toggle="modal" data-target="#standardModal"><i class="fa fa-sticky-o"></i> <span th:text="#{auto.notes}">Notes</span></a>
                     <a class="dropdown-item" th:href="@{/activity/activityedit/{id}(id=${activity.id})}"><i class="fa fa-pencil"></i> <span th:text="#{apps.edit}">Edit</span></a>
                     <a class="dropdown-item text-danger" th:if="${canWrite}" href="#" th:attr="data-href=@{/activity/activitydelete/{id}(id=${activity.id})}" data-toggle="modal" data-target="#standard-confirm"><i class="fa fa-trash-o"></i> <span th:text="#{team.delete}">Delete</span></a>
                 </div>

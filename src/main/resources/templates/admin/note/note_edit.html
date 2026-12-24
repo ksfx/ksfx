@@ -1,199 +1,119 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity3">
-<head th:replace="~{layout :: site-head}">
-    <title>KSFX - Edit Note</title>
-</head>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: site-head}"><title>KSFX</title></head>
 <body>
 <header th:replace="~{layout :: site-header}"/>
 <th:block th:replace="~{components/platform :: head('platform.notes.edit', '/admin/note/', 'platform.notes', null, null)}"></th:block>
 <message th:replace="~{layout :: message}"/>
-
-<div class="container">
-    <div class="list-group">
-        <div class="list-group-item">
-            <form id="noteForm" action="#" th:action="@{/admin/note/noteedit}" th:object="${note}" method="post">
-                <input type="hidden" th:field="*{id}" />
-                <div class="form-group">
-                    <label for="title">Title</label>
-                    <div class="text-danger" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Title not valid</div>
-                    <input type="text" class="form-control" id="title" th:field="*{title}" />
-                </div>
-                <div class="form-group">
-                    <label for="noteCategory">Category</label>
-                    <select class="form-control" id="noteCategory" th:field="*{noteCategory.id}">
-                        <option th:value="0" text=""></option>
-                        <option th:each="noteCategory : ${allNoteCategories}"
-                                th:value="${noteCategory.id}"
-                                th:text="${noteCategory.name}">
-                            Note Category
-                        </option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="content">Content</label>
-                    <div class="text-danger" th:if="${#fields.hasErrors('content')}" th:errors="*{content}">Content code not valid</div>
-                    <!-- <textarea class="form-control" id="content" style="height:600px" th:field="*{content}" /> -->
-                    <textarea id="content" th:field="*{content}"></textarea>
-                </div>
-
-                <button type="submit" class="btn btn-primary">Submit</button>
-                <a th:href="@{/admin/note/note/}" id="cancel" name="cancel" class="btn btn-danger">Cancel</a>
-            </form>
-
-            <div th:if="${note.id != null}">
-                <br />
-                <br />
-                <br />
-                <h3>Attached Files</h3>
-                <div id="noteFileFormDivLink" style="float:right">
-                    <a onclick="$('#noteFileFormDiv').toggle();" class="fa fa-plus" title="Add File"></a>
-                </div>
-                <div id="noteFileFormDiv" style="display:none">
-                    <form enctype="multipart/form-data" th:action="@{/admin/note/notefileupload}" method="post">
-                        <input type="hidden" name="noteId" th:value="${note.id}" />
-                        <div class="form-group">
-                            <label for="noteFile">File</label>
-                            <input class="form-control" type="file" name="noteFile" id="noteFile" />
-                        </div>
-                        <div class="form-group">
-                            <label for="noteFileComment">Comment</label>
-                            <textarea class="form-control"  id="noteFileComment" style="width:400px;height:300px" name="noteFileComment"></textarea>
-                        </div>
-                        <button type="submit" class="btn btn-primary">Upload File</button>
-                    </form>
-                    <br />
-                </div>
-                <table class="table table-striped table-responsive-md">
-                    <thead>
-                    <header th:replace="~{components/sortable_table_header :: tableheader(headers=${ {'id','filename','comment','delete'} },sortables=${ {'id'} },names=${ {'ID','Filename','Comment','Delete'} },page=${noteFilesPage},path='/admin/note/noteedit' + ${note.id})}" />
-                    </thead>
-                    <tbody>
-                    <tr th:each="note : ${noteFilesPage.content}">
-                        <td th:text="${note.id}"></td>
-                        <td><a th:href="@{/admin/note/notefiledownload/{id}(id=${note.id})}" th:inline="text">[[${note.fileName}]]</a></td>
-                        <td th:text="${note.comment}"></td>
-                        <td><a th:attr="data-href=@{/admin/note/notefiledelete/{id}(id=${note.id})}" data-toggle="modal" data-target="#standard-confirm" class="fa fa-trash-o" alt="Delete" title="Delete"></a></td>
-                    </tr>
-                    </tbody>
-                </table>
-
-                <h3>Related Notes</h3>
-                <div id="noteNoteFormDivLink" style="float:right">
-                    <a onclick="$('#noteNoteFormDiv').toggle();" class="fa fa-plus" title="Add Related Note"></a>
-                </div>
-                <div id="noteNoteFormDiv" style="display:none">
-                    <form th:action="@{/admin/note/relationadd}" method="post">
-                        <input type="hidden" name="noteId" th:value="${note.id}" />
-                        <div class="form-group">
-                            <label for="relatedNoteId">Related Note ID</label>
-                            <input type="text" class="form-control" id="relatedNoteId" name="relatedNoteId" />
-                        </div>
-                        <button type="submit" class="btn btn-primary">Add Related Note</button>
-                    </form>
-                    <br />
-                </div>
-                <table class="table table-striped table-responsive-md">
-                    <thead>
-                        <th style="width:90%">Name</th>
-                        <th style="width:10%">Delete</th>
-                    </thead>
-                    <tbody>
-                        <tr th:each="noteNote : ${note.noteNotes}">
-                            <td th:text="${noteNote.relatedNote.title}"></td>
-                            <td><a th:attr="data-href=@{/admin/note/notenotedelete/{notenoteid}(notenoteid=${noteNote.id})}" data-toggle="modal" data-target="#standard-confirm" class="fa fa-trash-o" alt="Delete" title="Delete"></a></td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <h3>Related Activities</h3>
-                <div id="noteActivityFormDivLink" style="float:right">
-                    <a onclick="$('#noteActivityFormDiv').toggle();" class="fa fa-plus" title="Add Activity"></a>
-                </div>
-                <div id="noteActivityFormDiv" style="display:none">
-                    <form th:action="@{/admin/note/relationadd}" method="post">
-                        <input type="hidden" name="noteId" th:value="${note.id}" />
-                        <div class="form-group">
-                            <label for="activityId">Activity ID</label>
-                            <input type="text" class="form-control" id="activityId" name="activityId" />
-                        </div>
-                        <button type="submit" class="btn btn-primary">Add Activity Relation</button>
-                    </form>
-                    <br />
-                </div>
-                <table class="table table-striped table-responsive-md">
-                    <thead>
-                        <th style="width:80%">Name</th>
-                        <th style="width:10%">Main Note</th>
-                        <th style="width:10%">Delete</th>
-                    </thead>
-                    <tbody>
-                        <tr th:each="noteActivity : ${note.noteActivities}">
-                            <td th:text="${noteActivity.activity.name}"></td>
-                            <td>
-                                <a th:href="@{/admin/note/togglemainnoteactivity/{noteactivityid}(noteactivityid=${noteActivity.id})}" class="fa fa-star" th:if="${noteActivity.mainNote}"></a>
-                                <a th:href="@{/admin/note/togglemainnoteactivity/{noteactivityid}(noteactivityid=${noteActivity.id})}" class="fa fa-star-o" th:unless="${noteActivity.mainNote}"></a>
-                            </td>
-                            <td><a th:attr="data-href=@{/admin/note/noteactivitydelete/{noteactivityid}(noteactivityid=${noteActivity.id})}" data-toggle="modal" data-target="#standard-confirm" class="fa fa-trash-o" alt="Delete" title="Delete"></a></td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <h3>Related Publishing Configurations</h3>
-                <div id="notePublishingConfigurationFormDivLink" style="float:right">
-                    <a onclick="$('#notePublishingConfigurationFormDiv').toggle();" class="fa fa-plus" title="Add Related Publishing Configuration"></a>
-                </div>
-                <div id="notePublishingConfigurationFormDiv" style="display:none">
-                    <form th:action="@{/admin/note/relationadd}" method="post">
-                        <input type="hidden" name="noteId" th:value="${note.id}" />
-                        <div class="form-group">
-                            <label for="publishingConfigurationId">Related Publishing Configuration ID</label>
-                            <input type="text" class="form-control" id="publishingConfigurationId" name="publishingConfigurationId" />
-                        </div>
-                        <button type="submit" class="btn btn-primary">Add Related Publishing Configuration</button>
-                    </form>
-                    <br />
-                </div>
-                <table class="table table-striped table-responsive-md">
-                    <thead>
-                    <th style="width:80%">Name</th>
-                    <th style="width:10%">Main Note</th>
-                    <th style="width:10%">Delete</th>
-                    </thead>
-                    <tbody>
-                    <tr th:each="notePublishingConfiguration : ${note.notePublishingConfigurations}">
-                        <td th:text="${notePublishingConfiguration.publishingConfiguration.name}"></td>
-                        <td>
-                            <a th:href="@{/admin/note/togglemainnotepublishingconfiguration/{notepublishingconfigurationid}(notepublishingconfigurationid=${notePublishingConfiguration.id})}" class="fa fa-star" th:if="${notePublishingConfiguration.mainNote}"></a>
-                            <a th:href="@{/admin/note/togglemainnotepublishingconfiguration/{notepublishingconfigurationid}(notepublishingconfigurationid=${notePublishingConfiguration.id})}" class="fa fa-star-o" th:unless="${notePublishingConfiguration.mainNote}"></a>
-                        </td>
-                        <td><a th:attr="data-href=@{/admin/note/notepublishingconfigurationdelete/{notepublishingconfigurationid}(notepublishingconfigurationid=${notePublishingConfiguration.id})}" data-toggle="modal" data-target="#standard-confirm" class="fa fa-trash-o" alt="Delete" title="Delete"></a></td>
-                    </tr>
-                    </tbody>
-                </table>
-
-            </div>
+<div class="ksfx-start ksfx-settings">
+    <form id="noteForm" class="ksfx-card ksfx-auto-form" th:action="@{/admin/note/noteedit}" th:object="${note}" method="post">
+        <input type="hidden" th:field="*{id}" />
+        <div class="form-group">
+            <label for="title" th:text="#{pf.note.title}">Title</label>
+            <div class="text-danger" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Title not valid</div>
+            <input type="text" class="form-control" id="title" th:field="*{title}" />
         </div>
-    </div>
+        <div class="form-group" th:unless="${#lists.isEmpty(allNoteCategories)}">
+            <label for="noteCategory" th:text="#{pf.note.category}">Category</label>
+            <select class="form-control" id="noteCategory" th:field="*{noteCategory.id}">
+                <option th:value="0" th:text="#{pf.note.nocategory}">none</option>
+                <option th:each="noteCategory : ${allNoteCategories}" th:value="${noteCategory.id}" th:text="${noteCategory.name}">Category</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="content" th:text="#{pf.note.content}">Content</label>
+            <div class="text-danger" th:if="${#fields.hasErrors('content')}" th:errors="*{content}">Content not valid</div>
+            <textarea id="content" th:field="*{content}"></textarea>
+        </div>
+        <button type="submit" class="ksfx-btn ksfx-btn--primary" th:text="#{common.save}">Save</button>
+        <a th:href="@{/admin/note/}" id="cancel" class="ksfx-btn" th:text="#{team.cancel}">Cancel</a>
+    </form>
+
+    <th:block th:if="${note.id != null}">
+        <h2 class="ksfx-eyebrow ksfx-mt" th:text="#{pf.note.files}">Attached files</h2>
+        <div class="ksfx-card" id="pfNoteFiles">
+            <div class="ksfx-row ksfx-row--empty" th:if="${#lists.isEmpty(noteFilesPage.content)}" th:text="#{pf.note.nofiles}">No files attached.</div>
+            <div class="ksfx-row" th:each="f : ${noteFilesPage.content}">
+                <span class="ksfx-kind"><i class="fa fa-paperclip"></i></span>
+                <div class="ksfx-grow">
+                    <a class="ksfx-t" th:href="@{/admin/note/notefiledownload/{id}(id=${f.id})}" th:text="${f.fileName}">file.pdf</a>
+                    <div class="ksfx-s" th:if="${!#strings.isEmpty(f.comment)}" th:text="${f.comment}">comment</div>
+                </div>
+                <a class="ksfx-btn ksfx-btn--icon" href="#" th:attr="data-href=@{/admin/note/notefiledelete/{id}(id=${f.id})},aria-label=#{common.delete}" data-toggle="modal" data-target="#standard-confirm" th:title="#{common.delete}"><i class="fa fa-trash-o"></i></a>
+            </div>
+            <form class="ksfx-row ksfx-link-form" enctype="multipart/form-data" th:action="@{/admin/note/notefileupload}" method="post">
+                <input type="hidden" name="noteId" th:value="${note.id}" />
+                <input class="form-control-file ksfx-grow" type="file" name="noteFile" id="noteFile" required="required" th:attr="aria-label=#{pf.note.file}" />
+                <input class="form-control ksfx-grow" type="text" name="noteFileComment" id="noteFileComment" th:placeholder="#{pf.note.filecomment}" th:attr="aria-label=#{pf.note.filecomment}" />
+                <button type="submit" class="ksfx-btn"><i class="fa fa-upload"></i>&nbsp; <span th:text="#{pf.note.upload}">Upload</span></button>
+            </form>
+        </div>
+
+        <h2 class="ksfx-eyebrow ksfx-mt" th:text="#{pf.note.rel.notes}">Linked</h2>
+        <div class="ksfx-card" id="pfNoteNotes">
+            <div class="ksfx-row ksfx-row--empty" th:if="${#lists.isEmpty(note.noteNotes)}" th:text="#{pf.note.nolinks}">Nothing linked.</div>
+            <div class="ksfx-row" th:each="r : ${note.noteNotes}">
+                <div class="ksfx-grow"><div class="ksfx-t" th:text="${r.relatedNote.title}">Name</div></div>
+                <a class="ksfx-btn ksfx-btn--icon" href="#" th:attr="data-href=@{/admin/note/notenotedelete/{i}(i=${r.id})},aria-label=#{common.delete},data-confirm-text=#{pf.note.unlink.confirm}" data-toggle="modal" data-target="#standard-confirm" th:title="#{common.delete}"><i class="fa fa-trash-o"></i></a>
+            </div>
+            <form class="ksfx-row ksfx-link-form" th:action="@{/admin/note/relationadd}" method="post">
+                <input type="hidden" name="noteId" th:value="${note.id}" />
+                <select class="form-control ksfx-grow" name="relatedNoteId" required="required" th:attr="aria-label=#{pf.note.rel.notes}">
+                    <option value="" th:text="#{pf.note.choose}">Choose…</option>
+                    <option th:each="c : ${allNotes}" th:unless="${c.id == note.id}" th:value="${c.id}" th:text="${#strings.isEmpty(c.title) ? '#' + c.id : c.title}">Name</option>
+                </select>
+                <button type="submit" class="ksfx-btn"><i class="fa fa-link"></i>&nbsp; <span th:text="#{pf.note.link}">Link</span></button>
+            </form>
+        </div>
+
+        <h2 class="ksfx-eyebrow ksfx-mt" th:text="#{pf.note.rel.activities}">Linked</h2>
+        <div class="ksfx-card" id="pfNoteActs">
+            <div class="ksfx-row ksfx-row--empty" th:if="${#lists.isEmpty(note.noteActivities)}" th:text="#{pf.note.nolinks}">Nothing linked.</div>
+            <div class="ksfx-row" th:each="r : ${note.noteActivities}">
+                <div class="ksfx-grow"><div class="ksfx-t" th:text="${r.activity.name}">Name</div></div>
+                <a class="ksfx-btn ksfx-btn--icon" th:href="@{/admin/note/togglemainnoteactivity/{i}(i=${r.id})}" th:title="#{pf.note.main}" th:attr="aria-label=#{pf.note.main}"><i class="fa" th:classappend="${r.mainNote} ? 'fa-star' : 'fa-star-o'"></i></a>
+                <a class="ksfx-btn ksfx-btn--icon" href="#" th:attr="data-href=@{/admin/note/noteactivitydelete/{i}(i=${r.id})},aria-label=#{common.delete},data-confirm-text=#{pf.note.unlink.confirm}" data-toggle="modal" data-target="#standard-confirm" th:title="#{common.delete}"><i class="fa fa-trash-o"></i></a>
+            </div>
+            <form class="ksfx-row ksfx-link-form" th:action="@{/admin/note/relationadd}" method="post">
+                <input type="hidden" name="noteId" th:value="${note.id}" />
+                <select class="form-control ksfx-grow" name="activityId" required="required" th:attr="aria-label=#{pf.note.rel.activities}">
+                    <option value="" th:text="#{pf.note.choose}">Choose…</option>
+                    <option th:each="c : ${allActivities}" th:value="${c.id}" th:text="${c.name}">Name</option>
+                </select>
+                <button type="submit" class="ksfx-btn"><i class="fa fa-link"></i>&nbsp; <span th:text="#{pf.note.link}">Link</span></button>
+            </form>
+        </div>
+
+        <h2 class="ksfx-eyebrow ksfx-mt" th:text="#{pf.note.rel.reports}">Linked</h2>
+        <div class="ksfx-card" id="pfNotePubs">
+            <div class="ksfx-row ksfx-row--empty" th:if="${#lists.isEmpty(note.notePublishingConfigurations)}" th:text="#{pf.note.nolinks}">Nothing linked.</div>
+            <div class="ksfx-row" th:each="r : ${note.notePublishingConfigurations}">
+                <div class="ksfx-grow"><div class="ksfx-t" th:text="${r.publishingConfiguration.name}">Name</div></div>
+                <a class="ksfx-btn ksfx-btn--icon" th:href="@{/admin/note/togglemainnotepublishingconfiguration/{i}(i=${r.id})}" th:title="#{pf.note.main}" th:attr="aria-label=#{pf.note.main}"><i class="fa" th:classappend="${r.mainNote} ? 'fa-star' : 'fa-star-o'"></i></a>
+                <a class="ksfx-btn ksfx-btn--icon" href="#" th:attr="data-href=@{/admin/note/notepublishingconfigurationdelete/{i}(i=${r.id})},aria-label=#{common.delete},data-confirm-text=#{pf.note.unlink.confirm}" data-toggle="modal" data-target="#standard-confirm" th:title="#{common.delete}"><i class="fa fa-trash-o"></i></a>
+            </div>
+            <form class="ksfx-row ksfx-link-form" th:action="@{/admin/note/relationadd}" method="post">
+                <input type="hidden" name="noteId" th:value="${note.id}" />
+                <select class="form-control ksfx-grow" name="publishingConfigurationId" required="required" th:attr="aria-label=#{pf.note.rel.reports}">
+                    <option value="" th:text="#{pf.note.choose}">Choose…</option>
+                    <option th:each="c : ${allPublishingConfigurations}" th:value="${c.id}" th:text="${c.name}">Name</option>
+                </select>
+                <button type="submit" class="ksfx-btn"><i class="fa fa-link"></i>&nbsp; <span th:text="#{pf.note.link}">Link</span></button>
+            </form>
+        </div>
+        <p class="ksfx-s ksfx-mt"><i class="fa fa-star"></i> <span th:text="#{pf.note.main.hint}">The star marks the note that opens first for that activity or report.</span></p>
+    </th:block>
 </div>
 
 <footer th:replace="~{layout :: site-footer}" />
-
-<script>
-      $('#content').summernote({
-        placeholder: 'New note',
+<script th:inline="none">
+    $('#content').summernote({
         tabsize: 2,
-        height: 600,
-toolbar: [
-  ['style', ['style']],
-  ['font', ['bold', 'underline', 'clear']],
-  ['fontname', ['fontname']],
-  ['color', ['color']],
-  ['para', ['ul', 'ol', 'paragraph']],
-  ['table', ['table']],
-  ['insert', ['link', 'hr']],
-  ['view', ['fullscreen', 'codeview']],
-]
-      });
-    </script>
+        height: window.innerWidth < 768 ? 320 : 520,
+        toolbar: window.innerWidth < 768
+            ? [['font', ['bold', 'underline', 'clear']], ['para', ['ul', 'ol']], ['insert', ['link']], ['view', ['codeview']]]
+            : [['style', ['style']], ['font', ['bold', 'underline', 'clear']], ['fontname', ['fontname']], ['color', ['color']], ['para', ['ul', 'ol', 'paragraph']], ['table', ['table']], ['insert', ['link', 'hr']], ['view', ['fullscreen', 'codeview']]]
+    });
+</script>
 </body>
 </html>

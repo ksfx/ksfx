@@ -56,6 +56,7 @@ public class NoteController
         model.addAttribute("noteFilesPage", noteDAO.getNoteFilesForPageableAndNote(pageable, note));
         model.addAttribute("allNoteCategories", noteDAO.getAllNoteCategories());
         model.addAttribute("note", note);
+        addRelationChoices(model);
 
         return "admin/note/note_edit";
     }
@@ -66,6 +67,7 @@ public class NoteController
         if (bindingResult.hasErrors()) {
             model.addAttribute("noteFilesPage", noteDAO.getNoteFilesForPageableAndNote(pageable, note));
             model.addAttribute("allNoteCategories", noteDAO.getAllNoteCategories());
+            addRelationChoices(model);
 
             return "admin/note/note_edit";
         }
@@ -131,6 +133,53 @@ public class NoteController
         noteDAO.deleteNote(note);
 
         return "redirect:/admin/note/";
+    }
+
+    /** What a note can be linked to - picked by name on the form instead of typing a number. */
+    private void addRelationChoices(Model model)
+    {
+        model.addAttribute("allNotes", noteDAO.getAllNotes());
+        model.addAttribute("allActivities", activityDAO.getAllActivities());
+        model.addAttribute("allPublishingConfigurations", publishingConfigurationDAO.getAllPublishingConfigurations());
+    }
+
+    @GetMapping("/notenotedelete/{id}")
+    public String noteNoteDelete(@PathVariable("id") Long id)
+    {
+        NoteNote noteNote = noteDAO.getNoteNoteForId(id);
+        if (noteNote == null) {
+            return "redirect:/admin/note/";
+        }
+        Long noteId = noteNote.getNote().getId();
+        noteDAO.deleteNoteNote(noteNote);
+
+        return "redirect:/admin/note/noteedit/" + noteId;
+    }
+
+    @GetMapping("/noteactivitydelete/{id}")
+    public String noteActivityDelete(@PathVariable("id") Long id)
+    {
+        NoteActivity noteActivity = noteDAO.getNoteActivityForId(id);
+        if (noteActivity == null) {
+            return "redirect:/admin/note/";
+        }
+        Long noteId = noteActivity.getNote().getId();
+        noteDAO.deleteNoteActivity(noteActivity);
+
+        return "redirect:/admin/note/noteedit/" + noteId;
+    }
+
+    @GetMapping("/notepublishingconfigurationdelete/{id}")
+    public String notePublishingConfigurationDelete(@PathVariable("id") Long id)
+    {
+        NotePublishingConfiguration link = noteDAO.getNotePublishingConfigurationForId(id);
+        if (link == null) {
+            return "redirect:/admin/note/";
+        }
+        Long noteId = link.getNote().getId();
+        noteDAO.deleteNotePublishingConfiguration(link);
+
+        return "redirect:/admin/note/noteedit/" + noteId;
     }
 
     @PostMapping({"/relationadd"})

@@ -9,42 +9,26 @@
 
 <div th:if="${resultMessage}" th:classappend="${resultError} ? 'alert-danger' : 'alert-success'" class="alert" th:text="${resultMessage}"></div>
 
-<table class="table table-striped table-responsive-md">
-    <thead>
-    <tr>
-        <th th:text="#{acc.username}">Login name</th>
-        <th th:text="#{acc.name}">Name</th>
-        <th th:text="#{acc.email}">E-mail</th>
-        <th th:text="#{acc.role}">Role</th>
-        <th th:text="#{acc.state}">State</th>
-        <th class="ksfx-pro-only">ID</th>
-        <th></th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="user : ${users}" th:with="roleNames=${#strings.listJoin(user.roles.![name], ', ')}">
-        <td>
-            <a th:href="@{/admin/usermanagement/edit/{id}(id=${user.id})}"><strong th:text="${user.username}">anna</strong></a>
-            <span th:if="${user.id == currentUserId}" class="badge badge-secondary" th:text="#{acc.you}">you</span>
-        </td>
-        <td th:text="${user.formattedName}"></td>
-        <td th:text="${user.email}"></td>
-        <td>
-            <span th:if="${#strings.contains(roleNames, 'ADMIN')}" class="badge badge-primary" th:text="#{acc.admin}">Administrator</span>
-            <span th:unless="${#strings.contains(roleNames, 'ADMIN')}" class="ksfx-muted" th:text="#{acc.normal}">Normal account</span>
-            <small class="ksfx-muted ksfx-pro-only" th:text="${roleNames}"></small>
-        </td>
-        <td><span th:text="${user.enabled} ? #{acc.active} : #{acc.blocked}" th:classappend="${!user.enabled} ? 'text-danger'">active</span></td>
-        <td class="ksfx-pro-only" th:text="${user.id}"></td>
-        <!-- Deleting yourself is blocked server-side too - not rendering the control just avoids
-             offering a click that can only end in an error message. -->
-        <td style="white-space:nowrap; text-align:right">
+<div class="ksfx-start ksfx-settings">
+    <div class="ksfx-card" id="pfAccounts">
+        <div class="ksfx-row" th:each="user : ${users}" th:with="roleNames=${#strings.listJoin(user.roles.![name], ', ')}, isAdmin=${#strings.contains(#strings.listJoin(user.roles.![name], ', '), 'ADMIN')}">
+            <span class="ksfx-kind" th:classappend="${!user.enabled} ? 'ksfx-kind--stuck'"><i class="fa" th:classappend="${isAdmin} ? 'fa-shield' : 'fa-user'"></i></span>
+            <div class="ksfx-grow">
+                <div class="ksfx-t">
+                    <a th:href="@{/admin/usermanagement/edit/{id}(id=${user.id})}" th:text="${user.username}">anna</a>
+                    <span th:if="${user.id == currentUserId}" class="badge badge-secondary" th:text="#{acc.you}">you</span>
+                    <span th:if="${isAdmin}" class="badge badge-primary" th:text="#{acc.admin}">Administrator</span>
+                    <span th:unless="${user.enabled}" class="badge badge-danger" th:text="#{acc.blocked}">blocked</span>
+                </div>
+                <div class="ksfx-s" style="overflow-wrap:anywhere"><span th:text="${user.formattedName}">Anna Huber</span><span th:if="${!#strings.isEmpty(user.email)}"> · <span th:text="${user.email}">anna@example.com</span></span><span class="ksfx-pro-only"> · <span th:text="${roleNames}">USER</span> · #<span th:text="${user.id}">1</span></span></div>
+            </div>
+            <!-- Deleting yourself is blocked server-side too - not rendering the control just avoids
+                 offering a click that can only end in an error message. -->
             <a th:href="@{/admin/usermanagement/edit/{id}(id=${user.id})}" class="ksfx-btn ksfx-btn--icon" th:title="#{apps.edit}" th:attr="aria-label=#{apps.edit}"><i class="fa fa-pencil"></i></a>
-            <a th:unless="${user.id == currentUserId}" th:attr="data-href=@{/admin/usermanagement/delete/{id}(id=${user.id})},aria-label=#{team.delete}" data-toggle="modal" data-target="#standard-confirm" class="ksfx-btn ksfx-btn--icon" th:title="#{team.delete}"><i class="fa fa-trash-o"></i></a>
-        </td>
-    </tr>
-    </tbody>
-</table>
+            <a th:unless="${user.id == currentUserId}" href="#" th:attr="data-href=@{/admin/usermanagement/delete/{id}(id=${user.id})},aria-label=#{team.delete}" data-toggle="modal" data-target="#standard-confirm" class="ksfx-btn ksfx-btn--icon" th:title="#{team.delete}"><i class="fa fa-trash-o"></i></a>
+        </div>
+    </div>
+</div>
 
 <footer th:replace="~{layout :: site-footer}" />
 </body>

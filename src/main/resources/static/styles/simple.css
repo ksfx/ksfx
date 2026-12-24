@@ -225,7 +225,7 @@ html.ksfx-simple .form-control { border-radius: 7px; border-color: #d0d5dd; }
 html.ksfx-simple .btn { border-radius: 7px; font-weight: 550; }
 html.ksfx-simple .list-group-item { border-radius: 10px; border-color: #e4e7ec; }
 /* Platform sub-pages: classic forms sit flush under the page head, text fields are white (autocomplete.css greys them). */
-html.ksfx-simple .ksfx-page-head ~ .container { max-width: 760px; margin-left: 0; padding-left: 0; padding-right: 0; }
+html.ksfx-simple .ksfx-page-head ~ .container { max-width: 816px; margin-left: 0; padding-left: 28px; padding-right: 28px; }
 html.ksfx-simple input.form-control[type=text] { background-color: #fff; }
 /* Automation: activities and reports */
 .ksfx-auto .ksfx-row .ksfx-t { font-weight: 600; color: var(--ks-tx); }
@@ -352,3 +352,24 @@ html.ksfx-simple .planner-sidebar, html.ksfx-simple .planner-switcher { overflow
 @media (max-width: 767.98px) { .ksfx-card:has(> table), .ksfx-card:has(> .table) { overflow-x: auto; -webkit-overflow-scrolling: touch; } }
 @media (max-width: 767.98px) { #agenticScheduleList { overflow-x: auto; -webkit-overflow-scrolling: touch; } #agenticScheduleList .agentic-schedule-table { min-width: 620px; } }
 @media (max-width: 767.98px) { html.ksfx-simple .issues-list-item-meta { flex-wrap: wrap; row-gap: 2px; } html.ksfx-simple .issues-list-item-main { min-width: 0; } }
+
+/* ---- platform subpages: scheduler, logs, data store, notes ---- */
+.ksfx-id { font-family: SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; overflow-wrap: anywhere; }
+.ksfx-log-row { align-items: flex-start; }
+.ksfx-log-msg { overflow-wrap: anywhere; white-space: pre-wrap; }
+.ksfx-log-trace { margin: 6px 0 0; padding: 10px; background: var(--ks-bg); border-radius: 8px; font-size: 12px; max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ksfx-log-row details summary { font-size: 12.5px; color: var(--ks-tx3); cursor: pointer; }
+@media (max-width: 767.98px) { #pfJobs .ksfx-row, #pfStore .ksfx-row, #pfNotes .ksfx-row { flex-wrap: wrap; } #pfJobs .ksfx-grow, #pfStore .ksfx-grow, #pfNotes .ksfx-grow { flex-basis: 70%; } }
+.ksfx-link-form { flex-wrap: wrap; gap: 8px; }
+.ksfx-link-form .ksfx-grow { min-width: 180px; flex: 1 1 180px; }
+/* page head lines up with the breadcrumb and the cards below it */
+.ksfx-page-head { padding: 0 28px; }
+.ksfx-page-head ~ .ksfx-start { padding-top: 12px; }
+.ksfx-page-head ~ .alert { margin-left: 28px; margin-right: 28px; }
+@media (max-width: 767.98px) {
+    .ksfx-page-head { padding: 0 14px; }
+    html.ksfx-simple .breadcrumb { padding-left: 14px; padding-right: 14px; }
+    html.ksfx-simple .ksfx-page-head ~ .container { padding-left: 14px; padding-right: 14px; }
+    .ksfx-page-head ~ .alert { margin-left: 14px; margin-right: 14px; }
+}
+.ksfx-start .ksfx-page-head, .ksfx-auto .ksfx-page-head, .container .ksfx-page-head, .container-fluid .ksfx-page-head { padding-left: 0; padding-right: 0; }

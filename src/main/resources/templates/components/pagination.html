@@ -8,24 +8,24 @@ page (Pageable):    the current page
 path (String):      path to the page with pagination
 -->
 <nav th:fragment="pagination" style="margin-bottom: 20px" th:with="basePath=${#strings.endsWith(path,'/') ? #strings.substring(path,0,#strings.length(path)-1) : path}">
-    <ul class="pagination justify-content-center" th:if="${page.totalPages > 0}">
+    <ul class="pagination justify-content-center" th:if="${page.totalPages > 1}">
         <li class="page-item disabled"  th:if="${!page.hasPrevious()}">
-            <span class="page-link">Previous</span>
+            <span class="page-link" th:text="#{page.prev}">Previous</span>
         </li>
         <li class="page-item" th:if="${page.hasPrevious()}">
-            <a th:href="${basePath} + @{/(page=${page.number-1},size=${page.size},sort=${page.sort?.toString()?.replaceAll(': ',',')})}" class="page-link">Previous</a>
+            <a th:href="${basePath} + @{/(page=${page.number-1},size=${page.size},sort=${page.sort.isSorted() ? page.sort.toString().replaceAll(': ',',') : null})}" class="page-link" th:text="#{page.prev}">Previous</a>
         </li>
         <th:block th:each="i: ${#numbers.sequence(((page.number - 4 < 0) ? 0 : page.number - 4), ((page.number + 4 + ((page.number < 4) ? (4 - page.number) : 0) > page.totalPages) ? (page.totalPages - 1) : page.number + 4 + ((page.number < 4) ? (4 - page.number) : 0)))}">
             <li th:if="${page.number == i}" class="page-item active"><span class="page-link" th:inline="text">[[${i}+1]]</span></li>
             <li th:unless="${page.number == i}" class="page-item">
-                <a th:href="${basePath} + @{/(page=${i},size=${page.size},sort=${page.sort?.toString()?.replaceAll(': ',',')})}" class="page-link" th:inline="text">[[${i}+1]]</a>
+                <a th:href="${basePath} + @{/(page=${i},size=${page.size},sort=${page.sort.isSorted() ? page.sort.toString().replaceAll(': ',',') : null})}" class="page-link" th:inline="text">[[${i}+1]]</a>
             </li>
         </th:block>
         <li th:if="${page.hasNext()}" class="page-item">
-            <a th:href="${basePath} + @{/(page=${page.number+1},size=${page.size},sort=${page.sort?.toString()?.replaceAll(': ',',')})}" class="page-link">Next</a>
+            <a th:href="${basePath} + @{/(page=${page.number+1},size=${page.size},sort=${page.sort.isSorted() ? page.sort.toString().replaceAll(': ',',') : null})}" class="page-link" th:text="#{page.next}">Next</a>
         </li>
         <li th:if="${!page.hasNext()}" class="page-item disabled">
-            <span class="page-link">Next</span>
+            <span class="page-link" th:text="#{page.next}">Next</span>
         </li>
     </ul>
 </nav>
