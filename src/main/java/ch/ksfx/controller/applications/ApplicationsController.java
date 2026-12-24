@@ -156,6 +156,45 @@ public class ApplicationsController
         return running;
     }
 
+    /**
+     * What answers on an address of this workspace without anybody having named it - asked by the
+     * start page and the sidebar ("For professionals") after the page is there, like {@link #status}.
+     */
+    @GetMapping("/unnamed")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public List<Map<String, Object>> unnamed()
+    {
+        Project project = requireProject();
+        List<ProjectPortsService.PortLink> links = projectPortsService.currentProjectPortLinks();
+        List<Map<String, Object>> result = new ArrayList<>();
+
+        if (links.isEmpty()) {
+            return result;
+        }
+
+        Set<Integer> named = new HashSet<>();
+
+        for (ProjectApplication app : projectApplicationDAO.getApplicationsForProject(project.getId())) {
+            if (app.getContainerPort() != null) {
+                named.add(app.getContainerPort());
+            }
+        }
+
+        Map<Integer, Boolean> listening = projectPortsService.knock(project);
+
+        for (ProjectPortsService.PortLink link : links) {
+            if (!named.contains(link.getContainerPort()) && Boolean.TRUE.equals(listening.get(link.getHostPort()))) {
+                Map<String, Object> entry = new java.util.LinkedHashMap<>();
+                entry.put("port", link.getContainerPort());
+                entry.put("url", link.getUrl());
+                entry.put("label", link.getLabel());
+                result.add(entry);
+            }
+        }
+
+        return result;
+    }
+
     @PostMapping("/save")
     public String save(@RequestParam(value = "id", required = false) Long id,
                        @RequestParam("name") String name,

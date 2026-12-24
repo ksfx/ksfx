@@ -465,3 +465,8 @@ html.ksfx-simple .agentic-schedule-btn--primary { background: var(--ks-blue); bo
     html.ksfx-simple .ksfx-md-toolbar button, html.ksfx-simple .ksfx-md-toolbar .ksfx-md-source-toggle { flex: 0 0 auto; min-width: 42px; min-height: 42px; font-size: 16px; }
     html.ksfx-simple .ksfx-md-toolbar .ksfx-md-source-toggle { margin-left: auto; padding: 0 12px; }
 }
+
+/* Start page, "For professionals": applications on top */
+.ksfx-start-apps { margin-bottom: 24px; }
+.ksfx-start-apps[hidden] { display: none; }
+@media (max-width: 767.98px) { #startApps .ksfx-row:not(.ksfx-row--link) { flex-wrap: wrap; } #startApps .ksfx-row:not(.ksfx-row--link) .ksfx-grow { flex: 1 1 calc(100% - 40px); } #startApps .ksfx-t { white-space: normal; overflow-wrap: anywhere; } #startApps .ksfx-row .ksfx-btn { margin-left: 0; } #startApps .ksfx-row .ksfx-btn:first-of-type { margin-left: 21px; } }

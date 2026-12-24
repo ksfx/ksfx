@@ -349,7 +349,7 @@
                              answers right now (filled in by ksfx-sidebar-apps.js, so no page waits for the check). -->
                         <th:block th:if="${ksfxpro and sbProject != null}">
                             <a th:href="@{/applications}" class="ksfx-sb-pro-item" th:classappend="${#strings.startsWith(ksfxRequestUri, '/applications')} ? 'on'"><i class="fa fa-rocket"></i> <span th:text="#{nav.applications}">Applications</span></a>
-                            <div class="ksfx-sb-apps ksfx-apps-live" id="ksfxSbApps" th:attr="data-status-url=@{/applications/status},data-on=#{nav.app.on},data-off=#{nav.app.off}">
+                            <div class="ksfx-sb-apps ksfx-apps-live" id="ksfxSbApps" th:attr="data-status-url=@{/applications/status},data-unnamed-url=@{/applications/unnamed},data-name-url=@{/applications},data-on=#{nav.app.on},data-off=#{nav.app.off}">
                                 <a th:each="app : ${@applicationsController.sidebarApplications(sbProject)}" class="ksfx-sb-app" th:href="@{/applications}" th:attr="data-app=${app.id}" th:title="${app.name}">
                                     <span class="ksfx-sb-dot"></span><span class="ksfx-sb-app-name" th:text="${app.name}">Application</span><span class="ksfx-sb-app-state ksfx-live-state"></span>
                                 </a>
