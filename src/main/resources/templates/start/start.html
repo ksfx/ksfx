@@ -79,6 +79,20 @@
                 </a>
             </div>
 
+            <!-- For professionals: the applications of the workspace with whether they run -->
+            <th:block th:if="${ksfxpro}">
+            <p class="ksfx-eyebrow ksfx-mt" th:text="#{nav.applications}">Applications</p>
+            <div class="ksfx-card ksfx-apps-live" id="startApps" th:attr="data-status-url=@{/applications/status},data-on=#{nav.app.on},data-off=#{nav.app.off}">
+                <div class="ksfx-row ksfx-row--empty" th:if="${#lists.isEmpty(applications)}"><span th:text="#{start.noapps}">No application yet.</span> <a th:href="@{/applications}" th:text="#{start.apps.add}">Add one</a></div>
+                <div class="ksfx-row" th:each="app : ${applications}" th:attr="data-app=${app.id}" th:with="address=${app.containerPort != null ? applicationAddresses[app.containerPort] : null}" th:title="${app.name}">
+                    <span class="ksfx-sb-dot"></span>
+                    <div class="ksfx-grow"><div class="ksfx-t" th:text="${app.name}">Shop</div><div class="ksfx-s ksfx-clip"><span class="ksfx-live-state">…</span><th:block th:if="${!#strings.isEmpty(app.description)}"> · <span th:text="${app.description}">What it is</span></th:block></div></div>
+                    <a class="ksfx-btn" th:if="${address != null}" th:href="${address}" target="_blank" rel="noopener" th:text="#{start.apps.open}">Open</a>
+                </div>
+                <a class="ksfx-row ksfx-row--link" th:unless="${#lists.isEmpty(applications)}" th:href="@{/applications}"><div class="ksfx-grow ksfx-s" th:text="#{start.apps.all}">All applications</div><i class="fa fa-angle-right ksfx-muted"></i></a>
+            </div>
+            </th:block>
+
             <p class="ksfx-eyebrow ksfx-mt" th:text="#{start.quick}">Quick actions</p>
             <div class="ksfx-card">
                 <a class="ksfx-row ksfx-row--link" th:href="@{/processes/templates}"><i class="fa fa-play ksfx-muted"></i><div class="ksfx-grow ksfx-t" th:text="#{start.quick.case}">Start a case</div><i class="fa fa-angle-right ksfx-muted"></i></a>

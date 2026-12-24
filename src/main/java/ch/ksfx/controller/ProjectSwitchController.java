@@ -50,7 +50,7 @@ public class ProjectSwitchController
     static String areaRoot(String returnTo)
     {
         if (returnTo == null || !returnTo.startsWith("/") || returnTo.startsWith("//")) {
-            return "/dashboard/";
+            return "/start";
         }
 
         for (String area : new String[] {"/wiki/", "/issues/", "/agentic/chat/", "/agentic/edit/", "/activity/activityedit/", "/activity/activityinstances/", "/publishing/publishingconfigurationedit/", "/publishing/publishingresourceedit/"}) {

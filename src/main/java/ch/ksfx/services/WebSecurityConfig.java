@@ -78,7 +78,7 @@ public class WebSecurityConfig
                         // member - the controllers apply the membership level; the personal pages (profile,
                         // password) live under /user/** outside /admin. Everything else under the
                         // Admin menu is an instance concern: role ADMIN only (membership concept, step 2).
-                        .requestMatchers("/admin/codelib/**", "/admin/dashboardmanager/**").authenticated()
+                        .requestMatchers("/admin/codelib/**").authenticated()
                         .requestMatchers("/admin/**", "/apiclients/**", "/noteviewer/**").hasAuthority("ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(form -> form

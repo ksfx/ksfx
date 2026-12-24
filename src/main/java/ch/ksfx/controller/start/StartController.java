@@ -55,13 +55,19 @@ public class StartController
         this.messages = messages;
     }
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.dao.ProjectApplicationDAO projectApplicationDAO;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.services.agentic.ProjectPortsService projectPortsService;
+
     @GetMapping({"/start", "/start/"})
-    public String start(Model model, java.util.Locale locale)
+    public String start(Model model, java.util.Locale locale, jakarta.servlet.http.HttpServletRequest request)
     {
         Project project = projectContextService.current();
 
         if (project == null) {
-            return "redirect:/dashboard/";
+            return "redirect:/noproject";
         }
 
         User user = userScope.currentUser();
@@ -104,6 +110,19 @@ public class StartController
         model.addAttribute("recentTasks", recentTasksService.recentTasks(project));
         model.addAttribute("agents", agentDAO.getAgentsForProject(project.getId()));
         model.addAttribute("canWrite", projectContextService.canWrite());
+
+        // For professionals: what the workspace runs, with the address of each (whether it runs is
+        // filled in by the page afterwards - the check takes a moment, see ApplicationsController.status).
+        if (Boolean.TRUE.equals(request.getAttribute(ch.ksfx.services.DisplayModeInterceptor.UI_PRO))) {
+            Map<Integer, String> addresses = new HashMap<>();
+
+            for (ch.ksfx.services.agentic.ProjectPortsService.PortLink link : projectPortsService.currentProjectPortLinks()) {
+                addresses.put(link.getContainerPort(), link.getUrl());
+            }
+
+            model.addAttribute("applications", projectApplicationDAO.getApplicationsForProject(project.getId()));
+            model.addAttribute("applicationAddresses", addresses);
+        }
 
         return "start/start";
     }

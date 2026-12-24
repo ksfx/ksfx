@@ -29,6 +29,13 @@ public class HomeController
         this.genericDataStoreDAO = genericDataStoreDAO;
     }
 
+    /** The dashboard is gone (2026-12-24): old links and bookmarks land on the start page. */
+    @RequestMapping({"/dashboard", "/dashboard/"})
+    public String formerDashboard()
+    {
+        return "redirect:/start";
+    }
+
     /**
      * The front door. Signed in: straight to work - the start page on the simple level, the
      * dashboard on the classic one. Not signed in: the sign-in page (with the public start page's

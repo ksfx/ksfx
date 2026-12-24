@@ -60,7 +60,7 @@ public class PlannerController
         Project project = projectContextService.current();
 
         if (project == null) {
-            return "redirect:/dashboard/";
+            return "redirect:/start";
         }
 
         userScope.requireRead(project);
@@ -146,7 +146,7 @@ public class PlannerController
         Project project = projectContextService.current();
 
         if (project == null) {
-            return "redirect:/dashboard/";
+            return "redirect:/start";
         }
 
         userScope.requireWrite(project);
