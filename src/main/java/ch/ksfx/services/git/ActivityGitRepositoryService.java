@@ -381,6 +381,16 @@ public class ActivityGitRepositoryService
         }
     }
 
+    /**
+     * The folder of a published container program inside the working copy (programs/activities/&lt;slug&gt;
+     * or programs/reports/&lt;slug&gt;) - a directory, unlike every Groovy gitPath, and outside the
+     * directories the reconciliation sweeps for orphans.
+     */
+    public Path resolveProgramDirectory(Project project, String gitPath) throws IOException
+    {
+        return resolveFile(project, gitPath);
+    }
+
     /** Lists the git-relative paths of every file currently under the given directory in the working copy. */
     public List<String> listFiles(Project project, String directory) throws IOException
     {

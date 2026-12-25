@@ -83,4 +83,5 @@
     <include file="20261224110000_ai_billing.sql" relativeToChangelogFile="true"/>
     <include file="20261225090000_drop_empty_legacy_tables.sql" relativeToChangelogFile="true"/>
     <include file="20261225091000_drop_legacy_seed_tables.sql" relativeToChangelogFile="true"/>
+    <include file="20261226090000_container_programs.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>

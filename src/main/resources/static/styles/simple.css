@@ -511,3 +511,18 @@ body.ksfx-login-page .ksfx-install-hint { margin: 12px 14px 0; }
 /* Signed in: the cookie line keeps clear of the sidebar and, on phones, of the tab bar */
 html.ksfx-simple .cc-window.cc-floating { left: var(--ks-sb); }
 @media (max-width: 767.98px) { html.ksfx-simple .cc-window.cc-floating { left: 0; bottom: calc(60px + env(safe-area-inset-bottom, 0px)); padding-bottom: 10px; } }
+
+/* Programs from the container: run form, result files, sandboxed report frame */
+.ksfx-program-command { margin: 0 0 6px; padding: 10px 12px; background: #f6f7f9; border: 1px solid var(--ks-line, #e4e7ec); border-radius: 8px; font-size: 13px; white-space: pre-wrap; word-break: break-word; }
+.ksfx-program-req { color: #b42318; }
+.ksfx-program-check { display: flex; gap: 8px; align-items: center; font-weight: 500; margin: 0; }
+.ksfx-program-check input { width: 18px; height: 18px; flex: none; }
+.ksfx-program-files { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.ksfx-program-files a { white-space: nowrap; }
+.ksfx-report-frame { display: block; width: 100%; height: 70vh; min-height: 200px; border: 0; background: #fff; }
+/* Earlier runs on a phone: what happened gets the full width, the buttons go underneath */
+@media (max-width: 640px) {
+    .ksfx-auto-runs .ksfx-row { flex-wrap: wrap; }
+    .ksfx-auto-runs .ksfx-row .ksfx-grow { flex: 1 1 calc(100% - 70px); }
+    .ksfx-auto-runs .ksfx-row > .ksfx-btn:first-of-type { margin-left: 54px; }
+}

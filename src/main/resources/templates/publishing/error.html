@@ -8,11 +8,21 @@
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li th:replace="~{layout :: project-crumb}"></li>
-        <li class="breadcrumb-item active">Error While Loading Analysis</li>
+        <li class="breadcrumb-item active" th:text="${(programFailed or groovyRefused) and pageHeaderTitle != null} ? ${pageHeaderTitle} : 'Error While Loading Analysis'">Error While Loading Analysis</li>
     </ol>
 </nav>
 
-<div class="container">
+<div class="ksfx-start ksfx-settings" th:if="${programFailed or groovyRefused}">
+    <div class="ksfx-card ksfx-apps-empty">
+        <span class="ksfx-kind ksfx-kind--stuck"><i class="fa fa-exclamation"></i></span>
+        <div>
+            <div class="ksfx-t" th:text="${groovyRefused} ? #{program.groovy.refused.title} : #{program.report.failed.title}">This report did not work</div>
+            <p th:text="${groovyRefused} ? #{program.groovy.refused.text} : #{program.report.failed.text}">The program behind it ended with an error. Ask the teammate who built it to have a look.</p>
+            <a class="ksfx-btn" sec:authorize="isAuthenticated()" th:href="@{/publishing/}" th:text="#{nav.reports}">Reports</a>
+        </div>
+    </div>
+</div>
+<div class="container" th:unless="${programFailed or groovyRefused}">
     <h1>Oooops! You weren't supposed to see this</h1>
     <h4>The page you are looking for no longer exists or is currently being updated. Please come back later and navigate here from the <a th:href="@{/}">home page</a>.</h4>
 </div>

@@ -40,8 +40,19 @@
             <small class="form-text text-muted" th:if="${activity.id != null and !#strings.isEmpty(activity.cronSchedule) and !activity.cronScheduleEnabled}" th:text="#{auto.f.paused}">The timetable is paused at the moment. It is switched on again when you choose a time here, or from the list.</small>
         </div>
 
+        <!-- Its work is a program a teammate built in the workspace's container: people set name and timetable, the teammate changes the program. -->
+        <div class="ksfx-auto-hint" th:if="${activity.program}">
+            <span class="ksfx-kind"><i class="fa fa-cube"></i></span>
+            <div>
+                <div class="ksfx-t" th:text="#{program.hint.title}">Built by your team</div>
+                <p th:text="${programSpec != null and !#strings.isEmpty(programSpec.description)} ? ${programSpec.description} : #{program.hint.text}">What it does was built by an AI teammate. To change it, ask the teammate.</p>
+                <p class="ksfx-s" th:if="${programSpec != null and !#lists.isEmpty(programSpec.inputs)}"><span th:text="#{program.hint.asks}">It asks for:</span> <span th:each="input, st : ${programSpec.inputs}" th:text="${input.label} + (${st.last} ? '' : ', ')">Month</span></p>
+                <a class="ksfx-btn" th:href="@{/agentic/}" th:text="#{auto.ask.team}">Ask your team</a>
+            </div>
+        </div>
+
         <!-- What the activity does is a program. Somebody who cannot read it should not have to: an AI teammate writes it. -->
-        <div class="ksfx-auto-hint">
+        <div class="ksfx-auto-hint" th:unless="${activity.program}">
             <span class="ksfx-kind"><i class="fa fa-magic"></i></span>
             <div>
                 <div class="ksfx-t" th:text="#{auto.code.hint.title}">What it does is written as a small program</div>
@@ -64,7 +75,12 @@
                 <div class="text-danger" th:if="${#fields.hasErrors('cronSchedule')}" th:text="#{activity.cron.schedule.not.valid}">Cron Schedule not valid</div>
                 <input type="text" class="form-control" id="cronSchedule" th:field="*{cronSchedule}" placeholder="0 0 9 * * ?" />
             </div>
-            <div class="form-group">
+            <div class="form-group" th:if="${activity.program}">
+                <label th:text="#{program.pro.command}">Command</label>
+                <pre class="ksfx-program-command" th:text="${programSpec.command}">python3 main.py</pre>
+                <small class="form-text text-muted"><span th:text="#{program.pro.folder}">Published folder:</span> <code th:text="${programFolder}">shared/ksfx/activities/x</code><th:block th:if="${!#strings.isEmpty(programSpec.setup)}"> · <span th:text="#{program.pro.setup}">Set-up:</span> <code th:text="${programSpec.setup}">pip install</code></th:block></small>
+            </div>
+            <div class="form-group" th:unless="${activity.program}">
                 <label for="groovyCode" th:text="#{activity.groovy.code}">Groovy Code</label>
                 <div class="text-danger ksfx-auto-codeerror" th:if="${#fields.hasErrors('groovyCode')}" th:errors="*{groovyCode}">Groovy code not valid</div>
                 <textarea class="form-control ksfx-auto-code" id="groovyCode" th:field="*{groovyCode}" spellcheck="false"></textarea>

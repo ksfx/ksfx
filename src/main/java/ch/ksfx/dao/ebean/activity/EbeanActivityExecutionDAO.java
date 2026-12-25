@@ -17,6 +17,9 @@
 
 package ch.ksfx.dao.ebean.activity;
 
+import ch.ksfx.services.program.ContainerActivityExecution;
+import ch.ksfx.services.program.ContainerProgramService;
+import ch.ksfx.services.program.GroovyGate;
 import ch.ksfx.dao.activity.ActivityExecutionDAO;
 import ch.ksfx.model.activity.Activity;
 import ch.ksfx.model.activity.ActivityExecution;
@@ -43,6 +46,27 @@ public class EbeanActivityExecutionDAO implements ActivityExecutionDAO
     @Override
     public ActivityExecution getActivityExecution(Activity activity)
     {
+        if (activity.isProgram()) {
+            return new ContainerActivityExecution((ContainerProgramService) serviceProvider.getService(ContainerProgramService.class), activity);
+        }
+
+        if (!GroovyGate.allowed(activity.getProject())) {
+            // Never compile Groovy for an isolated workspace: the run fails with the reason.
+            return new ActivityExecution()
+            {
+                @Override
+                public java.util.List<ch.ksfx.model.activity.ActivityInstancePersistentData> executeActivity(java.util.List<ch.ksfx.model.activity.ActivityInstanceParameter> activityInstanceParameters)
+                {
+                    throw new GroovyGate.NotAllowedException();
+                }
+
+                @Override
+                public void terminateActivity()
+                {
+                }
+            };
+        }
+
         try {
             String groovyCode = activity.getGroovyCode();
 

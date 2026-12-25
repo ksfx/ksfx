@@ -40,7 +40,16 @@
             <small class="form-text text-muted" th:text="#{auto.rep.when.hint}">A prepared report opens at once. Without a timetable it is put together when you open it.</small>
         </div>
 
-        <div class="ksfx-auto-hint">
+        <div class="ksfx-auto-hint" th:if="${publishingConfiguration.program}">
+            <span class="ksfx-kind"><i class="fa fa-cube"></i></span>
+            <div>
+                <div class="ksfx-t" th:text="#{program.hint.title}">Built by your team</div>
+                <p th:text="${programSpec != null and !#strings.isEmpty(programSpec.description)} ? ${programSpec.description} : #{program.hint.text.rep}">What it shows was built by an AI teammate. To change it, ask the teammate.</p>
+                <a class="ksfx-btn" th:href="@{/agentic/}" th:text="#{auto.ask.team}">Ask your team</a>
+            </div>
+        </div>
+
+        <div class="ksfx-auto-hint" th:unless="${publishingConfiguration.program}">
             <span class="ksfx-kind"><i class="fa fa-magic"></i></span>
             <div>
                 <div class="ksfx-t" th:text="#{auto.rep.hint.title}">What it shows is written as a small program</div>
@@ -99,7 +108,12 @@
                     <input type="checkbox" class="form-check-input" id="allowInternalLoad" th:field="*{allowInternalLoad}" />
                     <label for="allowInternalLoad" class="form-check-label"><span th:text="#{publishing.always.allow.load.from.127.0}" th:remove="tag">Always Allow Load from 127.0.0.1 (required for background load and scheduled autoload)</span></label>
                 </div>
-            <div class="form-group">
+            <div class="form-group" th:if="${publishingConfiguration.program}">
+                <label th:text="#{program.pro.command}">Command</label>
+                <pre class="ksfx-program-command" th:text="${programSpec.command}">python3 main.py</pre>
+                <small class="form-text text-muted"><span th:text="#{program.pro.folder}">Published folder:</span> <code th:text="${programFolder}">shared/ksfx/reports/x</code> · <span th:text="#{program.pro.output}">Shows:</span> <code th:text="${programSpec.output}">index.html</code><th:block th:if="${!#strings.isEmpty(programSpec.setup)}"> · <span th:text="#{program.pro.setup}">Set-up:</span> <code th:text="${programSpec.setup}">pip install</code></th:block></small>
+            </div>
+            <div class="form-group" th:unless="${publishingConfiguration.program}">
                 <label for="publishingStrategy" th:text="#{publishing.publishing.strategy}">Publishing Strategy</label>
                 <div class="text-danger ksfx-auto-codeerror" th:if="${#fields.hasErrors('publishingStrategy')}" th:errors="*{publishingStrategy}">Groovy code not valid</div>
                 <textarea class="form-control ksfx-auto-code" id="publishingStrategy" th:field="*{publishingStrategy}" spellcheck="false"></textarea>
@@ -112,7 +126,7 @@
         </div>
     </form>
 
-    <details class="ksfx-pro ksfx-auto-more" th:if="${publishingConfiguration.id != null}" th:open="${ksfxpro}">
+    <details class="ksfx-pro ksfx-auto-more" th:if="${publishingConfiguration.id != null and !publishingConfiguration.program}" th:open="${ksfxpro}">
         <summary><i class="fa fa-sliders"></i> <span th:text="#{auto.rep.more}">For professionals: resources and stored data</span></summary>
         <div class="ksfx-card ksfx-auto-form">
 

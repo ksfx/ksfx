@@ -1712,6 +1712,11 @@ public class AgentTurnService
             schedulingPrompt += projectSecretService.promptSection(agent, agentApiBaseUrl);
         }
 
+        // Programs exist only where there is a container to run them in.
+        if (agent.getProject() != null && agent.getProject().getDockerIsolationEnabled()) {
+            schedulingPrompt += ch.ksfx.services.program.ContainerProgramService.promptSection(agentApiBaseUrl);
+        }
+
         // Only while mail actually works - an agent should not be told about a dead endpoint.
         if (mailService.isAvailable()) {
             schedulingPrompt += "\nDu kannst E-Mails verschicken - ebenfalls per curl mit $KSFX_AGENT_TOKEN. Die Mail geht "

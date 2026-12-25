@@ -124,7 +124,7 @@ public class GitSyncReconciliationService
 
     private void reconcileActivities(Project project, Result result) throws IOException
     {
-        List<Activity> activities = activityDAO.getAllActivities().stream().filter(a -> belongsTo(a.getProject(), project)).collect(Collectors.toList());
+        List<Activity> activities = activityDAO.getAllActivities().stream().filter(a -> !a.isProgram() && belongsTo(a.getProject(), project)).collect(Collectors.toList());
 
         Set<String> expectedPaths = new HashSet<>();
         for (Activity activity : activities) {
@@ -200,7 +200,7 @@ public class GitSyncReconciliationService
 
     private void reconcileReports(Project project, Result result) throws IOException
     {
-        List<PublishingConfiguration> reports = publishingConfigurationDAO.getAllPublishingConfigurations().stream().filter(r -> belongsTo(r.getProject(), project)).collect(Collectors.toList());
+        List<PublishingConfiguration> reports = publishingConfigurationDAO.getAllPublishingConfigurations().stream().filter(r -> !r.isProgram() && belongsTo(r.getProject(), project)).collect(Collectors.toList());
 
         Set<String> expectedPaths = new HashSet<>();
         for (PublishingConfiguration report : reports) {

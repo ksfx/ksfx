@@ -52,6 +52,12 @@ public class PublishingConfiguration
 	private String cronSchedule;
 	private boolean cronScheduleEnabled;
 	private String gitPath;
+    // What runs: GROOVY = a script inside KSFX (workspaces without isolation only), PROGRAM = a
+    // program published from the workspace's container (see ContainerProgramService).
+    private String kind = "GROOVY";
+    private String programSlug;
+    @Lob
+    private String programSpec;
     @OneToMany(mappedBy = "publishingConfiguration")
     private List<PublishingConfigurationCacheData> publishingConfigurationCacheDatas;
 
@@ -250,5 +256,40 @@ public class PublishingConfiguration
     public void setProject(Project project)
     {
         this.project = project;
+    }
+
+    public String getKind()
+    {
+        return kind == null || kind.isEmpty() ? "GROOVY" : kind;
+    }
+
+    public void setKind(String kind)
+    {
+        this.kind = kind;
+    }
+
+    public boolean isProgram()
+    {
+        return "PROGRAM".equals(getKind());
+    }
+
+    public String getProgramSlug()
+    {
+        return programSlug;
+    }
+
+    public void setProgramSlug(String programSlug)
+    {
+        this.programSlug = programSlug;
+    }
+
+    public String getProgramSpec()
+    {
+        return programSpec;
+    }
+
+    public void setProgramSpec(String programSpec)
+    {
+        this.programSpec = programSpec;
     }
 }

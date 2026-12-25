@@ -1,5 +1,8 @@
 package ch.ksfx.controller.publishing;
 
+import ch.ksfx.services.program.ContainerProgramService;
+import ch.ksfx.services.program.GroovyGate;
+import ch.ksfx.services.program.ProgramSpec;
 import ch.ksfx.services.publishing.PublishingStrategyConstructors;
 
 import ch.ksfx.web.ListSearch;
@@ -119,11 +122,17 @@ public class PublishingController
     {
         PublishingConfiguration publishingConfiguration = new PublishingConfiguration();
 
+        if (publishingConfigurationId == null && !GroovyGate.allowed(projectContextService.current())) {
+            return "redirect:/publishing/"; // the list says how reports come about here
+        }
+
         if (publishingConfigurationId != null) {
             publishingConfiguration = publishingConfigurationDAO.getPublishingConfigurationForId(publishingConfigurationId);
             projectContextService.follow(publishingConfiguration.getProject()); // deep links win
 
-            if (ActivityGitRepositoryService.hasGitPath(publishingConfiguration.getGitPath()) && activityGitRepositoryService.isActive(publishingConfiguration.getProject())) {
+            if (publishingConfiguration.isProgram()) {
+                addProgramModel(publishingConfiguration, model);
+            } else if (ActivityGitRepositoryService.hasGitPath(publishingConfiguration.getGitPath()) && activityGitRepositoryService.isActive(publishingConfiguration.getProject())) {
                 try {
                     activityGitRepositoryService.sync(publishingConfiguration.getProject());
                     publishingConfiguration.setPublishingStrategy(activityGitRepositoryService.readActivitySource(publishingConfiguration.getProject(), publishingConfiguration.getGitPath()));
@@ -167,6 +176,25 @@ public class PublishingController
     @PostMapping({"/publishingconfigurationedit", "/publishingconfigurationedit/{id}"})
     public String publishingConfigurationSubmit(@PathVariable(value = "id", required = false) Long publishingConfigurationId, @Valid @ModelAttribute PublishingConfiguration publishingConfiguration, BindingResult bindingResult, Model model, Pageable pageable, RedirectAttributes redirectAttributes)
     {
+        // A report whose work is a program from the container keeps everything about the program;
+        // people change name, address, timetable and visibility. Anything else is Groovy - never
+        // compiled or saved for an isolated workspace, and never with program fields from a form.
+        PublishingConfiguration storedConfiguration = publishingConfiguration.getId() != null ? publishingConfigurationDAO.getPublishingConfigurationForId(publishingConfiguration.getId()) : null;
+
+        if (storedConfiguration != null && storedConfiguration.isProgram()) {
+            publishingConfiguration.setKind(storedConfiguration.getKind());
+            publishingConfiguration.setProgramSlug(storedConfiguration.getProgramSlug());
+            publishingConfiguration.setProgramSpec(storedConfiguration.getProgramSpec());
+            publishingConfiguration.setGitPath(storedConfiguration.getGitPath());
+            publishingConfiguration.setPublishingStrategy("");
+            addProgramModel(storedConfiguration, model);
+        } else {
+            GroovyGate.require(storedConfiguration != null && storedConfiguration.getProject() != null ? storedConfiguration.getProject() : projectContextService.current());
+            publishingConfiguration.setKind("GROOVY");
+            publishingConfiguration.setProgramSlug(null);
+            publishingConfiguration.setProgramSpec(null);
+        }
+
         // No address given (the simple form does not ask for one): derive it from the name, and
         // keep it unique - the viewer finds a report by this address. No "-" (the viewer reads
         // "a-b" as resource b of report a) and not only digits (read as an id).
@@ -205,7 +233,7 @@ public class PublishingController
         publishingConfiguration.setProject(previousConfiguration != null && previousConfiguration.getProject() != null ? previousConfiguration.getProject() : projectContextService.current());
         userScope.requireWrite(publishingConfiguration.getProject());
 
-        if (activityGitRepositoryService.isActive(publishingConfiguration.getProject())) {
+        if (!publishingConfiguration.isProgram() && activityGitRepositoryService.isActive(publishingConfiguration.getProject())) {
             try {
                 if (!ActivityGitRepositoryService.hasGitPath(publishingConfiguration.getGitPath())) {
                     String slug = activityGitRepositoryService.uniqueSlug(publishingConfiguration.getProject(), 
@@ -287,6 +315,10 @@ public class PublishingController
             }
         }
 
+        if (publishingConfiguration.isProgram()) {
+            return;
+        }
+
         try {
             GroovyClassLoader groovyClassLoader = new GroovyClassLoader();
             Class clazz = groovyClassLoader.parseClass(publishingConfiguration.getPublishingStrategy());
@@ -297,14 +329,35 @@ public class PublishingController
         }
     }
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ContainerProgramService containerProgramService;
+
+    /** Groovy is for workspaces without isolation only; an isolated one gets its reports as programs from its team. */
+    @ModelAttribute("groovyAllowed")
+    public boolean groovyAllowed()
+    {
+        return GroovyGate.allowed(projectContextService.current());
+    }
+
+    private void addProgramModel(PublishingConfiguration publishingConfiguration, Model model)
+    {
+        model.addAttribute("programSpec", ProgramSpec.stored(publishingConfiguration.getProgramSpec()));
+        model.addAttribute("programFolder", "shared/" + ContainerProgramService.PUBLISHED_DIRECTORY + "/" + ContainerProgramService.Type.REPORT.directory + "/" + publishingConfiguration.getProgramSlug());
+    }
+
     @GetMapping("/publishingconfigurationdelete/{id}")
     public String publishingConfigurationDelete(@PathVariable(value = "id", required = false) Long publishingConfigurationId, RedirectAttributes redirectAttributes)
     {
         PublishingConfiguration publishingConfiguration = publishingConfigurationDAO.getPublishingConfigurationForId(publishingConfigurationId);
         userScope.requireWrite(publishingConfiguration.getProject());
+
+        if (publishingConfiguration.isProgram()) {
+            containerProgramService.remove(publishingConfiguration.getProject(), ContainerProgramService.Type.REPORT, publishingConfiguration.getProgramSlug(), publishingConfiguration.getGitPath(), "KSFX");
+        }
+
         // deleting the configuration cascades (DB foreign key) to its resources without going
         // through publishingResourceDAO, so their git files have to be cleaned up here too
-        if (activityGitRepositoryService.isActive(publishingConfiguration.getProject())) {
+        if (!publishingConfiguration.isProgram() && activityGitRepositoryService.isActive(publishingConfiguration.getProject())) {
             try {
                 activityGitRepositoryService.sync(publishingConfiguration.getProject());
 
@@ -398,6 +451,7 @@ public class PublishingController
                 publishingResource.getPublishingConfiguration() != null && publishingResource.getPublishingConfiguration().getId() != null
                         ? publishingResource.getPublishingConfiguration().getId() : publishingConfigurationId));
         userScope.requireWrite(publishingResource.getPublishingConfiguration().getProject());
+        GroovyGate.require(publishingResource.getPublishingConfiguration().getProject());
         validatePublishingResource(publishingResource, bindingResult);
 
         if (bindingResult.hasErrors()) {

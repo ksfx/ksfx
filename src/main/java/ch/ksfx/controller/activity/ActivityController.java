@@ -1,5 +1,9 @@
 package ch.ksfx.controller.activity;
 
+import ch.ksfx.services.program.ContainerActivityExecution;
+import ch.ksfx.services.program.ContainerProgramService;
+import ch.ksfx.services.program.GroovyGate;
+import ch.ksfx.services.program.ProgramSpec;
 import org.springframework.data.domain.PageRequest;
 import java.util.HashMap;
 import java.util.Map;
@@ -76,6 +80,16 @@ public class ActivityController
         this.activityGitRepositoryService = activityGitRepositoryService;
     }
 
+    @Autowired
+    private ContainerProgramService containerProgramService;
+
+    /** Groovy is for workspaces without isolation only; an isolated one gets its activities as programs from its team. */
+    @ModelAttribute("groovyAllowed")
+    public boolean groovyAllowed()
+    {
+        return GroovyGate.allowed(projectContextService.current());
+    }
+
     @ModelAttribute("gitSyncActive")
     public boolean gitSyncActive()
     {
@@ -123,6 +137,17 @@ public class ActivityController
         model.addAttribute("activity", activityDAO.getActivityForId(activityId));
         model.addAttribute("activityInstancesPage", activityInstancePage);
 
+        Activity shown = activityDAO.getActivityForId(activityId);
+        Map<Long, java.util.Set<String>> resultFiles = new HashMap<>();
+
+        if (shown.isProgram()) {
+            for (ActivityInstance instance : activityInstancePage.getContent()) {
+                resultFiles.put(instance.getId(), containerProgramService.resultFiles(shown.getProject(), ContainerActivityExecution.runKeyFor(instance.getId())).keySet());
+            }
+        }
+
+        model.addAttribute("resultFiles", resultFiles);
+
         return "activity/activity_instances_viewer";
     }
 
@@ -131,9 +156,23 @@ public class ActivityController
     {
         if (activityId == null) {
             userScope.requireWrite(projectContextService.current()); // a new activity is a write into the current project
+
+            if (!GroovyGate.allowed(projectContextService.current())) {
+                return "redirect:/activity/"; // the list says how activities come about here
+            }
         }
 
         Activity activity = new Activity();
+
+        if (activityId != null && activityDAO.getActivityForId(activityId).isProgram()) {
+            activity = activityDAO.getActivityForId(activityId);
+            projectContextService.follow(activity.getProject());
+            model.addAttribute("allActivityCategories", activityDAO.getAllActivityCategoriesForProject(projectContextService.current().getId()));
+            model.addAttribute("activity", activity);
+            addProgramModel(activity, model);
+
+            return "activity/activity_edit";
+        }
 
         if (activityId != null) {
             activity = activityDAO.getActivityForId(activityId);
@@ -177,6 +216,19 @@ public class ActivityController
     public String activitySubmit(@PathVariable(value = "id", required = false) Long activityId, @Valid @ModelAttribute Activity activity, BindingResult bindingResult,
                                  @RequestParam(value = "run", defaultValue = "false") boolean run, Model model, RedirectAttributes redirectAttributes)
     {
+        Activity storedActivity = activity.getId() != null ? activityDAO.getActivityForId(activity.getId()) : null;
+
+        if (storedActivity != null && storedActivity.isProgram()) {
+            return programSubmit(storedActivity, activity, bindingResult, run, model, redirectAttributes);
+        }
+
+        // Nothing of the form may be compiled, let alone saved, for an isolated workspace. And the
+        // program fields are never taken from a form.
+        GroovyGate.require(storedActivity != null && storedActivity.getProject() != null ? storedActivity.getProject() : projectContextService.current());
+        activity.setKind("GROOVY");
+        activity.setProgramSlug(null);
+        activity.setProgramSpec(null);
+
         activityValidate(activity, bindingResult);
 
         if (bindingResult.hasErrors()) {
@@ -261,6 +313,185 @@ public class ActivityController
         return "redirect:/activity/activityedit/" + activity.getId();
     }
 
+    private void addProgramModel(Activity activity, Model model)
+    {
+        model.addAttribute("programSpec", ProgramSpec.stored(activity.getProgramSpec()));
+        model.addAttribute("programFolder", "shared/" + ContainerProgramService.PUBLISHED_DIRECTORY + "/" + ContainerProgramService.Type.ACTIVITY.directory + "/" + activity.getProgramSlug());
+    }
+
+    /**
+     * Saving an activity whose work is a program from the container: people own its name, category
+     * and timetable - the program itself only changes when a teammate publishes it again.
+     */
+    private String programSubmit(Activity stored, Activity form, BindingResult bindingResult, boolean run, Model model, RedirectAttributes redirectAttributes)
+    {
+        userScope.requireWrite(stored.getProject());
+
+        String name = form.getName() != null ? form.getName().trim() : "";
+        String cron = form.getCronSchedule() != null ? form.getCronSchedule().trim() : "";
+        boolean nameBad = name.isEmpty() || name.length() > 255;
+        boolean cronBad = !cron.isEmpty() && !CronExpression.isValidExpression(cron);
+
+        if (nameBad || cronBad) {
+            org.springframework.validation.BeanPropertyBindingResult errors = new org.springframework.validation.BeanPropertyBindingResult(form, "activity");
+
+            if (nameBad) {
+                errors.rejectValue("name", "activity.name", "Name not valid");
+            }
+
+            if (cronBad) {
+                errors.rejectValue("cronSchedule", "activity.cronSchedule", "Cron Schedule not valid");
+            }
+
+            form.setKind(stored.getKind());
+            form.setProgramSlug(stored.getProgramSlug());
+            form.setProgramSpec(stored.getProgramSpec());
+            model.addAttribute(org.springframework.validation.BindingResult.MODEL_KEY_PREFIX + "activity", errors);
+            model.addAttribute("activity", form);
+            model.addAttribute("allActivityCategories", activityDAO.getAllActivityCategoriesForProject(projectContextService.current().getId()));
+            addProgramModel(stored, model);
+
+            return "activity/activity_edit";
+        }
+
+        stored.setName(name);
+        stored.setCronSchedule(cron.isEmpty() ? null : cron);
+        stored.setCronScheduleEnabled(!cron.isEmpty() && form.getCronScheduleEnabled());
+        stored.setActivityCategory(form.getActivityCategory() != null && form.getActivityCategory().getId() != null && form.getActivityCategory().getId() != 0
+                ? activityDAO.getActivityCategoryForId(form.getActivityCategory().getId()) : null);
+
+        activityDAO.saveOrUpdateActivity(stored);
+
+        try {
+            schedulerService.deleteJob("Activity" + stored.getId().toString(), "Activities");
+
+            if (stored.getCronScheduleEnabled()) {
+                schedulerService.scheduleActivity(stored);
+            }
+        } catch (SchedulerException e) {
+            redirectAttributes.addFlashAttribute("gitSyncWarning", e.getMessage());
+        }
+
+        if (run) {
+            return "redirect:/activity/activityrun/" + stored.getId();
+        }
+
+        redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("Saved."));
+
+        return "redirect:/activity/activityedit/" + stored.getId();
+    }
+
+    /** The form a person fills in to start a program that asks for inputs. */
+    @GetMapping("/programrun/{id}")
+    public String programRun(@PathVariable("id") Long activityId, Model model)
+    {
+        Activity activity = activityDAO.getActivityForId(activityId);
+        userScope.requireWrite(activity.getProject());
+        projectContextService.follow(activity.getProject());
+
+        if (!activity.isProgram()) {
+            return "redirect:/activity/activityrun/" + activityId;
+        }
+
+        model.addAttribute("activity", activity);
+        model.addAttribute("programSpec", ProgramSpec.stored(activity.getProgramSpec()));
+        model.addAttribute("values", new HashMap<String, String>());
+
+        return "activity/program_run";
+    }
+
+    @PostMapping("/programrun/{id}")
+    public String programRunSubmit(@PathVariable("id") Long activityId, HttpServletRequest request, Model model)
+    {
+        Activity activity = activityDAO.getActivityForId(activityId);
+        userScope.requireWrite(activity.getProject());
+
+        if (!activity.isProgram()) {
+            return "redirect:/activity/";
+        }
+
+        ProgramSpec spec = ProgramSpec.stored(activity.getProgramSpec());
+        Map<String, String> values = new java.util.LinkedHashMap<>();
+        java.util.List<String> missing = new java.util.ArrayList<>();
+
+        for (ProgramSpec.Input input : spec.inputs) {
+            String value = request.getParameter("in_" + input.key);
+
+            if ("checkbox".equals(input.type)) {
+                value = value != null ? "true" : "false";
+            }
+
+            value = value == null ? "" : value.trim();
+
+            if (value.length() > 10000) {
+                value = value.substring(0, 10000);
+            }
+
+            if ("select".equals(input.type) && !value.isEmpty() && (input.options == null || !input.options.contains(value))) {
+                value = "";
+            }
+
+            if (input.required && value.isEmpty()) {
+                missing.add(input.key);
+            }
+
+            values.put(input.key, value);
+        }
+
+        if (!missing.isEmpty()) {
+            model.addAttribute("activity", activity);
+            model.addAttribute("programSpec", spec);
+            model.addAttribute("values", values);
+            model.addAttribute("missing", missing);
+
+            return "activity/program_run";
+        }
+
+        ActivityInstance activityInstance = new ActivityInstance();
+        activityInstance.setActivity(activity);
+        activityInstanceDAO.saveOrUpdateActivityInstance(activityInstance);
+
+        for (Map.Entry<String, String> value : values.entrySet()) {
+            ActivityInstanceParameter parameter = new ActivityInstanceParameter();
+            parameter.setActivityInstance(activityInstance);
+            parameter.setDataKey(value.getKey());
+            parameter.setDataValue(value.getValue());
+            activityInstanceDAO.saveOrUpdateActivityInstanceParameter(parameter);
+        }
+
+        activityInstanceRunner.runActivity(activityInstanceDAO.getActivityInstanceForId(activityInstance.getId()));
+
+        return "redirect:/activity/activityinstances/" + activityId;
+    }
+
+    /**
+     * A file a program run left in its result folder. Always handed over as a download: it is
+     * content from the container and must not be shown as part of KSFX.
+     */
+    @GetMapping("/activityinstancefile/{activityInstanceId}")
+    public org.springframework.http.ResponseEntity<byte[]> activityInstanceFile(@PathVariable("activityInstanceId") Long activityInstanceId, @RequestParam("name") String name)
+    {
+        ActivityInstance activityInstance = activityInstanceDAO.getActivityInstanceForId(activityInstanceId);
+
+        if (activityInstance == null || activityInstance.getActivity() == null || !activityInstance.getActivity().isProgram()) {
+            return org.springframework.http.ResponseEntity.notFound().build();
+        }
+
+        userScope.requireRead(activityInstance.getActivity().getProject());
+
+        try {
+            byte[] content = containerProgramService.readResultFile(activityInstance.getActivity().getProject(), ContainerActivityExecution.runKeyFor(activityInstanceId), name);
+
+            return org.springframework.http.ResponseEntity.ok()
+                    .header("Content-Disposition", "attachment; filename=\"" + name.replaceAll("[^A-Za-z0-9._ -]", "_") + "\"")
+                    .header("X-Content-Type-Options", "nosniff")
+                    .contentType(org.springframework.http.MediaType.APPLICATION_OCTET_STREAM)
+                    .body(content);
+        } catch (IOException e) {
+            return org.springframework.http.ResponseEntity.notFound().build();
+        }
+    }
+
     public void activityValidate(Activity activity, BindingResult bindingResult)
     {
         try {
@@ -287,6 +518,11 @@ public class ActivityController
     {
         Activity activity = activityDAO.getActivityForId(activityId);
         userScope.requireWrite(activity.getProject());
+
+        if (activity.isProgram() && !ProgramSpec.stored(activity.getProgramSpec()).inputs.isEmpty()) {
+            return "redirect:/activity/programrun/" + activityId;
+        }
+
         startInstance(activity);
 
         // Straight to the activity's instances, where the new run and its console appear - not
@@ -338,7 +574,9 @@ public class ActivityController
     {
         Activity activity = activityDAO.getActivityForId(activityId);
         userScope.requireWrite(activity.getProject());
-        if (ActivityGitRepositoryService.hasGitPath(activity.getGitPath()) && activityGitRepositoryService.isActive(activity.getProject())) {
+        if (activity.isProgram()) {
+            containerProgramService.remove(activity.getProject(), ContainerProgramService.Type.ACTIVITY, activity.getProgramSlug(), activity.getGitPath(), "KSFX");
+        } else if (ActivityGitRepositoryService.hasGitPath(activity.getGitPath()) && activityGitRepositoryService.isActive(activity.getProject())) {
             try {
                 activityGitRepositoryService.deleteAndPush(activity.getProject(), activity.getGitPath(), "Delete activity: " + activity.getName());
             } catch (Exception e) {
@@ -430,6 +668,11 @@ public class ActivityController
     {
         ActivityInstance activityInstance = activityInstanceDAO.getActivityInstanceForId(activityInstanceId);
         userScope.requireWrite(activityInstance.getActivity().getProject());
+
+        if (activityInstance.getActivity().isProgram()) {
+            containerProgramService.discardRun(activityInstance.getActivity().getProject(), ContainerActivityExecution.runKeyFor(activityInstanceId));
+        }
+
         activityInstanceDAO.deleteActivityInstance(activityInstance);
 
         return "redirect:/activity/activityinstances/" + activityInstance.getActivity().getId();

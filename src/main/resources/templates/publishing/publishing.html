@@ -19,7 +19,7 @@
             <h1 th:text="#{nav.reports}">Reports</h1>
             <p class="ksfx-start-lead" th:text="#{auto.rep.lead}">Pages that KSFX puts together for you - figures, lists, overviews.</p>
         </div>
-        <a th:if="${canWrite}" class="ksfx-btn ksfx-btn--primary" th:href="@{/publishing/publishingconfigurationedit}"><i class="fa fa-plus"></i>&nbsp; <span th:text="#{auto.rep.new}">New report</span></a>
+        <a th:if="${canWrite and groovyAllowed}" class="ksfx-btn ksfx-btn--primary" th:href="@{/publishing/publishingconfigurationedit}"><i class="fa fa-plus"></i>&nbsp; <span th:text="#{auto.rep.new}">New report</span></a>
     </div>
     <div th:if="${gitSyncWarning}" class="alert alert-warning" th:text="${gitSyncWarning}"></div>
 

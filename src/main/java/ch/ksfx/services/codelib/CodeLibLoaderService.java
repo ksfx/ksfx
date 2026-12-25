@@ -17,6 +17,7 @@
 
 package ch.ksfx.services.codelib;
 
+import ch.ksfx.services.program.GroovyGate;
 import ch.ksfx.dao.CodeLibDAO;
 import java.util.List;
 import ch.ksfx.util.Console;
@@ -75,6 +76,8 @@ public class CodeLibLoaderService
         if (codeLib == null) {
             throw new IllegalArgumentException("CodeLib not found: " + codeLibName);
         }
+
+        GroovyGate.require(codeLib.getProject());
 
         String groovyCode = codeLib.getGroovyCode();
 

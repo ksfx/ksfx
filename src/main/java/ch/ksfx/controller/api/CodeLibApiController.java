@@ -1,5 +1,6 @@
 package ch.ksfx.controller.api;
 
+import ch.ksfx.services.program.GroovyGate;
 import org.springframework.web.bind.annotation.RequestParam;
 import ch.ksfx.model.Project;
 import ch.ksfx.dao.ProjectDAO;
@@ -98,6 +99,14 @@ public class CodeLibApiController
             return ResponseEntity.badRequest().body(errorBody("name is required"));
         }
 
+        try {
+            if (!GroovyGate.allowed(apiProjectScope.forWrite(body.projectId))) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorBody(GroovyGate.MESSAGE));
+            }
+        } catch (ApiProjectScope.UnknownProjectException e) {
+            return ResponseEntity.badRequest().body(errorBody(e.getMessage()));
+        }
+
         String validationError = validate(body.groovyCode);
         if (validationError != null) {
             return ResponseEntity.badRequest().body(errorBody(validationError));
@@ -152,6 +161,10 @@ public class CodeLibApiController
         // update that only e.g. changes the description shouldn't have to resend the script, and
         // shouldn't have it wiped either. Mirrors ActivityApiController.update's same choice.
         if (body.groovyCode != null) {
+            if (!GroovyGate.allowed(codeLib.getProject())) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorBody(GroovyGate.MESSAGE));
+            }
+
             String validationError = validate(body.groovyCode);
             if (validationError != null) {
                 return ResponseEntity.badRequest().body(errorBody(validationError));

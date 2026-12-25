@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/thymeleaf-extras-springsecurity3">
+<head th:replace="~{layout :: site-head}">
+    <title>KSFX - Activities</title>
+</head>
+<body>
+<header th:replace="~{layout :: site-header}"/>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li th:replace="~{layout :: project-crumb}"></li>
+        <li class="breadcrumb-item"><a th:href="@{/activity/}" th:text="#{activity.activities}">Activities</a></li>
+        <li class="breadcrumb-item active" th:text="${activity.name}">Activity</li>
+    </ol>
+</nav>
+
+<!-- A program that asks for inputs: one plain form built from what its ksfx.json declares. -->
+<div class="ksfx-start ksfx-settings ksfx-auto">
+    <div class="ksfx-page-head">
+        <div>
+            <h1 th:text="${activity.name}">Activity</h1>
+            <p class="ksfx-start-lead" th:text="${!#strings.isEmpty(programSpec.description)} ? ${programSpec.description} : #{program.run.lead}">Fill in what it needs, then start it.</p>
+        </div>
+    </div>
+    <div class="alert alert-warning" th:if="${missing != null}" th:text="#{program.run.missing}">Please fill in the marked fields.</div>
+
+    <form class="ksfx-card ksfx-auto-form" th:action="@{/activity/programrun/{id}(id=${activity.id})}" method="post">
+        <div class="form-group" th:each="input : ${programSpec.inputs}" th:with="name=${'in_' + input.key}, value=${values[input.key] != null ? values[input.key] : input.defaultValue}, bad=${missing != null and #lists.contains(missing, input.key)}">
+            <th:block th:unless="${input.type == 'checkbox'}">
+                <label th:for="${name}"><span th:text="${input.label}">Month</span><span th:if="${input.required}" class="ksfx-program-req" th:title="#{program.run.required}"> *</span></label>
+                <input th:if="${input.type == 'text'}" type="text" class="form-control" th:classappend="${bad} ? 'is-invalid'" th:id="${name}" th:name="${name}" th:value="${value}" th:required="${input.required}" />
+                <input th:if="${input.type == 'number'}" type="number" step="any" inputmode="decimal" class="form-control" th:classappend="${bad} ? 'is-invalid'" th:id="${name}" th:name="${name}" th:value="${value}" th:required="${input.required}" />
+                <input th:if="${input.type == 'date'}" type="date" class="form-control" th:classappend="${bad} ? 'is-invalid'" th:id="${name}" th:name="${name}" th:value="${value}" th:required="${input.required}" />
+                <textarea th:if="${input.type == 'longtext'}" rows="4" class="form-control" th:classappend="${bad} ? 'is-invalid'" th:id="${name}" th:name="${name}" th:text="${value}" th:required="${input.required}"></textarea>
+                <select th:if="${input.type == 'select'}" class="form-control" th:classappend="${bad} ? 'is-invalid'" th:id="${name}" th:name="${name}" th:required="${input.required}">
+                    <option value="" th:unless="${input.required and value != null and !#strings.isEmpty(value)}"></option>
+                    <option th:each="option : ${input.options}" th:value="${option}" th:text="${option}" th:selected="${option == value}">Option</option>
+                </select>
+            </th:block>
+            <label class="ksfx-program-check" th:if="${input.type == 'checkbox'}">
+                <input type="checkbox" th:name="${name}" value="true" th:checked="${value == 'true'}" /> <span th:text="${input.label}">Send the e-mail too</span>
+            </label>
+            <small class="form-text text-muted" th:if="${!#strings.isEmpty(input.help)}" th:text="${input.help}">Help</small>
+        </div>
+
+        <div class="ksfx-auto-actions">
+            <button type="submit" class="ksfx-btn ksfx-btn--primary"><i class="fa fa-play"></i>&nbsp; <span th:text="#{auto.run}">Run now</span></button>
+            <a th:href="@{/activity/}" class="ksfx-btn" th:text="#{apps.cancel}">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<footer th:replace="~{layout :: site-footer}" />
+</body>
+</html>

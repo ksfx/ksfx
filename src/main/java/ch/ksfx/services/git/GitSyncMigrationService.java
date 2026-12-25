@@ -69,7 +69,7 @@ public class GitSyncMigrationService
         int migratedActivities = 0;
 
         for (Activity activity : activityDAO.getAllActivities()) {
-            if (!belongsTo(activity.getProject(), project)) {
+            if (activity.isProgram() || !belongsTo(activity.getProject(), project)) { // programs from the container live under programs/ and are written on publish only
                 continue;
             }
 
@@ -125,7 +125,7 @@ public class GitSyncMigrationService
         int migratedReports = 0;
 
         for (PublishingConfiguration publishingConfiguration : publishingConfigurationDAO.getAllPublishingConfigurations()) {
-            if (!belongsTo(publishingConfiguration.getProject(), project)) {
+            if (publishingConfiguration.isProgram() || !belongsTo(publishingConfiguration.getProject(), project)) {
                 continue;
             }
 
@@ -201,7 +201,7 @@ public class GitSyncMigrationService
         int unlinkedActivities = 0;
 
         for (Activity activity : activityDAO.getAllActivities()) {
-            if (!belongsTo(activity.getProject(), project)) {
+            if (activity.isProgram() || !belongsTo(activity.getProject(), project)) { // programs from the container live under programs/ and are written on publish only
                 continue;
             }
 
@@ -231,7 +231,7 @@ public class GitSyncMigrationService
         int unlinkedReports = 0;
 
         for (PublishingConfiguration publishingConfiguration : publishingConfigurationDAO.getAllPublishingConfigurations()) {
-            if (!belongsTo(publishingConfiguration.getProject(), project)) {
+            if (publishingConfiguration.isProgram() || !belongsTo(publishingConfiguration.getProject(), project)) {
                 continue;
             }
 

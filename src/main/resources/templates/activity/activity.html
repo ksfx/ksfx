@@ -19,7 +19,7 @@
             <h1 th:text="#{nav.activities}">Activities</h1>
             <p class="ksfx-start-lead" th:text="#{auto.act.lead}">Jobs that KSFX does on its own - on a timetable or when you start them.</p>
         </div>
-        <a th:if="${canWrite}" class="ksfx-btn ksfx-btn--primary" th:href="@{/activity/activityedit}"><i class="fa fa-plus"></i>&nbsp; <span th:text="#{auto.act.new}">New activity</span></a>
+        <a th:if="${canWrite and groovyAllowed}" class="ksfx-btn ksfx-btn--primary" th:href="@{/activity/activityedit}"><i class="fa fa-plus"></i>&nbsp; <span th:text="#{auto.act.new}">New activity</span></a>
     </div>
     <div th:if="${gitSyncWarning}" class="alert alert-warning" th:text="${gitSyncWarning}"></div>
     <div th:if="${resultMessage}" class="alert alert-success" th:text="${resultMessage}"></div>
@@ -76,7 +76,7 @@
                     <th:block th:if="${canWrite}">
                     <a class="dropdown-item" th:if="${hasRhythm and activity.cronScheduleEnabled}" th:href="@{/activity/activitydeleteschedule/{id}(id=${activity.id})}"><i class="fa fa-pause"></i> <span th:text="#{auto.pause}">Pause the timetable</span></a>
                     <a class="dropdown-item" th:if="${hasRhythm and !activity.cronScheduleEnabled}" th:href="@{/activity/activityschedule/{id}(id=${activity.id})}"><i class="fa fa-clock-o"></i> <span th:text="#{auto.resume}">Switch the timetable on</span></a>
-                    <a class="dropdown-item" href="#" onclick="$('#standard-modal-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/activity/activityrunwithparameters/{id}(id=${activity.id})}" data-toggle="modal" data-target="#standardModal"><i class="fa fa-forward"></i> <span th:text="#{auto.run.params}">Run with parameters</span></a>
+                    <a class="dropdown-item" th:unless="${activity.program}" href="#" onclick="$('#standard-modal-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/activity/activityrunwithparameters/{id}(id=${activity.id})}" data-toggle="modal" data-target="#standardModal"><i class="fa fa-forward"></i> <span th:text="#{auto.run.params}">Run with parameters</span></a>
                     </th:block>
                     <a class="dropdown-item" th:if="${isInstanceAdmin}" href="#" onclick="$('#standard-modal-iframe').attr('src',$(this).attr('lnk'))" th:attr="lnk=@{/noteviewer/(activityId=${activity.id})}" data-toggle="modal" data-target="#standardModal"><i class="fa fa-sticky-o"></i> <span th:text="#{auto.notes}">Notes</span></a>
                     <a class="dropdown-item" th:href="@{/activity/activityedit/{id}(id=${activity.id})}"><i class="fa fa-pencil"></i> <span th:text="#{apps.edit}">Edit</span></a>

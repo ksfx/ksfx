@@ -1,5 +1,6 @@
 package ch.ksfx.controller.admin.codelib;
 
+import ch.ksfx.services.program.GroovyGate;
 import org.springframework.beans.factory.annotation.Autowired;
 import ch.ksfx.services.project.UserScope;
 import ch.ksfx.services.project.ProjectContextService;
@@ -96,6 +97,9 @@ public class CodeLibController
     @PostMapping({"/edit", "/edit/{id}"})
     public String submit(@PathVariable(value = "id", required = false) Long codeLibId, @Valid @ModelAttribute CodeLib codeLib, BindingResult bindingResult, Model model)
     {
+        CodeLib storedForGate = codeLib.getId() != null ? codeLibDAO.getCodeLibForId(codeLib.getId()) : null;
+        GroovyGate.require(storedForGate != null && storedForGate.getProject() != null ? storedForGate.getProject() : projectContextService.current());
+
         validate(codeLib, bindingResult);
 
         if (bindingResult.hasErrors()) {

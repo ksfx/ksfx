@@ -1,5 +1,9 @@
 package ch.ksfx.controller.publishing;
 
+import ch.ksfx.services.program.ConsoleBuffer;
+import ch.ksfx.services.program.ContainerProgramService;
+import ch.ksfx.services.program.GroovyGate;
+import ch.ksfx.services.program.ProgramSpec;
 import ch.ksfx.model.Project;
 import ch.ksfx.dao.PublishingConfigurationDAO;
 import ch.ksfx.dao.publishing.PublishingResourceDAO;
@@ -42,9 +46,11 @@ public class PublicationViewerController
     private ServiceProvider serviceProvider;
     private SystemLogger systemLogger;
     private ActivityGitRepositoryService activityGitRepositoryService;
+    private ContainerProgramService containerProgramService;
 
-    public PublicationViewerController(PublishingConfigurationDAO publishingConfigurationDAO, PublishingResourceDAO publishingResourceDAO, ServiceProvider serviceProvider, SystemLogger systemLogger, ActivityGitRepositoryService activityGitRepositoryService)
+    public PublicationViewerController(PublishingConfigurationDAO publishingConfigurationDAO, PublishingResourceDAO publishingResourceDAO, ServiceProvider serviceProvider, SystemLogger systemLogger, ActivityGitRepositoryService activityGitRepositoryService, ContainerProgramService containerProgramService)
     {
+        this.containerProgramService = containerProgramService;
         this.publishingConfigurationDAO = publishingConfigurationDAO;
         this.publishingResourceDAO = publishingResourceDAO;
         this.serviceProvider = serviceProvider;
@@ -154,6 +160,10 @@ public class PublicationViewerController
                 return "publishing/error";
             }
 
+            if (publishingConfiguration.isProgram()) {
+                return answerProgram(publishingConfiguration, pccd.getCacheData(), pccd.getContentType(), pccd.getFileNameOrPageTitle(), servletResponse, model);
+            }
+
             if (pccd.getContentType().contains("text") && publishingConfiguration.getLayoutIntegration() != null && !publishingConfiguration.getLayoutIntegration().trim().isEmpty() && !publishingConfiguration.getLayoutIntegration().equals("NONE")) {
                 model.addAttribute("content", new String(pccd.getCacheData()));
 
@@ -188,11 +198,29 @@ public class PublicationViewerController
             return null;
         }
 
+        if (!publishingConfiguration.isProgram() && !GroovyGate.allowed(publishingConfiguration.getProject())) {
+            return refuseGroovy(model);
+        }
+
         try { //Not from cache but live loading....
             Console.startConsole(publishingConfiguration);
             PublishingDataShare.startShare(publishingConfiguration);
 
-            GenericResponse streamResponse = loadPublishingStrategy(resolveGroovySource(publishingConfiguration.getProject(), publishingConfiguration.getGitPath(), publishingConfiguration.getPublishingStrategy()), uriParameters);
+            GenericResponse streamResponse;
+
+            if (publishingConfiguration.isProgram()) {
+                try {
+                    streamResponse = runProgramReport(publishingConfiguration, uriParameters);
+                } catch (Exception e) {
+                    systemLogger.logMessage("PUBLICATION", "Report program did not work: " + publishingConfiguration.getName(), e);
+                    Console.writeln("[KSFX] " + e.getMessage());
+                    model.addAttribute("pageHeaderTitle", publishingConfiguration.getName());
+                    model.addAttribute("programFailed", true);
+                    return "publishing/error";
+                }
+            } else {
+                streamResponse = loadPublishingStrategy(resolveGroovySource(publishingConfiguration.getProject(), publishingConfiguration.getGitPath(), publishingConfiguration.getPublishingStrategy()), uriParameters);
+            }
 
             systemLogger.logMessage("PUBLICATION", "Data can be cached: " + publishingConfiguration.getName());
 
@@ -219,6 +247,10 @@ public class PublicationViewerController
             }
 
             //byteArrayInputStream.reset();
+
+            if (publishingConfiguration.isProgram()) {
+                return answerProgram(publishingConfiguration, cacheData, contentType, pageTitle, servletResponse, model);
+            }
 
             if (contentType.contains("text") && publishingConfiguration.getLayoutIntegration() != null && !publishingConfiguration.getLayoutIntegration().trim().isEmpty() && !publishingConfiguration.getLayoutIntegration().equals("NONE")) {
             //if (contentType.contains("text") && publishingConfiguration.getEmbedInLayout()) {
@@ -322,6 +354,10 @@ public class PublicationViewerController
             return null;
         }
 
+        if (!GroovyGate.allowed(publishingResource.getPublishingConfiguration().getProject())) {
+            return refuseGroovy(model);
+        }
+
         try { //Not from cache -> live loading....
             Console.startConsole(publishingConfiguration);
             PublishingDataShare.startShare(publishingConfiguration);
@@ -397,6 +433,99 @@ public class PublicationViewerController
             Console.endConsole();
             PublishingDataShare.endShare();
         }
+    }
+
+    private Object refuseGroovy(Model model)
+    {
+        model.addAttribute("pageHeaderTitle", "KSFX");
+        model.addAttribute("groovyRefused", true);
+
+        return "publishing/error";
+    }
+
+    /**
+     * Runs a report whose work is a program in the workspace's container and picks up the one file
+     * it is meant to produce. The result folder is dropped again - the report's stored copy is the
+     * cache row, as for Groovy reports.
+     */
+    private GenericResponse runProgramReport(PublishingConfiguration publishingConfiguration, List<String> uriParameters) throws Exception
+    {
+        ProgramSpec spec = ProgramSpec.stored(publishingConfiguration.getProgramSpec());
+        String runKey = "report-" + publishingConfiguration.getId() + "-" + Long.toString(System.nanoTime(), 36);
+
+        try (ConsoleBuffer console = new ConsoleBuffer()) {
+            ContainerProgramService.Outcome outcome = containerProgramService.run(publishingConfiguration.getProject(), ContainerProgramService.Type.REPORT,
+                    publishingConfiguration.getProgramSlug(), publishingConfiguration.getGitPath(), spec, null, uriParameters, runKey, console);
+
+            if (!outcome.ok()) {
+                throw new java.io.IOException(outcome.timedOut ? "The report program was stopped before it finished." : "The report program ended with an error (exit code " + outcome.exitCode + ").");
+            }
+
+            byte[] content = containerProgramService.readResultFile(publishingConfiguration.getProject(), runKey, spec.output);
+
+            return new GenericResponse(content, publishingConfiguration.getName(), ContainerProgramService.contentTypeFor(spec.output), false);
+        } finally {
+            containerProgramService.discardRun(publishingConfiguration.getProject(), runKey);
+        }
+    }
+
+    private static final String SANDBOX = "allow-scripts allow-forms allow-popups allow-downloads";
+
+    /**
+     * Added to a program report shown inside the KSFX page: the frame cannot be measured from
+     * outside (it has no origin), so the report tells its own height.
+     */
+    private static final String FRAME_HEIGHT_SCRIPT = "<script>(function(){function t(){try{parent.postMessage({ksfxReportHeight:document.documentElement.scrollHeight},'*')}catch(e){}}"
+            + "window.addEventListener('load',t);window.addEventListener('resize',t);if(window.ResizeObserver){new ResizeObserver(t).observe(document.documentElement)}t()})();</script>";
+
+    /**
+     * What a container program produced is content from outside KSFX. It must never run as part of
+     * the KSFX page: with the viewer's session it could do whatever the viewer may do. A page goes
+     * into a frame without origin (inside the KSFX layout) or is delivered with a sandbox policy
+     * (on its own); files that browsers do not show safely are handed over as downloads.
+     */
+    private Object answerProgram(PublishingConfiguration publishingConfiguration, byte[] content, String contentType, String title, ServletResponse servletResponse, Model model)
+    {
+        String type = contentType == null ? "application/octet-stream" : contentType;
+        String layout = publishingConfiguration.getLayoutIntegration();
+        boolean page = type.startsWith("text/html");
+
+        if (page && layout != null && !layout.trim().isEmpty() && !layout.equals("NONE")) {
+            model.addAttribute("content", new String(content, java.nio.charset.StandardCharsets.UTF_8) + FRAME_HEIGHT_SCRIPT);
+            model.addAttribute("sandboxed", true);
+            model.addAttribute("sandbox", SANDBOX);
+            model.addAttribute("pageHeaderTitle", title != null && !title.trim().isEmpty() ? title : publishingConfiguration.getName());
+
+            return "publishing/" + layout;
+        }
+
+        jakarta.servlet.http.HttpServletResponse response = (jakarta.servlet.http.HttpServletResponse) servletResponse;
+        boolean shown = page || type.startsWith("text/plain") || type.startsWith("text/csv") || type.equals("application/json")
+                || type.equals("application/pdf") || type.equals("image/png") || type.equals("image/jpeg") || type.equals("image/gif") || type.equals("image/webp");
+
+        response.setHeader("X-Content-Type-Options", "nosniff");
+
+        if (page) {
+            response.setHeader("Content-Security-Policy", "sandbox " + SANDBOX);
+        }
+
+        if (!shown) {
+            String extension = publishingConfiguration.getProgramSpec() != null ? ProgramSpec.stored(publishingConfiguration.getProgramSpec()).output : null;
+            String fileName = (publishingConfiguration.getProgramSlug() != null ? publishingConfiguration.getProgramSlug() : "report")
+                    + (extension != null && extension.contains(".") ? extension.substring(extension.lastIndexOf('.')) : "");
+            response.setHeader("Content-Disposition", "attachment; filename=\"" + fileName.replaceAll("[^A-Za-z0-9._-]", "_") + "\"");
+        }
+
+        response.setContentType(type);
+        response.setContentLength(content.length);
+
+        try (OutputStream os = response.getOutputStream()) {
+            os.write(content, 0, content.length);
+        } catch (IOException e) {
+            // the visitor went away
+        }
+
+        return null;
     }
 
     private List<String> extractPathVariables(HttpServletRequest request)

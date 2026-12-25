@@ -1,5 +1,6 @@
 package ch.ksfx.controller.api;
 
+import ch.ksfx.services.program.GroovyGate;
 import ch.ksfx.services.publishing.PublishingStrategyConstructors;
 
 import ch.ksfx.model.Project;
@@ -142,6 +143,14 @@ public class PublishingConfigurationApiController
             return ResponseEntity.badRequest().body(errorBody("name is required"));
         }
 
+        try {
+            if (!GroovyGate.allowed(apiProjectScope.forWrite(body.projectId))) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorBody(GroovyGate.MESSAGE));
+            }
+        } catch (ApiProjectScope.UnknownProjectException e) {
+            return ResponseEntity.badRequest().body(errorBody(e.getMessage()));
+        }
+
         String validationError = validate(body.publishingStrategy, body.cronSchedule);
         if (validationError != null) {
             return ResponseEntity.badRequest().body(errorBody(validationError));
@@ -216,6 +225,10 @@ public class PublishingConfigurationApiController
         // an update that only e.g. toggles cronScheduleEnabled shouldn't have to resend the script,
         // and shouldn't have it wiped either. Same pattern as ActivityApiController#update.
         if (body.publishingStrategy != null) {
+            if (!GroovyGate.allowed(configuration.getProject())) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN).body(errorBody(GroovyGate.MESSAGE));
+            }
+
             String validationError = validate(body.publishingStrategy, body.cronSchedule);
             if (validationError != null) {
                 return ResponseEntity.badRequest().body(errorBody(validationError));
