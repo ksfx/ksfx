@@ -81,4 +81,6 @@
     <include file="20261224090000_agent_turn_token.sql" relativeToChangelogFile="true"/>
     <include file="20261224100000_ai_usage.sql" relativeToChangelogFile="true"/>
     <include file="20261224110000_ai_billing.sql" relativeToChangelogFile="true"/>
+    <include file="20261225090000_drop_empty_legacy_tables.sql" relativeToChangelogFile="true"/>
+    <include file="20261225091000_drop_legacy_seed_tables.sql" relativeToChangelogFile="true"/>
 </databaseChangeLog>

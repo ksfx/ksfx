@@ -35,7 +35,7 @@ public class ActivityInstanceApiController
     }
 
     /**
-     * All filters optional: {@code status} (RUNNING | FINISHED | PENDING_APPROVAL),
+     * All filters optional: {@code status} (RUNNING | FINISHED | INTERRUPTED; the former name PENDING_APPROVAL is still accepted),
      * {@code projectId} (defaults to the calling client's bound project, else all projects),
      * {@code activityId}, {@code startedAfter} / {@code startedBefore} (ISO date or date-time),
      * {@code lastHours} (shorthand that overrides startedAfter), {@code page} / {@code size}

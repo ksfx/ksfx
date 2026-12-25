@@ -30,16 +30,22 @@ import java.util.stream.Collectors;
  * not part of the agent API, agents observe/steer them via the external API or not at all.)
  *
  * Status is the same three-way split the per-activity endpoints use ({@code RUNNING} from the
- * in-memory cache, else {@code FINISHED} if {@code finished} is set, else {@code PENDING_APPROVAL}),
+ * in-memory cache, else {@code FINISHED} if {@code finished} is set, else {@code INTERRUPTED}),
  * which is exactly why status filtering can't be a plain WHERE clause: {@code RUNNING} is a key set
  * in {@link ActivityInstanceRunner}, so it's translated into id-in/id-not-in constraints before the
  * DB is asked. A crashed server leaves {@code started} set with neither a cache entry nor
- * {@code finished}, which this reports as {@code PENDING_APPROVAL} - same as the GUI, see
+ * {@code finished}, which this reports as {@code INTERRUPTED} (called PENDING_APPROVAL until
+ * 2026-12-25, when activity approvals were long gone) - see
  * ActivityApiController#getInstance.
  */
 @Service
 public class ActivityInstanceQueryService
 {
+    /** Started, not running any more and never finished - what a restart or crash in the middle of a run leaves behind. */
+    public static final String STATUS_INTERRUPTED = "INTERRUPTED";
+    /** What {@link #STATUS_INTERRUPTED} was called until 2026-12-25; still understood as a filter value. */
+    public static final String STATUS_INTERRUPTED_OLD_NAME = "PENDING_APPROVAL";
+
     public static final int MAX_PAGE_SIZE = 200;
 
     private final ActivityInstanceDAO activityInstanceDAO;
@@ -83,8 +89,13 @@ public class ActivityInstanceQueryService
     {
         String status = filter.status == null ? null : filter.status.trim().toUpperCase();
 
-        if (status != null && !status.isEmpty() && !status.equals("RUNNING") && !status.equals("FINISHED") && !status.equals("PENDING_APPROVAL")) {
-            throw new InvalidFilterException("Invalid status - use RUNNING, FINISHED or PENDING_APPROVAL");
+        // The name this status had while activities could wait for an approval - still accepted as a filter.
+        if (STATUS_INTERRUPTED_OLD_NAME.equals(status)) {
+            status = STATUS_INTERRUPTED;
+        }
+
+        if (status != null && !status.isEmpty() && !status.equals("RUNNING") && !status.equals("FINISHED") && !status.equals(STATUS_INTERRUPTED)) {
+            throw new InvalidFilterException("Invalid status - use RUNNING, FINISHED or " + STATUS_INTERRUPTED);
         }
 
         Date startedAfter = parseDate(filter.startedAfter, "startedAfter", false);
@@ -122,7 +133,7 @@ public class ActivityInstanceQueryService
             result.page = activityInstanceDAO.getActivityInstancesForFilter(pageable, filter.projectId, filter.activityId, startedAfter, startedBefore, null, runningIds, null);
         } else if ("FINISHED".equals(status)) {
             result.page = activityInstanceDAO.getActivityInstancesForFilter(pageable, filter.projectId, filter.activityId, startedAfter, startedBefore, Boolean.TRUE, null, null);
-        } else if ("PENDING_APPROVAL".equals(status)) {
+        } else if (STATUS_INTERRUPTED.equals(status)) {
             result.page = activityInstanceDAO.getActivityInstancesForFilter(pageable, filter.projectId, filter.activityId, startedAfter, startedBefore, Boolean.FALSE, null, runningIds);
         } else {
             result.page = activityInstanceDAO.getActivityInstancesForFilter(pageable, filter.projectId, filter.activityId, startedAfter, startedBefore, null, null, null);
@@ -172,7 +183,7 @@ public class ActivityInstanceQueryService
             return "RUNNING";
         }
 
-        return instance.getFinished() != null ? "FINISHED" : "PENDING_APPROVAL";
+        return instance.getFinished() != null ? "FINISHED" : STATUS_INTERRUPTED;
     }
 
     /**

@@ -335,7 +335,7 @@ public class ActivityApiController
      * in-memory "is it actually running right now" answer), only falling back to the DB's
      * {@code finished}/{@code started} columns once that's false - a crashed/restarted server can
      * leave {@code started} set with no in-memory entry and no {@code finished} either, which reads
-     * as {@code PENDING_APPROVAL} here same as the GUI would show it (no spinner, no timestamp).
+     * as {@code INTERRUPTED} here same as the GUI would show it (no spinner, no timestamp).
      */
     @GetMapping("/{id}/instances/{instanceId}")
     public ResponseEntity<?> getInstance(@PathVariable Long id, @PathVariable Long instanceId)
@@ -624,7 +624,7 @@ public class ActivityApiController
             ActivityInstanceApiDto dto = new ActivityInstanceApiDto();
             dto.instanceId = instance.getId();
             dto.activityId = instance.getActivity().getId();
-            dto.status = running ? "RUNNING" : (instance.getFinished() != null ? "FINISHED" : "PENDING_APPROVAL");
+            dto.status = running ? "RUNNING" : (instance.getFinished() != null ? "FINISHED" : ch.ksfx.services.activity.ActivityInstanceQueryService.STATUS_INTERRUPTED);
             dto.started = instance.getStarted();
             dto.finished = instance.getFinished();
             dto.approved = instance.getApproved();
@@ -657,7 +657,7 @@ public class ActivityApiController
         {
             ActivityInstanceSummaryDto dto = new ActivityInstanceSummaryDto();
             dto.instanceId = instance.getId();
-            dto.status = running ? "RUNNING" : (instance.getFinished() != null ? "FINISHED" : "PENDING_APPROVAL");
+            dto.status = running ? "RUNNING" : (instance.getFinished() != null ? "FINISHED" : ch.ksfx.services.activity.ActivityInstanceQueryService.STATUS_INTERRUPTED);
             dto.started = instance.getStarted();
             dto.finished = instance.getFinished();
             dto.approved = instance.getApproved();
