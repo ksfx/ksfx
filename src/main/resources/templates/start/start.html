@@ -22,8 +22,8 @@
             <h1><span th:text="#{start.hello}">Hello</span> <span th:text="${userName}">Anna</span></h1>
         </div>
     </div>
-    <p class="ksfx-start-lead">
-        <th:block th:if="${#lists.isEmpty(waiting) and #lists.isEmpty(stuck)}" th:text="#{start.nothing}">Nothing</th:block>
+    <!-- Only when there is something to say: stuck steps, steps waiting for this person, cases under way. -->
+    <p class="ksfx-start-lead" th:unless="${#lists.isEmpty(waiting) and #lists.isEmpty(stuck) and #lists.isEmpty(runningCases)}">
         <th:block th:if="${!#lists.isEmpty(stuck)}"><strong th:text="${#lists.size(stuck)}">1</strong> <span th:text="${#lists.size(stuck) == 1} ? #{start.stuck.one} : #{start.stuck.many}"></span></th:block>
         <th:block th:unless="${#lists.isEmpty(waiting)}"><strong th:text="${#lists.size(waiting)}">2</strong> <span th:text="${#lists.size(waiting) == 1} ? #{start.waiting.one} : #{start.waiting.many}"></span></th:block>
         <th:block th:if="${!#lists.isEmpty(runningCases)}"><span th:text="${#lists.size(runningCases)}">1</span> <span th:text="${#lists.size(runningCases) == 1} ? #{start.running.one} : #{start.running.many}"></span></th:block>

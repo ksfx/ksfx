@@ -490,7 +490,8 @@ body.ksfx-login-page .ksfx-install-hint { margin: 12px 14px 0; }
 @media (max-width: 767.98px) { body.ksfx-login-page .ksfx-login { padding-bottom: 120px; } }
 
 /* Start page: which company this is - logo or initial and name above the greeting */
-.ksfx-start-head { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+.ksfx-start-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.ksfx-start-head + .ksfx-start-lead { margin-top: -10px; }
 .ksfx-start-head > .ksfx-project-badge { flex: none; margin: 0; }
 .ksfx-start-head-text { min-width: 0; }
 .ksfx-start-head h1 { margin: 0; }
