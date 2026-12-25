@@ -26,11 +26,6 @@ body:has(> .wiki-layout) {
     display: none;
 }
 
-.wiki-layout ~ #footer {
-    position: static;
-    flex: none;
-}
-
 .wiki-sidebar {
     width: 260px;
     flex: 0 0 260px;

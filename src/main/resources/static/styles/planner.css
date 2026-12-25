@@ -49,7 +49,6 @@ body:has(> .planner-layout) {
 }
 
 .planner-layout ~ br { display: none; }
-.planner-layout ~ #footer { position: static; flex: none; }
 
 /* ---- sidebar ---- */
 .planner-sidebar {

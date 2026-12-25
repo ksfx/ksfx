@@ -13,7 +13,6 @@
 }
 
 html.ksfx-simple body { padding-left: var(--ks-sb); background: var(--ks-bg); color: var(--ks-tx); }
-html.ksfx-simple .ksfx-topbar { display: none; }
 
 /* ---- sidebar ---- */
 .ksfx-sb { position: fixed; top: 0; left: 0; bottom: 0; width: var(--ks-sb); z-index: 1030; background: var(--ks-sf);
@@ -144,7 +143,7 @@ html.ksfx-simple .process-inline-form.ksfx-mt input[type=text] { min-width: min(
      Its contents live in the user menu on the simple level.
    - the instance name sits in the sidebar, not across the page
    - text pages share one left edge and one width; the scrollbar's room is always reserved */
-html.ksfx-simple #footer, html.ksfx-simple body > br { display: none; }
+html.ksfx-simple body > br { display: none; }
 html.ksfx-simple { scrollbar-gutter: stable; overflow-x: hidden; }
 html.ksfx-simple body { margin-bottom: 0; overflow-x: hidden; }
 html.ksfx-simple body > .container, html.ksfx-simple body > .container-fluid { max-width: 1100px; margin-left: 0; margin-right: auto; padding-left: 28px; padding-right: 28px; }
@@ -480,13 +479,13 @@ html.ksfx-simple .agentic-schedule-btn--primary { background: var(--ks-blue); bo
 
 /* Sign-in page: its own quiet frame - no top bar, no footer line, logo on the card */
 body.ksfx-login-page { background: #f5f6f8; padding-top: 0; }
-body.ksfx-login-page > nav.navbar, body.ksfx-login-page #footer { display: none !important; }
+body.ksfx-login-page > .ksfx-publicbar { display: none; }
 body.ksfx-login-page .ksfx-login { padding: 9vh 16px 32px; }
 body.ksfx-login-page .ksfx-install-hint { margin: 12px 14px 0; }
-body.ksfx-login-page .cc-window.cc-floating { left: 0; right: 0; bottom: 0; top: auto; max-width: none; width: auto; margin: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); border-radius: 0; flex-direction: row; align-items: center; gap: 12px; font-size: 13px; line-height: 1.35; background: #fff; color: #475467; border-top: 1px solid #e4e7ec; box-shadow: none; }
-body.ksfx-login-page .cc-window .cc-message { margin: 0; flex: 1 1 auto; }
-body.ksfx-login-page .cc-window.cc-floating .cc-compliance { flex: none; }
-body.ksfx-login-page .cc-window .cc-btn { min-width: 0; padding: 8px 14px; border-radius: 8px; font-size: 13px; }
+.cc-window.cc-floating { left: 0; right: 0; bottom: 0; top: auto; max-width: none; width: auto; margin: 0; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); border-radius: 0; flex-direction: row; align-items: center; gap: 12px; font-size: 13px; line-height: 1.35; background: #fff; color: #475467; border-top: 1px solid #e4e7ec; box-shadow: none; }
+.cc-window .cc-message { margin: 0; flex: 1 1 auto; }
+.cc-window.cc-floating .cc-compliance { flex: none; }
+.cc-window .cc-btn { min-width: 0; padding: 8px 14px; border-radius: 8px; font-size: 13px; }
 @media (max-width: 767.98px) { body.ksfx-login-page .ksfx-login { padding-top: 24px; } body.ksfx-login-page .ksfx-login-card { padding: 22px 18px; } }
 @media (max-width: 767.98px) { body.ksfx-login-page .ksfx-login { padding-bottom: 120px; } }
 
@@ -503,3 +502,11 @@ body.ksfx-login-page .cc-window .cc-btn { min-width: 0; padding: 8px 14px; borde
 .ksfx-start-org .fa-sort { font-size: 11px; color: #98a2b3; }
 .ksfx-start-org .dropdown-item { display: flex; align-items: center; gap: 8px; }
 @media (max-width: 767.98px) { .ksfx-start-org { font-size: 14px; } .ksfx-start-org > a { min-height: 32px; } .ksfx-start-org .dropdown-item { padding-top: 10px; padding-bottom: 10px; } }
+
+/* Visitors without a login (published reports): a slim line with the logo, then the report */
+.ksfx-publicbar { padding: 12px 20px; background: #fff; border-bottom: 1px solid #e4e7ec; }
+.ksfx-publicbar img { height: 34px; display: block; }
+@media (max-width: 767.98px) { .ksfx-publicbar { padding: 10px 14px; } .ksfx-publicbar img { height: 30px; } }
+/* Signed in: the cookie line keeps clear of the sidebar and, on phones, of the tab bar */
+html.ksfx-simple .cc-window.cc-floating { left: var(--ks-sb); }
+@media (max-width: 767.98px) { html.ksfx-simple .cc-window.cc-floating { left: 0; bottom: calc(60px + env(safe-area-inset-bottom, 0px)); padding-bottom: 10px; } }

@@ -62,13 +62,11 @@ public class HomeController
         return signIn(model);
     }
 
-    /** The public start page on its own (Platform > Public start page) - also reachable when signed in. */
+    /** The public start page used to stand on its own here; its content is shown below the sign-in form (2026-12-25). */
     @org.springframework.web.bind.annotation.GetMapping("/home")
-    public String home(Model model)
+    public String home()
     {
-        model.addAttribute("homepageContent", homepageContent());
-
-        return "home";
+        return "redirect:/login";
     }
 
     private String signIn(Model model)
