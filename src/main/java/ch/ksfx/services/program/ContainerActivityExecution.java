@@ -55,6 +55,24 @@ public class ContainerActivityExecution implements ActivityExecution
             }
         }
 
+        // A run that nobody filled a form for (timetable, API) has only the defaults. If something
+        // required is still empty, the program is not started at all - it would work on nothing.
+        java.util.List<String> missing = new ArrayList<>();
+
+        for (ProgramSpec.Input input : spec.inputs) {
+            String value = inputs.get(input.key);
+
+            if (input.required && (value == null || value.trim().isEmpty())) {
+                missing.add(input.label != null ? input.label : input.key);
+            }
+        }
+
+        if (!missing.isEmpty()) {
+            String message = "Not started: it needs " + String.join(", ", missing) + ", and this run has no value for it. Start it by hand and fill in the form.";
+            Console.writeln("[KSFX] " + message);
+            throw new IllegalStateException(message);
+        }
+
         ContainerProgramService.Outcome outcome;
 
         try (ConsoleBuffer console = new ConsoleBuffer()) {

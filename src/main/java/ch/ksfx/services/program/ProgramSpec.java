@@ -188,6 +188,14 @@ public class ProgramSpec
             }
         }
 
+        // A timetable starts the program without anybody filling in the form.
+        if (spec.schedule != null) {
+            for (Input input : spec.inputs) {
+                require(!input.required || (input.defaultValue != null && !input.defaultValue.trim().isEmpty()),
+                        "with a \"schedule\", the required input \"" + input.key + "\" needs a \"defaultValue\" - a scheduled run has nobody to fill in the form");
+            }
+        }
+
         return spec;
     }
 
