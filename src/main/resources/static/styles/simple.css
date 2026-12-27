@@ -556,6 +556,6 @@ html.ksfx-simple .cc-window.cc-floating { left: var(--ks-sb); }
     html.ksfx-sb-mini .ksfx-sb-me > a { justify-content: center; padding: 10px 0 2px; }
     /* the menus of the workspace switch and of the person open beside the narrow bar instead of inside it */
     html.ksfx-sb-mini .ksfx-sb .dropdown-menu.show { position: fixed !important; transform: none !important; left: 68px !important; right: auto !important; width: auto; min-width: 230px; max-height: calc(100vh - 24px); overflow-y: auto; }
-    html.ksfx-sb-mini .ksfx-sb-org .dropdown-menu.show { top: 12px !important; bottom: auto !important; }
+    html.ksfx-sb-mini .ksfx-sb-org .dropdown-menu.show { top: 62px !important; bottom: auto !important; }
     html.ksfx-sb-mini .ksfx-sb-me .dropdown-menu.show { top: auto !important; bottom: 12px !important; }
 }
