@@ -534,3 +534,28 @@ html.ksfx-simple .cc-window.cc-floating { left: var(--ks-sb); }
     .ksfx-auto-runs .ksfx-row .ksfx-grow { flex: 1 1 calc(100% - 70px); }
     .ksfx-auto-runs .ksfx-row > .ksfx-btn:first-of-type { margin-left: 54px; }
 }
+
+/* ---- wide screens: the menu folds down to its icons (html.ksfx-sb-mini, remembered in the browser); phones keep the sliding menu ---- */
+.ksfx-sb-fold { display: none; }
+@media (min-width: 768px) {
+    /* a round handle on the edge of the menu, at the same height whether folded or not */
+    .ksfx-sb-fold { display: grid; place-items: center; position: fixed; top: 20px; left: calc(var(--ks-sb) - 15px); z-index: 1031; width: 30px; height: 30px; padding: 0; border: 1px solid var(--ks-line); border-radius: 50%;
+        background: var(--ks-sf); color: var(--ks-tx2); font-size: 16px; line-height: 1; box-shadow: 0 1px 3px rgba(16,24,40,.12); }
+    .ksfx-sb-fold::after { content: ""; position: absolute; top: -8px; right: -8px; bottom: -8px; left: -8px; }
+    .ksfx-sb-fold:hover, .ksfx-sb-fold:focus { background: var(--ks-bluesoft); color: var(--ks-blue2); outline: none; }
+    html.ksfx-sb-mini { --ks-sb: 64px; }
+    html.ksfx-sb-mini .ksfx-sb { padding: 62px 10px 12px; }
+    html.ksfx-sb-mini .ksfx-sb-logo, html.ksfx-sb-mini .ksfx-sb-org-name, html.ksfx-sb-mini .ksfx-sb-org-toggle > .fa-sort, html.ksfx-sb-mini .ksfx-sb-apps,
+    html.ksfx-sb-mini .ksfx-sb-nav > a > span:not(.ksfx-sb-count), html.ksfx-sb-mini .ksfx-sb-me > a > span:not(.ksfx-user-badge) { display: none; }
+    html.ksfx-sb-mini .ksfx-sb-env { margin: 0 4px 10px; padding: 0; height: 6px; font-size: 0; border-radius: 3px; }
+    html.ksfx-sb-mini .ksfx-sb-org-toggle { justify-content: center; padding: 5px 0; }
+    html.ksfx-sb-mini .ksfx-sb-nav > a { justify-content: center; padding: 10px 0; position: relative; }
+    html.ksfx-sb-mini .ksfx-sb-nav > a .fa { font-size: 17px; }
+    html.ksfx-sb-mini .ksfx-sb-count { position: absolute; top: 2px; right: 2px; margin: 0; padding: 0 5px; font-size: 10.5px; line-height: 16px; }
+    html.ksfx-sb-mini .ksfx-sb-heading { font-size: 0; padding: 0; margin: 8px 6px; border-top: 1px solid var(--ks-line2); }
+    html.ksfx-sb-mini .ksfx-sb-me > a { justify-content: center; padding: 10px 0 2px; }
+    /* the menus of the workspace switch and of the person open beside the narrow bar instead of inside it */
+    html.ksfx-sb-mini .ksfx-sb .dropdown-menu.show { position: fixed !important; transform: none !important; left: 68px !important; right: auto !important; width: auto; min-width: 230px; max-height: calc(100vh - 24px); overflow-y: auto; }
+    html.ksfx-sb-mini .ksfx-sb-org .dropdown-menu.show { top: 12px !important; bottom: auto !important; }
+    html.ksfx-sb-mini .ksfx-sb-me .dropdown-menu.show { top: auto !important; bottom: 12px !important; }
+}

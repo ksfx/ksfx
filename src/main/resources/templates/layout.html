@@ -282,11 +282,14 @@
                  The class on <html> lets simple.css make room for the bar on every page without
                  touching the page templates. -->
             <th:block sec:authorize="isAuthenticated()">
-                <script>document.documentElement.classList.add('ksfx-simple');</script>
+                <script>document.documentElement.classList.add('ksfx-simple');
+                    try { if (localStorage.getItem('ksfxMenuSmall') === '1') { document.documentElement.classList.add('ksfx-sb-mini'); } } catch (e) { }</script>
                 <script th:if="${ksfxpro}">document.documentElement.classList.add('ksfx-pro');</script>
                 <aside class="ksfx-sb" id="ksfxSidebar" th:with="sbProject=${@projectContextService.current()}">
                     <a th:href="@{/start}" class="ksfx-sb-logo"><img th:src="@{/images/ksfx-logo-header.svg}" alt="KSFX" /></a>
                     <button type="button" class="ksfx-sb-close" id="ksfxMenuClose" th:attr="aria-label=#{nav.menu.close}"><i class="fa fa-times"></i></button>
+                    <!-- Wide screens: fold the menu down to its icons to give the page more room (remembered in this browser). -->
+                    <button type="button" class="ksfx-sb-fold" id="ksfxMenuFold" aria-controls="ksfxSidebar" th:attr="data-collapse=#{nav.menu.collapse},data-expand=#{nav.menu.expand}"><i class="fa fa-angle-double-left"></i></button>
                     <!-- Which instance this is (test, branch ...): in the sidebar instead of a bar across every page. -->
                     <div th:unless="${isProductionInstance}" class="ksfx-sb-env" th:style="'background-color:' + ${instanceBannerColor}" th:title="${instanceName}"
                          th:text="${#strings.isEmpty(instanceName)} ? 'UNNAMED INSTANCE' : ${instanceName}">TEST</div>
@@ -369,6 +372,27 @@
                         document.getElementById('ksfxMenuClose').addEventListener('click', function () { set(false); });
                         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { set(false); } });
                         window.addEventListener('pageshow', function () { set(false); }); // coming back with the back button
+                        // Folded menu: the names stay available as tooltips and for screen readers.
+                        var fold = document.getElementById('ksfxMenuFold'), links = document.querySelectorAll('#ksfxSidebar .ksfx-sb-nav > a, #ksfxSidebar .ksfx-sb-me > a');
+                        function mini(on) {
+                            root.classList.toggle('ksfx-sb-mini', on);
+                            var text = fold.getAttribute(on ? 'data-expand' : 'data-collapse');
+                            fold.title = text; fold.setAttribute('aria-label', text); fold.setAttribute('aria-expanded', on ? 'false' : 'true');
+                            fold.firstElementChild.className = 'fa ' + (on ? 'fa-angle-double-right' : 'fa-angle-double-left');
+                            for (var i = 0; i < links.length; i++) {
+                                var a = links[i], label = a.querySelector('span:not(.ksfx-sb-count):not(.ksfx-user-badge)');
+                                if (!label) { continue; }
+                                if (a.getAttribute('data-own-title') === null) { a.setAttribute('data-own-title', a.getAttribute('title') || ''); }
+                                if (on) { a.title = label.textContent.trim(); a.setAttribute('aria-label', a.title); }
+                                else { var own = a.getAttribute('data-own-title'); if (own) { a.title = own; } else { a.removeAttribute('title'); } a.removeAttribute('aria-label'); }
+                            }
+                        }
+                        mini(root.classList.contains('ksfx-sb-mini'));
+                        fold.addEventListener('click', function () {
+                            var on = !root.classList.contains('ksfx-sb-mini'); mini(on);
+                            try { localStorage.setItem('ksfxMenuSmall', on ? '1' : '0'); } catch (e) { }
+                            window.dispatchEvent(new Event('resize')); // charts and editors measure their width again
+                        });
                     })();
                 </script>
             </th:block>
