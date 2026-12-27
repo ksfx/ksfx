@@ -15,15 +15,6 @@
 <div class="ksfx-public-content" th:unless="${sandboxed}" th:utext="${content}">
 </div>
 <iframe th:if="${sandboxed}" class="ksfx-report-frame" th:attr="sandbox=${sandbox},srcdoc=${content},title=${pageHeaderTitle}"></iframe>
-<script th:if="${sandboxed}">
-    // The report runs in a frame without origin and reports its own height (see PublicationViewerController).
-    window.addEventListener('message', function (e) {
-        var frame = document.querySelector('.ksfx-report-frame');
-        if (frame && e.source === frame.contentWindow && e.data && typeof e.data.ksfxReportHeight === 'number') {
-            frame.style.height = Math.min(Math.max(e.data.ksfxReportHeight, 200), 20000) + 'px';
-        }
-    });
-</script>
 
 <footer th:replace="~{layout :: site-footer}" />
 </body>

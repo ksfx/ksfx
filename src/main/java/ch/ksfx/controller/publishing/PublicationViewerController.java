@@ -482,13 +482,6 @@ public class PublicationViewerController
     private static final String SANDBOX = "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads";
 
     /**
-     * Added to a program report shown inside the KSFX page: the frame cannot be measured from
-     * outside (it has no origin), so the report tells its own height.
-     */
-    private static final String FRAME_HEIGHT_SCRIPT = "<script>(function(){function t(){try{parent.postMessage({ksfxReportHeight:document.documentElement.scrollHeight},'*')}catch(e){}}"
-            + "window.addEventListener('load',t);window.addEventListener('resize',t);if(window.ResizeObserver){new ResizeObserver(t).observe(document.documentElement)}t()})();</script>";
-
-    /**
      * What a container program produced is content from outside KSFX. It must never run as part of
      * the KSFX page: with the viewer's session it could do whatever the viewer may do. A page goes
      * into a frame without origin (inside the KSFX layout) or is delivered with a sandbox policy
@@ -501,7 +494,7 @@ public class PublicationViewerController
         boolean page = type.startsWith("text/html");
 
         if (page && layout != null && !layout.trim().isEmpty() && !layout.equals("NONE")) {
-            model.addAttribute("content", new String(content, java.nio.charset.StandardCharsets.UTF_8) + FRAME_HEIGHT_SCRIPT);
+            model.addAttribute("content", new String(content, java.nio.charset.StandardCharsets.UTF_8));
             model.addAttribute("sandboxed", true);
             model.addAttribute("sandbox", SANDBOX);
             model.addAttribute("pageHeaderTitle", title != null && !title.trim().isEmpty() ? title : publishingConfiguration.getName());
