@@ -78,6 +78,10 @@ public class ContainerActivityExecution implements ActivityExecution
         try (ConsoleBuffer console = new ConsoleBuffer()) {
             outcome = containerProgramService.run(activity.getProject(), ContainerProgramService.Type.ACTIVITY, activity.getProgramSlug(),
                     activity.getGitPath(), spec, inputs, null, runKey, console);
+
+            if (outcome.ok()) {
+                containerProgramService.sendMail(activity.getProject(), ContainerProgramService.Type.ACTIVITY, activity.getProgramSlug(), runKey, console);
+            }
         } catch (Exception e) {
             throw new IllegalStateException(e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName(), e);
         }

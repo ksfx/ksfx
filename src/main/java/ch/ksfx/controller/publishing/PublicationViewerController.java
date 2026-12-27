@@ -454,8 +454,13 @@ public class PublicationViewerController
         String runKey = "report-" + publishingConfiguration.getId() + "-" + Long.toString(System.nanoTime(), 36);
 
         try (ConsoleBuffer console = new ConsoleBuffer()) {
+            PublishingRequest request = PublishingRequest.current();
+            java.util.Map<String, String> requestEnvironment = request != null
+                    ? ContainerProgramService.requestEnvironment(request.getMethod(), request.getRemoteAddress(), request.isPostRequest() ? request.getParameters() : null)
+                    : null;
+
             ContainerProgramService.Outcome outcome = containerProgramService.run(publishingConfiguration.getProject(), ContainerProgramService.Type.REPORT,
-                    publishingConfiguration.getProgramSlug(), publishingConfiguration.getGitPath(), spec, null, uriParameters, runKey, console);
+                    publishingConfiguration.getProgramSlug(), publishingConfiguration.getGitPath(), spec, null, uriParameters, requestEnvironment, runKey, console);
 
             if (!outcome.ok()) {
                 throw new java.io.IOException(outcome.timedOut ? "The report program was stopped before it finished." : "The report program ended with an error (exit code " + outcome.exitCode + ").");
@@ -463,13 +468,18 @@ public class PublicationViewerController
 
             byte[] content = containerProgramService.readResultFile(publishingConfiguration.getProject(), runKey, spec.output);
 
+            // Mail only for a run somebody caused by sending a form - opening a page must never mail.
+            if (request != null && request.isPostRequest()) {
+                containerProgramService.sendMail(publishingConfiguration.getProject(), ContainerProgramService.Type.REPORT, publishingConfiguration.getProgramSlug(), runKey, console);
+            }
+
             return new GenericResponse(content, publishingConfiguration.getName(), ContainerProgramService.contentTypeFor(spec.output), false);
         } finally {
             containerProgramService.discardRun(publishingConfiguration.getProject(), runKey);
         }
     }
 
-    private static final String SANDBOX = "allow-scripts allow-forms allow-popups allow-downloads";
+    private static final String SANDBOX = "allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads";
 
     /**
      * Added to a program report shown inside the KSFX page: the frame cannot be measured from

@@ -126,6 +126,12 @@ public class ContainerProgramService
     private final ProjectSecretDAO projectSecretDAO;
     private final SystemLogger systemLogger;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.services.mail.MailService mailService;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.dao.ProjectMembershipDAO projectMembershipDAO;
+
     private final Map<String, Object> programLocks = new ConcurrentHashMap<>();
 
     public ContainerProgramService(AgenticConfigDAO agenticConfigDAO, AgentWorkspaceService agentWorkspaceService,
@@ -510,6 +516,60 @@ public class ContainerProgramService
     public Outcome run(Project project, Type type, String slug, String gitPath, ProgramSpec spec,
                        Map<String, String> inputs, List<String> arguments, String runKey, Consumer<String> console) throws IOException
     {
+        return run(project, type, slug, gitPath, spec, inputs, arguments, null, runKey, console);
+    }
+
+    /**
+     * What a report program learns about the request it answers: KSFX_METHOD, KSFX_REMOTE_ADDRESS and,
+     * for a posted form, the fields as KSFX_FORM (JSON) and KSFX_FORM_&lt;NAME&gt;. Field values are
+     * visitor input - they travel as environment values only, never as part of a command.
+     */
+    public static Map<String, String> requestEnvironment(String method, String remoteAddress, Map<String, String[]> parameters)
+    {
+        Map<String, String> env = new LinkedHashMap<>();
+        Map<String, String> form = new LinkedHashMap<>();
+        int budget = 30000; // one environment value must stay well below the kernel's limit per string
+
+        if (parameters != null) {
+            for (Map.Entry<String, String[]> parameter : parameters.entrySet()) {
+                String name = parameter.getKey();
+                String value = parameter.getValue() != null && parameter.getValue().length > 0 && parameter.getValue()[0] != null ? parameter.getValue()[0] : "";
+
+                if (name == null || name.isEmpty() || name.length() > 100 || form.size() >= 50) {
+                    continue;
+                }
+
+                value = value.replace("\u0000", "");
+
+                if (value.length() > budget) {
+                    value = value.substring(0, budget);
+                }
+
+                budget -= value.length();
+                form.put(name, value);
+
+                if (ENV_NAME.matcher(name).matches()) {
+                    env.put("KSFX_FORM_" + name.toUpperCase(), value);
+                }
+            }
+        }
+
+        try {
+            env.put("KSFX_FORM", MAPPER.writeValueAsString(form));
+        } catch (Exception e) {
+            env.put("KSFX_FORM", "{}");
+        }
+
+        env.put("KSFX_METHOD", "POST".equalsIgnoreCase(method) ? "POST" : "GET");
+        env.put("KSFX_REMOTE_ADDRESS", remoteAddress == null ? "" : remoteAddress.replaceAll("[^0-9A-Fa-f:.]", ""));
+
+        return env;
+    }
+
+    public Outcome run(Project project, Type type, String slug, String gitPath, ProgramSpec spec,
+                       Map<String, String> inputs, List<String> arguments, Map<String, String> requestEnvironment,
+                       String runKey, Consumer<String> console) throws IOException
+    {
         if (!available(project)) {
             throw new IOException("This program needs the workspace's container, and container isolation is switched off for this workspace.");
         }
@@ -568,6 +628,10 @@ public class ContainerProgramService
         env.put("KSFX_WORKSPACE_DIR", CONTAINER_WORKSPACE);
         env.put("KSFX_INPUTS", MAPPER.writeValueAsString(inputs == null ? Collections.emptyMap() : inputs));
         env.put("KSFX_ARGS", MAPPER.writeValueAsString(arguments == null ? Collections.emptyList() : arguments));
+
+        if (requestEnvironment != null) {
+            env.putAll(requestEnvironment);
+        }
 
         if (inputs != null) {
             for (Map.Entry<String, String> input : inputs.entrySet()) {
@@ -838,7 +902,7 @@ public class ContainerProgramService
                 for (Path file : list.sorted().collect(Collectors.toList())) {
                     String name = file.getFileName().toString();
 
-                    if (!name.startsWith(".") && Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS) && files.size() < 100) {
+                    if (!name.startsWith(".") && !name.equals(MAIL_FILE) && Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS) && files.size() < 100) {
                         files.put(name, Files.size(file));
                     }
                 }
@@ -926,6 +990,124 @@ public class ContainerProgramService
         return values;
     }
 
+    private static final String MAIL_FILE = "mail.json";
+    private static final int MAX_MAILS_PER_RUN = 3;
+
+    /**
+     * A program has no way into KSFX, so it cannot send mail itself. Instead it may leave a
+     * {@code mail.json} in its result folder - one mail or a list of up to three, each
+     * {@code {"to":["user:3","name@firma.ch"],"subject":"...","body":"Markdown"}} - and KSFX sends it
+     * after the run through the platform's mail service (daily limit included).
+     * <p>
+     * Recipients are limited to the people of the program's own workspace: a program is written by
+     * an agent and may be fed by visitors (contact forms), so it must not be able to mail the world.
+     * What was sent or refused is written to the run's console.
+     */
+    public void sendMail(Project project, Type type, String slug, String runKey, Consumer<String> console)
+    {
+        byte[] content;
+
+        try {
+            Path directory = safeRunDirectory(project, runKey);
+
+            if (directory == null || !Files.isRegularFile(directory.resolve(MAIL_FILE), LinkOption.NOFOLLOW_LINKS)) {
+                return;
+            }
+
+            content = readResultFile(project, runKey, MAIL_FILE);
+        } catch (IOException e) {
+            return;
+        }
+
+        List<JsonNode> mails = new ArrayList<>();
+
+        try {
+            JsonNode root = MAPPER.readTree(content);
+
+            if (root != null && root.isArray()) {
+                root.forEach(mails::add);
+            } else if (root != null && root.isObject()) {
+                mails.add(root);
+            }
+        } catch (Exception e) {
+            console.accept("[KSFX] " + MAIL_FILE + " is not valid JSON - no mail sent.");
+            return;
+        }
+
+        // address (lower case) of everybody in the workspace who has one, and by user id
+        Map<String, String> byAddress = new LinkedHashMap<>();
+        Map<String, String> byUserId = new LinkedHashMap<>();
+
+        for (ch.ksfx.model.ProjectMembership membership : projectMembershipDAO.getMembershipsForProject(project.getId())) {
+            if (membership.getUser() != null && membership.getUser().getEmail() != null && !membership.getUser().getEmail().trim().isEmpty()) {
+                String address = membership.getUser().getEmail().trim();
+                byAddress.put(address.toLowerCase(), address);
+                byUserId.put("user:" + membership.getUser().getId(), address);
+            }
+        }
+
+        int sent = 0;
+
+        for (JsonNode mail : mails) {
+            if (sent >= MAX_MAILS_PER_RUN) {
+                console.accept("[KSFX] Mail not sent: a run may send at most " + MAX_MAILS_PER_RUN + " mails.");
+                break;
+            }
+
+            List<String> to = new ArrayList<>();
+            String refused = null;
+            JsonNode recipients = mail.get("to");
+
+            if (recipients != null && recipients.isTextual()) {
+                recipients = MAPPER.createArrayNode().add(recipients.asText());
+            }
+
+            if (recipients != null && recipients.isArray()) {
+                for (JsonNode recipient : recipients) {
+                    String wanted = recipient.asText("").trim();
+                    String address = wanted.toLowerCase().startsWith("user:") ? byUserId.get(wanted.toLowerCase()) : byAddress.get(wanted.toLowerCase());
+
+                    if (address == null) {
+                        refused = wanted;
+                        break;
+                    }
+
+                    if (!to.contains(address)) {
+                        to.add(address);
+                    }
+                }
+            }
+
+            if (refused != null) {
+                console.accept("[KSFX] Mail not sent: \"" + mask(refused, Collections.emptyList()) + "\" is not a person of this workspace. A program can only mail the people of its own workspace.");
+                continue;
+            }
+
+            if (to.isEmpty()) {
+                console.accept("[KSFX] Mail not sent: \"to\" is missing.");
+                continue;
+            }
+
+            ch.ksfx.services.mail.MailService.MailRequest request = new ch.ksfx.services.mail.MailService.MailRequest();
+            request.to = to;
+            request.subject = mail.path("subject").asText("").replaceAll("[\\r\\n]+", " ").trim();
+            request.markdownBody = mail.path("body").asText("");
+            request.sourceLabel = "Program " + (type == Type.REPORT ? "report" : "activity") + " " + slug;
+            request.project = project;
+
+            try {
+                mailService.submit(request);
+                sent++;
+                console.accept("[KSFX] Mail queued for " + to.size() + " recipient(s).");
+            } catch (ch.ksfx.services.mail.MailService.MailRejectedException e) {
+                console.accept("[KSFX] Mail not sent: " + e.getMessage());
+            } catch (Exception e) {
+                systemLogger.logMessage("PROGRAM", "Mail of program " + slug + " failed", e);
+                console.accept("[KSFX] Mail not sent.");
+            }
+        }
+    }
+
     /** Removes a run's result folder (it belongs to the container user, so through the container). */
     public void discardRun(Project project, String runKey)
     {
@@ -987,6 +1169,11 @@ public class ContainerProgramService
                 + "- Eingaben als $KSFX_INPUT_<KEY> (Grossbuchstaben) und gesammelt als JSON in $KSFX_INPUTS; bei Berichten die Adressteile nach dem Berichtsnamen als $KSFX_ARG_1.. und $KSFX_ARGS.\n"
                 + "- $KSFX_RESULT_DIR: Ordner für Ergebnisse. Aktivität: Dateien dort können Menschen herunterladen; eine result.json mit einfachen "
                 + "Schlüssel/Wert-Paaren wird beim Lauf angezeigt. Bericht: schreibe genau die output-Datei dorthin (HTML, PDF, CSV, Bild ...).\n"
+                + "- Berichte zusätzlich: $KSFX_METHOD (GET oder POST) und $KSFX_REMOTE_ADDRESS; schickt jemand ein Formular an die Adresse des Berichts (POST), stehen die Felder als JSON in $KSFX_FORM "
+                + "und einzeln als $KSFX_FORM_<NAME>. Das sind Eingaben von Besuchern: nie in Befehle oder HTML einsetzen, ohne sie zu prüfen bzw. zu maskieren. Eine Antwort auf POST wird nie zwischengespeichert.\n"
+                + "- Mail: Ein Programm kann nicht selbst mailen. Schreibe eine mail.json in $KSFX_RESULT_DIR: {\"to\":[\"user:3\",\"name@firma.ch\"],\"subject\":\"...\",\"body\":\"Markdown\"} "
+                + "(oder eine Liste mit höchstens 3 Mails). KSFX verschickt sie nach dem Lauf über den Mail-Account der Plattform - nur an Menschen, die Mitglied dieses Projekts sind; "
+                + "ob es geklappt hat, steht im Protokoll des Laufs.\n"
                 + "- $KSFX_CACHE_DIR: bleibt zwischen Läufen erhalten - installierte Pakete gehören dorthin, nicht in den Programmordner.\n"
                 + "- Die Secrets des Projekts, die für alle Agenten freigegeben sind, als Umgebungsvariablen. Auf einzelne Agenten beschränkte Secrets bekommt ein Programm nicht.\n"
                 + "- Ausgabe auf der Konsole ist das Protokoll des Laufs; Rückgabewert 0 heisst geklappt, alles andere gilt als Fehler.\n"
