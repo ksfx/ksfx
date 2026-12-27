@@ -992,6 +992,38 @@ public class ContainerProgramService
 
     private static final String MAIL_FILE = "mail.json";
     private static final int MAX_MAILS_PER_RUN = 3;
+    private static final int MAX_RECIPIENTS_PER_MAIL = 10;
+    private static final int MAX_ATTACHMENTS_PER_MAIL = 5;
+
+    private List<String> recipients(JsonNode node, Map<String, String> byUserId)
+    {
+        List<String> addresses = new ArrayList<>();
+
+        if (node != null && node.isTextual()) {
+            node = MAPPER.createArrayNode().add(node.asText());
+        }
+
+        if (node != null && node.isArray()) {
+            for (JsonNode recipient : node) {
+                String wanted = recipient.asText("").trim();
+                String address = wanted;
+
+                if (wanted.toLowerCase().startsWith("user:")) {
+                    address = byUserId.get(wanted.toLowerCase());
+
+                    if (address == null) {
+                        throw new IllegalArgumentException("\"" + wanted.replaceAll("[^A-Za-z0-9:]", "") + "\" is not a person of this workspace with a mail address.");
+                    }
+                }
+
+                if (!address.isEmpty() && !addresses.contains(address)) {
+                    addresses.add(address);
+                }
+            }
+        }
+
+        return addresses;
+    }
 
     /**
      * A program has no way into KSFX, so it cannot send mail itself. Instead it may leave a
@@ -999,8 +1031,10 @@ public class ContainerProgramService
      * {@code {"to":["user:3","name@firma.ch"],"subject":"...","body":"Markdown"}} - and KSFX sends it
      * after the run through the platform's mail service (daily limit included).
      * <p>
-     * Recipients are limited to the people of the program's own workspace: a program is written by
-     * an agent and may be fed by visitors (contact forms), so it must not be able to mail the world.
+     * Recipients are free (Kejo, 2026-12-27): any address, or "user:ID" for a person of the
+     * workspace. What bounds a program are the limits here (mails per run, recipients and
+     * attachments per mail), the mail service's own checks and the platform's daily limit.
+     * {@code "attachments":["liste.csv"]} names files of the run's result folder.
      * What was sent or refused is written to the run's console.
      */
     public void sendMail(Project project, Type type, String slug, String runKey, Consumer<String> console)
@@ -1034,15 +1068,12 @@ public class ContainerProgramService
             return;
         }
 
-        // address (lower case) of everybody in the workspace who has one, and by user id
-        Map<String, String> byAddress = new LinkedHashMap<>();
+        // "user:ID" stands for a person of the workspace; any other recipient is a plain address
         Map<String, String> byUserId = new LinkedHashMap<>();
 
         for (ch.ksfx.model.ProjectMembership membership : projectMembershipDAO.getMembershipsForProject(project.getId())) {
             if (membership.getUser() != null && membership.getUser().getEmail() != null && !membership.getUser().getEmail().trim().isEmpty()) {
-                String address = membership.getUser().getEmail().trim();
-                byAddress.put(address.toLowerCase(), address);
-                byUserId.put("user:" + membership.getUser().getId(), address);
+                byUserId.put("user:" + membership.getUser().getId(), membership.getUser().getEmail().trim());
             }
         }
 
@@ -1054,32 +1085,14 @@ public class ContainerProgramService
                 break;
             }
 
-            List<String> to = new ArrayList<>();
-            String refused = null;
-            JsonNode recipients = mail.get("to");
+            List<String> to;
+            List<String> cc;
 
-            if (recipients != null && recipients.isTextual()) {
-                recipients = MAPPER.createArrayNode().add(recipients.asText());
-            }
-
-            if (recipients != null && recipients.isArray()) {
-                for (JsonNode recipient : recipients) {
-                    String wanted = recipient.asText("").trim();
-                    String address = wanted.toLowerCase().startsWith("user:") ? byUserId.get(wanted.toLowerCase()) : byAddress.get(wanted.toLowerCase());
-
-                    if (address == null) {
-                        refused = wanted;
-                        break;
-                    }
-
-                    if (!to.contains(address)) {
-                        to.add(address);
-                    }
-                }
-            }
-
-            if (refused != null) {
-                console.accept("[KSFX] Mail not sent: \"" + mask(refused, Collections.emptyList()) + "\" is not a person of this workspace. A program can only mail the people of its own workspace.");
+            try {
+                to = recipients(mail.get("to"), byUserId);
+                cc = recipients(mail.get("cc"), byUserId);
+            } catch (IllegalArgumentException e) {
+                console.accept("[KSFX] Mail not sent: " + e.getMessage());
                 continue;
             }
 
@@ -1088,12 +1101,54 @@ public class ContainerProgramService
                 continue;
             }
 
+            if (to.size() + cc.size() > MAX_RECIPIENTS_PER_MAIL) {
+                console.accept("[KSFX] Mail not sent: at most " + MAX_RECIPIENTS_PER_MAIL + " recipients per mail.");
+                continue;
+            }
+
             ch.ksfx.services.mail.MailService.MailRequest request = new ch.ksfx.services.mail.MailService.MailRequest();
             request.to = to;
+            request.cc = cc;
             request.subject = mail.path("subject").asText("").replaceAll("[\\r\\n]+", " ").trim();
             request.markdownBody = mail.path("body").asText("");
             request.sourceLabel = "Program " + (type == Type.REPORT ? "report" : "activity") + " " + slug;
             request.project = project;
+
+            // Attachments are files of this run's result folder, by name - read the same guarded way
+            // as a download (plain file, directly in the folder, no links).
+            String attachmentProblem = null;
+            JsonNode attachments = mail.get("attachments");
+
+            if (attachments != null && attachments.isTextual()) {
+                attachments = MAPPER.createArrayNode().add(attachments.asText());
+            }
+
+            if (attachments != null && attachments.isArray()) {
+                for (JsonNode attachment : attachments) {
+                    String name = attachment.asText("").trim();
+
+                    if (request.attachments.size() >= MAX_ATTACHMENTS_PER_MAIL) {
+                        attachmentProblem = "at most " + MAX_ATTACHMENTS_PER_MAIL + " attachments per mail.";
+                        break;
+                    }
+
+                    try {
+                        if (name.equals(MAIL_FILE)) {
+                            throw new IOException("not a result file");
+                        }
+
+                        request.attachments.add(new ch.ksfx.services.mail.MailService.Attachment(name, contentTypeFor(name).split(";")[0], readResultFile(project, runKey, name)));
+                    } catch (IOException e) {
+                        attachmentProblem = "attachment \"" + name.replaceAll("[\\r\\n]", " ") + "\" is not a file in the result folder ($KSFX_RESULT_DIR).";
+                        break;
+                    }
+                }
+            }
+
+            if (attachmentProblem != null) {
+                console.accept("[KSFX] Mail not sent: " + attachmentProblem);
+                continue;
+            }
 
             try {
                 mailService.submit(request);
@@ -1171,9 +1226,10 @@ public class ContainerProgramService
                 + "Schlüssel/Wert-Paaren wird beim Lauf angezeigt. Bericht: schreibe genau die output-Datei dorthin (HTML, PDF, CSV, Bild ...).\n"
                 + "- Berichte zusätzlich: $KSFX_METHOD (GET oder POST) und $KSFX_REMOTE_ADDRESS; schickt jemand ein Formular an die Adresse des Berichts (POST), stehen die Felder als JSON in $KSFX_FORM "
                 + "und einzeln als $KSFX_FORM_<NAME>. Das sind Eingaben von Besuchern: nie in Befehle oder HTML einsetzen, ohne sie zu prüfen bzw. zu maskieren. Eine Antwort auf POST wird nie zwischengespeichert.\n"
-                + "- Mail: Ein Programm kann nicht selbst mailen. Schreibe eine mail.json in $KSFX_RESULT_DIR: {\"to\":[\"user:3\",\"name@firma.ch\"],\"subject\":\"...\",\"body\":\"Markdown\"} "
-                + "(oder eine Liste mit höchstens 3 Mails). KSFX verschickt sie nach dem Lauf über den Mail-Account der Plattform - nur an Menschen, die Mitglied dieses Projekts sind; "
-                + "ob es geklappt hat, steht im Protokoll des Laufs.\n"
+                + "- Mail: Ein Programm kann nicht selbst mailen. Schreibe eine mail.json in $KSFX_RESULT_DIR: {\"to\":[\"name@firma.ch\",\"user:3\"],\"cc\":[],\"subject\":\"...\",\"body\":\"Markdown\",\"attachments\":[\"liste.csv\"]} "
+                + "(oder eine Liste mit höchstens 3 Mails). KSFX verschickt sie nach dem Lauf über den Mail-Account der Plattform (Tageslimit der Plattform gilt). Empfänger: Adressen oder \"user:{id}\" für Mitglieder dieses Projekts, "
+                + "höchstens 10 pro Mail; attachments sind Dateinamen aus $KSFX_RESULT_DIR (höchstens 5, zusammen 10 MB). Ob es geklappt hat, steht im Protokoll des Laufs, das Programm erfährt es nicht. "
+                + "Lass nie einen Besucher bestimmen, an wen eine Mail geht - Empfänger gehören fest ins Programm oder in dessen Daten.\n"
                 + "- $KSFX_CACHE_DIR: bleibt zwischen Läufen erhalten - installierte Pakete gehören dorthin, nicht in den Programmordner.\n"
                 + "- Die Secrets des Projekts, die für alle Agenten freigegeben sind, als Umgebungsvariablen. Auf einzelne Agenten beschränkte Secrets bekommt ein Programm nicht.\n"
                 + "- Ausgabe auf der Konsole ist das Protokoll des Laufs; Rückgabewert 0 heisst geklappt, alles andere gilt als Fehler.\n"
