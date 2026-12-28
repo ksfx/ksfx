@@ -19,7 +19,7 @@
             <h1 th:text="#{nav.activities}">Activities</h1>
             <p class="ksfx-start-lead" th:text="#{auto.act.lead}">Jobs that KSFX does on its own - on a timetable or when you start them.</p>
         </div>
-        <a th:if="${canWrite and groovyAllowed}" class="ksfx-btn ksfx-btn--primary" th:href="@{/activity/activityedit}"><i class="fa fa-plus"></i>&nbsp; <span th:text="#{auto.act.new}">New activity</span></a>
+        <a th:if="${canWrite}" class="ksfx-btn ksfx-btn--primary" th:href="${groovyAllowed} ? @{/activity/activityedit} : @{/programs/new(type='activity')}"><i class="fa fa-plus"></i>&nbsp; <span th:text="#{auto.act.new}">New activity</span></a>
     </div>
     <div th:if="${gitSyncWarning}" class="alert alert-warning" th:text="${gitSyncWarning}"></div>
     <div th:if="${resultMessage}" class="alert alert-success" th:text="${resultMessage}"></div>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- What goes with a program's code and lives in KSFX: shown inside "For professionals" on the page of
+     an activity (report = false) or a report (report = true). The code itself lives in Git / the published folder. -->
+<div th:fragment="fields(report)" class="ksfx-program-settings">
+    <div class="ksfx-program-settings-head">
+        <div class="ksfx-t" th:text="#{program.pro.title}">The program</div>
+        <p class="ksfx-s"><span th:text="#{program.pro.lead}">Its files are in the published folder</span> <code th:text="${programFolder}">shared/ksfx/activities/x</code><span th:text="#{program.pro.lead.2}">. What is set here goes with them.</span></p>
+    </div>
+    <div class="alert alert-danger" th:if="${programError != null}" th:text="${programError}">What is wrong</div>
+    <div class="form-group">
+        <label for="programDescription" th:text="#{program.pro.description}">What it does, in one sentence</label>
+        <input type="text" class="form-control" id="programDescription" name="programDescription" maxlength="500" th:value="${programForm.description}" />
+    </div>
+    <div class="form-group">
+        <label for="programCommand" th:text="#{program.pro.command}">Command</label>
+        <input type="text" class="form-control ksfx-mono" id="programCommand" name="programCommand" maxlength="1000" th:value="${programForm.command}" placeholder="python3 main.py" spellcheck="false" autocapitalize="off" autocomplete="off" />
+        <small class="form-text text-muted" th:text="#{program.pro.command.help}">Runs inside the program folder, in the workspace's container.</small>
+    </div>
+    <div class="form-group">
+        <label for="programSetup" th:text="#{program.pro.setup.label}">Set-up (optional)</label>
+        <input type="text" class="form-control ksfx-mono" id="programSetup" name="programSetup" maxlength="1000" th:value="${programForm.setup}" placeholder="pip install -r requirements.txt --target &quot;$KSFX_CACHE_DIR/lib&quot;" spellcheck="false" autocapitalize="off" autocomplete="off" />
+        <small class="form-text text-muted" th:text="#{program.pro.setup.help}">Runs once before the first run and again whenever it is changed - for installing packages.</small>
+    </div>
+    <div class="form-group" th:if="${report}">
+        <label for="programOutput" th:text="#{program.pro.output.label}">File it shows</label>
+        <input type="text" class="form-control ksfx-mono" id="programOutput" name="programOutput" maxlength="100" th:value="${programForm.output}" placeholder="index.html" spellcheck="false" autocapitalize="off" autocomplete="off" />
+    </div>
+    <div class="form-group">
+        <label for="programTimeout" th:text="#{program.pro.timeout}">Time limit in minutes</label>
+        <input type="number" class="form-control ksfx-program-minutes" id="programTimeout" name="programTimeout" min="1" th:max="${report} ? 30 : 240" inputmode="numeric" th:value="${programForm.timeout}" />
+    </div>
+    <div class="form-group" th:unless="${report}">
+        <label for="programInputs" th:text="#{program.pro.inputs}">What it asks for before it starts</label>
+        <textarea class="form-control ksfx-mono ksfx-program-inputs" id="programInputs" name="programInputs" rows="6" spellcheck="false" autocapitalize="off" th:text="${programForm.inputs}"
+                  placeholder='[{"key":"month","label":"Month","type":"text","required":true,"defaultValue":""}]'></textarea>
+        <small class="form-text text-muted" th:text="#{program.pro.inputs.help}">A JSON list; leave empty when it asks for nothing.</small>
+    </div>
+    <p class="ksfx-s ksfx-program-settings-foot"><span th:text="#{program.pro.republish}">Publishing the program again replaces all of this with what its ksfx.json says.</span>
+        <a th:href="@{/programs/new(type=${report} ? 'report' : 'activity')}" th:text="#{program.pro.republish.link}">Publish from a folder</a></p>
+</div>
+</body>
+</html>

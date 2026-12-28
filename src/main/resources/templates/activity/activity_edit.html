@@ -45,7 +45,7 @@
             <span class="ksfx-kind"><i class="fa fa-cube"></i></span>
             <div>
                 <div class="ksfx-t" th:text="#{program.hint.title}">Built by your team</div>
-                <p th:text="${programSpec != null and !#strings.isEmpty(programSpec.description)} ? ${programSpec.description} : #{program.hint.text}">What it does was built by an AI teammate. To change it, ask the teammate.</p>
+                <p th:text="${programForm != null and !#strings.isEmpty(programForm.description)} ? ${programForm.description} : #{program.hint.text}">What it does was built by an AI teammate. To change it, ask the teammate.</p>
                 <p class="ksfx-s" th:if="${programSpec != null and !#lists.isEmpty(programSpec.inputs)}"><span th:text="#{program.hint.asks}">It asks for:</span> <span th:each="input, st : ${programSpec.inputs}" th:text="${input.label} + (${st.last} ? '' : ', ')">Month</span></p>
                 <a class="ksfx-btn" th:href="@{/agentic/}" th:text="#{auto.ask.team}">Ask your team</a>
             </div>
@@ -61,7 +61,7 @@
             </div>
         </div>
 
-        <details class="ksfx-pro" th:open="${ksfxpro or codeError}">
+        <details class="ksfx-pro" th:open="${ksfxpro or codeError or programError != null}">
             <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span></summary>
             <div class="form-group">
                 <label for="activityCategory" th:text="#{activity.category}">Category</label>
@@ -75,11 +75,9 @@
                 <div class="text-danger" th:if="${#fields.hasErrors('cronSchedule')}" th:text="#{activity.cron.schedule.not.valid}">Cron Schedule not valid</div>
                 <input type="text" class="form-control" id="cronSchedule" th:field="*{cronSchedule}" placeholder="0 0 9 * * ?" />
             </div>
-            <div class="form-group" th:if="${activity.program}">
-                <label th:text="#{program.pro.command}">Command</label>
-                <pre class="ksfx-program-command" th:text="${programSpec.command}">python3 main.py</pre>
-                <small class="form-text text-muted"><span th:text="#{program.pro.folder}">Published folder:</span> <code th:text="${programFolder}">shared/ksfx/activities/x</code><th:block th:if="${!#strings.isEmpty(programSpec.setup)}"> · <span th:text="#{program.pro.setup}">Set-up:</span> <code th:text="${programSpec.setup}">pip install</code></th:block></small>
-            </div>
+            <th:block th:if="${activity.program}">
+                <div th:replace="~{components/program_settings :: fields(false)}"></div>
+            </th:block>
             <div class="form-group" th:unless="${activity.program}">
                 <label for="groovyCode" th:text="#{activity.groovy.code}">Groovy Code</label>
                 <div class="text-danger ksfx-auto-codeerror" th:if="${#fields.hasErrors('groovyCode')}" th:errors="*{groovyCode}">Groovy code not valid</div>

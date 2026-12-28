@@ -317,6 +317,10 @@ public class ActivityController
     {
         model.addAttribute("programSpec", ProgramSpec.stored(activity.getProgramSpec()));
         model.addAttribute("programFolder", "shared/" + ContainerProgramService.PUBLISHED_DIRECTORY + "/" + ContainerProgramService.Type.ACTIVITY.directory + "/" + activity.getProgramSlug());
+
+        if (!model.containsAttribute("programForm")) {
+            model.addAttribute("programForm", ProgramSpec.Form.of(ProgramSpec.stored(activity.getProgramSpec())));
+        }
     }
 
     /**
@@ -327,12 +331,28 @@ public class ActivityController
     {
         userScope.requireWrite(stored.getProject());
 
+        // The program's own settings (command, set-up, inputs, time limit), from "For professionals".
+        ProgramSpec.Form programForm = ProgramSpec.Form.of(currentRequest()::getParameter);
+        ProgramSpec changedSpec = null;
+        String programError = null;
+
+        if (programForm != null) {
+            model.addAttribute("programForm", programForm);
+
+            try {
+                changedSpec = programForm.applyTo(ProgramSpec.stored(stored.getProgramSpec()), false);
+            } catch (IllegalArgumentException e) {
+                programError = e.getMessage();
+            }
+        }
+
         String name = form.getName() != null ? form.getName().trim() : "";
         String cron = form.getCronSchedule() != null ? form.getCronSchedule().trim() : "";
         boolean nameBad = name.isEmpty() || name.length() > 255;
         boolean cronBad = !cron.isEmpty() && !CronExpression.isValidExpression(cron);
 
-        if (nameBad || cronBad) {
+        if (nameBad || cronBad || programError != null) {
+            model.addAttribute("programError", programError);
             org.springframework.validation.BeanPropertyBindingResult errors = new org.springframework.validation.BeanPropertyBindingResult(form, "activity");
 
             if (nameBad) {
@@ -352,6 +372,10 @@ public class ActivityController
             addProgramModel(stored, model);
 
             return "activity/activity_edit";
+        }
+
+        if (changedSpec != null) {
+            stored.setProgramSpec(changedSpec.toJson());
         }
 
         stored.setName(name);
@@ -379,6 +403,11 @@ public class ActivityController
         redirectAttributes.addFlashAttribute("resultMessage", serverTexts.tr("Saved."));
 
         return "redirect:/activity/activityedit/" + stored.getId();
+    }
+
+    private static HttpServletRequest currentRequest()
+    {
+        return ((org.springframework.web.context.request.ServletRequestAttributes) org.springframework.web.context.request.RequestContextHolder.currentRequestAttributes()).getRequest();
     }
 
     /** The form a person fills in to start a program that asks for inputs. */

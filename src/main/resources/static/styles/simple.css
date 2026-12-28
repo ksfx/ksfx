@@ -559,3 +559,22 @@ html.ksfx-simple .cc-window.cc-floating { left: var(--ks-sb); }
     html.ksfx-sb-mini .ksfx-sb-org .dropdown-menu.show { top: 62px !important; bottom: auto !important; }
     html.ksfx-sb-mini .ksfx-sb-me .dropdown-menu.show { top: auto !important; bottom: 12px !important; }
 }
+
+/* ---- programs: settings under "For professionals" and the page for a new one ---- */
+.ksfx-mono { font-family: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 13.5px; }
+.ksfx-program-settings { border-top: 1px solid var(--ks-line2); margin-top: 14px; padding-top: 14px; }
+.ksfx-program-settings-head .ksfx-s, .ksfx-program-settings-foot { color: var(--ks-tx2); font-size: 13.5px; }
+.ksfx-program-settings code, .ksfx-program-path { word-break: break-all; }
+.ksfx-program-minutes { max-width: 140px; }
+.ksfx-program-inputs { min-height: 130px; white-space: pre; overflow-x: auto; }
+details.ksfx-program-new { margin-top: 16px; }
+details.ksfx-program-new > .ksfx-t { margin-top: 6px; }
+details.ksfx-program-new .ksfx-s { color: var(--ks-tx2); font-size: 13.5px; }
+.ksfx-program-folders { border: 1px solid var(--ks-line); border-radius: 10px; background: var(--ks-sf); margin: 10px 0 14px; }
+.ksfx-program-folder { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; margin: 0; cursor: pointer; border-top: 1px solid var(--ks-line2); }
+.ksfx-program-folder:first-child { border-top: 0; }
+.ksfx-program-folder input { margin-top: 4px; width: 18px; height: 18px; flex: none; }
+.ksfx-program-folder .ksfx-t, .ksfx-program-folder .ksfx-s { display: block; }
+.ksfx-program-replaces { color: var(--ks-warn) !important; }
+.ksfx-program-example { margin-top: 18px; }
+.ksfx-program-example .ksfx-program-command { margin-top: 6px; }

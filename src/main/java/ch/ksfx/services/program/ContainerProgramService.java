@@ -177,15 +177,108 @@ public class ContainerProgramService
         public final ProgramSpec spec;
         public final String gitPath;
         public final int files;
+        /** What publishing replaced although somebody had changed it by hand since the last publish - told to whoever published. */
+        public final List<String> warnings = new ArrayList<>();
+        /** The description as it was published the last time (null: never, or before KSFX kept track). */
+        public final String previousSpecJson;
 
-        Published(Type type, String slug, ProgramSpec spec, String gitPath, int files)
+        Published(Type type, String slug, ProgramSpec spec, String gitPath, int files, String previousSpecJson)
         {
             this.type = type;
             this.slug = slug;
             this.spec = spec;
             this.gitPath = gitPath;
             this.files = files;
+            this.previousSpecJson = previousSpecJson;
         }
+    }
+
+    /** A folder in the workspace that could be published: it has a ksfx.json. */
+    public static class Candidate
+    {
+        public final String path;
+        public final String name;
+        public final String slug;
+
+        Candidate(String path, String name, String slug)
+        {
+            this.path = path;
+            this.name = name;
+            this.slug = slug;
+        }
+
+        public String getPath() { return path; }
+        public String getName() { return name; }
+        public String getSlug() { return slug; }
+    }
+
+    /**
+     * The folders of the workspace a person could publish from: every folder with a ksfx.json, a few
+     * levels deep, without the published area and without installed packages. Never throws.
+     */
+    public List<Candidate> candidates(Project project)
+    {
+        List<Candidate> found = new ArrayList<>();
+
+        if (!available(project)) {
+            return found;
+        }
+
+        try {
+            Path projectRoot = agentWorkspaceService.resolveProjectWorkspace(project, agenticConfigDAO.getAgenticConfig()).toAbsolutePath().normalize();
+            Path publishedArea = projectRoot.resolve("shared").resolve(PUBLISHED_DIRECTORY);
+            int[] visited = {0};
+
+            Files.walkFileTree(projectRoot, java.util.EnumSet.noneOf(java.nio.file.FileVisitOption.class), 7, new SimpleFileVisitor<Path>()
+            {
+                @Override
+                public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs)
+                {
+                    String name = dir.equals(projectRoot) ? "" : dir.getFileName().toString();
+
+                    if (dir.equals(publishedArea) || name.startsWith(".") || SKIPPED_DIRECTORIES.contains(name) || REFUSED_DIRECTORIES.contains(name)) {
+                        return FileVisitResult.SKIP_SUBTREE;
+                    }
+
+                    if (++visited[0] > 20000 || found.size() >= 100) {
+                        return FileVisitResult.TERMINATE;
+                    }
+
+                    Path specFile = dir.resolve(ProgramSpec.FILE_NAME);
+
+                    if (!dir.equals(projectRoot) && Files.isRegularFile(specFile, LinkOption.NOFOLLOW_LINKS)) {
+                        String programName = null;
+
+                        try {
+                            if (Files.size(specFile) <= MAX_SPEC_BYTES) {
+                                programName = ProgramSpec.stored(new String(Files.readAllBytes(specFile), StandardCharsets.UTF_8)).name;
+                            }
+                        } catch (Exception e) {
+                            // unreadable: listed by its folder, publishing says what is wrong
+                        }
+
+                        String relative = projectRoot.relativize(dir).toString().replace('\\', '/');
+                        found.add(new Candidate(relative, programName == null || programName.trim().isEmpty() ? dir.getFileName().toString() : programName.trim(), slugify(dir.getFileName().toString())));
+
+                        return FileVisitResult.SKIP_SUBTREE; // a program's own subfolders are part of it
+                    }
+
+                    return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult visitFileFailed(Path file, IOException exc)
+                {
+                    return FileVisitResult.CONTINUE;
+                }
+            });
+        } catch (Exception e) {
+            systemLogger.logMessage("PROGRAM", "Could not list the folders with a " + ProgramSpec.FILE_NAME + " (workspace " + project.getId() + ")", e);
+        }
+
+        found.sort(Comparator.comparing(candidate -> candidate.path));
+
+        return found;
     }
 
     /**
@@ -195,8 +288,15 @@ public class ContainerProgramService
      */
     public Published publish(Agent agent, Type type, String path, String requestedSlug) throws IOException
     {
-        Project project = agent.getProject();
+        return publish(agent.getProject(), agent, agent.getName(), type, path, requestedSlug);
+    }
 
+    /**
+     * The same for a person (no agent): {@code path} is then relative to the workspace, e.g.
+     * "shared/monthly-sales" or "agent-12/code/monthly-sales". Same checks, same result.
+     */
+    public Published publish(Project project, Agent agent, String who, Type type, String path, String requestedSlug) throws IOException
+    {
         if (!available(project)) {
             throw new IllegalArgumentException("Programs can only be published in a workspace with container isolation.");
         }
@@ -215,16 +315,27 @@ public class ContainerProgramService
         }
 
         String gitPath = null;
+        Published published;
 
         synchronized (lockFor(project, type, slug)) {
+            Map<String, String> last = readPublishRecord(projectRoot, type, slug);
+            boolean changedInGit = false;
+
             if (activityGitRepositoryService.isActive(project)) {
                 gitPath = gitPath(type, slug);
 
                 try {
                     activityGitRepositoryService.sync(project);
                     Path gitDirectory = activityGitRepositoryService.resolveProgramDirectory(project, gitPath);
+
+                    // Git holds something else than what was published the last time: somebody changed
+                    // the program there by hand. Publishing replaces it all the same (Git keeps the
+                    // history) - but whoever publishes is told.
+                    changedInGit = last.get("tree") != null && Files.isDirectory(gitDirectory, LinkOption.NOFOLLOW_LINKS)
+                            && !last.get("tree").equals(fingerprint(gitDirectory));
+
                     replaceTree(source, files, gitDirectory, false);
-                    activityGitRepositoryService.commitAndPush(project, "Publish " + (type == Type.REPORT ? "report" : "activity") + " program: " + slug + " (" + agent.getName() + ")");
+                    activityGitRepositoryService.commitAndPush(project, "Publish " + (type == Type.REPORT ? "report" : "activity") + " program: " + slug + " (" + who + ")");
                 } catch (IOException e) {
                     throw e;
                 } catch (Exception e) {
@@ -232,10 +343,101 @@ public class ContainerProgramService
                 }
             }
 
-            replaceTree(source, files, publishedDirectory(projectRoot, type, slug), true);
+            Path publishedDirectory = publishedDirectory(projectRoot, type, slug);
+            replaceTree(source, files, publishedDirectory, true);
+
+            published = new Published(type, slug, spec, gitPath, files.size(), last.get("spec"));
+
+            if (changedInGit) {
+                published.warnings.add("The program had been changed in Git since it was last published. This publish replaced that state - it is still in the Git history of " + gitPath + ". To keep such changes, take the Git state into your folder before publishing.");
+            }
+
+            writePublishRecord(projectRoot, type, slug, fingerprint(publishedDirectory), spec.toJson());
         }
 
-        return new Published(type, slug, spec, gitPath, files.size());
+        return published;
+    }
+
+    // What was published the last time (fingerprint of the files, the description): lets the next
+    // publish notice what people changed by hand in between. Kept beside runs and caches; losing it
+    // only loses the notice.
+    private Path publishRecord(Path projectRoot, Type type, String slug)
+    {
+        return projectRoot.resolve(STATE_DIRECTORY).resolve("published").resolve(type.directory + "-" + slug + ".json");
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, String> readPublishRecord(Path projectRoot, Type type, String slug)
+    {
+        Map<String, String> record = new LinkedHashMap<>();
+
+        try {
+            Path file = publishRecord(projectRoot, type, slug);
+
+            if (Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS) && Files.size(file) <= 4 * MAX_SPEC_BYTES) {
+                Map<String, Object> read = MAPPER.readValue(Files.readAllBytes(file), Map.class);
+
+                for (String key : Arrays.asList("tree", "spec")) {
+                    if (read.get(key) instanceof String) {
+                        record.put(key, (String) read.get(key));
+                    }
+                }
+            }
+        } catch (Exception e) {
+            // unreadable: as if never published
+        }
+
+        return record;
+    }
+
+    private void writePublishRecord(Path projectRoot, Type type, String slug, String tree, String specJson)
+    {
+        try {
+            Path file = publishRecord(projectRoot, type, slug);
+            Files.createDirectories(file.getParent());
+
+            if (Files.isSymbolicLink(file)) {
+                Files.delete(file);
+            }
+
+            Map<String, String> record = new LinkedHashMap<>();
+            record.put("tree", tree);
+            record.put("spec", specJson);
+            Files.write(file, MAPPER.writeValueAsBytes(record));
+        } catch (Exception e) {
+            systemLogger.logMessage("PROGRAM", "Could not note what was published for " + type + "/" + slug, e);
+        }
+    }
+
+    /** Names and contents of every plain file below {@code directory}, as one value to compare. */
+    private String fingerprint(Path directory) throws IOException
+    {
+        List<Path> files;
+
+        try (Stream<Path> walk = Files.walk(directory)) {
+            files = walk.filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)).sorted(Comparator.comparing(Path::toString)).collect(Collectors.toList());
+        }
+
+        try {
+            java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+
+            for (Path file : files) {
+                digest.update(directory.relativize(file).toString().replace('\\', '/').getBytes(StandardCharsets.UTF_8));
+                digest.update((byte) 0);
+                digest.update(Files.readAllBytes(file));
+                digest.update((byte) 0);
+            }
+
+            StringBuilder hex = new StringBuilder();
+
+            for (byte b : digest.digest()) {
+                hex.append(String.format("%02x", b));
+            }
+
+            return hex.toString();
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IOException(e);
+        }
     }
 
     private Path resolveSource(Agent agent, AgenticConfig config, Path projectRoot, String path) throws IOException
@@ -251,7 +453,7 @@ public class ContainerProgramService
             source = projectRoot.resolve(cleaned.substring(CONTAINER_WORKSPACE.length() + 1));
         } else if (cleaned.startsWith("/")) {
             throw new IllegalArgumentException("\"path\" must be inside the workspace: relative to your working folder, or starting with \"shared/\" or \"" + CONTAINER_WORKSPACE + "/\"");
-        } else if (cleaned.startsWith("shared/")) {
+        } else if (cleaned.startsWith("shared/") || agent == null) {
             source = projectRoot.resolve(cleaned);
         } else {
             source = agentWorkspaceService.resolveWorkspace(agent, config).toAbsolutePath().resolve(cleaned);
@@ -481,6 +683,8 @@ public class ContainerProgramService
                 if (Files.exists(cache, LinkOption.NOFOLLOW_LINKS)) {
                     deleteTree(cache);
                 }
+
+                Files.deleteIfExists(publishRecord(projectRoot, type, slug));
             }
         } catch (Exception e) {
             systemLogger.logMessage("PROGRAM", "Could not remove the published program " + type + "/" + slug, e);
@@ -1218,7 +1422,10 @@ public class ContainerProgramService
                 + "3. Veröffentliche per curl mit $KSFX_AGENT_TOKEN: POST " + agentApiBaseUrl + "/agentic/api/programs, JSON-Body: "
                 + "{\"type\":\"activity|report\",\"path\":\"code/monatsumsatz\"} (path relativ zu deinem Arbeitsverzeichnis oder mit shared/ beginnend; "
                 + "optional \"slug\"). KSFX übernimmt eine Kopie nach shared/ksfx/activities|reports/<slug>/ und legt den Eintrag an. "
-                + "Erneutes Veröffentlichen mit demselben slug ersetzt das Programm. GET /agentic/api/programs listet die Programme des Projekts. "
+                + "Erneutes Veröffentlichen mit demselben slug ersetzt das Programm und alle Angaben aus der ksfx.json (Name, Beschreibung, command, setup, inputs, Zeitlimit) - "
+                + "nur der Zeitplan bleibt, wie Menschen ihn am Eintrag eingestellt haben. Menschen können ein Programm auch von Hand ändern (Code in Git, Angaben in KSFX): "
+                + "Hat dein Veröffentlichen so etwas ersetzt, steht es in der Antwort im Feld \"warnings\" - übernimm dann deren Stand in deinen Ordner und veröffentliche erneut. "
+                + "GET /agentic/api/programs listet die Programme des Projekts. "
                 + "Bei HTTP 4xx steht im Feld \"error\", was zu ändern ist.\n"
                 + "Was dein Programm beim Lauf bekommt (ausgeführt im veröffentlichten Ordner, als Benutzer dieses Containers):\n"
                 + "- Eingaben als $KSFX_INPUT_<KEY> (Grossbuchstaben) und gesammelt als JSON in $KSFX_INPUTS; bei Berichten die Adressteile nach dem Berichtsnamen als $KSFX_ARG_1.. und $KSFX_ARGS.\n"

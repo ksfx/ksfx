@@ -199,6 +199,125 @@ public class ProgramSpec
         return spec;
     }
 
+    /**
+     * The part of a program's description a person may change on the entry's page (under "For
+     * professionals"): the code lives in Git, everything else in KSFX - so somebody who changes the
+     * code by hand needs to be able to change what goes with it (a new input, another command).
+     */
+    public static class Form
+    {
+        public static final String PARAMETER = "programCommand";
+
+        private String description = "";
+        private String command = "";
+        private String setup = "";
+        private String timeout = "";
+        private String inputs = "";
+        private String output = "";
+
+        public String getDescription() { return description; }
+        public String getCommand() { return command; }
+        public String getSetup() { return setup; }
+        public String getTimeout() { return timeout; }
+        public String getInputs() { return inputs; }
+        public String getOutput() { return output; }
+
+        public static Form of(ProgramSpec spec)
+        {
+            Form form = new Form();
+            form.description = text(spec.description);
+            form.command = text(spec.command);
+            form.setup = text(spec.setup);
+            form.timeout = spec.timeoutMinutes == null ? "" : spec.timeoutMinutes.toString();
+            form.output = text(spec.output);
+
+            try {
+                form.inputs = spec.inputs == null || spec.inputs.isEmpty() ? "" : MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(spec.inputs);
+            } catch (Exception e) {
+                form.inputs = "";
+            }
+
+            return form;
+        }
+
+        /** What the page sent; null when the page did not send the program fields at all. */
+        public static Form of(java.util.function.Function<String, String> parameter)
+        {
+            if (parameter.apply(PARAMETER) == null) {
+                return null;
+            }
+
+            Form form = new Form();
+            form.description = text(parameter.apply("programDescription"));
+            form.command = text(parameter.apply(PARAMETER));
+            form.setup = text(parameter.apply("programSetup"));
+            form.timeout = text(parameter.apply("programTimeout")).trim();
+            form.inputs = text(parameter.apply("programInputs"));
+            form.output = text(parameter.apply("programOutput"));
+
+            return form;
+        }
+
+        /**
+         * The stored description with these fields changed - checked exactly like a ksfx.json.
+         * Throws IllegalArgumentException with what is wrong, for the person at the form.
+         */
+        public ProgramSpec applyTo(ProgramSpec stored, boolean report)
+        {
+            com.fasterxml.jackson.databind.node.ObjectNode json = MAPPER.createObjectNode();
+            json.put("name", stored.name == null || stored.name.trim().isEmpty() ? "-" : stored.name);
+            json.put("description", description);
+            json.put("command", command);
+            json.put("setup", setup);
+
+            if (!timeout.isEmpty()) {
+                try {
+                    json.put("timeoutMinutes", Integer.parseInt(timeout));
+                } catch (NumberFormatException e) {
+                    throw new IllegalArgumentException("The time limit must be a whole number of minutes.");
+                }
+            }
+
+            if (report) {
+                json.put("output", output);
+            } else if (!inputs.trim().isEmpty()) {
+                com.fasterxml.jackson.databind.JsonNode list;
+
+                try {
+                    list = MAPPER.readTree(inputs);
+                } catch (Exception e) {
+                    throw new IllegalArgumentException("The inputs are not valid JSON: " + firstLine(e.getMessage()));
+                }
+
+                if (list == null || !list.isArray()) {
+                    throw new IllegalArgumentException("The inputs must be a JSON list, e.g. [{\"key\":\"month\",\"label\":\"Month\",\"type\":\"text\",\"required\":true}]");
+                }
+
+                json.set("inputs", list);
+            }
+
+            ProgramSpec changed;
+
+            try {
+                changed = parse(json.toString(), report);
+            } catch (IllegalArgumentException e) {
+                String message = e.getMessage() == null ? "" : e.getMessage();
+
+                throw new IllegalArgumentException(message.startsWith(FILE_NAME + ": ") ? message.substring(FILE_NAME.length() + 2) : message);
+            }
+
+            changed.name = stored.name;
+            changed.schedule = stored.schedule;
+
+            return changed;
+        }
+
+        private static String text(String value)
+        {
+            return value == null ? "" : value;
+        }
+    }
+
     private static void require(boolean condition, String message)
     {
         if (!condition) {

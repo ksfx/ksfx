@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: site-head}">
+    <title>KSFX</title>
+</head>
+<body>
+<header th:replace="~{layout :: site-header}"/>
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li th:replace="~{layout :: project-crumb}"></li>
+        <li class="breadcrumb-item"><a th:href="${report} ? @{/publishing/} : @{/activity/}" th:text="${report} ? #{nav.reports} : #{nav.activities}">Activities</a></li>
+        <li class="breadcrumb-item active" th:text="${report} ? #{auto.rep.new} : #{auto.act.new}">New activity</li>
+    </ol>
+</nav>
+
+<!-- A protected workspace: what an activity or report does is a program in the workspace's container.
+     Two ways to a new one - a teammate builds it (for everybody), or a person publishes a folder they prepared. -->
+<div class="ksfx-start ksfx-settings ksfx-auto">
+    <div class="ksfx-page-head">
+        <div>
+            <h1 th:text="${report} ? #{auto.rep.new} : #{auto.act.new}">New activity</h1>
+            <p class="ksfx-start-lead" th:text="${report} ? #{program.new.lead.rep} : #{program.new.lead.act}">An activity is a job KSFX does on its own.</p>
+        </div>
+    </div>
+    <div class="alert alert-danger" th:if="${publishError != null}" th:text="${publishError}">What is wrong</div>
+
+    <div class="ksfx-card ksfx-apps-empty">
+        <span class="ksfx-kind"><i class="fa fa-magic"></i></span>
+        <div>
+            <div class="ksfx-t" th:text="#{program.new.team.title}">Let your team build it</div>
+            <p th:text="${report} ? #{program.new.team.text.rep} : #{program.new.team.text.act}">Tell a teammate what the activity should do.</p>
+            <a class="ksfx-btn ksfx-btn--primary" th:href="@{/agentic/}" th:text="#{auto.ask.team}">Ask your team</a>
+        </div>
+    </div>
+
+    <details class="ksfx-pro ksfx-program-new" th:open="${ksfxpro or publishError != null}">
+        <summary><i class="fa fa-sliders"></i> <span th:text="#{common.pro}">For professionals</span></summary>
+        <div class="ksfx-t" th:text="#{program.new.folder.title}">Publish from a folder</div>
+        <p class="ksfx-s" th:text="#{program.new.folder.text}">Put the program into a folder of this workspace, with a ksfx.json that says what to run.</p>
+
+        <form th:if="${canWrite}" th:action="@{/programs/new}" method="post" class="ksfx-program-new-form">
+            <input type="hidden" name="type" th:value="${report} ? 'report' : 'activity'" />
+            <div class="ksfx-program-folders" th:unless="${#lists.isEmpty(candidates)}">
+                <label class="ksfx-program-folder" th:each="c : ${candidates}">
+                    <input type="radio" name="path" th:value="${c.path}" th:checked="${chosen == c.path}" />
+                    <span class="ksfx-grow">
+                        <span class="ksfx-t" th:text="${c.name}">Monthly sales</span>
+                        <span class="ksfx-s ksfx-program-path" th:text="${c.path}">agent-12/code/monthly-sales</span>
+                        <span class="ksfx-s ksfx-program-replaces" th:if="${existing[c.slug] != null}"><i class="fa fa-refresh"></i> <span th:text="#{program.new.replaces(${existing[c.slug]})}">Replaces the program of "Monthly sales"</span></span>
+                    </span>
+                </label>
+            </div>
+            <p class="ksfx-s" th:if="${#lists.isEmpty(candidates)}" th:text="#{program.new.folder.none}">No folder with a ksfx.json in this workspace yet.</p>
+            <div class="form-group">
+                <label for="otherPath" th:text="#{program.new.folder.other}">Or a folder, from the top of the workspace</label>
+                <input type="text" class="form-control ksfx-mono" id="otherPath" name="otherPath" th:value="${otherPath}" placeholder="shared/monthly-sales" spellcheck="false" autocapitalize="off" autocomplete="off" />
+            </div>
+            <div class="ksfx-auto-actions">
+                <button type="submit" class="ksfx-btn ksfx-btn--primary"><i class="fa fa-upload"></i>&nbsp; <span th:text="#{program.new.publish}">Publish</span></button>
+                <a class="ksfx-btn" th:href="@{/files}" th:text="#{nav.files}">Files</a>
+                <a class="ksfx-btn" th:href="${report} ? @{/publishing/} : @{/activity/}" th:text="#{apps.cancel}">Cancel</a>
+            </div>
+        </form>
+        <p class="ksfx-s" th:unless="${canWrite}" th:text="#{program.new.readonly}">You can look at this workspace but not change it.</p>
+
+        <div class="ksfx-program-example">
+            <div class="ksfx-s" th:text="#{program.new.example}">The smallest ksfx.json:</div>
+            <pre class="ksfx-program-command" th:text="${example}">{"name": "…", "command": "python3 main.py"}</pre>
+            <p class="ksfx-s" th:text="${report} ? #{program.new.example.rep} : #{program.new.example.act}">The program writes what people should get into the folder $KSFX_RESULT_DIR.</p>
+        </div>
+    </details>
+</div>
+
+<footer th:replace="~{layout :: site-footer}" />
+</body>
+</html>

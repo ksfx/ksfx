@@ -187,6 +187,21 @@ public class PublishingController
             publishingConfiguration.setProgramSpec(storedConfiguration.getProgramSpec());
             publishingConfiguration.setGitPath(storedConfiguration.getGitPath());
             publishingConfiguration.setPublishingStrategy("");
+
+            // The program's own settings (command, set-up, what it shows, time limit), from "For professionals".
+            ProgramSpec.Form programForm = ProgramSpec.Form.of(((org.springframework.web.context.request.ServletRequestAttributes) org.springframework.web.context.request.RequestContextHolder.currentRequestAttributes()).getRequest()::getParameter);
+
+            if (programForm != null) {
+                model.addAttribute("programForm", programForm);
+
+                try {
+                    publishingConfiguration.setProgramSpec(programForm.applyTo(ProgramSpec.stored(storedConfiguration.getProgramSpec()), true).toJson());
+                } catch (IllegalArgumentException e) {
+                    model.addAttribute("programError", e.getMessage());
+                    bindingResult.reject("program", e.getMessage());
+                }
+            }
+
             addProgramModel(storedConfiguration, model);
         } else {
             GroovyGate.require(storedConfiguration != null && storedConfiguration.getProject() != null ? storedConfiguration.getProject() : projectContextService.current());
@@ -343,6 +358,10 @@ public class PublishingController
     {
         model.addAttribute("programSpec", ProgramSpec.stored(publishingConfiguration.getProgramSpec()));
         model.addAttribute("programFolder", "shared/" + ContainerProgramService.PUBLISHED_DIRECTORY + "/" + ContainerProgramService.Type.REPORT.directory + "/" + publishingConfiguration.getProgramSlug());
+
+        if (!model.containsAttribute("programForm")) {
+            model.addAttribute("programForm", ProgramSpec.Form.of(ProgramSpec.stored(publishingConfiguration.getProgramSpec())));
+        }
     }
 
     @GetMapping("/publishingconfigurationdelete/{id}")

@@ -8,6 +8,7 @@ import ch.ksfx.model.activity.Activity;
 import ch.ksfx.model.publishing.PublishingConfiguration;
 import ch.ksfx.model.publishing.PublishingVisibility;
 import ch.ksfx.services.program.ContainerProgramService;
+import ch.ksfx.services.program.ProgramEntryService;
 import ch.ksfx.services.program.ProgramSpec;
 import ch.ksfx.services.scheduler.SchedulerService;
 import ch.ksfx.services.systemlogger.SystemLogger;
@@ -29,8 +30,8 @@ import java.util.Map;
  * How an AI teammate in an isolated workspace turns something it built into an activity or a
  * report people can start and open without it: it publishes the program's folder. KSFX takes a copy
  * (see ContainerProgramService) and creates or refreshes the entry - in the same tables as the
- * Groovy activities and reports, as kind PROGRAM. People own the entry afterwards (name, timetable,
- * visibility); publishing again only replaces the program and its description.
+ * Groovy activities and reports, as kind PROGRAM (see ProgramEntryService for who owns what
+ * afterwards).
  */
 @RestController
 @RequestMapping("/agentic/api/programs")
@@ -44,6 +45,9 @@ public class AgentProgramApiController
 
     @org.springframework.beans.factory.annotation.Autowired
     private ch.ksfx.services.agentic.AgentApiAuth agentApiAuth;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private ProgramEntryService programEntryService;
 
     public AgentProgramApiController(ContainerProgramService containerProgramService, ActivityDAO activityDAO,
                                      PublishingConfigurationDAO publishingConfigurationDAO, SchedulerService schedulerService, SystemLogger systemLogger)
@@ -116,114 +120,22 @@ public class AgentProgramApiController
             return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(error("Could not publish: " + e.getMessage()));
         }
 
-        Map<String, Object> answer;
+        ProgramEntryService.Entry entry = programEntryService.save(agent.getProject(), published);
+        Map<String, Object> answer = describe(entry.type == ContainerProgramService.Type.REPORT ? "report" : "activity", entry.id, entry.name, entry.slug, entry.uri);
+        answer.put("created", entry.created);
 
-        // One entry per program: two publishes at the same moment must not both create it.
-        synchronized (containerProgramService.lockFor(agent.getProject(), published.type, published.slug)) {
-            answer = published.type == ContainerProgramService.Type.REPORT ? saveReport(agent.getProject(), published) : saveActivity(agent.getProject(), published);
+        if (entry.type == ContainerProgramService.Type.ACTIVITY) {
+            answer.put("page", "/activity/activityinstances/" + entry.id);
         }
 
         answer.put("files", published.files);
         answer.put("git", published.gitPath != null);
 
+        if (!published.warnings.isEmpty()) {
+            answer.put("warnings", published.warnings);
+        }
+
         return ResponseEntity.ok(answer);
-    }
-
-    private Map<String, Object> saveActivity(Project project, ContainerProgramService.Published published)
-    {
-        Activity activity = null;
-
-        for (Activity candidate : activityDAO.getAllActivitiesForProject(project.getId())) {
-            if (candidate.isProgram() && published.slug.equals(candidate.getProgramSlug())) {
-                activity = candidate;
-                break;
-            }
-        }
-
-        boolean created = activity == null;
-
-        if (created) {
-            activity = new Activity();
-            activity.setProject(project);
-            activity.setName(published.spec.name);
-            activity.setKind("PROGRAM");
-            activity.setProgramSlug(published.slug);
-            activity.setGroovyCode("");
-
-            if (published.spec.schedule != null) {
-                activity.setCronSchedule(published.spec.schedule);
-                activity.setCronScheduleEnabled(true);
-            }
-        }
-
-        activity.setProgramSpec(published.spec.toJson());
-        activity.setGitPath(published.gitPath);
-        activityDAO.saveOrUpdateActivity(activity);
-
-        if (created && activity.getCronScheduleEnabled()) {
-            try {
-                schedulerService.scheduleActivity(activity);
-            } catch (Exception e) {
-                systemLogger.logMessage("PROGRAM", "Could not schedule the new program activity " + activity.getId(), e);
-            }
-        }
-
-        Map<String, Object> answer = describe("activity", activity.getId(), activity.getName(), published.slug, null);
-        answer.put("created", created);
-        answer.put("page", "/activity/activityinstances/" + activity.getId());
-
-        return answer;
-    }
-
-    private Map<String, Object> saveReport(Project project, ContainerProgramService.Published published)
-    {
-        PublishingConfiguration report = null;
-
-        for (PublishingConfiguration candidate : publishingConfigurationDAO.getAllPublishingConfigurationsForProject(project.getId())) {
-            if (candidate.isProgram() && published.slug.equals(candidate.getProgramSlug())) {
-                report = candidate;
-                break;
-            }
-        }
-
-        boolean created = report == null;
-
-        if (created) {
-            report = new PublishingConfiguration();
-            report.setProject(project);
-            report.setName(published.spec.name);
-            report.setKind("PROGRAM");
-            report.setProgramSlug(published.slug);
-            report.setPublishingStrategy("");
-            report.setUri(freeUri(published.slug));
-            report.setPublishingVisibility(PublishingVisibility.INTERN.toString());
-            report.setLayoutIntegration("publishing_viewer_layout_integration_full.html");
-            report.setEmbedInLayout(true);
-            report.setAllowInternalLoad(true); // what a timetable needs to prepare the report in the background
-        }
-
-        report.setProgramSpec(published.spec.toJson());
-        report.setGitPath(published.gitPath);
-        publishingConfigurationDAO.saveOrUpdatePublishingConfiguration(report);
-
-        Map<String, Object> answer = describe("report", report.getId(), report.getName(), published.slug, report.getUri());
-        answer.put("created", created);
-
-        return answer;
-    }
-
-    /** The viewer finds a report by this address: no "-" (read as report-resource) and not only digits (read as an id). */
-    private String freeUri(String slug)
-    {
-        String base = slug.replace('-', '_');
-        base = base.matches("\\d+") ? "report_" + base : base;
-        String uri = base;
-
-        for (int n = 2; publishingConfigurationDAO.getPublishingConfigurationForUri(uri) != null; n++) {
-            uri = base + "_" + n;
-        }
-
-        return uri;
     }
 
     private Map<String, Object> describe(String type, Long id, String name, String slug, String uri)
