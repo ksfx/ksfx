@@ -41,6 +41,9 @@ import java.util.List;
 @RequestMapping("/publishing")
 public class PublicationViewerController
 {
+    @org.springframework.beans.factory.annotation.Autowired
+    private ch.ksfx.services.project.UserScope userScope;
+
     private PublishingConfigurationDAO publishingConfigurationDAO;
     private PublishingResourceDAO publishingResourceDAO;
     private ServiceProvider serviceProvider;
@@ -126,30 +129,47 @@ public class PublicationViewerController
         //return "Hello World " + request.getRequestURL() + " --> Path variables: " + pathVariables.toString() + " --> URI Parameters " + uriParameters;
     }
 
+    /**
+     * Who may see a report:
+     * - "Public": anybody.
+     * - "Cache for All": anybody the stored copy; the live page like an internal report.
+     * - otherwise ("Intern"): signed-in members of the report's workspace, and administrators - not
+     *   every signed-in user of the platform.
+     * KSFX itself, loading from 127.0.0.1 to prepare the stored copy, passes when the report allows it.
+     */
+    private boolean mayView(PublishingConfiguration publishingConfiguration, HttpServletRequest request, Integer fromCache)
+    {
+        if (publishingConfiguration.getAllowInternalLoad() && request.getRemoteAddr().equals("127.0.0.1") && !Collections.list(request.getHeaderNames()).contains("x-forwarded-for")) {
+            return true;
+        }
+
+        String visibility = publishingConfiguration.getPublishingVisibility();
+
+        if (PublishingVisibility.PUBLIC.toString().equals(visibility)) {
+            return true;
+        }
+
+        if (PublishingVisibility.CACHE_FOR_ALL.toString().equals(visibility) && fromCache != null && fromCache != 0) {
+            return true;
+        }
+
+        org.springframework.security.core.Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated() || authentication instanceof AnonymousAuthenticationToken) {
+            return false;
+        }
+
+        return userScope.canRead(userScope.currentUser(), publishingConfiguration.getProject());
+    }
+
     public Object preparePublishingConfigurationForId(Long publishingConfigurationId, Integer fromCache, List<String> uriParameters, HttpServletRequest request, ServletResponse servletResponse, Model model)
     {
         PublishingConfiguration publishingConfiguration = publishingConfigurationDAO.getPublishingConfigurationForId(publishingConfigurationId);
 
         List<String> requestHeaderNames = Collections.list(request.getHeaderNames());
 
-        if (!publishingConfiguration.getAllowInternalLoad() || (!request.getRemoteAddr().equals("127.0.0.1") || requestHeaderNames.contains("x-forwarded-for"))) {
-            if (publishingConfiguration.getPublishingVisibility() == null || !publishingConfiguration.getPublishingVisibility().equals(PublishingVisibility.PUBLIC.toString())) {
-                if ((!SecurityContextHolder.getContext().getAuthentication().isAuthenticated() || (SecurityContextHolder.getContext().getAuthentication() instanceof AnonymousAuthenticationToken)) && (publishingConfiguration.getPublishingVisibility() == null || !publishingConfiguration.getPublishingVisibility().equals(PublishingVisibility.CACHE_FOR_ALL.toString()) || fromCache == 0)) {
-                    return new ResponseEntity(HttpStatus.FORBIDDEN);
-                } else {
-                    System.out.println("Load from cache allowed, no authentication required");
-//                    System.out.println("Security Context Authentication: " + SecurityContextHolder.getContext().getAuthentication().isAuthenticated());
-//                    System.out.println("Publishing visibility: " + publishingConfiguration.getPublishingVisibility());
-//                    System.out.println("Is visibility cache for all? " + publishingConfiguration.getPublishingVisibility().equals(PublishingVisibility.CACHE_FOR_ALL.toString()));
-//                    System.out.println("From cache " + fromCache);
-//                    System.out.println("Authentication " + SecurityContextHolder.getContext().getAuthentication());
-                }
-            } else {
-                System.out.println("Public visibility, no authentication required");
-            }
-        } else {
-            System.out.println("Internal load, no authentication required");
-//            System.out.println("Remote address: " + request.getRemoteAddr());
+        if (!mayView(publishingConfiguration, request, fromCache)) {
+            return new ResponseEntity(HttpStatus.FORBIDDEN);
         }
 
         if (fromCache == 1) {
@@ -300,12 +320,8 @@ public class PublicationViewerController
 
         List<String> requestHeaderNames = Collections.list(request.getHeaderNames());
 
-        if (!publishingConfiguration.getAllowInternalLoad() || (!request.getRemoteAddr().equals("127.0.0.1") || requestHeaderNames.contains("x-forwarded-for"))) {
-            if (publishingConfiguration.getPublishingVisibility() == null || !publishingConfiguration.getPublishingVisibility().equals(PublishingVisibility.PUBLIC.toString())) {
-                if ((!SecurityContextHolder.getContext().getAuthentication().isAuthenticated() || (SecurityContextHolder.getContext().getAuthentication() instanceof AnonymousAuthenticationToken)) && (publishingConfiguration.getPublishingVisibility() == null || !publishingConfiguration.getPublishingVisibility().equals(PublishingVisibility.CACHE_FOR_ALL.toString()) || fromCache == 0)) {
-                    return new ResponseEntity(HttpStatus.FORBIDDEN);
-                }
-            }
+        if (!mayView(publishingConfiguration, request, fromCache)) {
+            return new ResponseEntity(HttpStatus.FORBIDDEN);
         }
 
         PublishingResource publishingResource = publishingResourceDAO.getPublishingResourceForPublishingConfigurationAndUri(publishingConfiguration, resourceLocator);
