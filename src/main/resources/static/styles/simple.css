@@ -275,7 +275,7 @@ textarea.form-control.ksfx-auto-code { height: 520px; }
 html.ksfx-simple .wiki-switcher-new-btn, html.ksfx-simple .wiki-switcher--single { display: none; }
 html.ksfx-simple .wiki-sidebar, html.ksfx-simple .wiki-sidebar-header { overflow: visible; }
 /* the bar above the wiki - same places as the bar above the task list */
-@media (min-width: 768px) { html.ksfx-simple .wiki-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); grid-template-rows: auto 1fr; } html.ksfx-simple .wiki-layout > .wiki-topbar { grid-column: 1 / -1; } html.ksfx-simple .wiki-layout > .wiki-sidebar { width: auto; } }
+@media (min-width: 768px) { html.ksfx-simple .wiki-layout { display: grid; grid-template-columns: var(--ks-split-wiki, 260px) minmax(0, 1fr); grid-template-rows: auto 1fr; } html.ksfx-simple .wiki-layout > * { grid-column: 2; } html.ksfx-simple .wiki-layout > .wiki-topbar { grid-row: 1; } html.ksfx-simple .wiki-layout > .wiki-sidebar { grid-column: 1; grid-row: 1 / span 2; border-top: 0; } html.ksfx-simple .wiki-layout > .wiki-sidebar { width: auto; } }
 .wiki-topbar { flex: 0 0 100%; display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 12px 28px 10px; }
 .wiki-topbar .wiki-switcher { border: 0; padding: 0; }
 .wiki-topbar .wiki-switcher-select { min-width: 180px; }
@@ -581,3 +581,16 @@ details.ksfx-program-new .ksfx-s { color: var(--ks-tx2); font-size: 13.5px; }
 .ksfx-program-replaces { color: var(--ks-warn) !important; }
 .ksfx-program-example { margin-top: 18px; }
 .ksfx-program-example .ksfx-program-command { margin-top: 6px; }
+
+/* ---- the line between a side column and the page can be dragged (ksfx-split.js); wide screens only ---- */
+.ksfx-split { display: none; }
+@media (min-width: 768px) {
+    html.ksfx-simple .agentic-layout > .agentic-sidebar { flex: 0 0 var(--ks-split-team, 240px); width: var(--ks-split-team, 240px); min-width: 0; }
+    .ksfx-split-host { position: relative; }
+    .ksfx-split { display: block; position: absolute; top: 0; bottom: 0; right: 0; width: 9px; z-index: 5; cursor: col-resize; touch-action: none; }
+    .ksfx-split::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 3px; background: transparent; transition: background .12s; }
+    .ksfx-split:hover::after, .ksfx-split:focus::after, html.ksfx-splitting .ksfx-split::after { background: var(--ks-blue); }
+    .ksfx-split:focus { outline: none; }
+    html.ksfx-splitting, html.ksfx-splitting * { cursor: col-resize !important; user-select: none !important; }
+    html.ksfx-splitting iframe { pointer-events: none; }
+}

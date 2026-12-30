@@ -37,6 +37,7 @@
     <script th:src="@{/script/utils.js}"></script>
     <script th:src="@{/script/ksfx-app.js}"></script>
     <script th:src="@{/script/ksfx-sidebar-apps.js}" defer="defer"></script>
+    <script th:src="@{/script/ksfx-split.js}" defer="defer" th:attr="data-title=#{split.title}"></script>
 
     <link rel="stylesheet" th:href="@{/styles/autocomplete.css}" />
     <link rel="stylesheet" th:href="@{/styles/cookie-consent.css}" />
@@ -283,7 +284,9 @@
                  touching the page templates. -->
             <th:block sec:authorize="isAuthenticated()">
                 <script>document.documentElement.classList.add('ksfx-simple');
-                    try { if (localStorage.getItem('ksfxMenuSmall') === '1') { document.documentElement.classList.add('ksfx-sb-mini'); } } catch (e) { }</script>
+                    try { if (localStorage.getItem('ksfxMenuSmall') === '1') { document.documentElement.classList.add('ksfx-sb-mini'); } } catch (e) { }
+                    // Widths of the columns a person dragged (ksfx-split.js) - set before the page is drawn, so nothing jumps.
+                    try { ['wiki', 'team'].forEach(function (k) { var w = parseInt(localStorage.getItem('ksfxSplit.' + k), 10); if (w >= 180 && w <= 900) { document.documentElement.style.setProperty('--ks-split-' + k, w + 'px'); } }); } catch (e) { }</script>
                 <script th:if="${ksfxpro}">document.documentElement.classList.add('ksfx-pro');</script>
                 <aside class="ksfx-sb" id="ksfxSidebar" th:with="sbProject=${@projectContextService.current()}">
                     <a th:href="@{/start}" class="ksfx-sb-logo"><img th:src="@{/images/ksfx-logo-header.svg}" alt="KSFX" /></a>
