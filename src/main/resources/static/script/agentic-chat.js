@@ -39,11 +39,10 @@
     // sits below .agentic-toolbar (the title row) inside .agentic-main, so it starts ~40px lower
     // than .agentic-sidebar does - sizing both off one shared top (originally .agentic-layout's)
     // undersized that gap for the wrapper, pushing its bottom edge that far past the viewport and
-    // forcing the whole page to scroll just to reach the composer. Capped at maxHeight so a very
-    // tall monitor doesn't turn this into a mostly-empty giant panel either.
+    // forcing the whole page to scroll just to reach the composer. No upper limit: a limit of 900px
+    // left the chat ending in mid-air above the bottom of the window on a large monitor.
     function sizeAgenticPanes() {
         var minHeight = window.innerWidth < 768 ? 240 : 360; // phones: header and footer take a larger share
-        var maxHeight = 900;
         var chat = document.querySelector('.agentic-chat-wrapper');
         var sidebar = document.querySelector('.agentic-sidebar');
         var layout = document.querySelector('.agentic-layout');
@@ -54,7 +53,7 @@
 
         // First guess for the chat: from its top to the bottom of the window...
         var top = chat.getBoundingClientRect().top + window.pageYOffset;
-        chat.style.height = Math.floor(Math.min(maxHeight, Math.max(minHeight, window.innerHeight - top))) + 'px';
+        chat.style.height = Math.floor(Math.max(minHeight, window.innerHeight - top)) + 'px';
 
         // ...then take off exactly what the page still sticks out below the window - the footer and
         // all the margins, whatever their size right now - so header, chat and footer fit together
