@@ -149,7 +149,8 @@ html.ksfx-simple { scrollbar-gutter: stable; overflow-x: hidden; }
 html.ksfx-simple body { margin-bottom: 0; overflow-x: hidden; overflow-x: clip; min-height: 100vh; min-height: 100dvh; }
 /* ...and keep what "hidden" did on the side: the margins of the page's content stay inside the body, so pages that
    measure their height (the chat) still count them. Only where clip is understood - elsewhere hidden already does it. */
-@supports (overflow-x: clip) { html.ksfx-simple body { display: flow-root; } }
+/* :where keeps this weaker than the pages that make the body a column to fill the window (knowledge, tasks, plan). */
+@supports (overflow-x: clip) { :where(html.ksfx-simple) body { display: flow-root; } }
 html.ksfx-simple body > .container, html.ksfx-simple body > .container-fluid { max-width: 1100px; margin-left: 0; margin-right: auto; padding-left: 28px; padding-right: 28px; }
 .ksfx-sb-env { flex: none; margin: -6px 6px 12px; padding: 3px 8px; border-radius: 6px; color: #fff; font-size: 11.5px; font-weight: 600; letter-spacing: .3px; text-align: center;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
