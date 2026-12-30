@@ -1312,3 +1312,9 @@ html.ksfx-simple #agenticScheduleForm { display: flex; flex-direction: column; }
 html.ksfx-simple .agentic-schedule-field--first { order: -2; }
 html.ksfx-simple .agentic-schedule-field--second { order: -1; }
 #agenticScheduleForm details.ksfx-pro, #agenticSecretForm details.ksfx-pro { margin: 8px 0; }
+
+/* Phones: the lower minimum has to come after the general rule above to count (it did not, so the
+   chat stayed 360px high and the page scrolled when a hint or banner took room above it). */
+@media (max-width: 767.98px) {
+    .agentic-chat-wrapper { min-height: 240px; }
+}
