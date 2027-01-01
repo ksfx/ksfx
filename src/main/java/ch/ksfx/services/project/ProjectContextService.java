@@ -36,8 +36,9 @@ public class ProjectContextService
 
     /**
      * The session's project, validated against the user's memberships (step 1 of the membership
-     * concept): a project the user may not read is replaced by the first one they may, the
-     * default project is only the fallback for users who may read it (administrators always).
+     * concept): a project the user may not read is replaced. Without one in the session (a new
+     * sign-in) it is the workspace the user was in last, else the first one they may read - no
+     * workspace is special.
      * Null when the user has no project at all - NoProjectInterceptor sends those to /noproject
      * before any controller runs, so controllers may rely on a non-null context.
      */
@@ -52,11 +53,16 @@ public class ProjectContextService
         }
 
         if (project == null) {
-            Project fallback = projectDAO.getDefaultProject();
+            Project fallback = null;
 
-            if (user != null && !userScope.canRead(user, fallback)) {
-                List<Project> accessible = userScope.accessibleProjects(user);
-                fallback = accessible.isEmpty() ? null : accessible.get(0);
+            if (user != null) {
+                Long last = projectDAO.getLastProjectId(user.getId());
+                fallback = last != null ? projectDAO.getProjectForId(last) : null;
+
+                if (fallback == null || !userScope.canRead(user, fallback)) {
+                    List<Project> accessible = userScope.accessibleProjects(user);
+                    fallback = accessible.isEmpty() ? null : accessible.get(0);
+                }
             }
 
             project = fallback;
@@ -76,7 +82,12 @@ public class ProjectContextService
             User user = userScope.currentUser();
 
             if (user == null || userScope.canRead(user, project)) {
+                boolean changed = !project.getId().equals(session.getAttribute(SESSION_ATTRIBUTE));
                 session.setAttribute(SESSION_ATTRIBUTE, project.getId());
+
+                if (changed && user != null) {
+                    projectDAO.rememberLastProject(user.getId(), project.getId()); // where the next sign-in starts
+                }
             }
         }
     }

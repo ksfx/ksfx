@@ -23,7 +23,7 @@
             <div class="form-group">
                 <label for="project" th:text="#{api.workspace}">Workspace</label>
                 <select class="form-control" id="project" th:field="*{project.id}">
-                    <option value="">(no project - sees everything, creates in the default project)</option>
+                    <option value="">(no project - sees everything, must name the project when creating)</option>
                     <option th:each="p : ${allProjects}" th:value="${p.id}" th:text="${p.name}"></option>
                 </select>
                 <small class="form-text text-muted">Default scope of this client's API calls: lists are limited to this project and new entries land in it unless a request names a projectId.</small>

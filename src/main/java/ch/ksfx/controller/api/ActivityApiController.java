@@ -160,7 +160,7 @@ public class ActivityApiController
         Activity activity = new Activity();
 
         try {
-            activity.setProject(apiProjectScope.forWrite(body.projectId)); // explicit projectId > client's bound project > default project
+            activity.setProject(apiProjectScope.forWrite(body.projectId)); // explicit projectId > client's bound project; neither: refused
         } catch (ApiProjectScope.UnknownProjectException e) {
             return ResponseEntity.badRequest().body(errorBody(e.getMessage()));
         }
@@ -538,7 +538,7 @@ public class ActivityApiController
         public Long activityCategoryId;
         /** Accepted for old clients and ignored: activities have no approval gate any more. */
         public Long activityApprovalStrategyId;
-        /** Create only: the project to create in (default: the client's bound project, else the default project). Ignored on update - projects change in Admin > Projects > Assignments. */
+        /** Create only: the project to create in (default: the client's bound project; required for a client without one). Ignored on update - projects change in Admin > Projects > Assignments. */
         public Long projectId;
     }
 

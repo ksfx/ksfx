@@ -190,7 +190,7 @@ public class CodeLibController
         userScope.requireAdmin();
 
         try {
-            String result = codeLibMigrationService.migrateSqlWriterFromNoteFile();
+            String result = codeLibMigrationService.migrateSqlWriterFromNoteFile(projectContextService.current());
             redirectAttributes.addFlashAttribute("resultMessage", result);
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("resultError", true);

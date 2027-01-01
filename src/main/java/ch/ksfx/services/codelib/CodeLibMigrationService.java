@@ -67,7 +67,7 @@ public class CodeLibMigrationService
         this.activityGitRepositoryService = activityGitRepositoryService;
     }
 
-    public String migrateSqlWriterFromNoteFile() throws GitAPIException, IOException
+    public String migrateSqlWriterFromNoteFile(Project project) throws GitAPIException, IOException
     {
         GenericDataStore reference = genericDataStoreDAO.getGenericDataStoreForKey(DEFAULT_SQL_WRITER_KEY);
 
@@ -91,8 +91,6 @@ public class CodeLibMigrationService
 
         String source = new String(noteFile.getFileContent(), StandardCharsets.UTF_8);
         String className = extractClassName(source, noteFile.getFileName());
-
-        Project project = projectDAO.getDefaultProject();
 
         if (codeLibDAO.getCodeLibForProjectAndName(project.getId(), className) != null) {
             return "CodeLib '" + className + "' existiert bereits - nichts getan.";

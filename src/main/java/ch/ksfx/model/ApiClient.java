@@ -88,7 +88,7 @@ public class ApiClient
     /**
      * Optional: the project this client works in by default - the scope of its list calls and
      * the home of what it creates when a request names no projectId (phase 3, 2026-10-12).
-     * Unbound clients see everything and create in the default project.
+     * Unbound clients see everything and must name the project when they create something.
      */
     public Project getProject()
     {

@@ -57,7 +57,7 @@ import java.util.stream.Stream;
  * (time series etc.) the project's activities wrote, which is global by design.
  *
  * Guarded twice: {@link #summary} is shown first so the admin sees the counts, and the controller
- * requires the project name to be typed. The default project and the last remaining project can
+ * requires the project name to be typed. The last remaining project can
  * never be deleted.
  */
 @Service
@@ -112,10 +112,6 @@ public class ProjectDeletionService
     /** Why the project cannot be deleted, or null if it can. */
     public String deletionBlocker(Project project)
     {
-        if (project.getDefaultProject()) {
-            return "The default project cannot be deleted.";
-        }
-
         if (projectDAO.getAllProjects().size() <= 1) {
             return "The last remaining project cannot be deleted.";
         }

@@ -17,8 +17,6 @@ public class Project
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
-    @Column(name = "is_default")
-    private boolean defaultProject = false;
     @Column(name = "is_admin")
     private boolean adminProject = false;
     @Lob
@@ -158,15 +156,6 @@ public class Project
      * the fallback for everything created without an explicit project and the one project that can
      * never be deleted (see ProjectController#delete). Exactly one row has this set.
      */
-    public boolean getDefaultProject()
-    {
-        return defaultProject;
-    }
-
-    public void setDefaultProject(boolean defaultProject)
-    {
-        this.defaultProject = defaultProject;
-    }
 
     /**
      * Agents of an admin project may read and write every project's wikis and trackers and may

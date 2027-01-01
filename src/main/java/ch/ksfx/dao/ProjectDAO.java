@@ -13,6 +13,8 @@ public interface ProjectDAO
     public List<Project> getAllProjects();
     public Page<Project> getProjectsForPageable(Pageable pageable);
     public Project getProjectForId(Long projectId);
-    /** The one project flagged default (see Project#getDefaultProject) - never null after the project migration. */
-    public Project getDefaultProject();
+    /** The workspace this user was in last (on any device), or null. */
+    public Long getLastProjectId(Long userId);
+
+    public void rememberLastProject(Long userId, Long projectId);
 }

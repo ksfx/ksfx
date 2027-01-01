@@ -81,8 +81,23 @@ public class EbeanProjectDAO implements ProjectDAO
     }
 
     @Override
-    public Project getDefaultProject()
+    public Long getLastProjectId(Long userId)
     {
-        return DB.find(Project.class).where().eq("defaultProject", true).setMaxRows(1).findOne();
+        if (userId == null) {
+            return null;
+        }
+
+        io.ebean.SqlRow row = DB.sqlQuery("SELECT last_project_id FROM ksfxuser WHERE id = :id").setParameter("id", userId).findOne();
+
+        return row != null ? row.getLong("last_project_id") : null;
+    }
+
+    // Plain SQL on purpose: not a field of User, so no form that saves a user can overwrite it.
+    @Override
+    public void rememberLastProject(Long userId, Long projectId)
+    {
+        if (userId != null && projectId != null) {
+            DB.sqlUpdate("UPDATE ksfxuser SET last_project_id = :project WHERE id = :id").setParameter("project", projectId).setParameter("id", userId).execute();
+        }
     }
 }
