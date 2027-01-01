@@ -291,8 +291,6 @@
                 <aside class="ksfx-sb" id="ksfxSidebar" th:with="sbProject=${@projectContextService.current()}">
                     <a th:href="@{/start}" class="ksfx-sb-logo"><img th:src="@{/images/ksfx-logo-header.svg}" alt="KSFX" /></a>
                     <button type="button" class="ksfx-sb-close" id="ksfxMenuClose" th:attr="aria-label=#{nav.menu.close}"><i class="fa fa-times"></i></button>
-                    <!-- Wide screens: fold the menu down to its icons to give the page more room (remembered in this browser). -->
-                    <button type="button" class="ksfx-sb-fold" id="ksfxMenuFold" aria-controls="ksfxSidebar" th:attr="data-collapse=#{nav.menu.collapse},data-expand=#{nav.menu.expand}"><i class="fa fa-angle-double-left"></i></button>
                     <!-- Which instance this is (test, branch ...): in the sidebar instead of a bar across every page. -->
                     <div th:unless="${isProductionInstance}" class="ksfx-sb-env" th:style="'background-color:' + ${instanceBannerColor}" th:title="${instanceName}"
                          th:text="${#strings.isEmpty(instanceName)} ? 'UNNAMED INSTANCE' : ${instanceName}">TEST</div>
@@ -355,6 +353,9 @@
                         </div>
                     </div>
                 </aside>
+                <!-- Wide screens: fold the menu down to its icons to give the page more room (remembered in this browser).
+                     Beside the menu, not inside it: iPad browsers cut a fixed button off at the edge of the scrolling menu. -->
+                <button type="button" class="ksfx-sb-fold" id="ksfxMenuFold" aria-controls="ksfxSidebar" th:attr="data-collapse=#{nav.menu.collapse},data-expand=#{nav.menu.expand}"><i class="fa fa-angle-double-left"></i></button>
                 <!-- Phone: the four places used most, and "More" for the whole menu (the sidebar above, sliding in). -->
                 <div class="ksfx-sb-backdrop" id="ksfxMenuBackdrop"></div>
                 <nav class="ksfx-tabbar" th:with="tbProject=${@projectContextService.current()}">
