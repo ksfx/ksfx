@@ -302,7 +302,7 @@
                         </a>
                         <div class="dropdown-menu">
                             <a th:each="p : ${allProjects}" class="dropdown-item" th:classappend="${p.id == sbProject.id} ? ' active' : ''" th:href="@{/projects/switch/{id}(id=${p.id},returnTo='/start')}">
-                                <th:block th:replace="~{layout :: project-badge(${p}, '')}"></th:block> <span th:text="${p.name}"></span>
+                                <th:block th:replace="~{layout :: project-badge(${p}, '')}"></th:block> <span class="ksfx-sb-org-item-name" th:text="${p.name}" th:title="${p.name}"></span>
                             </a>
                         </div>
                     </div>

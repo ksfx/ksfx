@@ -595,3 +595,9 @@ details.ksfx-program-new .ksfx-s { color: var(--ks-tx2); font-size: 13.5px; }
     html.ksfx-splitting, html.ksfx-splitting * { cursor: col-resize !important; user-select: none !important; }
     html.ksfx-splitting iframe { pointer-events: none; }
 }
+
+/* Workspace list in the menu: long names end in "…" instead of running out of the list; a long list scrolls */
+.ksfx-sb-org .dropdown-menu { max-width: min(340px, calc(100vw - 24px)); max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); overflow-y: auto; }
+.ksfx-sb-org .dropdown-menu .dropdown-item { display: flex; align-items: center; gap: 8px; }
+.ksfx-sb-org .dropdown-menu .dropdown-item > :not(.ksfx-sb-org-item-name) { flex: none; }
+.ksfx-sb-org-item-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
